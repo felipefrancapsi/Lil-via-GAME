@@ -436,20 +436,7 @@ function drawPlace(c) {
     else drawPerson(c, 0, 0, Object.assign({ t: T, ph: a.x }, a));
     c.restore();
   });
-  if (place.bg !== 'carro') {
-    const sto = curStage(); let lastR = -999, up = 0;
-    place.actors.slice().sort((p, q) => p.x - q.x).forEach(a => {
-      if (!a.nm) return;
-      let nm = a.nm; if (nm.length > 10) nm = nm.split(' ').pop(); if (a.id === 'voinha') nm = 'VOINHA';
-      const kidLike = a.kid && !(a.peer && sto >= 4), teen = a.peer && sto >= 4 && sto < 6;
-      let y = (a.custom === 'magal' ? 62 : a.peer && sto === 0 ? 30 : a.peer && sto === 1 ? 54 : kidLike ? 52 : teen ? 40 : 28) - 12 - (a.chefhat ? 8 : 0) - (a.hat ? 3 : 0);
-      const w = Font.width(nm) + 4, x0 = Math.round(a.x - w / 2);
-      if (x0 < lastR + 2) up += 10; else up = 0;
-      lastR = x0 + w; y -= up; if (y < 2) y = 2;
-      R(c, x0, y, w, 9, 'rgba(255,255,255,.88)'); R(c, x0, y + 9, w, 1, 'rgba(56,56,72,.35)');
-      Font.draw(c, nm, x0 + 2, y + 1, '#303040');
-    });
-  }
+
   if (place.reading && place.actors[0]) { const x = place.actors[0].x - 14; box(c, x, 4, 28, 17, { inner: '#fff8e0' }); c.drawImage(ICON.book, x + 4, 8); Font.draw(c, ((T >> 4) % 3 === 0 ? '.' : (T >> 4) % 3 === 1 ? '..' : '...'), x + 14, 12, '#6a6a88'); }
   if (!place.hideLili) {
     const st = curStage(), hop = place.hop ? -Math.round(Math.abs(Math.sin(T / 3)) * 10) : 0;
@@ -673,7 +660,7 @@ const PLACES = {
     for (; ;) {
       const i = await choose(['Suquinho', 'Brincar com Magal', 'Ajudar a servir', 'História do Zé', 'Comer coxinha', 'Ir embora'], { cols: 2 });
       if (i === 0) { sfx('eat'); add({ fome: 8, diversao: 8, higiene: -3 }); await say('A Tia Edilene serviu um suquinho gelado, com canudinho colorido.', { who: 'TIA EDILENE' }); }
-      else if (i === 1) { add({ diversao: 24, carinho: 12 }); burst('heart', 4, place.lx, 70); grant('magal'); await say('Magal, o bebê do canudinho, deu uma gargalhada e mostrou o copinho de guaraná. Glub glub!', { who: 'MAGAL' }); }
+      else if (i === 1) { add({ diversao: 24, carinho: 12 }); burst('heart', 4, place.lx, 70); grant('magal'); await say('Magal, o careca do boné virado, deu uma gargalhada e ergueu a cervejinha com canudinho. Glub glub!', { who: 'MAGAL' }); }
       else if (i === 2) {
         const hits = await timing({ theme: 'danca', rounds: 4, title: 'SERVINDO NO BALCÃO' });
         add({ diversao: 10 + hits * 4, carinho: 8, sono: -4 }); await say(hits >= 3 ? 'Nenhum copo caiu! A Tia Edilene ficou orgulhosa da ajudante.' : 'Alguns copos balançaram, mas ninguém se molhou.', { who: 'TIA EDILENE' }); await rewardStars('bar', 1 + hits);

@@ -94,11 +94,12 @@ function drawMagal(c, cx, fy, t) {
   R(c, cx - 8, fy - 3, 4, 3, '#f2c8a0'); R(c, cx + 4, fy - 3, 4, 3, '#f2c8a0');
   R(c, cx - 7, fy - 7, 3, 4, '#f2c8a0'); R(c, cx + 4, fy - 7, 3, 4, '#f2c8a0');
   R(c, cx - 6, fy - 17 + b, 12, 10, '#f2c8a0'); R(c, cx - 7, fy - 14 + b, 14, 5, '#f2c8a0');
-  R(c, cx - 1, fy - 20 + b, 2, 3, '#4a281a'); R(c, cx - 2, fy - 18 + b, 5, 1, '#4a281a');
+  // careca, boné virado para trás (aba atrás: só a copa aparece, com a fivelinha na testa)
+  R(c, cx - 6, fy - 20 + b, 12, 4, '#c83a3a'); R(c, cx - 5, fy - 21 + b, 10, 1, '#c83a3a'); R(c, cx - 7, fy - 17 + b, 14, 1, '#a02a2a'); R(c, cx - 2, fy - 18 + b, 4, 2, '#8a2020'); R(c, cx - 1, fy - 17 + b, 2, 1, '#f2c8a0'); R(c, cx - 5, fy - 20 + b, 3, 1, '#e86a6a');
   R(c, cx - 4, fy - 13 + b, 2, 2, '#222'); R(c, cx + 2, fy - 13 + b, 2, 2, '#222'); R(c, cx - 5, fy - 10 + b, 2, 1, '#f08f8a'); R(c, cx + 3, fy - 10 + b, 2, 1, '#f08f8a');
   R(c, cx - 1, fy - 9 + b, 3, 1, '#8a3b3b');
-  // copinho com canudinho (suco de guaraná)
-  R(c, cx + 7, fy - 12, 6, 9, '#fdf3d8'); R(c, cx + 8, fy - 8, 4, 5, '#e89a2a'); R(c, cx + 10, fy - 17, 1, 8, '#e84a4a'); R(c, cx + 7, fy - 18, 4, 1, '#e84a4a'); R(c, cx + 6, fy - 17, 2, 6, 'rgba(0,0,0,0)');
+  // copo de cerveja com canudinho
+  R(c, cx + 7, fy - 12, 6, 9, '#fdf3d8'); R(c, cx + 8, fy - 9, 4, 6, '#f2b82a'); R(c, cx + 8, fy - 11, 4, 2, '#ffffff'); R(c, cx + 10, fy - 18, 1, 9, '#2a8a4a'); R(c, cx + 7, fy - 19, 4, 1, '#2a8a4a'); R(c, cx + 6, fy - 17, 2, 6, 'rgba(255,255,255,.18)');
 }
 // ---------- profissões: roupa e acessórios sobre a Lilívia adulta ----------
 const JOBS = {
