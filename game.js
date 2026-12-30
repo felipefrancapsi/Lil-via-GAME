@@ -501,7 +501,7 @@ function drawSized(c, x, y, k, fn) {
   c.imageSmoothingEnabled = sm;
 }
 // escala da Lilívia (e dos amigos da idade dela) nos lugares: cresce até o tamanho dos adultos
-const PSC = [1.3, 1.4, 1.5, 1.6, 1.8, 1.9, 2, 2];
+const PSC = [1.0, 1.1, 1.5, 1.6, 1.8, 1.9, 2, 2];
 async function enterPlace(d) {
   town.busy = true;
   if (d.id === 'casa') { town.busy = false; await casaDoce(d); return; }
