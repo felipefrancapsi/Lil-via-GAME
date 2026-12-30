@@ -3,20 +3,23 @@
 
 // ---------- cidade ----------
 const TOWN = {
-  w: 30, h: 10,
+  w: 36, h: 10,
   blds: [
     { id: 'voinha', x: 0, y: 1, roof: '#e87fa0', wall: '#fff0d8', sign: 'VOINHA', label: 'Casa da Voinha' },
     { id: 'bisavo', x: 4, y: 1, roof: '#6a8fd8', wall: '#f4f0e0', sign: 'BISA', label: 'Casa da Bisa' },
     { id: 'bar', x: 8, y: 1, roof: '#b8402a', wall: '#f8e2b8', sign: 'BAR', label: 'Bar do Zé Soldado' },
     { id: 'edilene', x: 12, y: 1, roof: '#c07ad8', wall: '#fbe8f2', sign: 'EDILENE', label: 'Casa da Tia Edilene' },
-    { id: 'titias', x: 16, y: 1, roof: '#e8b83c', wall: '#fbe8f2', sign: 'TITIAS', label: 'Casa das Titias' },
+    { id: 'thamirez', x: 16, y: 1, roof: '#e8b83c', wall: '#fbe8f2', sign: 'THAMI', label: 'Casa da Thamirez e Bruno' },
     { id: 'tia_te', x: 20, y: 1, roof: '#5aa86a', wall: '#f6ecd0', sign: 'LIVROS', label: 'Cantinho da Tia Tê' },
     { id: 'distrib', x: 24, y: 1, roof: '#4a6a8a', wall: '#dfe6ec', sign: 'BEBIDAS', label: 'Distribuidora do Tio Edson' },
+    { id: 'nany', x: 28, y: 1, roof: '#8a52d8', wall: '#f2e6fa', sign: 'NANY', label: 'Casa da Nany e Maciel' },
+    { id: 'nana', x: 32, y: 1, roof: '#40b8a0', wall: '#e6f8f2', sign: 'NANÁ', label: 'Casa da Naná, Silas e as primas' },
     { id: 'piscina', x: 0, y: 5, roof: '#40b8c8', wall: '#e8f6f8', sign: 'PISCINA', label: 'Aula de natação' },
     { id: 'musica', x: 4, y: 5, roof: '#8a52d8', wall: '#f2eafc', sign: 'MÚSICA', label: 'Aula de música' },
     { id: 'ingles', x: 8, y: 5, roof: '#d03a4a', wall: '#eef0fa', sign: 'ENGLISH', label: 'Aula de inglês' },
     { id: 'casa', x: 12, y: 5, roof: '#d05a4a', wall: '#fff0d8', sign: 'CASA', label: 'Minha casa' },
-    { id: 'hospital', x: 16, y: 5, roof: '#f2f2f2', wall: '#f6fafc', sign: 'HOSP.', label: 'Hospital' }
+    { id: 'hospital', x: 16, y: 5, roof: '#f2f2f2', wall: '#f6fafc', sign: 'HOSP.', label: 'Hospital' },
+    { id: 'lago', x: 32, y: 5, roof: '#3a9ac8', wall: '#e0f2fa', sign: 'LAGO', label: 'Pesqueiro do Wandinho' }
   ],
   doors: [],
   park: { x: 21, y: 5, w: 9, h: 2, door: { x: 25, y: 6 } },
@@ -43,10 +46,10 @@ function townBackground() {
   R(c, 0, 48, WW, 32, '#e8d4a0'); R(c, 0, 112, WW, 16, '#e8d4a0');
   for (let x = 0; x < WW; x += 12) { R(c, x, 52 + ((x / 12) % 3) * 8, 3, 2, '#d4be86'); R(c, x + 5, 116 + ((x / 12) % 2) * 6, 3, 2, '#d4be86'); }
   // ligações entre as ruas
-  [3, 7, 11, 15, 19, 20, 21].forEach(tx => R(c, tx * 16, 80, 16, 32, '#e8d4a0'));
+  [3, 7, 11, 15, 19, 20, 21, 30, 31, 35].forEach(tx => R(c, tx * 16, 80, 16, 32, '#e8d4a0'));
   const tree = (x, y) => { R(c, x + 6, y + 8, 4, 8, '#8a5a38'); disc(c, x + 8, y + 7, 8, 7, '#3f8f48'); disc(c, x + 6, y + 5, 4, 3, '#58a85c'); };
   for (let x = 0; x < TOWN.w; x++) { tree(x * 16, 0); tree(x * 16, 144); }
-  [3, 7, 11, 15, 19, 23, 27].forEach(x => { tree(x * 16, 16); tree(x * 16, 32); });
+  [3, 7, 11, 15, 19, 23, 27, 31, 35].forEach(x => { tree(x * 16, 16); tree(x * 16, 32); });
   [[56, 86], [200, 90], [210, 100], [100, 90], [130, 100], [40, 130], [220, 130], [300, 96], [420, 130], [360, 90]].forEach(([x, y], i) => { R(c, x, y, 3, 3, ['#f6a6c4', '#fff', '#f8d95e'][i % 3]); R(c, x + 1, y + 3, 1, 2, '#3f8f48'); });
   TOWN.blds.forEach(b => {
     const x = b.x * 16, y = b.y * 16;
@@ -176,6 +179,39 @@ function drawInterior2(c, kind, t) {
     R(c, 88, 62, 64, 50, '#e07a9c'); R(c, 88, 62, 64, 4, '#f09ab8'); R(c, 94, 70, 52, 42, '#f4b8cc'); R(c, 88, 62, 5, 50, '#c8587c'); R(c, 147, 62, 5, 50, '#c8587c');
     return;
   }
+  if (kind === 'nany') {
+    R(c, 0, 0, 240, 112, '#eadcf6'); R(c, 0, 56, 240, 56, '#d8c0a0'); R(c, 0, 56, 240, 3, '#a88860');
+    R(c, 14, 14, 70, 36, '#fff'); R(c, 16, 16, 66, 32, '#7a4aa8'); Font.draw(c, 'AÇAÍ DA NANY', 22, 28, '#fff');
+    for (let i = 0; i < 4; i++) { disc(c, 100 + i * 22, 44, 8, 6, '#6a2a8a'); R(c, 92 + i * 22, 44, 16, 8, '#f4f4f4'); R(c, 96 + i * 22, 36, 8, 3, i % 2 ? '#e84a6a' : '#f6d44a'); }
+    R(c, 150, 18, 70, 28, '#cfe8f6'); R(c, 152, 20, 66, 24, '#9acaf0'); R(c, 184, 20, 2, 24, '#fff');
+    R(c, 120, 70, 110, 8, '#b88858'); R(c, 124, 78, 6, 28, '#8a6038'); R(c, 220, 78, 6, 28, '#8a6038');
+    [['#6a2a8a', 140], ['#8a4ab0', 170], ['#6a2a8a', 200]].forEach(([cl, x]) => { disc(c, x, 66, 9, 5, cl); R(c, x - 9, 64, 18, 4, '#f4f4f4'); });
+    disc(c, 60, 98, 52, 7, '#c8a0e0'); disc(c, 60, 98, 42, 5, '#e0c8f0');
+    return;
+  }
+  if (kind === 'nana') {
+    R(c, 0, 0, 240, 112, '#dff6ee'); R(c, 0, 58, 240, 54, '#d8b88c'); R(c, 0, 58, 240, 3, '#a88860');
+    R(c, 20, 10, 40, 34, '#fff8e0'); R(c, 24, 14, 32, 26, '#f6c8d8'); disc(c, 40, 27, 8, 8, '#f6d070');
+    R(c, 100, 8, 36, 26, '#a8d8f0'); R(c, 102, 10, 32, 22, '#cfeaf8'); R(c, 117, 10, 2, 22, '#fff');
+    R(c, 160, 40, 70, 24, '#4aa890'); R(c, 156, 48, 12, 24, '#3a8870'); R(c, 222, 48, 12, 24, '#3a8870'); R(c, 166, 50, 56, 12, '#6ac8b0');
+    R(c, 150, 20, 8, 16, '#e86a6a'); R(c, 160, 24, 8, 12, '#4a86d0'); R(c, 170, 18, 8, 18, '#f2c230');
+    disc(c, 110, 98, 70, 8, '#f6d8a8'); disc(c, 110, 98, 58, 6, '#fceac8');
+    R(c, 40, 92, 6, 6, '#e86a6a'); R(c, 46, 92, 6, 6, '#4a86d0'); R(c, 43, 86, 6, 6, '#f2c230');
+    return;
+  }
+  if (kind === 'lago') {
+    for (let y = 0; y < 52; y += 2) R(c, 0, y, 240, 2, y < 18 ? '#8fd0f4' : y < 36 ? '#aee0f8' : '#cdeefa');
+    disc(c, 30, 20, 11, 11, '#fff4b8');
+    for (let i = 0; i < 3; i++) { const x = ((i * 90 - t * .25) % 300 + 300) % 300 - 30; disc(c, x, 14 + (i % 2) * 10, 20, 5, '#fff'); disc(c, x + 14, 11 + (i % 2) * 10, 12, 4, '#fff'); }
+    disc(c, 60, 56, 80, 16, '#7ec47a'); disc(c, 200, 54, 90, 18, '#6ab46a');
+    [[20, 36], [190, 30], [220, 40]].forEach(([x, y]) => { R(c, x + 5, y + 10, 3, 14, '#7a5a3a'); disc(c, x + 6, y + 8, 11, 10, '#3f9a52'); disc(c, x + 3, y + 5, 5, 4, '#58b062'); });
+    R(c, 0, 54, 240, 58, '#4aa8d8');
+    for (let y = 58; y < 112; y += 8) for (let x = 0; x < 240; x += 18) R(c, x + (((y / 8 + wave) | 0) & 1) * 9 + wave, y, 9, 2, '#8ad0f0');
+    for (let i = 0; i < 4; i++) { const x = 22 + i * 52; R(c, x, 56, 2, 12, '#3a8a40'); R(c, x + 3, 58, 2, 10, '#4aa050'); R(c, x - 1, 54, 4, 5, '#8a5a38'); }
+    R(c, 96, 96, 144, 16, '#b88858'); for (let x = 98; x < 240; x += 12) R(c, x, 96, 1, 16, '#8a6038'); R(c, 96, 96, 144, 2, '#d8a870');
+    R(c, 100, 92, 4, 20, '#7a5230'); R(c, 150, 92, 4, 20, '#7a5230');
+    return;
+  }
   if (kind === 'casa') {
     R(c, 0, 0, 240, 112, '#b8844a'); for (let x = 0; x < 240; x += 12) R(c, x, 0, 1, 56, '#a07038');
     R(c, 0, 56, 240, 56, '#e0c9a0'); R(c, 0, 54, 240, 3, '#8a5a2a');
@@ -245,4 +281,31 @@ function drawInterior2(c, kind, t) {
     R(c, 150, 70, 80, 10, '#c8a070'); R(c, 154, 80, 4, 24, '#a47c50'); R(c, 222, 80, 4, 24, '#a47c50');
     [160, 176, 192, 208].forEach(x => c.drawImage(ICON.coxinha, x, 62, 12, 8));
   }
+}
+
+// peixes do lago (x,y = centro; s = escala; dir = 1 olha para a direita)
+const FISH_TYPES = [
+  { id: 'lambari', n: 'um lambari', body: '#c8d4e0', belly: '#f4f8fc', fin: '#8aa0b8', len: 9, h: 3, rare: 0 },
+  { id: 'tilapia', n: 'uma tilápia', body: '#8a9a88', belly: '#d8e0d0', fin: '#6a7a68', len: 12, h: 5, rare: 0 },
+  { id: 'tucunare', n: 'um tucunaré!', body: '#c8a838', belly: '#f0e090', fin: '#8a6a20', len: 16, h: 6, rare: 2, stripe: '#3a2a10', spot: true },
+  { id: 'pintado', n: 'um pintado', body: '#8a8a94', belly: '#e0e0e8', fin: '#5a5a68', len: 15, h: 5, rare: 1, dots: true, whisk: true },
+  { id: 'traira', n: 'uma traíra', body: '#5a4a38', belly: '#a89878', fin: '#3a2a1a', len: 15, h: 4, rare: 1 },
+  { id: 'bota', n: 'uma bota velha...', boot: true, len: 10, h: 8, rare: 0 }
+];
+function drawFishBig(c, cx, cy, f, dir, t) {
+  const d = dir || 1, X = (dx, w) => d > 0 ? cx + dx : cx - dx - w;
+  if (f.boot) { R(c, X(-4, 8), cy - 8, 6, 14, '#7a4a28'); R(c, X(-4, 12), cy + 2, 12, 5, '#7a4a28'); R(c, X(-4, 6), cy - 8, 6, 2, '#4a2a14'); R(c, X(-2, 2), cy - 5, 2, 8, '#9a6a3a'); return; }
+  const L = f.len, H = f.h, wag = Math.round(Math.sin((t || 0) / 2) * 1.5);
+  disc(c, cx, cy, L, H, f.body);
+  disc(c, cx, cy + Math.round(H / 2), L - 2, Math.max(1, H >> 1), f.belly);
+  // cauda e nadadeiras
+  R(c, X(-L - 5, 6), cy - H + wag, 6, H, f.fin); R(c, X(-L - 5, 6), cy + (wag > 0 ? 0 : 1), 6, H, f.fin);
+  R(c, X(-3, 8), cy - H - 3, 8, 3, f.fin);
+  if (f.stripe) for (let i = -2; i <= 2; i++) R(c, cx + i * 4, cy - H + 1, 1, H * 2 - 2, f.stripe);
+  if (f.dots) for (let i = -2; i <= 2; i++) { R(c, cx + i * 4, cy - 1 + (i & 1), 2, 2, '#4a4a56'); }
+  if (f.spot) { disc(c, cx - d * (L - 4), cy - 1, 2, 2, '#f0e8a0'); disc(c, cx - d * (L - 4), cy - 1, 1, 1, '#2a2010'); }
+  // olho e boca
+  R(c, X(L - 6, 3), cy - 2, 3, 3, '#fff'); R(c, X(L - 5, 2), cy - 1, 2, 2, '#111');
+  R(c, X(L - 1, 3), cy + 1, 3, 1, '#4a2a1a');
+  if (f.whisk) { R(c, X(L, 5), cy + 2, 5, 1, '#5a5a68'); R(c, X(L, 4), cy + 4, 4, 1, '#5a5a68'); }
 }

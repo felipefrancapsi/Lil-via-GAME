@@ -65,6 +65,7 @@ const ICON = {
   flour: mk('.wwwwww./.wllllw./wwwwwwww/wwwlwwww/wwwwwwww/wwwwwwww/wwwwwwww/.wwwww..', { w: '#f2eee4', l: '#c8c0b0' }),
   choc: mk('bbbbbbbb/bBbbBbbB/bbbbbbbb/bBbbBbbB/bbbbbbbb/bBbbBbbB/bbbbbbbb/........', { b: '#6a3a22', B: '#8a5a3a' }),
   milk: mk('..bbbb../..bbbb../.wwwwww./.wmmmmw./.wmmmmw./.wmmmmw./.wmmmmw./..wwww..', { b: '#4a86d0', w: '#dfe8f6', m: '#fffdf6' }),
+  poop: mk('....p.../...ppp../.pwdpwdp/.pppppp./.pppdppp/pppppppp/pppppppp/.pppppp.', { p: '#8a5a2a', d: '#2a1a0a', w: '#ffffff' }),
   fish: mk('......../..bbb..b/.bbbbb.bb/bbwbbbbb./.bbbbb.bb/..bbb..b/......../........', { b: '#4aa8e8', w: '#fff' }),
   coxinha: mk('...yy.../..yyyy../.yyoyyy./yyyoyyyy/yyyyyyyy/.yyyyyy./..yyyy../...yy...', { y: '#e8a43a', o: '#c07a20' }),
   pan: mk('......../.gggggg./gddddddg/gddddddg/.gggggg./.....ggg/......gg/........', { g: '#7a7a88', d: '#4a4a58' }),
@@ -272,7 +273,7 @@ function drawSleeper(c, cx, fy, o) {
 // ---------- adultos e crianças do jogo ----------
 function drawPerson(c, cx, fy, o) {
   const t = o.t || 0, kid = !!o.kid;
-  const d = kid ? { hw: 14, hh: 13, torso: 9, leg: 7 } : { hw: 14, hh: 13, torso: 15, leg: 13 };
+  const d = kid ? { hw: 14, hh: 13, torso: 9, leg: 7 } : o.teen ? { hw: 14, hh: 13, torso: 12, leg: 10 } : { hw: 14, hh: 13, torso: 15, leg: 13 };
   const bob = (Math.sin(t / 30 + (o.ph || 0)) > 0.6) ? -1 : 0;
   fy += bob;
   const legTop = fy - 2 - d.leg, torsoTop = legTop - d.torso, headTop = torsoTop - d.hh + 3;
@@ -353,12 +354,12 @@ function drawRoom(c, o) {
   R(c, 90, 14, 16, 14, '#fff'); R(c, 92, 16, 12, 10, '#f6c8d4'); disc(c, 98, 22, 3, 3, '#f2c230');
   R(c, 70, 10, 12, 12, '#fff'); R(c, 72, 12, 8, 8, '#cfe8f6'); R(c, 74, 15, 4, 4, '#5aa86a');
   // berço / cama
-  if (stage <= 1) {
+  if (stage === 1) {
     R(c, 6, 54, 62, 6, '#c08a58');
     for (let x = 8; x < 66; x += 6) R(c, x, 56, 2, 38, '#e8c698');
     R(c, 6, 54, 62, 3, '#b27a4c'); R(c, 6, 92, 62, 5, '#b27a4c'); R(c, 8, 82, 58, 10, '#f2d8e0'); R(c, 8, 82, 58, 2, '#fbe9ee');
     R(c, 6, 97, 3, 6, '#9a6a44'); R(c, 65, 97, 3, 6, '#9a6a44');
-  } else {
+  } else if (stage >= 2) {
     R(c, 6, 66, 60, 5, '#b27a4c'); R(c, 6, 66, 4, 34, '#b27a4c'); R(c, 8, 84, 58, 12, '#f6ecdc');
     R(c, 12, 74, 18, 10, '#fff'); R(c, 28, 80, 38, 16, '#cfe0c8'); R(c, 28, 80, 38, 2, '#e2eedc'); R(c, 28, 94, 38, 2, '#a9c9a0');
     R(c, 6, 96, 60, 4, '#9a6a44'); R(c, 8, 100, 3, 4, '#9a6a44'); R(c, 61, 100, 3, 4, '#9a6a44');
@@ -378,6 +379,7 @@ function drawRoom(c, o) {
 
 // ---------- interiores das visitas ----------
 function drawInterior(c, kind, t) {
+  if (kind === 'thamirez') kind = 'titias';
   const wave = (Math.sin(t / 20) * 1.5) | 0;
   if (kind === 'voinha') {
     R(c, 0, 0, 240, 112, '#f9e6a8'); R(c, 0, 52, 240, 60, '#efe4d0');
