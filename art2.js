@@ -1,0 +1,221 @@
+'use strict';
+// ===== Cidade grande (rola para os lados), novos interiores, profissões e personagens extras =====
+
+// ---------- cidade ----------
+const TOWN = {
+  w: 30, h: 10,
+  blds: [
+    { id: 'voinha', x: 0, y: 1, roof: '#e87fa0', wall: '#fff0d8', sign: 'VOINHA', label: 'Casa da Voinha' },
+    { id: 'bisavo', x: 4, y: 1, roof: '#6a8fd8', wall: '#f4f0e0', sign: 'BISA', label: 'Casa da Bisa' },
+    { id: 'bar', x: 8, y: 1, roof: '#b8402a', wall: '#f8e2b8', sign: 'BAR', label: 'Bar do Zé Soldado' },
+    { id: 'edilene', x: 12, y: 1, roof: '#c07ad8', wall: '#fbe8f2', sign: 'EDILENE', label: 'Casa da Tia Edilene' },
+    { id: 'titias', x: 16, y: 1, roof: '#e8b83c', wall: '#fbe8f2', sign: 'TITIAS', label: 'Casa das Titias' },
+    { id: 'tia_te', x: 20, y: 1, roof: '#5aa86a', wall: '#f6ecd0', sign: 'LIVROS', label: 'Cantinho da Tia Tê' },
+    { id: 'distrib', x: 24, y: 1, roof: '#4a6a8a', wall: '#dfe6ec', sign: 'BEBIDAS', label: 'Distribuidora do Tio Edson' },
+    { id: 'piscina', x: 0, y: 5, roof: '#40b8c8', wall: '#e8f6f8', sign: 'PISCINA', label: 'Aula de natação' },
+    { id: 'musica', x: 4, y: 5, roof: '#8a52d8', wall: '#f2eafc', sign: 'MÚSICA', label: 'Aula de música' },
+    { id: 'ingles', x: 8, y: 5, roof: '#d03a4a', wall: '#eef0fa', sign: 'ENGLISH', label: 'Aula de inglês' },
+    { id: 'casa', x: 12, y: 5, roof: '#d05a4a', wall: '#fff0d8', sign: 'CASA', label: 'Minha casa' },
+    { id: 'hospital', x: 16, y: 5, roof: '#f2f2f2', wall: '#f6fafc', sign: 'HOSP.', label: 'Hospital' }
+  ],
+  doors: [],
+  park: { x: 21, y: 5, w: 9, h: 2, door: { x: 25, y: 6 } },
+  blocked(x, y) {
+    if (x < 0 || y < 0 || x >= this.w || y >= this.h) return true;
+    if (this.doors.some(d => d.x === x && d.y === y)) return false;
+    if (y === 0 || y === 9) return true;
+    for (const b of this.blds) if (x >= b.x && x < b.x + 3 && y >= b.y && y < b.y + 2) return true;
+    const p = this.park; if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h) return true;
+    return false;
+  }
+};
+TOWN.blds.forEach(b => TOWN.doors.push({ id: b.id, x: b.x + 1, y: b.y + 1, label: b.label }));
+TOWN.doors.push({ id: 'parque', x: TOWN.park.door.x, y: TOWN.park.door.y, label: 'Parquinho (Henry e Lívia)' });
+
+let _townCv = null;
+function townBackground() {
+  if (_townCv) return _townCv;
+  const WW = TOWN.w * 16;
+  const cv = document.createElement('canvas'); cv.width = WW; cv.height = 160;
+  const c = cv.getContext('2d');
+  R(c, 0, 0, WW, 160, '#86cf62');
+  for (let y = 0; y < 10; y++) for (let x = 0; x < TOWN.w; x++) { const h = (x * 31 + y * 17) % 7; if (h === 0) { R(c, x * 16 + 4, y * 16 + 5, 2, 2, '#6fb84c'); R(c, x * 16 + 10, y * 16 + 11, 2, 2, '#6fb84c'); } if (h === 3) R(c, x * 16 + 8, y * 16 + 8, 2, 2, '#f8f06a'); }
+  R(c, 0, 48, WW, 32, '#e8d4a0'); R(c, 0, 112, WW, 16, '#e8d4a0');
+  for (let x = 0; x < WW; x += 12) { R(c, x, 52 + ((x / 12) % 3) * 8, 3, 2, '#d4be86'); R(c, x + 5, 116 + ((x / 12) % 2) * 6, 3, 2, '#d4be86'); }
+  // ligações entre as ruas
+  [3, 7, 11, 15, 19, 20, 21].forEach(tx => R(c, tx * 16, 80, 16, 32, '#e8d4a0'));
+  const tree = (x, y) => { R(c, x + 6, y + 8, 4, 8, '#8a5a38'); disc(c, x + 8, y + 7, 8, 7, '#3f8f48'); disc(c, x + 6, y + 5, 4, 3, '#58a85c'); };
+  for (let x = 0; x < TOWN.w; x++) { tree(x * 16, 0); tree(x * 16, 144); }
+  [3, 7, 11, 15, 19, 23, 27].forEach(x => { tree(x * 16, 16); tree(x * 16, 32); });
+  [[56, 86], [200, 90], [210, 100], [100, 90], [130, 100], [40, 130], [220, 130], [300, 96], [420, 130], [360, 90]].forEach(([x, y], i) => { R(c, x, y, 3, 3, ['#f6a6c4', '#fff', '#f8d95e'][i % 3]); R(c, x + 1, y + 3, 1, 2, '#3f8f48'); });
+  TOWN.blds.forEach(b => {
+    const x = b.x * 16, y = b.y * 16;
+    R(c, x + 1, y + 14, 46, 18, b.wall); R(c, x + 1, y + 30, 46, 2, 'rgba(0,0,0,.12)');
+    R(c, x - 1, y + 2, 50, 4, b.roof); R(c, x + 3, y - 2, 42, 6, b.roof); R(c, x + 7, y - 5, 34, 4, b.roof);
+    R(c, x - 1, y + 5, 50, 2, 'rgba(0,0,0,.15)');
+    R(c, x + 17, y + 17, 14, 15, '#8a5a38'); R(c, x + 19, y + 19, 10, 13, '#b27a4c'); R(c, x + 27, y + 26, 1, 2, '#f2c94c');
+    R(c, x + 4, y + 18, 9, 8, '#cfe8f6'); R(c, x + 4, y + 22, 9, 1, '#fff'); R(c, x + 34, y + 18, 9, 8, '#cfe8f6'); R(c, x + 34, y + 22, 9, 1, '#fff');
+    const w = Font.width(b.sign) + 4, px = x + 24 - (w >> 1);
+    R(c, px, y + 6, w, 9, '#fffaf0'); R(c, px, y + 6, w, 1, '#383848'); R(c, px, y + 14, w, 1, '#383848'); R(c, px, y + 6, 1, 9, '#383848'); R(c, px + w - 1, y + 6, 1, 9, '#383848');
+    Font.draw(c, b.sign, px + 2, y + 7, '#383848');
+    if (b.id === 'hospital') { R(c, x + 21, y - 4, 6, 2, '#e84a4a'); R(c, x + 23, y - 6, 2, 6, '#e84a4a'); }
+    if (b.id === 'bar') { R(c, x + 2, y + 14, 8, 2, '#e8c040'); R(c, x + 38, y + 14, 8, 2, '#e8c040'); }
+    if (b.id === 'distrib') { R(c, x + 2, y + 24, 10, 8, '#c89050'); R(c, x + 36, y + 24, 10, 8, '#c89050'); R(c, x + 4, y + 22, 6, 4, '#e8b060'); }
+  });
+  // parquinho
+  const px = TOWN.park.x * 16, py = 80;
+  R(c, px, py, TOWN.park.w * 16, 32, '#f2dca0'); R(c, px, py, TOWN.park.w * 16, 2, '#8a5a38'); R(c, px, py + 30, TOWN.park.w * 16, 2, '#8a5a38'); R(c, px, py, 2, 32, '#8a5a38'); R(c, px + TOWN.park.w * 16 - 2, py, 2, 32, '#8a5a38');
+  R(c, px + 10, py + 6, 3, 18, '#c08a58'); R(c, px + 40, py + 6, 3, 18, '#c08a58'); R(c, px + 9, py + 5, 35, 2, '#c08a58'); R(c, px + 19, py + 7, 1, 12, '#8a8a98'); R(c, px + 32, py + 7, 1, 12, '#8a8a98'); R(c, px + 18, py + 19, 16, 2, '#e86a8a');
+  R(c, px + 70, py + 8, 14, 3, '#e8c860'); for (let i = 0; i < 5; i++) R(c, px + 70 + i * 3, py + 11 + i * 3, 2, 16 - i * 3, '#e86a6a');
+  disc(c, px + 108, py + 18, 14, 8, '#e8a8c0'); disc(c, px + 108, py + 18, 9, 5, '#f6d0e0');
+  R(c, px + 4 * 16 + 0, py + 28, 16, 4, '#f2dca0');
+  R(c, px + 4 * 16, py + 30, 16, 2, '#f2dca0');
+  _townCv = cv;
+  return cv;
+}
+// moto do Miguel (visão de cima, 20x14)
+function drawMotoboy(c, x, y, dir, t) {
+  const f = dir === 'left' ? -1 : 1, w = (t >> 2) & 1;
+  const X = (dx, w2) => f > 0 ? x + dx : x + 20 - dx - w2;
+  R(c, X(1, 5), y + 9, 5, 5, '#222'); R(c, X(14, 5), y + 9, 5, 5, '#222'); R(c, X(2 + w, 2), y + 11, 2, 2, '#999'); R(c, X(15 + w, 2), y + 11, 2, 2, '#999');
+  R(c, X(3, 14), y + 6, 14, 5, '#e84a2a'); R(c, X(1, 6), y + 8, 6, 2, '#c03a1a');
+  R(c, X(0, 8), y + 3, 8, 8, '#f2a030'); R(c, X(1, 6), y + 4, 6, 1, '#fff'); // caixa de coxinha
+  R(c, X(9, 6), y - 1, 6, 8, '#2a6ab0'); R(c, X(9, 5), y - 7, 5, 6, '#f2c8a0'); R(c, X(9, 5), y - 9, 5, 4, '#e84a2a');
+  R(c, X(13, 3), y - 5, 2, 1, '#222');
+}
+// Magal, o bebê do canudinho (sentado, 20 de largura)
+function drawMagal(c, cx, fy, t) {
+  const b = ((t >> 5) & 1) ? 1 : 0;
+  disc(c, cx, fy - 1, 10, 3, 'rgba(0,0,0,.12)');
+  R(c, cx - 6, fy - 8, 12, 8, '#f8d95e'); R(c, cx - 7, fy - 5, 14, 5, '#f8d95e'); R(c, cx - 6, fy - 2, 12, 1, '#d6b02c');
+  R(c, cx - 8, fy - 3, 4, 3, '#f2c8a0'); R(c, cx + 4, fy - 3, 4, 3, '#f2c8a0');
+  R(c, cx - 7, fy - 7, 3, 4, '#f2c8a0'); R(c, cx + 4, fy - 7, 3, 4, '#f2c8a0');
+  R(c, cx - 6, fy - 17 + b, 12, 10, '#f2c8a0'); R(c, cx - 7, fy - 14 + b, 14, 5, '#f2c8a0');
+  R(c, cx - 1, fy - 20 + b, 2, 3, '#4a281a'); R(c, cx - 2, fy - 18 + b, 5, 1, '#4a281a');
+  R(c, cx - 4, fy - 13 + b, 2, 2, '#222'); R(c, cx + 2, fy - 13 + b, 2, 2, '#222'); R(c, cx - 5, fy - 10 + b, 2, 1, '#f08f8a'); R(c, cx + 3, fy - 10 + b, 2, 1, '#f08f8a');
+  R(c, cx - 1, fy - 9 + b, 3, 1, '#8a3b3b');
+  // copinho com canudinho (suco de guaraná)
+  R(c, cx + 7, fy - 12, 6, 9, '#fdf3d8'); R(c, cx + 8, fy - 8, 4, 5, '#e89a2a'); R(c, cx + 10, fy - 17, 1, 8, '#e84a4a'); R(c, cx + 7, fy - 18, 4, 1, '#e84a4a'); R(c, cx + 6, fy - 17, 2, 6, 'rgba(0,0,0,0)');
+}
+// ---------- profissões: roupa e acessórios sobre a Lilívia adulta ----------
+const JOBS = {
+  chef: { name: 'Chef de cozinha', col: '#f4f4f4', colD: '#d8d8e0' },
+  confeiteira: { name: 'Confeiteira', col: '#f6a6c4', colD: '#d8709a' },
+  advogada: { name: 'Advogada', col: '#3a3a58', colD: '#2a2a40' },
+  professora: { name: 'Professora', col: '#e8b84a', colD: '#c8942a' },
+  medica: { name: 'Médica', col: '#fafafa', colD: '#dcdce6' },
+  psicologa: { name: 'Psicóloga', col: '#b89ad8', colD: '#9873cc' },
+  comerciante: { name: 'Dona de comércio', col: '#5aa86a', colD: '#3a8a4a' }
+};
+function paintTorso(c, cx, torsoTop, d, col, colD, from = 0) {
+  for (let i = from; i < d.torso; i++) {
+    const f = i / d.torso, hw = f < 0.4 ? 5 : f < 0.7 ? 6 : f < 0.9 ? 7 : 8;
+    R(c, cx - hw, torsoTop + i, hw * 2, 1, i === d.torso - 1 ? colD : col);
+  }
+}
+function jobDeco(c, cx, torsoTop, htop, d, job, t) {
+  const J = JOBS[job]; if (!J) return;
+  const ey = htop + (d.eyeY || 9);
+  const glasses = () => {
+    const k = '#383848';
+    R(c, cx - 7, ey - 1, 5, 1, k); R(c, cx - 7, ey + 2, 5, 1, k); R(c, cx - 7, ey, 1, 2, k); R(c, cx - 3, ey, 1, 2, k);
+    R(c, cx + 2, ey - 1, 5, 1, k); R(c, cx + 2, ey + 2, 5, 1, k); R(c, cx + 2, ey, 1, 2, k); R(c, cx + 6, ey, 1, 2, k); R(c, cx - 2, ey, 4, 1, k);
+  };
+  if (job === 'chef') {
+    paintTorso(c, cx, torsoTop + 1, d, '#fff', '#d8d8e0'); R(c, cx - 1, torsoTop + 3, 1, 1, '#9a9aa8'); R(c, cx - 1, torsoTop + 6, 1, 1, '#9a9aa8'); R(c, cx - 1, torsoTop + 9, 1, 1, '#9a9aa8');
+    R(c, cx - 7, htop - 1, 14, 3, '#f0f0f6'); R(c, cx - 6, htop - 8, 12, 8, '#ffffff'); R(c, cx - 4, htop - 11, 8, 4, '#ffffff'); R(c, cx - 6, htop - 3, 12, 1, '#d8d8e0');
+  } else if (job === 'confeiteira') {
+    R(c, cx - 5, torsoTop + 4, 10, d.torso - 4, '#f6a6c4'); R(c, cx - 5, torsoTop + 4, 10, 1, '#fff'); R(c, cx - 3, torsoTop + 8, 6, 3, '#d8709a'); R(c, cx - 4, torsoTop + 2, 1, 3, '#f6a6c4'); R(c, cx + 3, torsoTop + 2, 1, 3, '#f6a6c4');
+    R(c, cx - 7, htop, 14, 3, '#f6a6c4'); [-5, -1, 3].forEach(x => R(c, cx + x, htop + 1, 1, 1, '#fff'));
+  } else if (job === 'advogada') {
+    paintTorso(c, cx, torsoTop + 1, d, '#3a3a58', '#2a2a40'); R(c, cx - 2, torsoTop + 1, 4, 6, '#fff'); R(c, cx - 1, torsoTop + 2, 2, 5, '#c0c0d0'); R(c, cx, torsoTop + 3, 1, 4, '#d6283a'); glasses();
+  } else if (job === 'professora') {
+    paintTorso(c, cx, torsoTop + 1, d, '#e8b84a', '#c8942a'); R(c, cx - 1, torsoTop + 1, 2, d.torso - 2, '#c8942a'); glasses();
+    R(c, cx + 8, torsoTop + 5, 1, 12, '#8a5a38');
+  } else if (job === 'medica') {
+    paintTorso(c, cx, torsoTop + 1, d, '#fafafa', '#dcdce6'); R(c, cx - 2, torsoTop + 1, 4, 5, '#9ad0f0');
+    R(c, cx - 4, torsoTop + 3, 1, 8, '#383848'); R(c, cx + 3, torsoTop + 3, 1, 8, '#383848'); R(c, cx - 4, torsoTop + 10, 8, 1, '#383848'); R(c, cx - 1, torsoTop + 11, 3, 2, '#9a9aa8');
+    R(c, cx + 3, htop + 2, 3, 3, '#e84a4a'); R(c, cx + 4, htop + 1, 1, 5, '#e84a4a');
+  } else if (job === 'psicologa') {
+    paintTorso(c, cx, torsoTop + 1, d, '#b89ad8', '#9873cc'); R(c, cx - 1, torsoTop + 1, 2, d.torso - 2, '#9873cc'); glasses();
+    R(c, cx + 6, torsoTop + 7, 6, 8, '#fff8e8'); R(c, cx + 6, torsoTop + 7, 6, 1, '#9873cc'); R(c, cx + 7, torsoTop + 10, 4, 1, '#c8c0b0'); R(c, cx + 7, torsoTop + 12, 4, 1, '#c8c0b0');
+  } else if (job === 'comerciante') {
+    R(c, cx - 5, torsoTop + 4, 10, d.torso - 4, '#5aa86a'); R(c, cx - 5, torsoTop + 4, 10, 1, '#fff'); R(c, cx - 3, torsoTop + 9, 6, 4, '#3a8a4a');
+    R(c, cx + 1, torsoTop + 2, 5, 3, '#fffaf0'); R(c, cx + 2, torsoTop + 3, 3, 1, '#383848');
+    R(c, cx - 7, htop, 14, 3, '#5aa86a'); R(c, cx - 5, htop - 3, 10, 3, '#5aa86a');
+  }
+}
+
+// ---------- interiores novos ----------
+function drawInterior2(c, kind, t) {
+  const wave = (Math.sin(t / 20) * 1.5) | 0;
+  if (kind === 'casa') {
+    R(c, 0, 0, 240, 112, '#b8844a'); for (let x = 0; x < 240; x += 12) R(c, x, 0, 1, 56, '#a07038');
+    R(c, 0, 56, 240, 56, '#e0c9a0'); R(c, 0, 54, 240, 3, '#8a5a2a');
+    R(c, 14, 10, 40, 36, '#6a3a22'); R(c, 17, 13, 34, 30, '#2a1a30'); for (let i = 0; i < 9; i++) R(c, 20 + (i * 37) % 28, 16 + (i * 17) % 24, 2, 2, '#f6e08a');
+    R(c, 150, 8, 36, 46, '#e8f0e8'); R(c, 152, 10, 32, 42, '#cfe0d8');
+    R(c, 156, 20, 4, 30, '#a8b8b0'); R(c, 164, 24, 4, 26, '#a8b8b0'); R(c, 172, 18, 4, 32, '#a8b8b0');
+    R(c, 76, 18, 60, 30, '#fffaf0'); R(c, 76, 18, 60, 2, '#8a5a2a'); R(c, 80, 24, 24, 3, '#6aa86a'); R(c, 80, 31, 32, 3, '#a0a0b8'); R(c, 80, 38, 20, 3, '#a0a0b8');
+    R(c, 200, 30, 22, 24, '#fff'); R(c, 205, 36, 12, 12, '#e8584a'); R(c, 209, 38, 4, 8, '#fff');
+    R(c, 0, 92, 240, 20, '#d0b488');
+    return;
+  }
+  if (kind === 'bar') {
+    R(c, 0, 0, 240, 112, '#d8b078'); for (let x = 0; x < 240; x += 14) R(c, x, 0, 1, 56, '#c49a62');
+    R(c, 0, 56, 240, 56, '#a0764a'); for (let y = 56; y < 112; y += 8) R(c, 0, y, 240, 1, '#8a6038');
+    R(c, 0, 54, 240, 3, '#6a4a2a');
+    // prateleira com garrafas (sucos e refrigerantes)
+    R(c, 70, 20, 100, 3, '#6a4a2a'); R(c, 70, 38, 100, 3, '#6a4a2a');
+    ['#e8a43a', '#e84a4a', '#4aa8e8', '#5aa86a', '#f6d44a', '#c07ad8', '#e8a43a', '#4aa8e8', '#e84a4a', '#5aa86a'].forEach((cl, i) => { R(c, 74 + i * 10, 9, 5, 11, cl); R(c, 75 + i * 10, 6, 3, 3, cl); R(c, 74 + i * 10, 27 + 0, 5, 11, cl); R(c, 75 + i * 10, 24, 3, 3, cl); });
+    // placa
+    R(c, 8, 8, 56, 24, '#2a2a40'); R(c, 10, 10, 52, 20, '#e84a4a'); Font.draw(c, 'BAR DO', 16, 12, '#fff8e0'); Font.draw(c, 'ZE SOLDADO', 11, 21, '#f8e060');
+    // balcão e banquinhos
+    R(c, 150, 62, 90, 14, '#7a4a2a'); R(c, 150, 62, 90, 3, '#a8703c'); R(c, 150, 76, 90, 30, '#5a3a22');
+    [160, 190, 220].forEach(x => { R(c, x, 92, 12, 3, '#c04a3a'); R(c, x + 5, 95, 2, 14, '#6a6a78'); });
+    // coxinhas na vitrine
+    R(c, 160, 52, 36, 10, '#cfe8f6'); R(c, 160, 52, 36, 1, '#fff'); [164, 172, 180, 188].forEach(x => { c.drawImage(ICON.coxinha, x, 53, 6, 6); });
+    // quadro do Zé Soldado
+    R(c, 100, 44, 22, 22, '#5a3a22'); R(c, 102, 46, 18, 18, '#e8dcc0'); disc(c, 111, 55, 5, 6, '#d8b090'); R(c, 106, 47, 10, 4, '#5a6a3a'); R(c, 108, 60, 6, 4, '#5a6a3a');
+    R(c, 6, 66, 60, 36, '#7a4a2a'); R(c, 8, 68, 56, 3, '#a8703c');
+  } else if (kind === 'distrib') {
+    R(c, 0, 0, 240, 112, '#dfe4ea'); for (let x = 0; x < 240; x += 24) R(c, x, 0, 1, 70, '#c4cdd8');
+    R(c, 0, 70, 240, 42, '#aab4c0'); R(c, 0, 70, 240, 3, '#8a96a6'); for (let x = 0; x < 240; x += 30) R(c, x, 73, 1, 39, '#98a4b2');
+    R(c, 20, 8, 200, 14, '#2a4a6a'); Font.draw(c, 'DISTRIBUIDORA TIO EDSON', 38, 12, '#ffffff');
+    const crate = (x, y, col) => { R(c, x, y, 24, 18, col); R(c, x, y, 24, 2, 'rgba(255,255,255,.4)'); R(c, x, y + 8, 24, 1, 'rgba(0,0,0,.25)'); R(c, x + 11, y, 2, 18, 'rgba(0,0,0,.18)'); };
+    crate(8, 52, '#e8a43a'); crate(8, 34, '#4aa8e8'); crate(32, 52, '#5aa86a'); crate(190, 52, '#e84a4a'); crate(214, 52, '#e8a43a'); crate(202, 34, '#c07ad8'); crate(166, 52, '#4aa8e8');
+    R(c, 70, 98, 100, 8, '#c89050'); R(c, 70, 106, 100, 3, '#8a6038');
+    R(c, 180, 84, 50, 14, '#e8b84a'); R(c, 220, 76, 4, 22, '#383848'); R(c, 184, 98, 8, 8, '#222'); R(c, 216, 98, 8, 8, '#222');
+  } else if (kind === 'hospital') {
+    R(c, 0, 0, 240, 112, '#eaf4fb'); R(c, 0, 58, 240, 54, '#cfe4f0'); for (let x = 0; x < 240; x += 24) R(c, x, 58, 1, 54, '#b8d2e2');
+    R(c, 0, 56, 240, 3, '#8ab8d8');
+    R(c, 100, 8, 40, 30, '#fff'); R(c, 116, 12, 8, 22, '#e84a4a'); R(c, 106, 20, 28, 8, '#e84a4a');
+    R(c, 10, 40, 60, 26, '#fff'); R(c, 10, 40, 60, 3, '#dcdce6'); R(c, 10, 62, 60, 4, '#9a9aa8'); R(c, 12, 44, 20, 8, '#f6a6c4');
+    R(c, 160, 14, 60, 34, '#fff'); R(c, 162, 16, 56, 30, '#dff0fa'); R(c, 188, 16, 2, 30, '#fff');
+    R(c, 170, 62, 30, 28, '#e8e8f0'); R(c, 172, 64, 26, 6, '#9ad0f0'); R(c, 172, 74, 26, 6, '#9ad0f0');
+    disc(c, 120, 98, 70, 8, '#bcd8ea');
+  } else if (kind === 'musica') {
+    R(c, 0, 0, 240, 112, '#efe2fa'); R(c, 0, 62, 240, 50, '#b898d8'); R(c, 0, 62, 240, 3, '#8a6ab0');
+    for (let i = 0; i < 5; i++) R(c, 10, 14 + i * 4, 90, 1, '#8a6ab0'); [[20, 12], [38, 20], [56, 16], [74, 24]].forEach(([x, y]) => c.drawImage(ICON.note, x, y));
+    R(c, 150, 30, 70, 30, '#2a2a40'); R(c, 150, 40, 70, 20, '#fff'); for (let x = 154; x < 220; x += 8) R(c, x, 40, 1, 20, '#9a9aa8'); for (let x = 158; x < 216; x += 16) { R(c, x, 40, 5, 12, '#222'); R(c, x + 8, 40, 5, 12, '#222'); }
+    R(c, 152, 60, 4, 30, '#6a4a2a'); R(c, 214, 60, 4, 30, '#6a4a2a');
+    disc(c, 48, 82, 20, 14, '#e84a4a'); disc(c, 48, 78, 18, 10, '#f6f0e8'); R(c, 34, 82, 28, 3, '#c0c0c8');
+    R(c, 90, 56, 4, 36, '#8a5a38'); disc(c, 92, 86, 12, 10, '#c88a4a'); disc(c, 92, 86, 4, 4, '#2a2a40'); R(c, 87, 40, 10, 16, '#8a5a38');
+    disc(c, 120, 100, 60, 7, '#8a6ab0');
+  } else if (kind === 'ingles') {
+    R(c, 0, 0, 240, 112, '#f6efe0'); R(c, 0, 66, 240, 46, '#d8b88a'); R(c, 0, 66, 240, 3, '#8a5a38');
+    R(c, 20, 8, 120, 44, '#2a5a48'); R(c, 18, 6, 124, 3, '#8a5a38'); R(c, 18, 52, 124, 3, '#8a5a38');
+    Font.draw(c, 'HELLO!', 28, 16, '#ffffff'); Font.draw(c, 'A B C  1 2 3', 28, 30, '#f8e060'); Font.draw(c, 'APPLE = MAÇÃ', 28, 42, '#f6a6c4');
+    R(c, 160, 12, 44, 28, '#1a3a8a'); R(c, 160, 24, 44, 4, '#fff'); R(c, 180, 12, 4, 28, '#fff'); R(c, 160, 25, 44, 2, '#d03a4a'); R(c, 181, 12, 2, 28, '#d03a4a');
+    R(c, 20, 76, 36, 4, '#a8703c'); R(c, 24, 80, 3, 14, '#6a4a2a'); R(c, 50, 80, 3, 14, '#6a4a2a');
+    R(c, 190, 60, 6, 40, '#8a5a38'); disc(c, 193, 54, 10, 10, '#f6f0e0'); c.drawImage(ICON.apple, 189, 50);
+    disc(c, 130, 100, 60, 6, '#e8d0a8');
+  } else if (kind === 'edilene') {
+    R(c, 0, 0, 240, 112, '#fbe8d0'); R(c, 0, 62, 240, 50, '#e8d4b4'); R(c, 0, 62, 240, 3, '#b8946a');
+    for (let y = 62; y < 112; y += 10) for (let x = ((y / 10) & 1) * 10; x < 240; x += 20) R(c, x, y, 10, 10, '#dcc8a4');
+    R(c, 10, 14, 70, 44, '#9a9aa8'); R(c, 12, 16, 66, 40, '#383848'); R(c, 18, 40, 54, 12, '#e8a43a'); [22, 34, 46, 58].forEach(x => c.drawImage(ICON.coxinha, x, 30, 10, 10));
+    R(c, 100, 12, 60, 40, '#fff'); R(c, 102, 14, 56, 36, '#cfe8f6'); R(c, 128, 14, 2, 36, '#fff');
+    R(c, 170, 20, 56, 30, '#e8a43a'); Font.draw(c, 'COXINHA', 176, 30, '#ffffff'); R(c, 170, 20, 56, 2, '#c07a20');
+    R(c, 150, 70, 80, 10, '#c8a070'); R(c, 154, 80, 4, 24, '#a47c50'); R(c, 222, 80, 4, 24, '#a47c50');
+    [160, 176, 192, 208].forEach(x => c.drawImage(ICON.coxinha, x, 62, 12, 8));
+  }
+}

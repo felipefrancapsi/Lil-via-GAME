@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Lilívia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2c2260">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lilívia">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root { --bg:#1d1738; --shell:#6a4aa8; --shell2:#4d3680; --btn:#f4d36a; --ink:#2a1f4e; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:var(--bg); color:#fff; font-family:system-ui,sans-serif; overscroll-behavior:none; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+  body { display:flex; align-items:center; justify-content:center; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #shell { width:min(100vw, calc((100dvh - 190px) * 1.5), 840px); padding:10px 10px 14px; background:linear-gradient(180deg,var(--shell),var(--shell2)); border-radius:20px 20px 36px 36px; box-shadow:0 8px 0 #2c2054, 0 18px 40px rgba(0,0,0,.45); }
+  #screen { background:#101018; padding:8px; border-radius:10px 10px 28px 10px; }
+  canvas { display:block; width:100%; aspect-ratio:3/2; image-rendering:pixelated; image-rendering:crisp-edges; background:#000; border-radius:2px; touch-action:none; }
+  #pad { display:flex; justify-content:space-between; align-items:center; padding:14px 6px 0; gap:10px; }
+  .dpad { position:relative; width:112px; height:112px; flex:none; }
+  .dpad button { position:absolute; width:38px; height:38px; border:0; background:#34285c; border-radius:6px; box-shadow:0 3px 0 #1d1738; color:#fff; font-size:18px; }
+  .dpad button.on, .ab button.on { transform:translateY(2px); box-shadow:0 1px 0 #1d1738; filter:brightness(1.15); }
+  .dpad .u { left:37px; top:0 } .dpad .d { left:37px; top:74px } .dpad .l { left:0; top:37px } .dpad .r { left:74px; top:37px }
+  .dpad::after { content:""; position:absolute; left:37px; top:37px; width:38px; height:38px; background:#34285c; }
+  .hint { display:none; flex:1; text-align:center; font-size:11px; line-height:1.5; color:#d8cdf6; opacity:.85 }
+  .ab { position:relative; width:122px; height:92px; flex:none; }
+  .ab button { position:absolute; width:54px; height:54px; border-radius:50%; border:0; background:var(--btn); color:var(--ink); font-weight:800; font-size:20px; box-shadow:0 4px 0 #b08a24; }
+  .ab .a { right:0; top:0 } .ab .b { left:0; top:34px; background:#f08aa8; box-shadow:0 4px 0 #b04a68 }
+  @media (hover:hover) and (pointer:fine) { .dpad, .ab { display:none } .hint { display:block; font-size:12px } #pad { padding-top:10px } #shell { width:min(100vw, calc((100dvh - 120px) * 1.5), 840px); } }
+</style>
+</head>
+<body>
+<div id="shell">
+  <div id="screen"><canvas id="c" width="240" height="160" aria-label="Jogo da Lilívia"></canvas></div>
+  <div id="pad">
+    <div class="dpad">
+      <button class="u" data-k="up" aria-label="cima">▲</button>
+      <button class="l" data-k="left" aria-label="esquerda">◀</button>
+      <button class="r" data-k="right" aria-label="direita">▶</button>
+      <button class="d" data-k="down" aria-label="baixo">▼</button>
+    </div>
+    <div class="hint">Toque na tela para escolher.<br>Setas: mover - Z ou Enter: A - X ou Esc: B</div>
+    <div class="ab">
+      <button class="b" data-k="b" aria-label="voltar">B</button>
+      <button class="a" data-k="a" aria-label="confirmar">A</button>
+    </div>
+  </div>
+</div>
+<script src="font.js"></script>
+<script src="art.js"></script>
+<script src="art2.js"></script>
+<script src="stories.js"></script>
+<script src="game.js"></script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
