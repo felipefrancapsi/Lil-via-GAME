@@ -428,8 +428,8 @@ const actor = (id, x) => Object.assign({ x, id }, PEOPLE[id]);
 function drawPlace(c) {
   drawInterior(c, place.bg, T);
   place.actors.forEach(a => {
-    const sto = curStage(), SCP = a.peer ? PSC[sto] : a.custom === 'magal' ? 1.7 : 2 * (a.sz || 1);
-    const ay = a.custom === 'magal' ? 62 : 108 + (Math.sin(T / 14 + a.x) > 0.75 ? -1 : 0);
+    const sto = curStage(), SCP = a.peer ? PSC[sto] : 2 * (a.sz || 1);
+    const ay = 108 + (Math.sin(T / 14 + a.x) > 0.75 ? -1 : 0);
     drawSized(c, a.x, ay, SCP, (cc) => {
       if (a.custom === 'magal') drawMagal(cc, 0, 0, T);
       else if (a.peer && sto === 0) drawBaby(cc, 0, 0, { stage: 0, mood: 'happy', bow: a.id === 'livia' ? 'rosa' : 'azul', t: T });
@@ -666,12 +666,12 @@ const PLACES = {
     }
   },
   async bar() {
-    place.actors = [actor('edilene', 40), actor('magal', 205)]; place.lx = 112;
+    place.actors = [actor('edilene', 30), actor('magal', 138)]; place.lx = 82;
     await say('Seja bem-vinda ao Bar do Zé Soldado, Lilívia! Aqui o seu Biso trabalhava, sabia? Hoje a Tia Edilene toca o balcão.', { who: 'TIA EDILENE' });
     for (; ;) {
       const i = await choose(['Suquinho', 'Brincar com Magal', 'Ajudar a servir', 'História do Zé', 'Comer coxinha', 'Ir embora'], { cols: 2 });
       if (i === 0) { sfx('eat'); add({ fome: 8, diversao: 8, higiene: -3 }); await say('A Tia Edilene serviu um suquinho gelado, com canudinho colorido.', { who: 'TIA EDILENE' }); }
-      else if (i === 1) { add({ diversao: 24, carinho: 12 }); burst('heart', 4, place.lx, 70); grant('magal'); await say('Magal, o careca do boné virado, deu uma gargalhada e ergueu a cervejinha com canudinho. Glub glub!', { who: 'MAGAL' }); }
+      else if (i === 1) { add({ diversao: 24, carinho: 12 }); burst('heart', 4, place.lx, 70); grant('magal'); await say('Magal ergueu a cervejinha com canudinho, deu uma gargalhada e olhou pro céu: "A chuva!" Era a frase que o Biso sempre dizia.', { who: 'MAGAL' }); }
       else if (i === 2) {
         const hits = await timing({ theme: 'danca', rounds: 4, title: 'SERVINDO NO BALCÃO' });
         add({ diversao: 10 + hits * 4, carinho: 8, sono: -4 }); await say(hits >= 3 ? 'Nenhum copo caiu! A Tia Edilene ficou orgulhosa da ajudante.' : 'Alguns copos balançaram, mas ninguém se molhou.', { who: 'TIA EDILENE' }); await rewardStars('bar', 1 + hits);

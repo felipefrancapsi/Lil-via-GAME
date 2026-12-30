@@ -88,24 +88,17 @@ function drawMotoboy(c, x, y, dir, t) {
 }
 // Magal, o bebê do canudinho (sentado, 20 de largura)
 function drawMagal(c, cx, fy, t) {
-  // adulto sentado no balcão: (cx, fy) é o ponto do assento; cada unidade = 2 px
-  const b = ((t >> 5) & 1) ? 1 : 0, sip = ((t >> 4) % 6) === 0 ? 1 : 0;
-  const skin = '#f2c8a0', skinD = '#d8a47c';
-  // pernas penduradas na frente do balcão
-  R(c, cx - 6, fy, 5, 11, '#3a4a78'); R(c, cx + 1, fy, 5, 11, '#3a4a78'); R(c, cx - 7, fy + 10, 6, 3, '#2a2a2a'); R(c, cx, fy + 10, 6, 3, '#2a2a2a');
-  // tronco (regata amarela)
-  R(c, cx - 7, fy - 15, 14, 15, '#f8d95e'); R(c, cx - 7, fy - 2, 14, 2, '#d6b02c'); R(c, cx - 5, fy - 15, 3, 3, skin); R(c, cx + 2, fy - 15, 3, 3, skin);
-  // braço esquerdo apoiado no balcão, direito levando o copo à boca
-  R(c, cx - 10, fy - 13, 3, 9, skin); R(c, cx - 10, fy - 5, 3, 3, skinD);
-  R(c, cx + 7, fy - 13, 3, 4, skin); R(c, cx + 8, fy - 20 + sip, 3, 8, skin);
-  // cabeça careca
-  R(c, cx - 6, fy - 29 + b, 12, 14, skin); R(c, cx - 7, fy - 26 + b, 14, 7, skin); R(c, cx - 8, fy - 24 + b, 1, 3, skinD); R(c, cx + 7, fy - 24 + b, 1, 3, skinD);
-  R(c, cx - 4, fy - 20 + b, 2, 2, '#222'); R(c, cx + 2, fy - 20 + b, 2, 2, '#222'); R(c, cx - 5, fy - 24 + b, 3, 1, '#6a4a30'); R(c, cx + 2, fy - 24 + b, 3, 1, '#6a4a30');
-  R(c, cx - 5, fy - 17 + b, 2, 1, '#f08f8a'); R(c, cx + 3, fy - 17 + b, 2, 1, '#f08f8a'); R(c, cx - 3, fy - 16 + b, 6, 1, 'rgba(90,60,40,.45)');
-  // boné vermelho virado para trás
-  R(c, cx - 6, fy - 33 + b, 12, 5, '#c83a3a'); R(c, cx - 5, fy - 34 + b, 10, 1, '#c83a3a'); R(c, cx - 7, fy - 29 + b, 14, 1, '#a02a2a'); R(c, cx - 2, fy - 30 + b, 4, 2, '#8a2020'); R(c, cx - 5, fy - 33 + b, 3, 1, '#e86a6a');
-  // copo de cerveja com canudo
-  R(c, cx + 9, fy - 26 + sip, 7, 10, '#fdf3d8'); R(c, cx + 10, fy - 22 + sip, 5, 6, '#f2b82a'); R(c, cx + 10, fy - 25 + sip, 5, 3, '#ffffff'); R(c, cx + 8, fy - 28 + sip, 1, 8, '#2a8a4a'); R(c, cx + 5, fy - 28 + sip, 4, 1, '#2a8a4a'); R(c, cx + 5, fy - 28 + sip, 1, 8, '#2a8a4a');
+  // adulto em pé, do tamanho dos outros: careca, boné vermelho virado para trás, cerveja com canudo
+  const skin = '#f2c8a0', sip = ((t >> 4) % 7) === 0 ? 1 : 0;
+  drawPerson(c, cx, fy, { skin, hair: skin, style: 'short', top: '#f8d95e', bottom: '#3a4a78', shoe: '#3a2a22', t, ph: 2 });
+  const bob = (Math.sin(t / 30 + 2) > 0.6) ? -1 : 0, ht = fy + bob - 40;
+  // brilho na careca e boné
+  R(c, cx - 3, ht + 1, 3, 1, '#fff5e0');
+  R(c, cx - 7, ht - 1, 14, 5, '#c83a3a'); R(c, cx - 6, ht - 2, 12, 1, '#c83a3a'); R(c, cx - 8, ht + 3, 16, 1, '#a02a2a'); R(c, cx - 2, ht + 1, 4, 2, '#8a2020'); R(c, cx - 6, ht - 1, 3, 1, '#e86a6a');
+  // copo de cerveja na mão direita, canudo até a boca
+  const gy = ht + 8 - sip * 2;
+  R(c, cx + 8, gy, 7, 10, '#fdf3d8'); R(c, cx + 9, gy + 3, 5, 6, '#f2b82a'); R(c, cx + 9, gy + 1, 5, 3, '#ffffff'); R(c, cx + 11, gy - 3, 1, 5, '#2a8a4a'); R(c, cx + 3, gy - 3, 9, 1, '#2a8a4a'); R(c, cx + 3, gy - 3, 1, 5, '#2a8a4a');
+  R(c, cx + 7, gy + 5, 2, 3, skin);
 }
 // ---------- profissões: roupa e acessórios sobre a Lilívia adulta ----------
 const JOBS = {
