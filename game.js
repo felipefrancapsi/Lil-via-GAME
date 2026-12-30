@@ -420,8 +420,8 @@ const PEOPLE = {
   edicao: { skin: '#e4b08c', hair: '#1a1210', style: 'short', top: '#1a1a24', bottom: '#2a2a40', beard: true, nm: 'EDINHO', wave: true },
   nathalia: { skin: '#efc8a6', hair: '#120e12', style: 'long', top: '#1a1a24', skirt: true, bottom: '#8aa0c0', belly: true, nm: 'NATHALIA', wave: true },
   guilherme: { skin: '#e4b08c', hair: '#1a1210', style: 'short', top: '#1f2a44', bottom: '#9aa8c0', muscle: true, shades: true, beard: true, nm: 'GUILHERME' },
-  lele: { skin: '#f0c8a8', hair: '#3a2218', style: 'long', top: '#7aa8d8', coat: true, nm: 'LELÊ', wave: true },
-  leone: { skin: '#e4b08c', hair: '#1a1210', style: 'short', top: '#7aa8d8', coat: true, nm: 'LEONE', wave: true }
+  lele: { skin: '#f2d0b6', hair: '#3a2418', style: 'long', top: '#7aa8d8', coat: true, nm: 'LELÊ', wave: true },
+  leone: { skin: '#e6b890', hair: '#1c1412', style: 'short', top: '#7aa8d8', coat: true, beard: true, nm: 'LEONE', wave: true }
 };
 const actor = (id, x) => Object.assign({ x, id }, PEOPLE[id]);
 function drawPlace(c) {
