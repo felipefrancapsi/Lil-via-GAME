@@ -408,7 +408,7 @@ const PEOPLE = {
   debora: { skin: '#e0b090', hair: '#2a1a14', style: 'bun', top: '#e84a4a', bottom: '#e84a4a', wave: true, nm: 'PROFESSORA DÉBORA' },
   grazy: { skin: '#e8c0a0', hair: '#7a4a2a', style: 'long', top: '#b898d8', bottom: '#5a4a88', wave: true, nm: 'PROFESSORA GRAZY' },
   luh: { skin: '#e8c0a0', hair: '#c8a060', style: 'bob', top: '#d03a4a', bottom: '#4a4a78', glasses: true, wave: true, nm: 'TEACHER LUH' },
-  henry: { skin: '#f0cdb0', hair: '#6a4a2a', style: 'short', top: '#4aa8b8', bottom: '#4a4a78', kid: true, wave: true, nm: 'HENRY' },
+  henry: { skin: '#f2d2b8', hair: '#4a3022', style: 'short', top: '#f6f2ea', bottom: '#d8d4cc', kid: true, wave: true, nm: 'HENRY' },
   benicio: { skin: '#f0cfb4', hair: '#6a4a30', style: 'short', top: '#f08a3c', bottom: '#d8d8dc', kid: true, wave: true, nm: 'BENÍCIO' },
   perola: { skin: '#f0cdb0', hair: '#3a2418', style: 'bun', top: '#b8a8e8', skirt: true, bottom: '#8ec6e8', bow: '#f6a6c4', kid: true, nm: 'PÉROLA' },
   livia: { skin: '#c98e68', hair: '#1c1418', style: 'pigtailsL', top: '#fbf3f0', skirt: true, bottom: '#e8484e', bow: '#ffffff', kid: true, nm: 'LÍVIA' },
