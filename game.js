@@ -424,17 +424,30 @@ const PEOPLE = {
   lele: { skin: '#f2d0b6', hair: '#3a2418', style: 'long', top: '#7aa8d8', coat: true, nm: 'LELÊ', wave: true },
   leone: { skin: '#e6b890', hair: '#1c1412', style: 'short', top: '#7aa8d8', coat: true, beard: true, nm: 'LEONE', wave: true }
 };
+
+// ---------- modelos dos amiguinhos (bebê, engatinhando e crescendo junto com a Lilívia) ----------
+// dage = diferença de idade para a Lilívia (meses); from = idade da Lilívia em que o amiguinho aparece.
+const PEER_MODEL = {
+  perola: { dage: 12, from: 0, bow: 'lilas', suit: '#e6dcf8', pal: { skin: '#f0cdb0', skinSh: '#d8b090', hair: '#3a2418', hairHi: '#5a3a2a', hairD: '#24140c', dress: '#b8a8e8', dressL: '#cabef0', dressD: '#9484c8' } },
+  livia: { dage: 0, from: 4, bow: 'rosa', suit: '#fbe6ec', pal: { skin: '#c98e68', skinSh: '#b07650', hair: '#1c1418', hairHi: '#3a2c34', hairD: '#100a0e', dress: '#e8707a', dressL: '#f08a92', dressD: '#c4545e' } },
+  benicio: { dage: 0, from: 6, bow: 'none', suit: '#fadcb8', pal: { skin: '#f0cfb4', skinSh: '#d8b296', hair: '#6a4a30', hairHi: '#8a6848', hairD: '#44301e', dress: '#f08a3c', dressL: '#f4a45e', dressD: '#c86a24' } },
+  henry: { dage: 0, from: 12, bow: 'none', suit: '#dce8f8', pal: { skin: '#f2d2b8', skinSh: '#dab89c', hair: '#4a3022', hairHi: '#6e4a34', hairD: '#2e1c12', dress: '#8fb4e0', dressL: '#a8c6ec', dressD: '#6e94c4' } }
+};
+function withLook(pal, fn) {
+  const keep = {}; Object.keys(pal).forEach(k => { keep[k] = P[k]; P[k] = pal[k]; });
+  try { fn(); } finally { Object.keys(keep).forEach(k => { P[k] = keep[k]; }); }
+}
 const actor = (id, x) => Object.assign({ x, id }, PEOPLE[id]);
 function drawPlace(c) {
   drawInterior(c, place.bg, T);
   place.actors.forEach(a => {
-    const sto = curStage(), SCP = a.peer ? PSC[sto] : 2 * (a.sz || 1);
+    const pm = a.peer ? PEER_MODEL[a.id] : null, pst = pm ? stageOf(ageM() + pm.dage) : 0, SCP = pm ? PSC[pst] : 2 * (a.sz || 1);
     const ay = 108 + (Math.sin(T / 14 + a.x) > 0.75 ? -1 : 0);
     drawSized(c, a.x, ay, SCP, (cc) => {
       if (a.custom === 'magal') drawMagal(cc, 0, 0, T);
-      else if (a.peer && sto === 0) drawBaby(cc, 0, 0, { stage: 0, mood: 'happy', bow: a.id === 'livia' ? 'rosa' : 'azul', t: T });
-      else if (a.peer && sto === 1) drawCrawler(cc, 0, 0, { stage: 1, mood: 'happy', bow: a.id === 'livia' ? 'rosa' : 'azul', t: T + a.x, crawl: true });
-      else if (a.peer) drawPerson(cc, 0, 0, Object.assign({ t: T, ph: a.x }, a, sto >= 6 ? { kid: false, teen: false } : sto >= 4 ? { kid: false, teen: true } : { kid: true }));
+      else if (pm && pst === 0) withLook(pm.pal, () => drawBaby(cc, 0, 0, { stage: 0, mood: 'happy', bow: pm.bow, suit: pm.suit, t: T + a.x }));
+      else if (pm && pst === 1) withLook(pm.pal, () => drawCrawler(cc, 0, 0, { stage: 1, mood: 'happy', bow: pm.bow, suit: pm.suit, t: T + a.x, crawl: true }));
+      else if (pm) drawPerson(cc, 0, 0, Object.assign({ t: T, ph: a.x }, a, pst >= 6 ? { kid: false, teen: false } : pst >= 4 ? { kid: false, teen: true } : { kid: true }));
       else drawPerson(cc, 0, 0, Object.assign({ t: T, ph: a.x }, a));
     });
   });
@@ -805,20 +818,25 @@ const PLACES = {
     }
   },
   async parque() {
-    const st = curStage(), tier = st < 2 ? 0 : st < 4 ? 1 : 2;
-    place.actors = tier === 0 ? [actor('henry', 34), actor('benicio', 84), actor('perola', 134)] : [actor('henry', 26), actor('benicio', 64), actor('livia', 102), actor('perola', 140)];
-    place.actors.forEach(a => { a.peer = true; });
-    await say(tier === 0 ? (st === 0 ? 'Os bebês da turma estão no tapetinho! O Henry, o Benício e a Pérola têm a mesma idade da Lilívia.' : 'Henry, Benício e Pérola também estão engatinhando! A turma da Lilívia cresceu junta.') : tier === 1 ? 'Lilívia chegou! Henry, Benício, Lívia e Pérola chamaram: "Vamos brincar!"' : 'Henry, Benício, Lívia e Pérola estavam no banco, esperando a Lilívia. Os amigos cresceram juntos!', { who: tier === 0 ? undefined : 'HENRY' });
+    const st = curStage(), tier = st < 2 ? 0 : st < 4 ? 1 : 2, am = ageM();
+    const ids = ['perola', 'livia', 'benicio', 'henry'].filter(id => am >= PEER_MODEL[id].from);
+    const XS = { 1: [90], 2: [60, 120], 3: [34, 84, 134], 4: [26, 64, 102, 140] }[ids.length];
+    place.actors = ids.map((id, k) => Object.assign(actor(id, XS[k]), { peer: true }));
+    const NM = { perola: 'Pérola', livia: 'Lívia', benicio: 'Benício', henry: 'Henry' };
+    const nomes = ids.map(i => NM[i]), lista = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0];
+    const quem = () => pick(ids.map(i => NM[i].toUpperCase()));
+    const solo = ids.length === 1;
+    await say(solo ? 'No parque só está a Pérola, que já tem um aninho e anda sozinha. Os outros bebês da turma ainda vão chegar.' : tier === 0 ? (st === 0 ? 'Os bebês da turma estão no tapetinho: ' + lista + '. A Pérola é a mais velha e já anda!' : 'A turma toda está engatinhando e andando no tapetinho: ' + lista + '. Todo mundo cresce junto!') : tier === 1 ? 'Lilívia chegou! ' + lista + ' chamaram: "Vamos brincar!"' : lista + ' estavam no banco, esperando a Lilívia. Os amigos cresceram juntos!', { who: quem() });
     for (; ;) {
       const menu = [['Tapetinho', 'Bolinha', 'Cantiga', 'Ir embora'], ['Balanço', 'Escorregador', 'Casinha', 'Pega-pega', 'Ir embora'], ['Bola', 'Patins', 'Conversar no banco', 'Pega-pega', 'Ir embora']][tier];
       const i = await choose(menu, { cols: 2 });
       if (i < 0 || i === menu.length - 1) break;
       const T0 = [
-        [st === 0 ? 'Os três bebês deitaram no tapete. O Henry agarrou o chocalho, o Benício bateu os pezinhos e a Lilívia gargalhou.' : 'Os três engatinharam no tapete macio. Quem chega primeiro no ursinho? Todo mundo, ao mesmo tempo!', 'A bolinha rolou de mãozinha em mãozinha. "Bá!", disse o Benício. "Bá!", disse a Lilívia.', 'A mamãe do Henry cantou uma cantiga e os bebês balançaram a cabecinha no ritmo.'],
-        ['O Henry empurrou o balanço bem devagarinho. Wiiii!', 'Lilívia desceu no escorregador de bumbum, rindo muito! De novo, de novo!', 'A Lívia arrumou a casinha e todo mundo tomou chazinho de mentirinha.', 'Correram até ficar sem fôlego! Quem pegou quem? Ninguém sabe, todo mundo ganhou.'],
-        ['O Benício chutou a bola lá longe e todo mundo correu atrás, gritando "gol!".', 'Os quatro de patins, de mãos dadas, deslizaram pela pista. A Lívia só caiu duas vezes!', 'Sentaram no banco e conversaram sobre desenhos, escola e o que vão ser quando crescerem.', 'Pega-pega sem fim, até o sol ficar laranja. Quem foi o último pego? O Henry, como sempre.']
+        [st === 0 ? 'Os bebês deitaram no tapete macio. Chocalho de mão em mão, pezinhos no ar e muita gargalhada!' : 'Os pequenos engatinharam no tapete macio. Quem chega primeiro no ursinho? Todo mundo, ao mesmo tempo!', 'A bolinha rolou de mãozinha em mãozinha. "Bá!", disse a Lilívia. A Pérola, que já anda, buscou a bola de volta.', 'A mamãe da Pérola cantou uma cantiga e os bebês balançaram a cabecinha no ritmo.'],
+        ['Empurraram o balanço bem devagarinho. Wiiii!', 'Lilívia desceu no escorregador de bumbum, rindo muito! De novo, de novo!', 'Todo mundo arrumou a casinha e tomou chazinho de mentirinha.', 'Correram até ficar sem fôlego! Quem pegou quem? Ninguém sabe, todo mundo ganhou.'],
+        ['O Benício chutou a bola lá longe e todo mundo correu atrás, gritando "gol!".', 'Todos de patins, de mãos dadas, deslizaram pela pista. A Lívia só caiu duas vezes!', 'Sentaram no banco e conversaram sobre desenhos, escola e o que vão ser quando crescerem.', 'Pega-pega sem fim, até o sol ficar laranja. Quem foi o último pego? O Henry, como sempre.']
       ][tier];
-      await say(T0[i], { who: pick(['HENRY', 'BENÍCIO', 'LÍVIA', 'PÉROLA']) });
+      await say(T0[i], { who: quem() });
       if ((tier === 1 && i === 3) || (tier === 2 && i === 3)) { place.hop = true; await wait(900); place.hop = false; }
       add({ diversao: 26, carinho: 10, sono: -6, higiene: -6 }); burst('heart', 5, place.lx, 70); grant('amigos');
     }

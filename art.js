@@ -91,7 +91,7 @@ const big = (c, ic, x, y, s = 2) => { c.drawImage(ICON[ic], Math.round(x), Math.
 function drawHead(c, cx, top, o) {
   const w = o.w, h = o.h, L = cx - (w >> 1), Rr = L + w;
   const mood = o.mood || 'ok', bw = BOWS[o.bow || 'verde'];
-  const bowAt = (x0, y0) => {
+  const bowAt = o.bow === 'none' ? () => {} : (x0, y0) => {
     R(c, x0 - 3, y0 - 3, 3, 3, bw[0]); R(c, x0 + 1, y0 - 3, 3, 3, bw[0]);
     R(c, x0 - 3, y0 - 1, 3, 1, bw[1]); R(c, x0 + 1, y0 - 1, 3, 1, bw[1]); R(c, x0, y0 - 2, 1, 2, bw[1]);
   };
@@ -225,7 +225,7 @@ function drawBaby(c, cx, fy, o) {
   R(c, cx - 12, fy - 5, 4, 4, P.skin); R(c, cx + 8, fy - 5, 4, 4, P.skin);
   R(c, cx - 8, fy - 6, 1, 1, P.skinSh); R(c, cx + 7, fy - 6, 1, 1, P.skinSh);
   // body onesie
-  R(c, cx - 7, fy - 18, 14, 13, '#f2f6ee'); R(c, cx - 8, fy - 16, 16, 9, '#f2f6ee');
+  R(c, cx - 7, fy - 18, 14, 13, o.suit || '#f2f6ee'); R(c, cx - 8, fy - 16, 16, 9, o.suit || '#f2f6ee');
   R(c, cx - 7, fy - 8, 14, 1, '#cfe0c8'); R(c, cx - 5, fy - 14, 2, 1, '#cfe0c8'); R(c, cx + 3, fy - 12, 2, 1, '#cfe0c8');
   // bracinhos
   const f = (t >> 4) & 1;
@@ -248,7 +248,7 @@ function drawCrawler(c, cx, fy, o) {
   // corpo
   R(c, cx - 15, fy - 18, 25, 10, P.dress); R(c, cx - 16, fy - 16, 27, 6, P.dress); R(c, cx - 14, fy - 10, 23, 1, P.dressD);
   for (let x = -12; x < 8; x += 4) R(c, cx + x, fy - 16, 2, 1, P.dressL);
-  R(c, cx - 14, fy - 11, 6, 3, '#f2f6ee');
+  R(c, cx - 14, fy - 11, 6, 3, o.suit || '#f2f6ee');
   // cabeça
   drawHead(c, cx + 10, fy - 30, { w: 16, h: 17, style: 'pig', pw: 4, ph: 6, mood: o.mood, bow: o.bow, closed: o.closed, eating: o.eating, t });
   return { top: fy - 38, h: 38, mx: 10, my: -16 };
