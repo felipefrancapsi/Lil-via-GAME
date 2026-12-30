@@ -538,10 +538,10 @@ const RECIPES_V = [
 const RECIPES_T = [
   { n: 'Brigadeiro', i: ['choc', 'milk', 'sweet'], ic: 'choc' }, { n: 'Beijinho', i: ['milk', 'sweet', 'cookie'], ic: 'sweet' },
   { n: 'Cupcake', i: ['flour', 'egg', 'milk', 'cupcake'], ic: 'cupcake' }, { n: 'Biscoitinho', i: ['flour', 'egg', 'choc', 'cookie'], ic: 'cookie' },
-  { n: 'Torta de limão', i: ['cookie', 'milk', 'drop'], ic: 'sweet' }, { n: 'Mousse de chocolate', i: ['choc', 'egg', 'milk', 'choc'], ic: 'choc' }
+  { n: 'Torta de limão', i: ['cookie', 'milk', 'drop'], ic: 'sweet' }, { n: 'Mousse choc.', i: ['choc', 'egg', 'milk', 'choc'], ic: 'choc' }
 ];
 const RECIPES_N = [
-  { n: 'Açaí com frutas', i: ['acai', 'apple', 'grapes'], ic: 'acai' }, { n: 'Açaí com leite ninho', i: ['acai', 'milk', 'cookie'], ic: 'acai' },
+  { n: 'Açaí com frutas', i: ['acai', 'apple', 'grapes'], ic: 'acai' }, { n: 'Açaí leite ninho', i: ['acai', 'milk', 'cookie'], ic: 'acai' },
   { n: 'Açaí na tigela', i: ['acai', 'choc', 'sweet', 'grapes'], ic: 'acai' }, { n: 'Sorvete de frutas', i: ['milk', 'apple', 'grapes'], ic: 'grapes' }
 ];
 async function cookMenu(list, who, verb, ach, starId, fx) {
@@ -632,31 +632,8 @@ async function quizIngles() {
   }
   return hits;
 }
+// os roteiros dos outros lugares ficam em acoes.js
 const PLACES = {
-  async casa() {
-    await say('Lilívia chegou em casa! O Papaleco e a Mamaleca abriram os braços.', { who: 'PAPALECO' });
-    for (; ;) {
-      const i = await choose(['Colo do Papaleco', 'Colo da Mamaleca', 'Conversa de sentimentos', 'Brincar de tribunal', 'Ler com os pais', 'Voltar'], { cols: 2 });
-      if (i === 0) { add({ carinho: 40, sono: 3 }); burst('heart', 6, place.lx, 70); grant('papaleco'); await say('O Papaleco levantou a Lilívia nos ombros e fez aviãozinho.', { who: 'PAPALECO' }); }
-      else if (i === 1) { add({ carinho: 40, sono: 4 }); burst('heart', 6, place.lx, 70); grant('mamaleca'); await say('A Mamaleca fez cafuné e cantou baixinho até a Lilívia suspirar.', { who: 'MAMALECA' }); }
-      else if (i === 2) { add({ carinho: 22, diversao: 6 }); grant('papaleco'); await say('O Papaleco, que é psicólogo, perguntou: "Como você está se sentindo hoje?" A Lilívia apontou o coração e sorriu.', { who: 'PAPALECO' }); await say('"Todo sentimento é bem-vindo: alegria, raiva, sono, saudade. A gente conversa sobre todos."', { who: 'PAPALECO' }); }
-      else if (i === 3) { add({ diversao: 22, carinho: 10 }); grant('mamaleca'); await say('A Mamaleca, que é advogada, virou juíza de brinquedo com a colher de pau: "Em nome da brincadeira, a Lilívia ganhou beijinho!"', { who: 'MAMALECA' }); }
-      else if (i === 4) { await contarHistoria(pick(pick(STORY_SETS).list)); }
-      else break;
-    }
-  },
-  async voinha() {
-    place.actors = [actor('voinha', 50), actor('wandinho', 112)];
-    await say('Lilívia! Que bom que você veio! Vem cozinhar com a vovó? Hoje a Cozinha da Edna está de portas abertas!', { who: 'VOINHA EDNA' });
-    for (; ;) {
-      const i = await choose(['Cozinhar!', 'Colo da Voinha', 'Cavalinho', 'Ir pescar', 'Ir embora'], { cols: 2 });
-      if (i === 0) await cookMenu(RECIPES_V, 'VOINHA EDNA', 'cozinhar', 'bolo', 'voinha');
-      else if (i === 1) { add({ carinho: 38 }); burst('heart', 6, place.lx, 70); await say(pick(['A Voinha deu um abraço bem apertado e um beijo estalado!', 'No colo da Voinha tem cheirinho de bolo e muito cafuné.', 'A Voinha cantou uma musiquinha e fez cosquinhas na barriguinha.', 'Voinha: "Minha netinha linda! Quer um beijo de açúcar?"']), { who: 'VOINHA EDNA' }); }
-      else if (i === 2) { place.hop = true; sfx('good'); await say(pick(['O Voinho Wandinho fez cavalinho nas costas e a Lilívia riu até a barriga doer!', 'Upa, upa, cavalinho! O Wandinho trotou pela cozinha com a Lilívia nas costas.']), { who: 'VOINHO WANDINHO' }); place.hop = false; add({ diversao: 24, carinho: 14 }); grant('wandinho'); }
-      else if (i === 3) { await say('O Voinho Wandinho pegou a vara de pescar e o chapéu: "Bora pro pesqueiro, Lilívia? Hoje o tucunaré não me escapa!"', { who: 'VOINHO WANDINHO' }); await visitInside('lago'); await say('De volta à cozinha! A Voinha já está com a frigideira pronta pra o que der.', { who: 'VOINHA EDNA' }); }
-      else break;
-    }
-  },
   async bisavo() {
     place.actors = [actor('bisavo', 50)];
     await say('Ai, que alegria! A minha bisneta mais linda chegou! Olha o Biso ali no quadro, sorrindo pra você.', { who: 'BISA' });
@@ -679,220 +656,6 @@ const PLACES = {
         add({ carinho: 24 }); grant('biso'); burst('heart', 5, place.lx, 60);
       } else if (i === 4) { add({ carinho: 42, sono: 4 }); burst('heart', 6, place.lx, 70); grant('bisa'); await say('A Bisa abraçou a Lilívia e cantou uma musiquinha bem baixinho.', { who: 'BISA' }); }
       else if (i === 5) { add({ fome: 26, diversao: 6 }); sfx('eat'); await say('A Bisa trouxe pãozinho quentinho, um suquinho e uma frutinha picada.', { who: 'BISA' }); }
-      else break;
-    }
-  },
-  async bar() {
-    place.actors = [actor('edilene', 30), actor('magal', 138)]; place.lx = 82;
-    await say('Seja bem-vinda ao Bar do Zé Soldado, Lilívia! Aqui o seu Biso trabalhava, sabia? Hoje a Tia Edilene toca o balcão.', { who: 'TIA EDILENE' });
-    for (; ;) {
-      const i = await choose(['Suquinho', 'Magal', 'Ajudar a servir', 'História do Zé', 'Comer coxinha', 'Ir embora'], { cols: 2 });
-      if (i === 0) { sfx('eat'); add({ fome: 8, diversao: 8, higiene: -3 }); await say('A Tia Edilene serviu um suquinho gelado, com canudinho colorido.', { who: 'TIA EDILENE' }); }
-      else if (i === 1) { add({ diversao: 24, carinho: 12 }); burst('heart', 4, place.lx, 70); grant('magal'); await say('Magal ergueu a cervejinha com canudinho, deu uma gargalhada e olhou pro céu: "A chuva!" Era a frase que o Biso sempre dizia.', { who: 'MAGAL' }); }
-      else if (i === 2) {
-        const hits = await timing({ theme: 'danca', rounds: 4, title: 'SERVINDO NO BALCÃO' });
-        add({ diversao: 10 + hits * 4, carinho: 8, sono: -4 }); await say(hits >= 3 ? 'Nenhum copo caiu! A Tia Edilene ficou orgulhosa da ajudante.' : 'Alguns copos balançaram, mas ninguém se molhou.', { who: 'TIA EDILENE' }); await rewardStars('bar', 1 + hits);
-      } else if (i === 3) { add({ carinho: 18, diversao: 6 }); await say('O Zé Soldado era um homem de bom coração que ajudava todo mundo do bairro. O Biso trabalhava aqui e fazia todos rirem.', { who: 'TIA EDILENE' }); await say('A Tia Edilene mostrou o quadro na parede. "Esse lugar guarda muitas lembranças da nossa família."', { who: 'TIA EDILENE' }); grant('zesoldado'); }
-      else if (i === 4) { sfx('eat'); add({ fome: 24, diversao: 6, higiene: -3 }); await say('Uma coxinha quentinha, bem crocante! A Lilívia comeu devagarzinho, soprando antes.', { who: 'TIA EDILENE' }); }
-      else break;
-    }
-  },
-  async edilene() {
-    place.actors = [actor('miguel', 50), actor('rafa', 112)];
-    await say('Brrum! O Miguel e a Rafa estão fazendo as coxinhas do dia, as melhores da cidade!', { who: 'MIGUEL' });
-    for (; ;) {
-      const i = await choose(['Ganhar coxinha', 'Ajudar a enrolar', 'Passeio de moto', 'Ir embora'], { cols: 2 });
-      if (i === 0) { sfx('eat'); add({ fome: 26, diversao: 6, higiene: -3 }); grant('miguel'); await say('O Miguel entregou a primeira coxinha. "Pra você, Lilívia, sempre!"', { who: 'MIGUEL' }); }
-      else if (i === 1) {
-        const hits = await timing({ theme: 'bolo', title: 'ENROLANDO COXINHAS', ings: ['flour', 'milk', 'egg', 'cookie'] });
-        add({ diversao: 12 + hits * 4, carinho: 8, fome: 6 }); grant('cozinha'); await say(hits >= 3 ? 'Coxinhas perfeitinhas! A Rafa tirou foto da bandeja.' : 'Umas ficaram meio tortinhas, mas essas viram a merenda da casa.', { who: 'RAFA' }); await rewardStars('edilene', 1 + hits);
-      } else if (i === 2) { place.hop = true; sfx('good'); await say('Capacete bem apertado! A Lilívia deu uma voltinha de moto pela rua, bem devagar, com o Miguel no guidão.', { who: 'MIGUEL' }); place.hop = false; add({ diversao: 22, carinho: 8 }); }
-      else break;
-    }
-  },
-  async jhow() {
-    const pedro = ageM() >= PEER_MODEL.pedro.from;
-    place.actors = [actor('jhow', 28), actor('marina', 66), Object.assign(actor('perola', 102), { peer: true })].concat(pedro ? [Object.assign(actor('pedro', 140), { peer: true })] : []); place.lx = 205;
-    await say('Bençabençoe, Migles!', { who: 'PADRINHO JHOW' });
-    await say(pedro ? 'Chegou a nossa afilhada! O Pedrinho, o bebê da casa, está no tapete com a Pérola.' : pick(['Chegou a nossa afilhada! Padrinho Jhow e Madrinha Marina estavam com saudade.', 'Que alegria! Entra, Lilívia. A Pérola já separou os brinquedos pra você.']), { who: 'MADRINHA MARINA' });
-    for (; ;) {
-      const menu = ['Colo da Madrinha', 'Padrinho Jhow', 'Brincar com Pérola'].concat(pedro ? ['Ver o Pedrinho'] : []).concat(['Ir embora']);
-      const k0 = await choose(menu, { cols: 2 }), k = k0 === menu.length - 1 ? 9 : k0;
-      if (k === 0) { add({ carinho: 34, diversao: 6 }); burst('heart', 6, place.lx, 70); grant('madrinha'); await say(pick(['A Madrinha Marina deu um abraço apertado: "Você é o presente mais lindo que a gente ganhou."', 'A Madrinha fez cafuné e cantou baixinho até a Lilívia sorrir.']), { who: 'MADRINHA MARINA' }); }
-      else if (k === 1) { place.hop = true; sfx('good'); await say(pick(['O Padrinho Jhow fez careta e a Lilívia gargalhou! "Bençabençoe, Migles!", disse ele.', 'O Padrinho Jhow levantou a Lilívia bem alto: "Voa, afilhada!" A Madrinha riu de longe.']), { who: 'PADRINHO JHOW' }); place.hop = false; add({ diversao: 22, carinho: 14 }); }
-      else if (k === 2) { add({ diversao: 26, carinho: 10, sono: -4 }); burst('star', 4, place.lx, 70); grant('amigos'); await say(pick(['A Pérola trouxe o ursinho e a bolinha. Os dois ficaram trocando brinquedos no tapete!', 'A Pérola mostrou o brinquedo favorito dela e a Lilívia bateu palminhas. Divertido!']), { who: 'PÉROLA' }); }
-      else if (k === 3) { add({ carinho: 24, diversao: 10 }); burst('heart', 5, place.lx, 70); grant('amigos'); await say(pick(['A Lilívia olhou o Pedrinho com olhões curiosos e deu a mãozinha pra ele agarrar.', 'O Pedrinho sorriu pra Lilívia, e a Pérola contou: "É o meu irmãozinho!"']), { who: 'MADRINHA MARINA' }); }
-      else break;
-    }
-  },
-  async thamirez() {
-    place.actors = [actor('thamirez', 50), actor('bruno', 112)];
-    await say(pick(['Lilívia, vem fazer doces com a titia! O Tio Bruno é o provador oficial.', 'Chegou a minha confeiteirinha! O forno já está quentinho, vem!']), { who: 'TITIA THAMIREZ' });
-    for (; ;) {
-      const k = await choose(['Fazer doces', 'Tio Bruno', 'Colo da Titia', 'Ir embora'], { cols: 2 });
-      if (k === 0) {
-        const recent = S.sweets.filter(t => Date.now() - t < 3 * 3600000).length;
-        if (recent >= 3) { add({ fome: 14, carinho: 12 }); await say('Hoje já teve bastante docinho! Vamos guardar esses pra depois e comer uma fruta.', { who: 'TITIA THAMIREZ' }); }
-        else { S.sweets.push(Date.now()); await cookMenu(RECIPES_T, 'TITIA THAMIREZ', 'fazer', 'titia', 'titia', { diversao: 10 }); }
-      } else if (k === 1) { place.hop = true; sfx('good'); await say(pick(['O Tio Bruno levantou a Lilívia no ar: "Voa, Lilívia, voa!"', 'O Tio Bruno fez aviãozinho pela sala toda. Nhééém!']), { who: 'TIO BRUNO' }); place.hop = false; add({ diversao: 22, carinho: 14 }); grant('bruno'); }
-      else if (k === 2) { add({ carinho: 34 }); burst('heart', 5, place.lx, 70); await say('A Titia Thamirez fez cafuné e sussurrou: "Você é a minha docinha favorita."', { who: 'TITIA THAMIREZ' }); }
-      else break;
-    }
-  },
-  async nany() {
-    place.actors = [actor('nany', 50), actor('maciel', 112)];
-    await say(pick(['Chegou a minha açaizeira favorita! Vamos montar o açaí? O Tio Maciel cuida das frutas.', 'Lilívia! O açaí está geladinho esperando você!']), { who: 'TIA NANY' });
-    for (; ;) {
-      const k = await choose(['Fazer açaí', 'Tio Maciel', 'Colo da Tia Nany', 'Ir embora'], { cols: 2 });
-      if (k === 0) await cookMenu(RECIPES_N, 'TIA NANY', 'montar', 'acai', 'nany', { higiene: -8, fome: 14 });
-      else if (k === 1) { add({ diversao: 22, carinho: 10 }); await say(pick(['O Tio Maciel inventou uma corrida de colher com uma uva em cima. Ninguém derrubou... quase!', 'O Tio Maciel fez careta de fruta: banana-orelha, uva-olho. A Lilívia gargalhou!']), { who: 'TIO MACIEL' }); grant('maciel'); }
-      else if (k === 2) { add({ carinho: 34 }); burst('heart', 5, place.lx, 70); await say('A Tia Nany deu um abraço de açaí: bem gostoso e meio grudento.', { who: 'TIA NANY' }); }
-      else break;
-    }
-  },
-  async nana() {
-    place.actors = [actor('nana', 28), actor('silas', 70), actor('aninha', 112), actor('malu', 148)]; place.lx = 205;
-    place.lx = 205;
-    await say('Dindinha Naná chegou! A Aninha e a Malu estavam esperando a Lilívia pra brincar!', { who: 'MADRINHA NANÁ' });
-    for (; ;) {
-      const k = await choose(['Pega-pega', 'Casinha de boneca', 'Desenhar', 'Festa do chá', 'Colo da Dinda', 'Ir embora'], { cols: 2 });
-      if (k === 0) { place.hop = true; sfx('good'); await say('A Aninha, a Malu e a Lilívia correram pela sala! O Tio Silas fingiu que não conseguia pegar ninguém.', { who: 'TIO SILAS' }); place.hop = false; add({ diversao: 28, sono: -6, carinho: 8 }); grant('primas'); }
-      else if (k === 1) { add({ diversao: 24, carinho: 12 }); grant('primas'); await say('A Malu era a mamãe, a Aninha era a vovó e a Lilívia era a médica da boneca. Que família!', { who: 'MALU' }); }
-      else if (k === 2) { add({ diversao: 22, carinho: 10 }); grant('primas'); await say('Desenharam um sol, uma casa, três meninas e a Dinda de coroa. Pregaram na geladeira!', { who: 'ANINHA' }); }
-      else if (k === 3) { add({ diversao: 20, fome: 8, carinho: 10 }); grant('primas'); await say('Chazinho de mentirinha, biscoitinhos de verdade e muitos "obrigada, minha querida!"', { who: 'MADRINHA NANÁ' }); }
-      else if (k === 4) { add({ carinho: 34, diversao: 10 }); burst('heart', 6, place.lx, 70); grant('madrinha'); await say('A madrinha deu um abraço e fez cafuné nos cachinhos da Lilívia.', { who: 'MADRINHA NANÁ' }); await rewardStars('nana', 3); }
-      else break;
-    }
-    place.lx = 190;
-  },
-  async lago() {
-    place.actors = [actor('wandinho', 100)]; place.lx = 190;
-    await say(pick(['Esse é o meu pesqueiro favorito, Lilívia! Água calminha, passarinho cantando e peixe pra dar e vender.', 'Shhh, fala baixinho... Os peixes têm ouvidos de elefante!']), { who: 'VOINHO WANDINHO' });
-    for (; ;) {
-      const i = await choose(['Pescar!', 'Alimentar patinhos', 'Lanchinho', 'Ir embora'], { cols: 2 });
-      if (i === 0) {
-        await say('O Wandinho amarrou a isca, jogou a linha e entregou a varinha: "Quando a boia afundar, puxa!"', { who: 'VOINHO WANDINHO' });
-        const got = await pescaria(), real = got.filter(f => !f.boot);
-        add({ diversao: 14 + real.length * 4, carinho: 12, sono: -3, fome: -2 }); grant('pesca'); burst('star', 4, place.lx, 70);
-        if (real.length) { const cnt = {}; real.forEach(f => { cnt[f.n] = (cnt[f.n] || 0) + 1; }); await say('Pescaria do dia: ' + Object.keys(cnt).map(n => cnt[n] + 'x ' + n.replace(/^(um|uma) /, '').replace('!', '')).join(', ') + '.'); }
-        await say(real.some(f => f.id === 'tucunare') ? 'Um tucunaré de verdade! O Wandinho tirou foto e mostrou pra família toda, orgulhoso demais.' : real.length >= 3 ? 'Que pescaria boa! O Wandinho disse que a Lilívia puxou a ele.' : real.length ? 'Pegou algum peixinho! Soltaram de volta pra crescer mais.' : 'Nenhum peixe hoje, mas a paisagem e o lanchinho valeram a pena.', { who: 'VOINHO WANDINHO' });
-        await rewardStars('pesca', 1 + real.length);
-      } else if (i === 1) { add({ diversao: 18, carinho: 8 }); burst('heart', 3, place.lx, 70); await say('Quá, quá! A mamãe pata e os patinhos vieram comer o pãozinho da mão da Lilívia.', { who: 'VOINHO WANDINHO' }); }
-      else if (i === 2) { sfx('eat'); add({ fome: 22, diversao: 6 }); await say('Pão com queijo, suquinho e uma fruta, comidos na beira do lago.', { who: 'VOINHO WANDINHO' }); }
-      else break;
-    }
-  },
-  async tia_te() {
-    place.actors = [actor('tia_te', 50), actor('fabio', 112)];
-    await say('Oi, Lilívia! A Tia Tê está de uniforme da Grifinória hoje! Quer ouvir uma história? Tenho 100 pra escolher!', { who: 'TIA TÊ' });
-    for (; ;) {
-      const i = await choose(['Escolher história', 'Surpresa!', 'Tio Fábio', 'Ir embora'], { cols: 2 });
-      if (i === 0) await escolherHistoria();
-      else if (i === 1) { const set = pick(STORY_SETS); await contarHistoria(pick(set.list)); }
-      else if (i === 2) { add({ diversao: 16, carinho: 12 }); burst('heart', 3, place.lx, 70); await say(pick(['O Tio Fábio fez voz de personagem e a Lilívia riu de bater palminhas.', 'O Tio Fábio levantou os braços com a camisa do tricolor: "Vai São Paulo!" A Lilívia repetiu: "Vai Paulo!"']), { who: 'TIO FÁBIO' }); grant('fabio'); }
-      else break;
-    }
-  },
-  async piscina() {
-    place.actors = [actor('debora', 60)];
-    await say('Bem-vinda à aula de natação, Lilívia! Aqui é a professora Débora. Vamos bater as perninhas?', { who: 'PROFESSORA DÉBORA' });
-    for (; ;) {
-      const i = await choose(['Nadar!', 'Ir embora'], { cols: 2 });
-      if (i === 0) {
-        place.hideLili = true;
-        const hits = await timing({ theme: 'natacao', rounds: 5, title: 'AULA DE NATAÇÃO' });
-        place.hideLili = false;
-        add({ diversao: 14 + hits * 4, higiene: 20, sono: -8, carinho: 6 }); grant('natacao'); sfx('splash');
-        await lessonDone('natacao', ['Bolhinhas', 'Com boia', 'Pernadas', 'Crawl', 'Mergulho', 'Nadadora'], hits >= 4 ? 'Que braçadas lindas! A professora Débora aplaudiu.' : 'Splash, splash! Muita água espirrando e muita risada!');
-        await rewardStars('natacao', 1 + hits);
-      } else break;
-    }
-  },
-  async musica() {
-    place.actors = [actor('grazy', 60)];
-    await say('Que bom te ver! Eu sou a professora Grazy. Hoje vamos fazer música juntas!', { who: 'PROFESSORA GRAZY' });
-    for (; ;) {
-      const i = await choose(['Piano', 'Violão', 'Tambor', 'Flauta', 'Cantar', 'Ir embora'], { cols: 2, prompt: 'Qual instrumento?' });
-      if (i >= 0 && i <= 3) {
-        const nm = ['PIANO', 'VIOLÃO', 'TAMBOR', 'FLAUTA'][i];
-        const hits = await timing({ theme: 'danca', rounds: 5, title: 'AULA DE ' + nm });
-        add({ diversao: 14 + hits * 4, carinho: 8, sono: -4 }); grant('musica');
-        await lessonDone('musica', ['Primeiros sons', 'Ritmo', 'Melodia', 'Pequena artista', 'Musicista'], hits >= 4 ? 'Que ritmo! A professora Grazy bateu palmas.' : 'Uns sons desafinados, mas muito carinho!');
-        await rewardStars('musica', 1 + hits);
-      } else if (i === 4) { await say('A professora Grazy tocou e a Lilívia cantou "lálálá" bem alto!', { who: 'PROFESSORA GRAZY' }); await playMelody(MELODIA.slice(0, 16), 0.26); add({ diversao: 18, carinho: 12 }); grant('musica'); burst('star', 5, place.lx, 70); }
-      else break;
-    }
-  },
-  async ingles() {
-    place.actors = [actor('luh', 60)];
-    await say('Hello, Lilívia! I am Teacher Luh. Hoje vamos aprender palavrinhas em inglês. Ready?', { who: 'TEACHER LUH' });
-    for (; ;) {
-      const i = await choose(['Começar aula', 'Cantar "Hello"', 'Ir embora'], { cols: 2 });
-      if (i === 0) {
-        const hits = await quizIngles(); add({ diversao: 10 + hits * 4, carinho: 6, sono: -4 }); grant('ingles');
-        await lessonDone('ingles', ['Hello!', 'Primeiras palavras', 'Vocabulário', 'Conversinha', 'Bilíngue'], hits >= 4 ? 'Excellent! Teacher Luh deu um adesivo de estrela.' : 'Good try! Tem sempre a próxima aula.');
-        await rewardStars('ingles', 1 + hits);
-      } else if (i === 1) { await say('Hello, hello, hello! How are you? I am fine, thank you!', { who: 'TEACHER LUH' }); add({ diversao: 14, carinho: 8 }); grant('ingles'); burst('note', 4, place.lx, 70); }
-      else break;
-    }
-  },
-  async parque() {
-    const st = curStage(), tier = st < 2 ? 0 : st < 4 ? 1 : 2, am = ageM();
-    const ids = ['perola', 'livia', 'benicio', 'henry', 'pedro'].filter(id => am >= PEER_MODEL[id].from);
-    const XS = { 1: [90], 2: [60, 120], 3: [34, 84, 134], 4: [26, 64, 102, 140], 5: [20, 50, 80, 110, 138] }[ids.length];
-    place.actors = ids.map((id, k) => Object.assign(actor(id, XS[k]), { peer: true }));
-    const NM = { perola: 'Pérola', livia: 'Lívia', benicio: 'Benício', henry: 'Henry', pedro: 'Pedro' };
-    const nomes = ids.map(i => NM[i]), lista = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0];
-    const quem = () => pick(ids.map(i => NM[i].toUpperCase()));
-    const solo = ids.length === 1;
-    await say(solo ? 'No parque só está a Pérola, que já tem um aninho e anda sozinha. Os outros bebês da turma ainda vão chegar.' : tier === 0 ? (st === 0 ? 'Os bebês da turma estão no tapetinho: ' + lista + '. A Pérola é a mais velha e já anda!' : 'A turma toda está engatinhando e andando no tapetinho: ' + lista + '. Todo mundo cresce junto!') : tier === 1 ? 'Lilívia chegou! ' + lista + ' chamaram: "Vamos brincar!"' : lista + ' estavam no banco, esperando a Lilívia. Os amigos cresceram juntos!', { who: quem() });
-    for (; ;) {
-      const menu = [['Tapetinho', 'Bolinha', 'Cantiga', 'Ir embora'], ['Balanço', 'Escorregador', 'Casinha', 'Pega-pega', 'Ir embora'], ['Bola', 'Patins', 'Conversar no banco', 'Pega-pega', 'Ir embora']][tier];
-      const i = await choose(menu, { cols: 2 });
-      if (i < 0 || i === menu.length - 1) break;
-      const T0 = [
-        [st === 0 ? 'Os bebês deitaram no tapete macio. Chocalho de mão em mão, pezinhos no ar e muita gargalhada!' : 'Os pequenos engatinharam no tapete macio. Quem chega primeiro no ursinho? Todo mundo, ao mesmo tempo!', 'A bolinha rolou de mãozinha em mãozinha. "Bá!", disse a Lilívia. A Pérola, que já anda, buscou a bola de volta.', 'A mamãe da Pérola cantou uma cantiga e os bebês balançaram a cabecinha no ritmo.'],
-        ['Empurraram o balanço bem devagarinho. Wiiii!', 'Lilívia desceu no escorregador de bumbum, rindo muito! De novo, de novo!', 'Todo mundo arrumou a casinha e tomou chazinho de mentirinha.', 'Correram até ficar sem fôlego! Quem pegou quem? Ninguém sabe, todo mundo ganhou.'],
-        ['O Benício chutou a bola lá longe e todo mundo correu atrás, gritando "gol!".', 'Todos de patins, de mãos dadas, deslizaram pela pista. A Lívia só caiu duas vezes!', 'Sentaram no banco e conversaram sobre desenhos, escola e o que vão ser quando crescerem.', 'Pega-pega sem fim, até o sol ficar laranja. Quem foi o último pego? O Henry, como sempre.']
-      ][tier];
-      await say(T0[i], { who: quem() });
-      if ((tier === 1 && i === 3) || (tier === 2 && i === 3)) { place.hop = true; await wait(900); place.hop = false; }
-      add({ diversao: 26, carinho: 10, sono: -6, higiene: -6 }); burst('heart', 5, place.lx, 70); grant('amigos');
-    }
-  },
-  async distrib() {
-    place.actors = [actor('edson', 27), actor('edicao', 67), actor('guilherme', 107), actor('nathalia', 147)];
-    place.lx = 207;
-    await say('Ho-ho-hô! Quem chegou na distribuidora? A sobrinha-neta mais linda do mundo! Bem-vinda, Lilívia!', { who: 'TIO EDSON' });
-    for (; ;) {
-      const i = await choose(['Empilhar caixas', 'Piadas do Edson', 'Força do Guilherme', 'Água de coco', 'Nathalia e Edinho', 'Ir embora'], { cols: 2 });
-      if (i === 0) {
-        const hits = await timing({ theme: 'danca', rounds: 5, title: 'EMPILHANDO CAIXAS' });
-        add({ diversao: 12 + hits * 4, carinho: 8, sono: -5 }); grant('distrib'); await say(hits >= 4 ? 'Torre de caixas perfeita! O Edição fez continência.' : 'A torre balançou, mas o Guilherme segurou tudo com um dedo.', { who: 'EDIÇÃO' }); await rewardStars('distrib', 1 + hits);
-      } else if (i === 1) { add({ diversao: 24, carinho: 8 }); grant('edson'); burst('star', 4, place.lx, 70); await say('O Tio Edson tirou um nariz vermelho do bolso e fez a Lilívia gargalhar até a barriguinha doer.', { who: 'TIO EDSON' }); }
-      else if (i === 2) { place.hop = true; sfx('good'); await say('O Guilherme levantou três caixas de uma vez... e a Lilívia, de brinde! "Eu sou forte, olha!"', { who: 'GUILHERME' }); place.hop = false; add({ diversao: 24, carinho: 10 }); grant('primos'); }
-      else if (i === 3) { sfx('eat'); add({ fome: 8, higiene: 0, diversao: 6 }); await say('Um coquinho geladinho com canudo, só pra Lilívia. Glub glub!', { who: 'TIO EDSON' }); }
-      else if (i === 4) {
-        await say('O Edinho e a Nathalia estão esperando a Antonela! A barriga da Nathalia já está bem redondinha.', { who: 'EDINHO' });
-        add({ carinho: 26, diversao: 10 }); burst('heart', 6, place.lx, 70); grant('antonela'); sfx('heart');
-        await say('A Lilívia encostou a mãozinha na barriga e deu um beijinho. A Nathalia riu: "Ela chutou! A Antonela já ama a prima!"', { who: 'NATHALIA' });
-      }
-      else break;
-    }
-    place.lx = 190;
-  },
-  async hospital() {
-    place.actors = [actor('lele', 50), actor('leone', 112)];
-    await say('Lilívia! A Lelê estava com saudade! Quer brincar de médica comigo? O Leone também veio ajudar.', { who: 'LELÊ' });
-    for (; ;) {
-      const i = await choose(['Brincar de médica', 'Cuidar do ursinho', 'Ganhar adesivo', 'Falar com Leone', 'Ir embora'], { cols: 2 });
-      if (i === 0) {
-        const hits = await timing({ theme: 'danca', rounds: 4, title: 'CONSULTA DO URSINHO' });
-        add({ diversao: 14 + hits * 4, carinho: 12 }); grant('lele'); burst('heart', 4, place.lx, 70);
-        await say(hits >= 3 ? 'Estetoscópio, termômetro e curativo: o ursinho ficou ótimo! A Lelê chamou a Lilívia de doutora.' : 'O ursinho fez manha, mas no fim ficou curadinho.', { who: 'LELÊ' }); await rewardStars('hospital', 1 + hits);
-      } else if (i === 1) { add({ carinho: 18, diversao: 12 }); grant('lele'); await say('A Lilívia fez cafuné no ursinho e cobriu com uma mantinha. "Pronto, dodói passou."', { who: 'LELÊ' }); }
-      else if (i === 2) { add({ diversao: 14, carinho: 8 }); await say('A Lelê colou um adesivo de estrelinha na camiseta da Lilívia.', { who: 'LELÊ' }); }
-      else if (i === 3) { add({ carinho: 10, diversao: 6 }); await say('O Leone ensinou: "Lavar as mãos é o superpoder mais importante!" E mostrou como esfregar com espuma.', { who: 'LEONE' }); }
       else break;
     }
   }

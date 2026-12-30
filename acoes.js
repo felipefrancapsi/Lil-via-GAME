@@ -1,0 +1,451 @@
+'use strict';
+// ===== Ações dos personagens: cada um tem o próprio menu, no estilo da casa da Bisa =====
+// Formato: [rótulo (até 16 letras), 'fala1|fala2' ou função, tipo, sinais]
+// tipo: C carinho · B brincadeira · A agitação · F comida · S aprender · R descanso
+// sinais: h = pula · f = comida (bebezinha ganha só mamadeira) · m = musiquinha
+const FX = {
+  C: { carinho: 28, diversao: 6 }, B: { diversao: 22, carinho: 8, sono: -4 }, A: { diversao: 24, carinho: 6, sono: -7, higiene: -4 },
+  F: { fome: 18, diversao: 6, higiene: -3 }, S: { diversao: 16, carinho: 8, sono: -3 }, R: { carinho: 20, sono: 8 }
+};
+
+async function fazer(a, who) {
+  const [, fala, tipo, flags = ''] = a;
+  if (typeof fala === 'function') { await fala(); return; }
+  if (flags.includes('f') && curStage() === 0) {
+    add({ fome: 14, carinho: 6 }); sfx('eat');
+    await say('A Lilívia ainda é bebezinha: cheirou, fez carinha de curiosa e ganhou a mamadeira.', { who });
+    return;
+  }
+  if (flags.includes('h')) { place.hop = true; sfx('good'); }
+  if (flags.includes('f')) sfx('eat');
+  if (flags.includes('m')) { sfx('good'); burst('note', 4, place.lx, 70); }
+  add(FX[tipo]);
+  if (tipo === 'C' || tipo === 'R') burst('heart', 5, place.lx, 70); else if (!flags.includes('m')) burst('star', 3, place.lx, 70);
+  await say(pick(fala.split('|')), { who });
+  place.hop = false;
+}
+
+// ações de uma pessoa: fica no menu dela até escolher Voltar
+async function comPessoa(p) {
+  let sel = 0;
+  for (; ;) {
+    const i = await choose(p.a.map(x => x[0]).concat(['Voltar']), { cols: 2, start: sel });
+    if (i < 0 || i >= p.a.length) return;
+    sel = i;
+    await fazer(p.a[i], p.who);
+    if (p.ach) grant(p.ach);
+  }
+}
+async function comQuem(pessoas) {
+  let sel = 0;
+  for (; ;) {
+    const i = await choose(pessoas.map(p => p.t).concat(['Ir embora']), { cols: 2, start: sel, prompt: 'Com quem?' });
+    if (i < 0 || i >= pessoas.length) return;
+    sel = i;
+    await comPessoa(pessoas[i]);
+  }
+}
+
+// ---------- ações que usam minijogo ou algo especial ----------
+const jogo = async (cfg, fx, bom, ruim, who, id) => {
+  const hits = await timing(cfg);
+  add(Object.assign({}, fx)); burst('star', 4, place.lx, 70);
+  await say(hits >= Math.ceil((cfg.rounds || cfg.ings.length) * 0.7) ? bom : ruim, { who });
+  if (id) await rewardStars(id, 1 + hits);
+};
+const cantar = async (fala, who) => {
+  await say(fala, { who }); await playMelody(MELODIA.slice(0, 16), 0.26);
+  add({ diversao: 18, carinho: 12 }); burst('note', 5, place.lx, 70);
+};
+const doces = async () => {
+  if (curStage() === 0) { add({ diversao: 12, carinho: 10 }); await say('A Lilívia ainda é bebezinha: só assistiu a titia mexer a panela, de olhos bem abertos.', { who: 'TITIA THAMIREZ' }); return; }
+  if (S.sweets.filter(t => Date.now() - t < 3 * 3600000).length >= 3) { add({ fome: 14, carinho: 12 }); await say('Hoje já teve bastante docinho! Vamos guardar esses pra depois e comer uma fruta.', { who: 'TITIA THAMIREZ' }); return; }
+  S.sweets.push(Date.now()); await cookMenu(RECIPES_T, 'TITIA THAMIREZ', 'fazer', 'titia', 'titia', { diversao: 10 });
+};
+const pescar = async () => {
+  await say('O Wandinho amarrou a isca, jogou a linha e entregou a varinha: "Quando a boia afundar, puxa!"', { who: 'VOINHO WANDINHO' });
+  const got = await pescaria(), real = got.filter(f => !f.boot);
+  add({ diversao: 14 + real.length * 4, carinho: 12, sono: -3, fome: -2 }); grant('pesca'); burst('star', 4, place.lx, 70);
+  if (real.length) { const cnt = {}; real.forEach(f => { cnt[f.n] = (cnt[f.n] || 0) + 1; }); await say('Pescaria do dia: ' + Object.keys(cnt).map(n => cnt[n] + 'x ' + n.replace(/^(um|uma) /, '').replace('!', '')).join(', ') + '.'); }
+  await say(real.some(f => f.id === 'tucunare') ? 'Um tucunaré de verdade! O Wandinho tirou foto e mostrou pra família toda, orgulhoso demais.' : real.length >= 3 ? 'Que pescaria boa! O Wandinho disse que a Lilívia puxou a ele.' : real.length ? 'Pegou algum peixinho! Soltaram de volta pra crescer mais.' : 'Nenhum peixe hoje, mas a paisagem e o lanchinho valeram a pena.', { who: 'VOINHO WANDINHO' });
+  await rewardStars('pesca', 1 + real.length);
+};
+
+// ---------- casa dos pais ----------
+PLACES.casa = async function () {
+  await say('Lilívia chegou em casa! O Papaleco e a Mamaleca abriram os braços.', { who: 'PAPALECO' });
+  await comQuem([
+    { t: 'Papaleco', who: 'PAPALECO', ach: 'papaleco', a: [
+      ['Aviãozinho', 'O Papaleco levantou a Lilívia nos ombros e fez aviãozinho.', 'A', 'h'],
+      ['Colo', 'No colo do Papaleco dá pra ouvir o coração dele. A Lilívia ficou bem quietinha.', 'R'],
+      ['Sentimentos', 'O Papaleco, que é psicólogo, perguntou: "Como você está se sentindo hoje?" A Lilívia apontou o coração e sorriu.|"Todo sentimento é bem-vindo: alegria, raiva, sono, saudade. A gente conversa sobre todos."', 'C'],
+      ['Ouvir história', async () => { await contarHistoria(pick(pick(STORY_SETS).list)); }],
+      ['Cosquinha', 'O Papaleco fez o bicho da cosquinha subir pela barriguinha. Haja risada!', 'B'],
+      ['Dançar', 'O Papaleco rodopiou pela sala com a Lilívia agarradinha no peito.', 'B', 'm']] },
+    { t: 'Mamaleca', who: 'MAMALECA', ach: 'mamaleca', a: [
+      ['Cafuné', 'A Mamaleca fez cafuné e cantou baixinho até a Lilívia suspirar.', 'R'],
+      ['Tribunal', 'A Mamaleca, que é advogada, virou juíza de brinquedo com a colher de pau: "Em nome da brincadeira, a Lilívia ganhou beijinho!"', 'B'],
+      ['Penteado', 'A Mamaleca arrumou os cachinhos e colocou um laço. "Que moça linda!"', 'C'],
+      ['Ler livrinho', async () => { await contarHistoria(pick(pick(STORY_SETS).list)); }],
+      ['Cadê? Achou!', 'A Mamaleca se escondeu atrás da almofada... "Cadê? Achou!" A Lilívia gargalhou toda vez.', 'B'],
+      ['Lanchinho', 'A Mamaleca preparou uma frutinha amassada com todo carinho.', 'F', 'f']] }
+  ]);
+};
+
+// ---------- Voinha e Voinho ----------
+PLACES.voinha = async function () {
+  place.actors = [actor('voinha', 50), actor('wandinho', 112)];
+  await say('Lilívia! Que bom que você veio! Vem cozinhar com a vovó? Hoje a Cozinha da Edna está de portas abertas!', { who: 'VOINHA EDNA' });
+  await comQuem([
+    { t: 'Voinha Edna', who: 'VOINHA EDNA', a: [
+      ['Cozinhar!', async () => { await cookMenu(RECIPES_V, 'VOINHA EDNA', 'cozinhar', 'bolo', 'voinha'); }],
+      ['Colo da Voinha', 'A Voinha deu um abraço bem apertado e um beijo estalado!|No colo da Voinha tem cheirinho de bolo e muito cafuné.|"Minha netinha linda! Quer um beijo de açúcar?"', 'C'],
+      ['Cantiga', 'A Voinha cantou uma musiquinha antiga e a Lilívia balançou no ritmo.', 'R', 'm'],
+      ['Regar plantas', 'Com o regador pequeno, a Lilívia molhou as plantas da Voinha... e os próprios pés.', 'B'],
+      ['Provar o bolo', 'A Voinha separou um pedacinho fofinho, soprou bem e deu na boquinha.', 'F', 'f'],
+      ['Ver fotos', 'A Voinha abriu o álbum e contou quem é quem na família. A Lilívia apontou uma por uma.', 'S']] },
+    { t: 'Voinho Wandinho', who: 'VOINHO WANDINHO', ach: 'wandinho', a: [
+      ['Cavalinho', 'O Voinho fez cavalinho nas costas e a Lilívia riu até a barriga doer!|Upa, upa, cavalinho! O Wandinho trotou pela cozinha com a Lilívia nas costas.', 'A', 'h'],
+      ['Ir pescar', async () => { await say('O Voinho pegou a vara e o chapéu: "Bora pro pesqueiro, Lilívia? Hoje o tucunaré não me escapa!"', { who: 'VOINHO WANDINHO' }); await visitInside('lago'); await say('De volta à cozinha! A Voinha já está com a frigideira pronta.', { who: 'VOINHA EDNA' }); }],
+      ['Causo de pescador', '"Uma vez peguei um peixe tão grande que a foto dele pesou dois quilos!" A Lilívia arregalou os olhos.', 'S'],
+      ['Usar o chapéu', 'O Voinho colocou o chapéu na Lilívia. Sumiu a cabeça inteira!', 'B'],
+      ['Assobiar', 'O Voinho assobiou igual passarinho. A Lilívia fez biquinho tentando imitar.', 'B', 'm'],
+      ['No quintal', 'Passearam no quintal vendo as folhas, as formigas e um passarinho curioso.', 'B']] }
+  ]);
+};
+
+// ---------- Bar do Zé Soldado ----------
+PLACES.bar = async function () {
+  place.actors = [actor('edilene', 30), actor('magal', 138)]; place.lx = 82;
+  await say('Seja bem-vinda ao Bar do Zé Soldado, Lilívia! Aqui o seu Biso trabalhava, sabia? Hoje a Tia Edilene toca o balcão.', { who: 'TIA EDILENE' });
+  await comQuem([
+    { t: 'Tia Edilene', who: 'TIA EDILENE', a: [
+      ['Suquinho', 'A Tia Edilene serviu um suquinho gelado, com canudinho colorido.', 'F', 'f'],
+      ['Comer coxinha', 'Uma coxinha quentinha, bem crocante! A Lilívia comeu devagarzinho, soprando antes.', 'F', 'f'],
+      ['Ajudar a servir', async () => { await jogo({ theme: 'danca', rounds: 4, title: 'SERVINDO NO BALCÃO' }, { diversao: 20, carinho: 8, sono: -4 }, 'Nenhum copo caiu! A Tia Edilene ficou orgulhosa da ajudante.', 'Alguns copos balançaram, mas ninguém se molhou.', 'TIA EDILENE', 'bar'); }],
+      ['História do Zé', async () => { add({ carinho: 18, diversao: 6 }); await say('O Zé Soldado era um homem de bom coração que ajudava todo mundo do bairro. O Biso trabalhava aqui e fazia todos rirem.', { who: 'TIA EDILENE' }); await say('A Tia Edilene mostrou o quadro na parede. "Esse lugar guarda muitas lembranças da nossa família."', { who: 'TIA EDILENE' }); grant('zesoldado'); }],
+      ['Caixa registrad.', 'A Lilívia apertou os botões da caixa registradora. Plim! Vendeu um abraço por um beijo.', 'S'],
+      ['Colo da Tia', 'A Tia Edilene pegou no colo e mostrou a rua passando pela porta do bar.', 'C']] },
+    { t: 'Magal', who: 'MAGAL', ach: 'magal', a: [
+      ['A chuva!', 'Magal ergueu a cervejinha com canudinho, deu uma gargalhada e olhou pro céu: "A chuva!" Era a frase que o Biso sempre dizia.', 'B'],
+      ['Imitar o Magal', 'A Lilívia apontou pro céu igualzinho. "A xuva!" O Magal quase caiu de rir.', 'B'],
+      ['Usar o boné', 'O Magal colocou o boné virado na Lilívia. Ficou a maior estilosa do bar.', 'C'],
+      ['Batucar', 'Magal batucou no balcão: tum, tum, tá! A Lilívia acompanhou com as mãozinhas.', 'B', 'm'],
+      ['Dançar', 'O Magal puxou um passinho no meio do bar e todo mundo bateu palma.', 'A', 'hm'],
+      ['Brindar', 'Tim-tim! O Magal com o copo dele e a Lilívia com a mamadeirinha de água.', 'B']] }
+  ]);
+  place.lx = 190;
+};
+
+// ---------- Miguel e Rafa ----------
+PLACES.edilene = async function () {
+  place.actors = [actor('miguel', 50), actor('rafa', 112)];
+  await say('Brrum! O Miguel e a Rafa estão fazendo as coxinhas do dia, as melhores da cidade!', { who: 'MIGUEL' });
+  await comQuem([
+    { t: 'Miguel', who: 'MIGUEL', ach: 'miguel', a: [
+      ['Ganhar coxinha', 'O Miguel entregou a primeira coxinha. "Pra você, Lilívia, sempre!"', 'F', 'f'],
+      ['Passeio de moto', 'Capacete bem apertado! A Lilívia deu uma voltinha de moto, bem devagar, com o Miguel no guidão.', 'A', 'h'],
+      ['Buzinar', 'Bi-bi! A Lilívia achou a buzina da moto e não quis mais largar.', 'B', 'm'],
+      ['Jogar bola', 'O Miguel rolou a bola e a Lilívia devolveu do jeito dela. Golaço!', 'A'],
+      ['Aviãozinho', 'Nheeeom! O Miguel fez a Lilívia voar pela cozinha.', 'A', 'h'],
+      ['Toca aqui!', '"Toca aqui, prima!" Ela bateu a mãozinha e o Miguel fingiu que doeu muito.', 'B']] },
+    { t: 'Rafa', who: 'RAFA', a: [
+      ['Enrolar coxinha', async () => { await jogo({ theme: 'bolo', title: 'ENROLANDO COXINHAS', ings: ['flour', 'milk', 'egg', 'cookie'] }, { diversao: 20, carinho: 8, fome: 6 }, 'Coxinhas perfeitinhas! A Rafa tirou foto da bandeja.', 'Umas ficaram meio tortinhas, mas essas viram a merenda da casa.', 'RAFA', 'edilene'); grant('cozinha'); }],
+      ['Brincar na massa', 'A Rafa deu um pedacinho de massa. A Lilívia amassou, puxou e sujou o nariz.', 'B'],
+      ['Colo da Rafa', 'A Rafa pegou no colo e encheu as bochechas de beijinho.', 'C'],
+      ['Tirar foto', 'Xis! A Rafa fez uma foto da Lilívia com a touca de cozinheira.', 'B'],
+      ['Cantar', async () => { await cantar('A Rafa puxou uma música enquanto a coxinha fritava.', 'RAFA'); }],
+      ['Cadê? Achou!', 'A Rafa se escondeu atrás da bandeja. "Achou!" De novo, de novo!', 'B']] }
+  ]);
+};
+
+// ---------- Padrinhos Jhow e Marina ----------
+PLACES.jhow = async function () {
+  const pedro = ageM() >= PEER_MODEL.pedro.from;
+  place.actors = [actor('jhow', 28), actor('marina', 66), Object.assign(actor('perola', 102), { peer: true })].concat(pedro ? [Object.assign(actor('pedro', 140), { peer: true })] : []); place.lx = 205;
+  await say('Bençabençoe, Migles!', { who: 'PADRINHO JHOW' });
+  await say(pedro ? 'Chegou a nossa afilhada! O Pedrinho, o bebê da casa, está no tapete com a Pérola.' : pick(['Chegou a nossa afilhada! Padrinho Jhow e Madrinha Marina estavam com saudade.', 'Que alegria! Entra, Lilívia. A Pérola já separou os brinquedos pra você.']), { who: 'MADRINHA MARINA' });
+  const gente = [
+    { t: 'Padrinho Jhow', who: 'PADRINHO JHOW', a: [
+      ['Pedir a bênção', 'A Lilívia juntou as mãozinhas. O Padrinho sorriu: "Bençabençoe, Migles!"', 'C'],
+      ['Voar alto', 'O Padrinho levantou a Lilívia bem alto: "Voa, afilhada!" A Madrinha riu de longe.', 'A', 'h'],
+      ['Careta', 'O Padrinho fez a careta mais engraçada do mundo. "Bençabençoe, Migles!" e mais gargalhada.', 'B'],
+      ['Cavalinho', 'Pocotó, pocotó! O Padrinho virou cavalinho e deu a volta no sofá.', 'A', 'h'],
+      ['Os óculos', 'A Lilívia pegou os óculos do Padrinho. Ele fingiu que não enxergava e abraçou a almofada.', 'B'],
+      ['Bater palma', 'O Padrinho puxou a música e a sala inteira bateu palma.', 'B', 'm']] },
+    { t: 'Madrinha Marina', who: 'MADRINHA MARINA', ach: 'madrinha', a: [
+      ['Colo da Dinda', 'A Madrinha deu um abraço apertado: "Você é o presente mais lindo que a gente ganhou."', 'C'],
+      ['Cafuné', 'A Madrinha fez cafuné e a Lilívia foi fechando os olhinhos.', 'R'],
+      ['Ouvir história', async () => { await contarHistoria(pick(pick(STORY_SETS).list)); }],
+      ['Cantar', async () => { await cantar('A Madrinha cantou baixinho até a Lilívia sorrir.', 'MADRINHA MARINA'); }],
+      ['Lanchinho', 'A Madrinha serviu uma frutinha picadinha no pratinho colorido.', 'F', 'f'],
+      ['Laço novo', 'A Madrinha colocou um laço novo e mostrou no espelho. "Olha que princesa!"', 'C']] },
+    { t: 'Pérola', who: 'PÉROLA', ach: 'amigos', a: [
+      ['Ver brinquedos', 'A Pérola trouxe o ursinho e a bolinha. As duas ficaram trocando brinquedos no tapete!', 'B'],
+      ['Esconde-esconde', 'A Pérola se escondeu atrás do sofá com o pé de fora. Achou!', 'A'],
+      ['Desenhar', 'A Pérola desenhou as duas de mãos dadas. A Lilívia carimbou o dedinho por cima.', 'S'],
+      ['Dançar', 'A Pérola segurou as mãozinhas e as duas rebolaram juntas.', 'A', 'hm'],
+      ['Empilhar blocos', 'A Pérola montou a torre e a Lilívia derrubou. Cabum! Riram muito.', 'B'],
+      ['Abraço', 'A Pérola deu um abraço apertado: "Minha amiga Lili!"', 'C']] }
+  ];
+  if (pedro) gente.push({ t: 'Pedrinho', who: 'MADRINHA MARINA', ach: 'amigos', a: [
+    ['Dar a mãozinha', 'A Lilívia estendeu o dedinho e o Pedrinho agarrou bem forte.', 'C'],
+    ['Chocalho', 'A Lilívia balançou o chocalho e o Pedrinho seguiu com os olhos.', 'B', 'm'],
+    ['Cadê? Achou!', '"Cadê o Pedrinho? Achou!" Ele riu com a boca toda.', 'B'],
+    ['Ninar', async () => { await cantar('A Lilívia ajudou a ninar, com um "shhh" bem baixinho.', 'MADRINHA MARINA'); }],
+    ['Beijinho', 'Um beijinho na testa do Pedrinho, bem devagar.', 'C']] });
+  await comQuem(gente);
+};
+
+// ---------- Thamirez e Bruno ----------
+PLACES.thamirez = async function () {
+  place.actors = [actor('thamirez', 50), actor('bruno', 112)];
+  await say(pick(['Lilívia, vem fazer doces com a titia! O Tio Bruno é o provador oficial.', 'Chegou a minha confeiteirinha! O forno já está quentinho, vem!']), { who: 'TITIA THAMIREZ' });
+  await comQuem([
+    { t: 'Titia Thamirez', who: 'TITIA THAMIREZ', a: [
+      ['Fazer doces', doces],
+      ['Colo da Titia', 'A Titia fez cafuné e sussurrou: "Você é a minha docinha favorita."', 'C'],
+      ['Enfeitar bolo', 'Confete pra cá, confete pra lá. Metade no bolo, metade no cabelo!', 'S'],
+      ['Maquiagem', 'A Titia passou o pincel sem nada no narizinho. A Lilívia se achou chiquérrima.', 'B'],
+      ['Cantar', async () => { await cantar('A Titia cantou usando a colher de microfone.', 'TITIA THAMIREZ'); }],
+      ['Provar fruta', 'Um moranguinho bem docinho, cortado em pedacinhos.', 'F', 'f']] },
+    { t: 'Tio Bruno', who: 'TIO BRUNO', ach: 'bruno', a: [
+      ['Voa, Lilívia!', 'O Tio Bruno levantou a Lilívia no ar: "Voa, Lilívia, voa!"', 'A', 'h'],
+      ['Aviãozinho', 'O Tio Bruno fez aviãozinho pela sala toda. Nhééém!', 'A', 'h'],
+      ['Provador oficial', 'O Tio Bruno provou a colherzinha e desmaiou de mentirinha no sofá.', 'B'],
+      ['Puxar a barba', 'A Lilívia puxou a barba. "Ai, ai, ai!" Ela puxou de novo.', 'B'],
+      ['Jogar bola', 'A bola foi e voltou pelo tapete várias vezes.', 'A'],
+      ['Cosquinha', 'Cosquinha no pezinho! A Lilívia se torceu de rir.', 'B']] }
+  ]);
+};
+
+// ---------- Nany e Maciel ----------
+PLACES.nany = async function () {
+  place.actors = [actor('nany', 50), actor('maciel', 112)];
+  await say(pick(['Chegou a minha açaizeira favorita! Vamos montar o açaí? O Tio Maciel cuida das frutas.', 'Lilívia! O açaí está geladinho esperando você!']), { who: 'TIA NANY' });
+  await comQuem([
+    { t: 'Tia Nany', who: 'TIA NANY', a: [
+      ['Fazer açaí', async () => { if (curStage() === 0) { add({ diversao: 12, carinho: 10 }); await say('Bebezinha ainda não toma açaí: ela só olhou a Tia Nany montar a tigela.', { who: 'TIA NANY' }); return; } await cookMenu(RECIPES_N, 'TIA NANY', 'montar', 'acai', 'nany', { higiene: -8, fome: 14 }); }],
+      ['Colo da Tia', 'A Tia Nany deu um abraço de açaí: bem gostoso e meio grudento.', 'C'],
+      ['Escolher frutas', 'Banana, morango, uva... A Lilívia apontou tudo de uma vez.', 'S'],
+      ['Penteado', 'A Tia Nany fez duas chuquinhas e deu um beijo em cada uma.', 'C'],
+      ['Dançar', 'A Tia Nany ligou o som e as duas dançaram atrás do balcão.', 'A', 'hm'],
+      ['Frutinha', 'Uma banana amassadinha, do jeitinho que ela gosta.', 'F', 'f']] },
+    { t: 'Tio Maciel', who: 'TIO MACIEL', ach: 'maciel', a: [
+      ['Corrida de uva', 'O Tio Maciel inventou uma corrida de colher com uma uva em cima. Ninguém derrubou... quase!', 'A'],
+      ['Caretas', 'O Tio Maciel fez careta de fruta: banana-orelha, uva-olho. A Lilívia gargalhou!', 'B'],
+      ['Os óculos', 'O Tio Maciel emprestou os óculos escuros. Que estrela de cinema!', 'B'],
+      ['Cavalinho', 'Upa, upa! O Tio Maciel trotou pela sala inteira.', 'A', 'h'],
+      ['Que fruta é?', '"Que fruta é essa?" "Uvá!" O Tio Maciel comemorou como se fosse gol.', 'S'],
+      ['Toca aqui!', 'Toca aqui em cima, toca aqui embaixo... muito devagar, ele!', 'B']] }
+  ]);
+};
+
+// ---------- Naná, Silas, Aninha e Malu ----------
+PLACES.nana = async function () {
+  place.actors = [actor('nana', 28), actor('silas', 70), actor('aninha', 112), actor('malu', 148)]; place.lx = 205;
+  await say('Dindinha Naná chegou! A Aninha e a Malu estavam esperando a Lilívia pra brincar!', { who: 'MADRINHA NANÁ' });
+  await comQuem([
+    { t: 'Madrinha Naná', who: 'MADRINHA NANÁ', ach: 'madrinha', a: [
+      ['Colo da Dinda', async () => { add({ carinho: 34, diversao: 10 }); burst('heart', 6, place.lx, 70); await say('A Madrinha deu um abraço e fez cafuné nos cachinhos da Lilívia.', { who: 'MADRINHA NANÁ' }); await rewardStars('nana', 3); }],
+      ['Festa do chá', 'Chazinho de mentirinha, biscoitinhos de verdade e muitos "obrigada, minha querida!"', 'B'],
+      ['Ouvir história', async () => { await contarHistoria(pick(pick(STORY_SETS).list)); }],
+      ['Cantar', async () => { await cantar('A Dinda cantou e as três primas fizeram o coro.', 'MADRINHA NANÁ'); }],
+      ['Lanchinho', 'A Dinda cortou frutinhas em forma de estrela.', 'F', 'f']] },
+    { t: 'Tio Silas', who: 'TIO SILAS', a: [
+      ['Pega-pega', 'A Aninha, a Malu e a Lilívia correram pela sala! O Tio Silas fingiu que não conseguia pegar ninguém.', 'A', 'h'],
+      ['Gigante', 'No ombro do Tio Silas, a Lilívia ficou a mais alta da casa.', 'A', 'h'],
+      ['Puxar a barba', 'A Lilívia puxou a barba do Tio Silas. Ele rugiu igual leão... baixinho.', 'B'],
+      ['Aviãozinho', 'O Tio Silas fez um voo longo, com pouso no sofá.', 'A', 'h'],
+      ['Colo do Tio', 'No colo grandão do Tio Silas cabe a Lilívia inteira e ainda sobra.', 'R']] },
+    { t: 'Aninha', who: 'ANINHA', ach: 'primas', a: [
+      ['Desenhar', 'Desenharam um sol, uma casa, três meninas e a Dinda de coroa. Pregaram na geladeira!', 'S'],
+      ['Dançar', 'A Aninha ensinou um passinho e a Lilívia balançou o bumbum.', 'A', 'hm'],
+      ['Fazer penteado', 'A Aninha colocou cinco presilhas no mesmo cacho. Ficou um luxo.', 'C'],
+      ['Bolinha de sabão', 'A Aninha soprou bolinhas e a Lilívia tentou pegar todas.', 'B'],
+      ['Abraço', 'A Aninha abraçou a priminha como se fosse um ursinho.', 'C']] },
+    { t: 'Malu', who: 'MALU', ach: 'primas', a: [
+      ['Casinha', 'A Malu era a mamãe, a Aninha era a vovó e a Lilívia era a médica da boneca. Que família!', 'B'],
+      ['Massinha', 'Fizeram uma cobra, uma pizza e uma coisa que só a Lilívia sabe o que é.', 'S'],
+      ['Esconde-esconde', 'A Malu contou até dez pulando o sete. Achou a Lilívia rindo atrás da cortina.', 'A'],
+      ['Cantar', async () => { await cantar('A Malu cantou a música preferida dela e pediu bis.', 'MALU'); }],
+      ['Boneca', 'A Malu emprestou a boneca preferida. Isso é amizade de verdade.', 'C']] }
+  ]);
+  place.lx = 190;
+};
+
+// ---------- pesqueiro ----------
+PLACES.lago = async function () {
+  place.actors = [actor('wandinho', 100)]; place.lx = 190;
+  await say(pick(['Esse é o meu pesqueiro favorito, Lilívia! Água calminha, passarinho cantando e peixe pra dar e vender.', 'Shhh, fala baixinho... Os peixes têm ouvidos de elefante!']), { who: 'VOINHO WANDINHO' });
+  await comPessoa({ who: 'VOINHO WANDINHO', ach: 'wandinho', a: [
+    ['Pescar!', pescar],
+    ['Patinhos', 'Quá, quá! A mamãe pata e os patinhos vieram comer o pãozinho da mão da Lilívia.', 'B'],
+    ['Lanchinho', 'Pão com queijo, suquinho e uma fruta, comidos na beira do lago.', 'F', 'f'],
+    ['Barquinho', 'O Voinho dobrou um barquinho de papel e ele navegou bem longe.', 'B'],
+    ['Passarinhos', 'Ficaram quietinhos ouvindo os passarinhos. "Esse é o bem-te-vi", ensinou o Voinho.', 'S'],
+    ['Pés na água', 'Pezinhos na água fresquinha. Chap, chap!', 'B', 'h']] });
+};
+
+// ---------- Tia Tê e Fábio ----------
+PLACES.tia_te = async function () {
+  place.actors = [actor('tia_te', 50), actor('fabio', 112)];
+  await say('Oi, Lilívia! A Tia Tê está de uniforme da Grifinória hoje! Quer ouvir uma história? Tenho 100 pra escolher!', { who: 'TIA TÊ' });
+  await comQuem([
+    { t: 'Tia Tê', who: 'TIA TÊ', a: [
+      ['Escolher hist.', async () => { await escolherHistoria(); }],
+      ['História surpresa', async () => { await contarHistoria(pick(pick(STORY_SETS).list)); }],
+      ['Varinha mágica', 'A Tia Tê girou a varinha: "Wingardium Leviosa!" E o ursinho voou (na mão dela).', 'B'],
+      ['Chapéu seletor', 'A Tia Tê pôs o gorro na Lilívia e fez voz grossa: "Grifinória!"', 'B', 'm'],
+      ['Coruja', 'Uuh, uuh! A coruja de pelúcia entregou uma carta só pra Lilívia.', 'S'],
+      ['Poção', 'Misturaram água e frutinha numa poção de coragem. Gole de herói!', 'F', 'f']] },
+    { t: 'Tio Fábio', who: 'TIO FÁBIO', ach: 'fabio', a: [
+      ['Fazer vozes', 'O Tio Fábio fez voz de personagem e a Lilívia riu de bater palminhas.', 'B'],
+      ['Vai São Paulo!', 'O Tio Fábio levantou os braços com a camisa do tricolor: "Vai São Paulo!" A Lilívia repetiu: "Vai Paulo!"', 'B', 'hm'],
+      ['Bola no pé', 'O Tio Fábio ensinou o primeiro chute. A bola andou um palmo: golaço!', 'A'],
+      ['Comemorar gol', 'Gooool! O Tio Fábio correu pela sala com a Lilívia no alto.', 'A', 'h'],
+      ['Colo do Tio', 'Sentados no colo, viram as figuras de um livro grandão.', 'C']] }
+  ]);
+};
+
+// ---------- aulas ----------
+PLACES.piscina = async function () {
+  place.actors = [actor('debora', 60)];
+  await say('Bem-vinda à aula de natação, Lilívia! Aqui é a professora Débora. Vamos bater as perninhas?', { who: 'PROFESSORA DÉBORA' });
+  await comPessoa({ who: 'PROFESSORA DÉBORA', a: [
+    ['Nadar!', async () => {
+      place.hideLili = true;
+      const hits = await timing({ theme: 'natacao', rounds: 5, title: 'AULA DE NATAÇÃO' });
+      place.hideLili = false;
+      add({ diversao: 14 + hits * 4, higiene: 20, sono: -8, carinho: 6 }); grant('natacao'); sfx('splash');
+      await lessonDone('natacao', ['Bolhinhas', 'Com boia', 'Pernadas', 'Crawl', 'Mergulho', 'Nadadora'], hits >= 4 ? 'Que braçadas lindas! A professora Débora aplaudiu.' : 'Splash, splash! Muita água espirrando e muita risada!');
+      await rewardStars('natacao', 1 + hits);
+    }],
+    ['Bater perninhas', 'Chuá, chuá! Perninhas batendo e água pra todo lado.', 'A', 'h'],
+    ['Fazer bolhas', 'Blub, blub... A Lilívia soprou bolhinhas e se assustou com a própria bolha.', 'B'],
+    ['Boiar', 'Com a professora segurando, a Lilívia boiou olhando o teto.', 'R'],
+    ['Pato de borracha', 'O patinho fugiu e a Lilívia nadou atrás dele.', 'B'],
+    ['Chafariz', 'A professora fez um chafariz com as mãos. Banho de risada!', 'B']] });
+};
+PLACES.musica = async function () {
+  place.actors = [actor('grazy', 60)];
+  await say('Que bom te ver! Eu sou a professora Grazy. Hoje vamos fazer música juntas!', { who: 'PROFESSORA GRAZY' });
+  const aula = nm => async () => {
+    const hits = await timing({ theme: 'danca', rounds: 5, title: 'AULA DE ' + nm });
+    add({ diversao: 14 + hits * 4, carinho: 8, sono: -4 }); grant('musica');
+    await lessonDone('musica', ['Primeiros sons', 'Ritmo', 'Melodia', 'Pequena artista', 'Musicista'], hits >= 4 ? 'Que ritmo! A professora Grazy bateu palmas.' : 'Uns sons desafinados, mas muito carinho!');
+    await rewardStars('musica', 1 + hits);
+  };
+  await comPessoa({ who: 'PROFESSORA GRAZY', ach: 'musica', a: [
+    ['Piano', aula('PIANO')], ['Violão', aula('VIOLÃO')], ['Tambor', aula('TAMBOR')], ['Flauta', aula('FLAUTA')],
+    ['Cantar', async () => { await cantar('A professora Grazy tocou e a Lilívia cantou "lálálá" bem alto!', 'PROFESSORA GRAZY'); }],
+    ['Chocalho', 'Chic, chic, chic! A Lilívia virou a chefe do chocalho.', 'B', 'm'],
+    ['Dançar', 'Música alegre e rodopio até cair sentada.', 'A', 'hm'],
+    ['Estátua', 'A música parou e todo mundo virou estátua. A Lilívia riu e perdeu.', 'B']] });
+};
+PLACES.ingles = async function () {
+  place.actors = [actor('luh', 60)];
+  await say('Hello, Lilívia! I am Teacher Luh. Hoje vamos aprender palavrinhas em inglês. Ready?', { who: 'TEACHER LUH' });
+  await comPessoa({ who: 'TEACHER LUH', ach: 'ingles', a: [
+    ['Começar aula', async () => {
+      const hits = await quizIngles(); add({ diversao: 10 + hits * 4, carinho: 6, sono: -4 });
+      await lessonDone('ingles', ['Hello!', 'Primeiras palavras', 'Vocabulário', 'Conversinha', 'Bilíngue'], hits >= 4 ? 'Excellent! Teacher Luh deu um adesivo de estrela.' : 'Good try! Tem sempre a próxima aula.');
+      await rewardStars('ingles', 1 + hits);
+    }],
+    ['Cantar "Hello"', 'Hello, hello, hello! How are you? I am fine, thank you!', 'B', 'm'],
+    ['Cores', '"Red, blue, yellow!" A Lilívia apontou o vermelho e disse "réd!"', 'S'],
+    ['Bichinhos', '"Dog says woof, cat says meow." A Lilívia miou pra professora.', 'S'],
+    ['Contar até 3', '"One, two, three!" No three, todo mundo pulou.', 'A', 'h'],
+    ['Bye bye!', 'A Lilívia deu tchauzinho: "Bye bye!" E continuou ali, claro.', 'B']] });
+};
+
+// ---------- parque ----------
+const AMIGOS = {
+  perola: [['Dar a mão', 'A Pérola deu a mão pra Lilívia e mostrou o parque inteiro.', 'C'], ['Caixa de areia', 'Fizeram um bolo de areia. Ninguém provou... por pouco.', 'B'], ['Correr', 'A Pérola correu devagar pra Lilívia poder alcançar.', 'A', 'h'], ['Flor', 'A Pérola achou uma florzinha e colocou no cabelo da Lilívia.', 'C']],
+  livia: [['Bolinha sabão', 'A Lívia estourou uma bolha no nariz da Lilívia.', 'B'], ['Dançar', 'As duas rodaram de mãos dadas até ficar tontas.', 'A', 'h'], ['Casinha', 'A Lívia serviu sopa de folhinha num copinho.', 'B'], ['Abraço', 'A Lívia deu um abraço tão forte que as duas caíram rindo.', 'C']],
+  benicio: [['Jogar bola', 'O Benício chutou e a bola passou bem no meio das perninhas.', 'A'], ['Carrinho', 'Vrum! O Benício emprestou o carrinho preferido.', 'B'], ['Pique', '"Tá com você!" E lá foi a turma correndo.', 'A', 'h'], ['Blocos', 'Montaram um castelo torto e muito bonito.', 'S']],
+  henry: [['Gira-gira', 'O Henry rodou o gira-gira bem devagarinho. Wiiii!', 'A', 'h'], ['Pedrinhas', 'O Henry mostrou a coleção de pedrinhas, uma por uma.', 'S'], ['Careta', 'O Henry fez careta de macaco e a Lilívia imitou.', 'B'], ['Dividir lanche', 'O Henry dividiu o biscoitinho no meio. Quase no meio.', 'F', 'f']],
+  pedro: [['Dar a mãozinha', 'O Pedrinho agarrou o dedo da Lilívia e não soltou.', 'C'], ['Chocalho', 'A Lilívia balançou o chocalho pro Pedrinho.', 'B', 'm'], ['Cadê? Achou!', '"Achou!" O Pedrinho riu com a boca toda.', 'B'], ['Beijinho', 'Um beijinho na testa do Pedrinho.', 'C']]
+};
+PLACES.parque = async function () {
+  const st = curStage(), tier = st < 2 ? 0 : st < 4 ? 1 : 2, am = ageM();
+  const ids = ['perola', 'livia', 'benicio', 'henry', 'pedro'].filter(id => am >= PEER_MODEL[id].from);
+  const XS = { 1: [90], 2: [60, 120], 3: [34, 84, 134], 4: [26, 64, 102, 140], 5: [20, 50, 80, 110, 138] }[ids.length];
+  place.actors = ids.map((id, k) => Object.assign(actor(id, XS[k]), { peer: true }));
+  const NM = { perola: 'Pérola', livia: 'Lívia', benicio: 'Benício', henry: 'Henry', pedro: 'Pedro' };
+  const nomes = ids.map(i => NM[i]), lista = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0];
+  const quem = () => pick(ids.map(i => NM[i].toUpperCase()));
+  const solo = ids.length === 1;
+  await say(solo ? 'No parque só está a Pérola, que já tem um aninho e anda sozinha. Os outros bebês da turma ainda vão chegar.' : tier === 0 ? (st === 0 ? 'Os bebês da turma estão no tapetinho: ' + lista + '. A Pérola é a mais velha e já anda!' : 'A turma toda está engatinhando e andando no tapetinho: ' + lista + '. Todo mundo cresce junto!') : tier === 1 ? 'Lilívia chegou! ' + lista + ' chamaram: "Vamos brincar!"' : lista + ' estavam no banco, esperando a Lilívia. Os amigos cresceram juntos!', { who: quem() });
+  const turma = [
+    [['Tapetinho', st === 0 ? 'Os bebês deitaram no tapete macio. Chocalho de mão em mão, pezinhos no ar e muita gargalhada!' : 'Os pequenos engatinharam no tapete macio. Quem chega primeiro no ursinho? Todo mundo, ao mesmo tempo!', 'B'],
+      ['Bolinha', 'A bolinha rolou de mãozinha em mãozinha. "Bá!", disse a Lilívia. A Pérola, que já anda, buscou de volta.', 'B'],
+      ['Cantiga', 'A mamãe da Pérola cantou uma cantiga e os bebês balançaram a cabecinha no ritmo.', 'R', 'm']],
+    [['Balanço', 'Empurraram o balanço bem devagarinho. Wiiii!', 'B'], ['Escorregador', 'Lilívia desceu no escorregador de bumbum, rindo muito! De novo, de novo!', 'A', 'h'],
+      ['Casinha', 'Todo mundo arrumou a casinha e tomou chazinho de mentirinha.', 'B'], ['Pega-pega', 'Correram até ficar sem fôlego! Quem pegou quem? Ninguém sabe, todo mundo ganhou.', 'A', 'h']],
+    [['Bola', 'A bola foi parar lá longe e todo mundo correu atrás, gritando "gol!".', 'A'], ['Patins', 'Todos de patins, de mãos dadas, deslizaram pela pista.', 'A', 'h'],
+      ['Conversar', 'Sentaram no banco e conversaram sobre desenhos, escola e o que vão ser quando crescerem.', 'S'], ['Pega-pega', 'Pega-pega sem fim, até o sol ficar laranja.', 'A', 'h']]
+  ][tier];
+  let sel = 0;
+  for (; ;) {
+    const menu = ids.map(i => NM[i]).concat(turma.map(t => t[0]), ['Ir embora']);
+    const i = await choose(menu, { cols: 2, start: sel, prompt: 'Brincar com quem?' });
+    if (i < 0 || i >= menu.length - 1) break;
+    sel = i;
+    if (i < ids.length) await comPessoa({ who: NM[ids[i]].toUpperCase(), a: AMIGOS[ids[i]], ach: 'amigos' });
+    else { await fazer(turma[i - ids.length], quem()); grant('amigos'); }
+  }
+};
+
+// ---------- distribuidora ----------
+PLACES.distrib = async function () {
+  place.actors = [actor('edson', 27), actor('edicao', 67), actor('guilherme', 107), actor('nathalia', 147)]; place.lx = 207;
+  await say('Ho-ho-hô! Quem chegou na distribuidora? A sobrinha-neta mais linda do mundo! Bem-vinda, Lilívia!', { who: 'TIO EDSON' });
+  await comQuem([
+    { t: 'Tio Edson', who: 'TIO EDSON', ach: 'edson', a: [
+      ['Piadas', 'O Tio Edson contou uma piada e riu sozinho. A Lilívia riu da risada dele.', 'B'],
+      ['Nariz vermelho', 'O Tio Edson tirou um nariz vermelho do bolso e fez a Lilívia gargalhar até a barriguinha doer.', 'B'],
+      ['Água de coco', 'Um coquinho geladinho com canudo, só pra Lilívia. Glub glub!', 'F', 'f'],
+      ['Carrinho', 'O Tio Edson passeou com a Lilívia no carrinho de entregas. Bi-bi!', 'A', 'h'],
+      ['Os óculos', 'A Lilívia pegou os óculos do Tio Edson e tentou usar na barriga.', 'B']] },
+    { t: 'Edinho', who: 'EDINHO', ach: 'distrib', a: [
+      ['Empilhar caixas', async () => { await jogo({ theme: 'danca', rounds: 5, title: 'EMPILHANDO CAIXAS' }, { diversao: 20, carinho: 8, sono: -5 }, 'Torre de caixas perfeita! O Edinho fez continência.', 'A torre balançou, mas o Guilherme segurou tudo com um dedo.', 'EDINHO', 'distrib'); }],
+      ['Contar caixas', '"Uma, duas, três..." A Lilívia disse "dez!" e o Edinho aceitou.', 'S'],
+      ['Esconderijo', 'Uma caixa vazia virou casa, carro e foguete.', 'B'],
+      ['Continência', 'O Edinho fez continência e a Lilívia bateu a mão na testa também.', 'B'],
+      ['Colo', 'No colo do Edinho, ela inspecionou o estoque inteiro.', 'C']] },
+    { t: 'Guilherme', who: 'GUILHERME', ach: 'primos', a: [
+      ['Força!', 'O Guilherme levantou três caixas de uma vez... e a Lilívia, de brinde! "Eu sou forte, olha!"', 'A', 'h'],
+      ['Muque', 'A Lilívia apertou o muque do Guilherme e depois mostrou o dela.', 'B'],
+      ['Aviãozinho', 'O Guilherme fez a Lilívia voar acima das prateleiras.', 'A', 'h'],
+      ['Queda de dedo', 'A Lilívia venceu a queda de dedinho. Três vezes. Suspeito...', 'B'],
+      ['Os óculos', 'Com os óculos escuros do Guilherme, ela virou segurança do depósito.', 'B']] },
+    { t: 'Nathalia', who: 'NATHALIA', ach: 'antonela', a: [
+      ['A barriga', async () => { await say('O Edinho e a Nathalia estão esperando a Antonela! A barriga da Nathalia já está bem redondinha.', { who: 'EDINHO' }); add({ carinho: 26, diversao: 10 }); burst('heart', 6, place.lx, 70); sfx('heart'); await say('A Lilívia encostou a mãozinha na barriga e deu um beijinho. A Nathalia riu: "Ela chutou! A Antonela já ama a prima!"', { who: 'NATHALIA' }); }],
+      ['Cantar pra bebê', async () => { await cantar('A Lilívia cantou bem pertinho da barriga, pra Antonela ouvir.', 'NATHALIA'); }],
+      ['Sapatinho', 'A Nathalia mostrou o sapatinho da Antonela. A Lilívia achou que era pra mão.', 'B'],
+      ['Colo', 'A Nathalia deu um abraço com cuidado e um beijo na testa.', 'C'],
+      ['Penteado', 'A Nathalia arrumou o cabelo da Lilívia com um elástico colorido.', 'C']] }
+  ]);
+  place.lx = 190;
+};
+
+// ---------- hospital ----------
+PLACES.hospital = async function () {
+  place.actors = [actor('lele', 50), actor('leone', 112)];
+  await say('Lilívia! A Lelê estava com saudade! Quer brincar de médica comigo? O Leone também veio ajudar.', { who: 'LELÊ' });
+  await comQuem([
+    { t: 'Lelê', who: 'LELÊ', ach: 'lele', a: [
+      ['Brincar médica', async () => { await jogo({ theme: 'danca', rounds: 4, title: 'CONSULTA DO URSINHO' }, { diversao: 22, carinho: 12 }, 'Estetoscópio, termômetro e curativo: o ursinho ficou ótimo! A Lelê chamou a Lilívia de doutora.', 'O ursinho fez manha, mas no fim ficou curadinho.', 'LELÊ', 'hospital'); }],
+      ['Cuidar ursinho', 'A Lilívia fez cafuné no ursinho e cobriu com uma mantinha. "Pronto, dodói passou."', 'C'],
+      ['Ganhar adesivo', 'A Lelê colou um adesivo de estrelinha na camiseta da Lilívia.', 'B'],
+      ['Medir altura', 'Encostada na régua... cresceu mais um pouquinho! A Lelê comemorou.', 'S'],
+      ['Colo da Lelê', 'A Lelê deu colo e um beijo que cura tudo.', 'C']] },
+    { t: 'Leone', who: 'LEONE', a: [
+      ['Lavar as mãos', 'O Leone ensinou: "Lavar as mãos é o superpoder mais importante!" E mostrou como esfregar com espuma.', 'S'],
+      ['Ouvir coração', 'Tum-tum, tum-tum. A Lilívia ouviu o próprio coração e ficou de boca aberta.', 'S', 'm'],
+      ['Curativo', 'A Lilívia colou um curativo no dedo do Leone. Operação um sucesso.', 'B'],
+      ['Puxar a barba', 'A Lilívia examinou a barba do Leone com muita atenção... e puxou.', 'B'],
+      ['Ginástica', '"Braços pra cima!" O Leone puxou o alongamento e a Lilívia caiu sentada.', 'A', 'h']] }
+  ]);
+};

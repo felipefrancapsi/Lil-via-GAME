@@ -1,4 +1,4 @@
-const C='lilivia-v26';const F=['./','index.html','font.js','art.js','art2.js','stories.js','game.js','icon.svg','icon-180.png','icon-512.png','manifest.webmanifest'];
+const C='lilivia-v27';const F=['./','index.html','font.js','art.js','art2.js','stories.js','game.js','acoes.js','icon.svg','icon-180.png','icon-512.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r;}).catch(()=>caches.match(e.request)));});
