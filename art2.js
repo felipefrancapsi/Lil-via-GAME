@@ -154,10 +154,14 @@ function drawInterior2(c, kind, t) {
   const wave = (Math.sin(t / 20) * 1.5) | 0;
   if (kind === 'carro') {
     // vista do banco de trás, olhando pelo para-brisa
-    for (let y = 0; y < 62; y += 2) R(c, 0, y, 240, 2, y < 20 ? '#7cc4ee' : y < 40 ? '#9ad6f4' : '#bfe6f6');
-    disc(c, 190, 18, 9, 9, '#fff4b8');
-    for (let i = 0; i < 4; i++) { const x = ((i * 70 - t * .5) % 300 + 300) % 300 - 40; disc(c, x, 14 + (i % 2) * 12, 18, 5, '#ffffff'); disc(c, x + 12, 11 + (i % 2) * 12, 12, 5, '#fff'); }
-    disc(c, 50, 50, 70, 14, '#7ec47a'); disc(c, 180, 52, 80, 16, '#6ab46a');
+    const nt = isNight();
+    for (let y = 0; y < 62; y += 2) R(c, 0, y, 240, 2, nt ? (y < 20 ? '#10163a' : y < 40 ? '#1a2250' : '#2a3068') : (y < 20 ? '#7cc4ee' : y < 40 ? '#9ad6f4' : '#bfe6f6'));
+    if (nt) { [[20, 8], [52, 22], [84, 10], [120, 26], [150, 6], [172, 30], [214, 12], [232, 28], [36, 34], [100, 38]].forEach(([x, y], i) => R(c, x, y, 1 + (i & 1), 1, ((t >> 4) + i) % 6 ? '#fff8c8' : '#8a90b8')); disc(c, 190, 18, 9, 9, '#f6eab0'); disc(c, 194, 16, 8, 8, '#10163a'); }
+    else {
+      disc(c, 190, 18, 9, 9, '#fff4b8');
+      for (let i = 0; i < 4; i++) { const x = ((i * 70 - t * .5) % 300 + 300) % 300 - 40; disc(c, x, 14 + (i % 2) * 12, 18, 5, '#ffffff'); disc(c, x + 12, 11 + (i % 2) * 12, 12, 5, '#fff'); }
+    }
+    disc(c, 50, 50, 70, 14, nt ? '#1c3a3c' : '#7ec47a'); disc(c, 180, 52, 80, 16, nt ? '#16302e' : '#6ab46a');
     for (let i = 0; i < 6; i++) { const x = ((i * 58 - t * 1.6) % 348 + 348) % 348 - 54; const h = 8 + (i % 3) * 3; R(c, x + 5, 44 - h + 6, 3, h, '#7a5a3a'); disc(c, x + 6, 42 - h + 4, 8, 7, i % 2 ? '#3f9a52' : '#4aa85c'); }
     // estrada em perspectiva
     for (let y = 46; y < 62; y++) { const k = (y - 46) / 16, hw = 14 + k * 70; R(c, 120 - hw, y, hw * 2, 1, '#5e5e6c'); R(c, 120 - hw, y, 2, 1, '#f4e8a0'); R(c, 120 + hw - 2, y, 2, 1, '#f4e8a0'); }
@@ -181,7 +185,7 @@ function drawInterior2(c, kind, t) {
   }
   if (kind === 'nany') {
     R(c, 0, 0, 240, 112, '#eadcf6'); R(c, 0, 56, 240, 56, '#d8c0a0'); R(c, 0, 56, 240, 3, '#a88860');
-    R(c, 14, 14, 70, 36, '#fff'); R(c, 16, 16, 66, 32, '#7a4aa8'); Font.draw(c, 'AÇAÍ DA NANY', 22, 28, '#fff');
+    R(c, 8, 2, 62, 28, '#fff'); R(c, 10, 4, 58, 24, '#7a4aa8'); Font.draw(c, 'AÇAÍ', 28, 8, '#fff'); Font.draw(c, 'DA NANY', 14, 18, '#f8e060');
     for (let i = 0; i < 4; i++) { disc(c, 100 + i * 22, 44, 8, 6, '#6a2a8a'); R(c, 92 + i * 22, 44, 16, 8, '#f4f4f4'); R(c, 96 + i * 22, 36, 8, 3, i % 2 ? '#e84a6a' : '#f6d44a'); }
     R(c, 150, 18, 70, 28, '#cfe8f6'); R(c, 152, 20, 66, 24, '#9acaf0'); R(c, 184, 20, 2, 24, '#fff');
     R(c, 120, 70, 110, 8, '#b88858'); R(c, 124, 78, 6, 28, '#8a6038'); R(c, 220, 78, 6, 28, '#8a6038');

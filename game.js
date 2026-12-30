@@ -669,7 +669,7 @@ const PLACES = {
     place.actors = [actor('edilene', 30), actor('magal', 138)]; place.lx = 82;
     await say('Seja bem-vinda ao Bar do Zé Soldado, Lilívia! Aqui o seu Biso trabalhava, sabia? Hoje a Tia Edilene toca o balcão.', { who: 'TIA EDILENE' });
     for (; ;) {
-      const i = await choose(['Suquinho', 'Brincar com Magal', 'Ajudar a servir', 'História do Zé', 'Comer coxinha', 'Ir embora'], { cols: 2 });
+      const i = await choose(['Suquinho', 'Magal', 'Ajudar a servir', 'História do Zé', 'Comer coxinha', 'Ir embora'], { cols: 2 });
       if (i === 0) { sfx('eat'); add({ fome: 8, diversao: 8, higiene: -3 }); await say('A Tia Edilene serviu um suquinho gelado, com canudinho colorido.', { who: 'TIA EDILENE' }); }
       else if (i === 1) { add({ diversao: 24, carinho: 12 }); burst('heart', 4, place.lx, 70); grant('magal'); await say('Magal ergueu a cervejinha com canudinho, deu uma gargalhada e olhou pro céu: "A chuva!" Era a frase que o Biso sempre dizia.', { who: 'MAGAL' }); }
       else if (i === 2) {
@@ -697,7 +697,7 @@ const PLACES = {
     place.actors = [actor('thamirez', 50), actor('bruno', 112)];
     await say(pick(['Lilívia, vem fazer doces com a titia! O Tio Bruno é o provador oficial.', 'Chegou a minha confeiteirinha! O forno já está quentinho, vem!']), { who: 'TITIA THAMIREZ' });
     for (; ;) {
-      const k = await choose(['Fazer doces', 'Brincar com Tio Bruno', 'Colo da Titia', 'Ir embora'], { cols: 2 });
+      const k = await choose(['Fazer doces', 'Tio Bruno', 'Colo da Titia', 'Ir embora'], { cols: 2 });
       if (k === 0) {
         const recent = S.sweets.filter(t => Date.now() - t < 3 * 3600000).length;
         if (recent >= 3) { add({ fome: 14, carinho: 12 }); await say('Hoje já teve bastante docinho! Vamos guardar esses pra depois e comer uma fruta.', { who: 'TITIA THAMIREZ' }); }
@@ -711,7 +711,7 @@ const PLACES = {
     place.actors = [actor('nany', 50), actor('maciel', 112)];
     await say(pick(['Chegou a minha açaizeira favorita! Vamos montar o açaí? O Tio Maciel cuida das frutas.', 'Lilívia! O açaí está geladinho esperando você!']), { who: 'TIA NANY' });
     for (; ;) {
-      const k = await choose(['Fazer açaí', 'Brincar com Tio Maciel', 'Colo da Tia Nany', 'Ir embora'], { cols: 2 });
+      const k = await choose(['Fazer açaí', 'Tio Maciel', 'Colo da Tia Nany', 'Ir embora'], { cols: 2 });
       if (k === 0) await cookMenu(RECIPES_N, 'TIA NANY', 'montar', 'acai', 'nany', { higiene: -8, fome: 14 });
       else if (k === 1) { add({ diversao: 22, carinho: 10 }); await say(pick(['O Tio Maciel inventou uma corrida de colher com uma uva em cima. Ninguém derrubou... quase!', 'O Tio Maciel fez careta de fruta: banana-orelha, uva-olho. A Lilívia gargalhou!']), { who: 'TIO MACIEL' }); grant('maciel'); }
       else if (k === 2) { add({ carinho: 34 }); burst('heart', 5, place.lx, 70); await say('A Tia Nany deu um abraço de açaí: bem gostoso e meio grudento.', { who: 'TIA NANY' }); }
@@ -1218,13 +1218,42 @@ const CAR_FALAS = [
   ['MAMALECA', 'Olha o espelhinho: a Lilívia está se vendo e dando tchau pra ela mesma.'], ['PAPALECO', 'Parece que a Lilívia gosta mais de passear do que de dormir!'], ['MAMALECA', 'Vi um balão colorido no céu. Quem será que soltou?'],
   ['PAPALECO', 'Mais uma lombada, segura aí, passageira!'], ['MAMALECA', 'Quanto mais a gente passeia, mais a Lilívia aprende o mundo.']
 ];
+
+const CAR_DEST = {
+  voinha: [['PAPALECO', 'Vamos ver a Voinha! Ela vai querer apertar essas bochechas.'], ['MAMALECA', 'Será que ela fez bolo hoje? Acho que sim!']],
+  bisavo: [['PAPALECO', 'Hoje a gente visita a Bisa. Ela fica tão feliz com a Lilívia!'], ['MAMALECA', 'Vamos levar um sorriso grande pra Bisa.']],
+  bar: [['PAPALECO', 'Vamos ao Bar do Zé Soldado, onde o seu Biso trabalhava.'], ['MAMALECA', 'A Tia Edilene vai estar no balcão. Quem sabe tem coxinha!']],
+  edilene: [['PAPALECO', 'Vamos na casa do Miguel e da Rafa. Eles vão adorar ver você.'], ['MAMALECA', 'Cheirinho de coxinha já, já!']],
+  thamirez: [['PAPALECO', 'A Titia Thamirez mora pertinho da curva. Já estamos chegando!'], ['MAMALECA', 'Ela vai querer colo e muitos beijinhos.']],
+  nany: [['PAPALECO', 'Vamos no açaí da Nany! Hoje tem Tia Nany e Tio Maciel.'], ['MAMALECA', 'Quem sabe a Lilívia prova um pouquinho de fruta.']],
+  nana: [['PAPALECO', 'Hoje é dia na casa da Madrinha Naná, com a Aninha e a Malu!'], ['MAMALECA', 'As primas já estão esperando pra brincar.']],
+  tia_te: [['PAPALECO', 'Vamos na Tia Tê, a bruxinha da Grifinória!'], ['MAMALECA', 'Ela guardou uma história só pra Lilívia.']],
+  parque: [['PAPALECO', 'Vamos ao parque brincar com os amiguinhos!'], ['MAMALECA', 'Levei o paninho e a garrafinha. Tudo pronto pro parque.']],
+  hospital: [['PAPALECO', 'Hoje é consulta com a Tia Lelê. Ela é médica e cuida da Lilívia.'], ['MAMALECA', 'Vai ser rapidinho, e a gente volta pra casa.']],
+  distrib: [['PAPALECO', 'Vamos passar no distribuidor da família.'], ['MAMALECA', 'Lilívia, olha quantas caixas e paletes!']],
+  piscina: [['PAPALECO', 'Hoje tem natação com a Tia Débora! Ploc, ploc na água.'], ['MAMALECA', 'Toalhinha e fraldinha de água na bolsa. Tudo certo!']],
+  musica: [['PAPALECO', 'Vamos para a aula de música! Vai ter chocalho e tambor.'], ['MAMALECA', 'A Lilívia gosta tanto de bater palminhas no ritmo.']],
+  ingles: [['PAPALECO', 'Hora do English class com a Teacher Luh! Hello, Lilívia!'], ['MAMALECA', 'Vamos aprender a dizer "car", "bye bye" e "thank you".']],
+  lago: [['PAPALECO', 'Vamos pescar com o Voinho! Pega a vara, Lilívia.'], ['MAMALECA', 'Quem sabe a gente leva um peixinho pra casa.']]
+};
+const CAR_DAY_ONLY = /sol |nuvem|arco-íris|mesmo de dia|cedinho|pipoqueiro|passarinho|balão|padaria|cavalinho|vaquinha|ventinho/i;
+const CAR_NIGHT = [
+  ['PAPALECO', 'Olha a lua lá em cima! Ela veio acompanhar a gente.'], ['MAMALECA', 'Quantas estrelinhas no céu! Uma, duas, três...'], ['PAPALECO', 'Faróis ligados: o carro enxerga o escuro.'],
+  ['MAMALECA', 'Os postes acendem, um por um, para a gente passar.'], ['PAPALECO', 'A rua está bem quietinha, só o nosso carro passeando.'], ['MAMALECA', 'Quem está com soninho? A noite chegou e a mamãe cuida.'],
+  ['PAPALECO', 'Olha as luzinhas das janelas das casas. Cada uma é uma família jantando.'], ['MAMALECA', 'Shh, vamos de mansinho: a noite é de ninar.']
+];
 const CAR_CHEGADA = { voinha: 'Chegamos na casa da Voinha! Já dá pra sentir o cheirinho de bolo.', bisavo: 'Chegamos na casa da Bisa. A porta já está aberta, ela nos viu da janela.', bar: 'Olha o Bar do Zé Soldado! A Tia Edilene já acenou da porta.', edilene: 'Chegamos na casa do Miguel e da Rafa, e o cheirinho de coxinha vem lá de dentro.', thamirez: 'Chegamos na casa da Thamirez e do Bruno! Que cheiro bom de brigadeiro.', nany: 'Chegamos na casa da Nany e do Maciel! O açaí está na geladeira, geladinho.', nana: 'Chegamos na casa da Naná! A Aninha e a Malu estão na janela, acenando.', tia_te: 'Chegamos no cantinho da Tia Tê. Tem muitos livros esperando a Lilívia.', parque: 'Chegamos ao parquinho! Os amiguinhos já estão lá.', hospital: 'Chegamos ao hospital, só para visitar a Lelê e o Leone.', distrib: 'Chegamos na distribuidora do Tio Edson! Ouço a risada dele daqui.', piscina: 'Chegamos na piscina! A professora Débora está esperando.', musica: 'Chegamos na aula de música! A professora Grazy já afinou o violão.', ingles: 'Chegamos na aula de inglês, a Teacher Luh já está na porta.', lago: 'Chegamos ao pesqueiro! O Voinho Wandinho já está com as varas prontas.' };
-function carFalas(n) {
+function carFalas(n, id) {
+  const night = isNight();
   S.carBag = (S.carBag || []).filter(i => i < CAR_FALAS.length);
-  const out = [];
-  while (out.length < n) {
+  const out = (CAR_DEST[id] || []).slice(0, 2);
+  if (night) out.push(pick(CAR_NIGHT));
+  let guard = 0;
+  while (out.length < n && guard++ < 200) {
     if (!S.carBag.length) { S.carBag = CAR_FALAS.map((_, i) => i); for (let i = S.carBag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [S.carBag[i], S.carBag[j]] = [S.carBag[j], S.carBag[i]]; } }
-    out.push(CAR_FALAS[S.carBag.pop()]);
+    const f = CAR_FALAS[S.carBag.pop()];
+    if (night && CAR_DAY_ONLY.test(f[1])) continue;
+    out.push(f);
   }
   return out;
 }
@@ -1238,9 +1267,9 @@ async function carPasseio() {
   const carro = async (n, intro) => {
     await fadeTo(1); place.bg = 'carro'; place.actors = []; place.hideLili = false; place.working = false; place.reading = false; place.lx = 120; place.hop = false; place.pans = false; mode = 'place'; await fadeTo(0);
     if (intro) await say(intro, { who: 'PAPALECO' });
-    for (const [who, txt] of carFalas(n)) { for (let k = 0; k < 3; k++) { tone(180 + k * 6, .5, 'triangle', .02); await wait(300); } await say(txt, { who }); }
+    for (const [who, txt] of carFalas(n, id)) { for (let k = 0; k < 3; k++) { tone(180 + k * 6, .5, 'triangle', .02); await wait(300); } await say(txt, { who }); }
   };
-  await carro(2, pick(['Cadeirinha afivelada, cinto conferido! Vamos passear de carro, Lilívia?', 'Todo mundo no carro! Hoje o destino é surpresa... brincadeira, é ' + PLACE_NAMES[id] + '!', 'Motor ligado, janela fechada, bebê feliz: pé na estrada!']));
+  await carro(4, pick(['Cadeirinha afivelada, cinto conferido! Vamos passear de carro, Lilívia?', 'Todo mundo no carro! Hoje o destino é surpresa... brincadeira, é ' + PLACE_NAMES[id] + '!', 'Motor ligado, janela fechada, bebê feliz: pé na estrada!']));
   await say(CAR_CHEGADA[id] || 'Chegamos!', { who: 'MAMALECA' });
   add({ carinho: 10, diversao: 8, sono: 4 }); grant('carro'); S.visited = S.visited || {}; S.visited[id] = 1;
   await fadeTo(1);
