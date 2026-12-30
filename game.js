@@ -713,12 +713,13 @@ const PLACES = {
   async jhow() {
     const pedro = ageM() >= PEER_MODEL.pedro.from;
     place.actors = [actor('jhow', 28), actor('marina', 66), Object.assign(actor('perola', 102), { peer: true })].concat(pedro ? [Object.assign(actor('pedro', 140), { peer: true })] : []); place.lx = 205;
+    await say('Bençabençoe, Migles!', { who: 'PADRINHO JHOW' });
     await say(pedro ? 'Chegou a nossa afilhada! O Pedrinho, o bebê da casa, está no tapete com a Pérola.' : pick(['Chegou a nossa afilhada! Padrinho Jhow e Madrinha Marina estavam com saudade.', 'Que alegria! Entra, Lilívia. A Pérola já separou os brinquedos pra você.']), { who: 'MADRINHA MARINA' });
     for (; ;) {
       const menu = ['Colo da Madrinha', 'Padrinho Jhow', 'Brincar com Pérola'].concat(pedro ? ['Ver o Pedrinho'] : []).concat(['Ir embora']);
       const k0 = await choose(menu, { cols: 2 }), k = k0 === menu.length - 1 ? 9 : k0;
       if (k === 0) { add({ carinho: 34, diversao: 6 }); burst('heart', 6, place.lx, 70); grant('madrinha'); await say(pick(['A Madrinha Marina deu um abraço apertado: "Você é o presente mais lindo que a gente ganhou."', 'A Madrinha fez cafuné e cantou baixinho até a Lilívia sorrir.']), { who: 'MADRINHA MARINA' }); }
-      else if (k === 1) { place.hop = true; sfx('good'); await say(pick(['O Padrinho Jhow fez careta e a Lilívia gargalhou! "Eu abençoo essa afilhada!", disse ele.', 'O Padrinho Jhow levantou a Lilívia bem alto: "Voa, afilhada!" A Madrinha riu de longe.']), { who: 'PADRINHO JHOW' }); place.hop = false; add({ diversao: 22, carinho: 14 }); }
+      else if (k === 1) { place.hop = true; sfx('good'); await say(pick(['O Padrinho Jhow fez careta e a Lilívia gargalhou! "Bençabençoe, Migles!", disse ele.', 'O Padrinho Jhow levantou a Lilívia bem alto: "Voa, afilhada!" A Madrinha riu de longe.']), { who: 'PADRINHO JHOW' }); place.hop = false; add({ diversao: 22, carinho: 14 }); }
       else if (k === 2) { add({ diversao: 26, carinho: 10, sono: -4 }); burst('star', 4, place.lx, 70); grant('amigos'); await say(pick(['A Pérola trouxe o ursinho e a bolinha. Os dois ficaram trocando brinquedos no tapete!', 'A Pérola mostrou o brinquedo favorito dela e a Lilívia bateu palminhas. Divertido!']), { who: 'PÉROLA' }); }
       else if (k === 3) { add({ carinho: 24, diversao: 10 }); burst('heart', 5, place.lx, 70); grant('amigos'); await say(pick(['A Lilívia olhou o Pedrinho com olhões curiosos e deu a mãozinha pra ele agarrar.', 'O Pedrinho sorriu pra Lilívia, e a Pérola contou: "É o meu irmãozinho!"']), { who: 'MADRINHA MARINA' }); }
       else break;
