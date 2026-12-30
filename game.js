@@ -3,7 +3,15 @@
 const W = 240, H = 160;
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
-ctx.imageSmoothingEnabled = false;
+let EX = 0;   // faixa extra no topo (celular em pé): a cena fica igual, só ganha mais céu/parede
+function fitCanvas() {
+  const tall = matchMedia('(orientation:portrait) and (pointer:coarse)').matches;
+  const ex = tall ? 80 : 0;
+  if (ex === EX && cv.height === H + ex) return;
+  EX = ex; cv.height = H + ex; cv.style.aspectRatio = W + '/' + (H + ex);
+  ctx.imageSmoothingEnabled = false;
+}
+fitCanvas(); addEventListener('resize', fitCanvas);
 const QS = new URLSearchParams(location.search);
 const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de verdade = 1 mês de vida
 const KEY = 'lilivia.v1';
@@ -139,7 +147,7 @@ document.querySelectorAll('[data-k]').forEach(b => {
 });
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); initAudio();
-  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * (H + EX) / r.height - EX;
   if (tapHandler) tapHandler(x, y); else press('a');
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
@@ -1263,7 +1271,9 @@ function drawDialog(c) {
 }
 function render() {
   const c = ctx;
-  c.clearRect(0, 0, W, H);
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, W, H + EX);
+  c.translate(0, EX);
   if (mode === 'title') drawTitle(c);
   else if (mode === 'home') drawHome(c);
   else if (mode === 'town') drawTownScene(c);
@@ -1271,9 +1281,11 @@ function render() {
   if (overlay) overlay(c);
   drawFx(c);
   if (mode !== 'title') { const h = new Date().getHours(), a = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) R(c, 0, 0, W, 112, 'rgba(24,20,70,' + a + ')'); }
+  if (EX) c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX);
   if (menuUI) drawMenu(c);
   if (dlg) drawDialog(c);
-  if (fadeA > 0) R(c, 0, 0, W, H, 'rgba(14,10,30,' + fadeA.toFixed(3) + ')');
+  if (fadeA > 0) R(c, 0, -EX, W, H + EX, 'rgba(14,10,30,' + fadeA.toFixed(3) + ')');
+  c.setTransform(1, 0, 0, 1, 0, 0);
 }
 function frame() { update(); render(); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
