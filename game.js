@@ -406,7 +406,7 @@ const PEOPLE = {
   tia_te: { skin: '#dcaa84', hair: '#1c1418', style: 'long', top: '#a02030', stripe: '#f2c230', bottom: '#2a2a30', prop: 'book', nm: 'TIA TÊ' },
   fabio: { skin: '#f0cdb0', hair: '#7a7a82', style: 'short', top: '#fafafa', stripe: '#d02030', bottom: '#4a4a78', nm: 'TIO FÁBIO', wave: true },
   debora: { skin: '#e0b090', hair: '#2a1a14', style: 'bun', top: '#e84a4a', bottom: '#e84a4a', wave: true, nm: 'PROFESSORA DÉBORA' },
-  grazy: { skin: '#e8c0a0', hair: '#7a4a2a', style: 'long', top: '#b898d8', bottom: '#5a4a88', wave: true, nm: 'PROFESSORA GRAZY' },
+  grazy: { skin: '#dba988', hair: '#2e1c14', style: 'long', top: '#c0306a', bottom: '#2a2a3a', wave: true, nm: 'PROFESSORA GRAZY' },
   luh: { skin: '#d49a74', hair: '#7a4a28', style: 'bob', top: '#2f7a5a', bottom: '#4a4a78', wave: true, nm: 'TEACHER LUH' },
   henry: { skin: '#f2d2b8', hair: '#4a3022', style: 'short', top: '#f6f2ea', bottom: '#d8d4cc', kid: true, wave: true, nm: 'HENRY' },
   benicio: { skin: '#f0cfb4', hair: '#6a4a30', style: 'short', top: '#f08a3c', bottom: '#d8d8dc', kid: true, wave: true, nm: 'BENÍCIO' },
