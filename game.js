@@ -419,7 +419,7 @@ const PEOPLE = {
   rafa: { skin: '#e8bc98', hair: '#3a2418', style: 'long', top: '#1f5a46', skirt: true, bottom: '#1f5a46', nm: 'RAFA', wave: true },
   edson: { skin: '#d89a6c', hair: '#4a4650', style: 'bald', clown: true, top: '#7a1a3a', bottom: '#2a2a48', glasses: true, wide: true, nm: 'TIO EDSON', wave: true },
   edicao: { skin: '#e4b08c', hair: '#1a1210', style: 'short', top: '#1a1a24', bottom: '#2a2a40', beard: true, nm: 'EDINHO', wave: true },
-  nathalia: { skin: '#efc8a6', hair: '#120e12', style: 'long', top: '#1a1a24', skirt: true, bottom: '#8aa0c0', belly: true, nm: 'NATHALIA', wave: true },
+  nathalia: { skin: '#efc8a6', hair: '#120e12', style: 'long', top: '#1a1a24', skirt: true, bottom: '#8aa0c0', nm: 'NATHALIA', wave: true },
   guilherme: { skin: '#e4b08c', hair: '#1a1210', style: 'short', top: '#1f2a44', bottom: '#9aa8c0', muscle: true, shades: true, beard: true, nm: 'GUILHERME' },
   lele: { skin: '#f2d0b6', hair: '#3a2418', style: 'long', top: '#7aa8d8', coat: true, nm: 'LELÊ', wave: true },
   leone: { skin: '#e6b890', hair: '#1c1412', style: 'short', top: '#7aa8d8', coat: true, beard: true, nm: 'LEONE', wave: true }
@@ -732,7 +732,7 @@ const PLACES = {
     }
   },
   async nana() {
-    place.actors = [actor('nana', 40), actor('silas', 92), actor('aninha', 140), actor('malu', 168)];
+    place.actors = [actor('nana', 28), actor('silas', 70), actor('aninha', 112), actor('malu', 148)]; place.lx = 205;
     place.lx = 205;
     await say('Dindinha Naná chegou! A Aninha e a Malu estavam esperando a Lilívia pra brincar!', { who: 'MADRINHA NANÁ' });
     for (; ;) {
@@ -842,8 +842,8 @@ const PLACES = {
     }
   },
   async distrib() {
-    place.actors = [actor('edson', 14), actor('edicao', 62), actor('guilherme', 112), actor('nathalia', 160)];
-    place.lx = 210;
+    place.actors = [actor('edson', 27), actor('edicao', 67), actor('guilherme', 107), actor('nathalia', 147)];
+    place.lx = 207;
     await say('Ho-ho-hô! Quem chegou na distribuidora? A sobrinha-neta mais linda do mundo! Bem-vinda, Lilívia!', { who: 'TIO EDSON' });
     for (; ;) {
       const i = await choose(['Empilhar caixas', 'Piadas do Edson', 'Força do Guilherme', 'Água de coco', 'Nathalia e Edinho', 'Ir embora'], { cols: 2 });
