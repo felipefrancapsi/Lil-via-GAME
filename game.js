@@ -404,7 +404,7 @@ const PEOPLE = {
   silas: { skin: '#d9a47e', hair: '#1c1418', style: 'short', top: '#25252c', bottom: '#7a5a3a', beard: true, nm: 'TIO SILAS', wave: true, sz: 1.2 },
   aninha: { skin: '#e8c0a0', hair: '#7a4a2a', style: 'long', top: '#fbf3ee', skirt: true, bottom: '#f6a6c4', bow: '#f6a6c4', kid: true, nm: 'ANINHA' },
   malu: { skin: '#e2b896', hair: '#2a1a14', style: 'long', top: '#d4d4dc', skirt: true, bottom: '#c4c4ce', bow: '#ffffff', kid: true, nm: 'MALU' },
-  tia_te: { skin: '#dcaa84', hair: '#1c1418', style: 'long', top: '#25253a', hp: true, glasses: true, bottom: '#2a2a30', prop: 'book', nm: 'TIA TÊ' },
+  tia_te: { skin: '#dcaa84', hair: '#1c1418', style: 'short', top: '#25253a', hp: true, wave: false, bottom: '#2a2a30', prop: 'book', nm: 'TIA TÊ' },
   fabio: { skin: '#f0cdb0', hair: '#7a7a82', style: 'short', top: '#fafafa', spfc: true, bottom: '#4a4a78', nm: 'TIO FÁBIO', wave: true },
   debora: { skin: '#e0b090', hair: '#2a1a14', style: 'bun', top: '#e84a4a', bottom: '#e84a4a', wave: true, nm: 'PROFESSORA DÉBORA' },
   grazy: { skin: '#dba988', hair: '#2e1c14', style: 'long', top: '#c0306a', bottom: '#2a2a3a', wave: true, nm: 'PROFESSORA GRAZY' },

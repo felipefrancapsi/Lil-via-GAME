@@ -231,7 +231,7 @@ function drawInterior2(c, kind, t) {
     R(c, 70, 20, 100, 3, '#6a4a2a'); R(c, 70, 38, 100, 3, '#6a4a2a');
     ['#e8a43a', '#e84a4a', '#4aa8e8', '#5aa86a', '#f6d44a', '#c07ad8', '#e8a43a', '#4aa8e8', '#e84a4a', '#5aa86a'].forEach((cl, i) => { R(c, 74 + i * 10, 9, 5, 11, cl); R(c, 75 + i * 10, 6, 3, 3, cl); R(c, 74 + i * 10, 27 + 0, 5, 11, cl); R(c, 75 + i * 10, 24, 3, 3, cl); });
     // placa
-    R(c, 8, 8, 56, 24, '#2a2a40'); R(c, 10, 10, 52, 20, '#e84a4a'); Font.draw(c, 'BAR DO', 16, 12, '#fff8e0'); Font.draw(c, 'ZE SOLDADO', 11, 21, '#f8e060');
+    R(c, 3, 2, 66, 24, '#2a2a40'); R(c, 5, 4, 62, 20, '#e84a4a'); Font.draw(c, 'BAR DO', 20, 6, '#fff8e0'); Font.draw(c, 'ZE SOLDADO', 7, 15, '#f8e060');
     // balcão e banquinhos
     R(c, 150, 62, 90, 14, '#7a4a2a'); R(c, 150, 62, 90, 3, '#a8703c'); R(c, 150, 76, 90, 30, '#5a3a22');
     [160, 190, 220].forEach(x => { R(c, x, 92, 12, 3, '#c04a3a'); R(c, x + 5, 95, 2, 14, '#6a6a78'); });

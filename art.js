@@ -333,6 +333,7 @@ function drawPerson(c, cx, fy, o) {
   if (o.hp) { // bruxa(o) da Grifinória: capa preta, cachecol vermelho e dourado, gorro e óculos redondos
     R(c, cx - hw - 1, torsoTop, hw * 2 + 2, d.torso + 3, '#25253a'); R(c, cx - 1, torsoTop + 2, 2, d.torso, '#14141f'); R(c, cx - hw - 3, torsoTop + 1, 3, d.torso - 2, '#25253a'); R(c, cx + hw, torsoTop + 1, 3, d.torso - 2, '#25253a');
     R(c, cx - 6, torsoTop + 1, 12, 3, '#a01c2c'); [0, 4, 8].forEach(k => R(c, cx - 6 + k, torsoTop + 1, 2, 3, '#f2c230')); R(c, cx + 2, torsoTop + 3, 4, 9, '#a01c2c'); R(c, cx + 2, torsoTop + 6, 4, 2, '#f2c230'); R(c, cx + 2, torsoTop + 11, 4, 1, '#f2c230');
+    for (let i = 0; i < 11; i++) R(c, cx + hw + 1 + (i >> 1), torsoTop + d.torso - 3 - i, 1, 2, i > 8 ? '#f6e8c0' : '#6a4a2a'); if ((t >> 3) & 1) { R(c, cx + hw + 6, torsoTop + d.torso - 15, 1, 1, '#fff6a0'); R(c, cx + hw + 5, torsoTop + d.torso - 14, 3, 1, '#fff6a0'); R(c, cx + hw + 6, torsoTop + d.torso - 13, 1, 1, '#fff6a0'); }
     R(c, hl - 1, hy - 3, d.hw + 2, 5, '#a01c2c'); R(c, hl - 1, hy, d.hw + 2, 2, '#f2c230'); R(c, hl + 2, hy - 4, d.hw - 4, 2, '#a01c2c'); disc(c, cx, hy - 5, 2, 2, '#f2c230');
   }
   return { top: headTop - 4 };
