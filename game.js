@@ -1473,8 +1473,8 @@ function drawTitle(c) {
   disc(c, 214, 22, 12, 12, '#fff2b0'); disc(c, 218, 19, 10, 10, '#7a4aa0');
   R(c, 0, 128, W, 32, '#3f8f48'); R(c, 0, 128, W, 3, '#58a85c');
   disc(c, 30, 134, 40, 12, '#fff'); disc(c, 205, 138, 44, 12, '#fff');
-  c.save(); c.scale(2, 2); const ow = Font.width('O mundo da'); Font.draw(c, 'O mundo da', ((W / 2 - ow) / 2) | 0, 6, '#ffd0e8', '#241c4e'); c.restore();
-  c.save(); c.scale(3, 3); const lw = Font.width('LILÍVIA'); Font.draw(c, 'LILÍVIA', ((W / 3 - lw) / 2) | 0, 11, '#fff6c8', '#a04a7a'); c.restore();
+  c.save(); c.scale(2, 2); const ow = Font.width('O mundo da'); Font.draw(c, 'O mundo da', ((W / 2 - ow) / 2) | 0, 1, '#ffd0e8', '#241c4e'); c.restore();
+  c.save(); c.scale(3, 3); const lw = Font.width('LILÍVIA'); Font.draw(c, 'LILÍVIA', ((W / 3 - lw) / 2) | 0, 8, '#fff6c8', '#a04a7a'); c.restore();
   const st = S ? curStage() : 0;
   const o = { stage: st, mood: 'happy', t: T, bow: S ? S.bow : 'verde', nails: S ? S.nails : null, hair: S ? S.hair : null };
   const bob = Math.round(Math.sin(T / 20));
