@@ -6,7 +6,7 @@ const ctx = cv.getContext('2d');
 let EX = 0;   // faixa extra no topo (celular em pé): a cena fica igual, só ganha mais céu/parede
 function fitCanvas() {
   const tall = matchMedia('(orientation:portrait) and (pointer:coarse)').matches;
-  const ex = tall ? 100 : 0;
+  const ex = tall ? 140 : 0;
   if (ex === EX && cv.height === H + ex) return;
   EX = ex; cv.height = H + ex; cv.style.aspectRatio = W + '/' + (H + ex);
   ctx.imageSmoothingEnabled = false;
