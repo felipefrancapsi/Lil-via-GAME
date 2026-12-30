@@ -326,6 +326,15 @@ function drawPerson(c, cx, fy, o) {
   if (o.shades) { R(c, hl + 1, hy, 5, 2, '#303040'); R(c, hl + 8, hy, 5, 2, '#303040'); R(c, hl + 6, hy, 2, 1, '#303040'); }
   if (o.hat) { R(c, hl - 1, hy - 1, d.hw + 2, 3, o.hat); R(c, hl + 1, hy - 4, d.hw - 2, 4, o.hat); }
   if (o.beard) { R(c, hl + 1, ey + 5, d.hw - 2, 3, hair); }
+  if (o.spfc) { // camisa do São Paulo: branca com faixas vermelha e preta no peito e escudo
+    R(c, cx - hw, torsoTop + 4, hw * 2, 3, '#e0202c'); R(c, cx - hw, torsoTop + 7, hw * 2, 1, '#ffffff'); R(c, cx - hw, torsoTop + 8, hw * 2, 3, '#101010');
+    R(c, cx + 2, torsoTop + 5, 4, 3, '#ffffff'); R(c, cx + 3, torsoTop + 6, 2, 1, '#e0202c');
+  }
+  if (o.hp) { // bruxa(o) da Grifinória: capa preta, cachecol vermelho e dourado, gorro e óculos redondos
+    R(c, cx - hw - 1, torsoTop, hw * 2 + 2, d.torso + 3, '#25253a'); R(c, cx - 1, torsoTop + 2, 2, d.torso, '#14141f'); R(c, cx - hw - 3, torsoTop + 1, 3, d.torso - 2, '#25253a'); R(c, cx + hw, torsoTop + 1, 3, d.torso - 2, '#25253a');
+    R(c, cx - 6, torsoTop + 1, 12, 3, '#a01c2c'); [0, 4, 8].forEach(k => R(c, cx - 6 + k, torsoTop + 1, 2, 3, '#f2c230')); R(c, cx + 2, torsoTop + 3, 4, 9, '#a01c2c'); R(c, cx + 2, torsoTop + 6, 4, 2, '#f2c230'); R(c, cx + 2, torsoTop + 11, 4, 1, '#f2c230');
+    R(c, hl - 1, hy - 3, d.hw + 2, 5, '#a01c2c'); R(c, hl - 1, hy, d.hw + 2, 2, '#f2c230'); R(c, hl + 2, hy - 4, d.hw - 4, 2, '#a01c2c'); disc(c, cx, hy - 5, 2, 2, '#f2c230');
+  }
   return { top: headTop - 4 };
 }
 
