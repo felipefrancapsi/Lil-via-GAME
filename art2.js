@@ -3,7 +3,7 @@
 
 // ---------- cidade ----------
 const TOWN = {
-  w: 36, h: 10,
+  w: 40, h: 10,
   blds: [
     { id: 'voinha', x: 0, y: 1, roof: '#e87fa0', wall: '#fff0d8', sign: 'VOINHA', label: 'Casa da Voinha' },
     { id: 'bisavo', x: 4, y: 1, roof: '#6a8fd8', wall: '#f4f0e0', sign: 'BISA', label: 'Casa da Bisa' },
@@ -14,6 +14,7 @@ const TOWN = {
     { id: 'distrib', x: 24, y: 1, roof: '#4a6a8a', wall: '#dfe6ec', sign: 'BEBIDAS', label: 'Distribuidora do Tio Edson' },
     { id: 'nany', x: 28, y: 1, roof: '#8a52d8', wall: '#f2e6fa', sign: 'NANY', label: 'Casa da Nany e Maciel' },
     { id: 'nana', x: 32, y: 1, roof: '#40b8a0', wall: '#e6f8f2', sign: 'NANÁ', label: 'Casa da Naná, Silas e as primas' },
+    { id: 'jhow', x: 36, y: 1, roof: '#d86a4a', wall: '#fdeee0', sign: 'PADRINHO', label: 'Casa do Padrinho Jhow e da Madrinha Marina' },
     { id: 'piscina', x: 0, y: 5, roof: '#40b8c8', wall: '#e8f6f8', sign: 'PISCINA', label: 'Aula de natação' },
     { id: 'musica', x: 4, y: 5, roof: '#8a52d8', wall: '#f2eafc', sign: 'MÚSICA', label: 'Aula de música' },
     { id: 'ingles', x: 8, y: 5, roof: '#d03a4a', wall: '#eef0fa', sign: 'ENGLISH', label: 'Aula de inglês' },
@@ -191,6 +192,19 @@ function drawInterior2(c, kind, t) {
     R(c, 120, 70, 110, 8, '#b88858'); R(c, 124, 78, 6, 28, '#8a6038'); R(c, 220, 78, 6, 28, '#8a6038');
     [['#6a2a8a', 140], ['#8a4ab0', 170], ['#6a2a8a', 200]].forEach(([cl, x]) => { disc(c, x, 66, 9, 5, cl); R(c, x - 9, 64, 18, 4, '#f4f4f4'); });
     disc(c, 60, 98, 52, 7, '#c8a0e0'); disc(c, 60, 98, 42, 5, '#e0c8f0');
+    return;
+  }
+  if (kind === 'jhow') {
+    R(c, 0, 0, 240, 112, '#f8e6d6'); R(c, 0, 58, 240, 54, '#d6b08a'); R(c, 0, 58, 240, 3, '#a88860');
+    // quadro do casamento (9 anos) e janela
+    R(c, 18, 8, 44, 36, '#fff8e8'); R(c, 21, 11, 38, 30, '#f2c8b8'); disc(c, 34, 26, 6, 6, '#e8a890'); disc(c, 46, 26, 6, 6, '#c88870'); c.drawImage(ICON.heart, 34, 14);
+    R(c, 96, 8, 40, 28, '#a8d8f0'); R(c, 98, 10, 36, 24, '#cfeaf8'); R(c, 115, 10, 2, 24, '#fff');
+    // sofá
+    R(c, 150, 38, 78, 26, '#c8706a'); R(c, 146, 46, 12, 28, '#a85650'); R(c, 220, 46, 12, 28, '#a85650'); R(c, 156, 50, 64, 14, '#de8c84');
+    R(c, 158, 28, 10, 10, '#f2c230'); R(c, 172, 30, 10, 8, '#5aa8d8');
+    // tapete e brinquedos da Pérola
+    disc(c, 120, 100, 72, 8, '#e8c0b0'); disc(c, 120, 100, 60, 6, '#f4d8cc');
+    R(c, 70, 94, 6, 6, '#e86a6a'); R(c, 76, 94, 6, 6, '#4a86d0'); R(c, 73, 88, 6, 6, '#f2c230');
     return;
   }
   if (kind === 'nana') {
