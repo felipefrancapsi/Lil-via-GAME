@@ -411,7 +411,7 @@ const PEOPLE = {
   henry: { skin: '#f0cdb0', hair: '#6a4a2a', style: 'short', top: '#4aa8b8', bottom: '#4a4a78', kid: true, wave: true, nm: 'HENRY' },
   benicio: { skin: '#f0cfb4', hair: '#6a4a30', style: 'short', top: '#f08a3c', bottom: '#d8d8dc', kid: true, wave: true, nm: 'BENÍCIO' },
   perola: { skin: '#f0cdb0', hair: '#3a2418', style: 'bun', top: '#b8a8e8', skirt: true, bottom: '#8ec6e8', bow: '#f6a6c4', kid: true, nm: 'PÉROLA' },
-  livia: { skin: '#f4cfb0', hair: '#e8c878', style: 'bob', top: '#f2a050', skirt: true, bottom: '#f2a050', kid: true, nm: 'LÍVIA' },
+  livia: { skin: '#c98e68', hair: '#1c1418', style: 'pigtailsL', top: '#fbf3f0', skirt: true, bottom: '#e8484e', bow: '#ffffff', kid: true, nm: 'LÍVIA' },
   edilene: { skin: '#e8b894', hair: '#4a2a1a', style: 'bob', top: '#8ab4e8', skirt: true, bottom: '#c08a60', apron: '#fff8e8', wave: true, nm: 'TIA EDILENE' },
   magal: { custom: 'magal', nm: 'MAGAL' },
   miguel: { skin: '#f0cdb0', hair: '#4a3224', style: 'short', beard: true, top: '#4a4a30', bottom: '#b8aa98', nm: 'MIGUEL', wave: true },
