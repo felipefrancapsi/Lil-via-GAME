@@ -414,6 +414,7 @@ const PEOPLE = {
   henry: { skin: '#f2d2b8', hair: '#4a3022', style: 'short', top: '#f6f2ea', bottom: '#d8d4cc', kid: true, wave: true, nm: 'HENRY' },
   benicio: { skin: '#f0cfb4', hair: '#6a4a30', style: 'short', top: '#f08a3c', bottom: '#d8d8dc', kid: true, wave: true, nm: 'BENÍCIO' },
   perola: { skin: '#f0cdb0', hair: '#3a2418', style: 'bun', top: '#b8a8e8', skirt: true, bottom: '#8ec6e8', bow: '#f6a6c4', kid: true, nm: 'PÉROLA' },
+  pedro: { skin: '#f0cdb0', hair: '#3a2418', style: 'short', top: '#8ed0a8', bottom: '#d8d8dc', kid: true, wave: true, nm: 'PEDRO' },
   livia: { skin: '#c98e68', hair: '#1c1418', style: 'pigtailsL', top: '#fbf3f0', skirt: true, bottom: '#e8484e', bow: '#ffffff', kid: true, nm: 'LÍVIA' },
   edilene: { skin: '#e8b894', hair: '#4a2a1a', style: 'bob', top: '#8ab4e8', skirt: true, bottom: '#c08a60', apron: '#fff8e8', wave: true, nm: 'TIA EDILENE' },
   magal: { custom: 'magal', nm: 'MAGAL' },
@@ -836,10 +837,10 @@ const PLACES = {
   },
   async parque() {
     const st = curStage(), tier = st < 2 ? 0 : st < 4 ? 1 : 2, am = ageM();
-    const ids = ['perola', 'livia', 'benicio', 'henry'].filter(id => am >= PEER_MODEL[id].from);
-    const XS = { 1: [90], 2: [60, 120], 3: [34, 84, 134], 4: [26, 64, 102, 140] }[ids.length];
+    const ids = ['perola', 'livia', 'benicio', 'henry', 'pedro'].filter(id => am >= PEER_MODEL[id].from);
+    const XS = { 1: [90], 2: [60, 120], 3: [34, 84, 134], 4: [26, 64, 102, 140], 5: [20, 50, 80, 110, 138] }[ids.length];
     place.actors = ids.map((id, k) => Object.assign(actor(id, XS[k]), { peer: true }));
-    const NM = { perola: 'Pérola', livia: 'Lívia', benicio: 'Benício', henry: 'Henry' };
+    const NM = { perola: 'Pérola', livia: 'Lívia', benicio: 'Benício', henry: 'Henry', pedro: 'Pedro' };
     const nomes = ids.map(i => NM[i]), lista = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0];
     const quem = () => pick(ids.map(i => NM[i].toUpperCase()));
     const solo = ids.length === 1;
