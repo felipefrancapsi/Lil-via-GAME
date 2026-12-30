@@ -293,16 +293,17 @@ function drawHome(c) {
   if (menuUI && menuUI.prompt) Font.wrap(menuUI.live ? promptText() : menuUI.prompt, 240 - menuUI.boxW - 24).forEach((l, i) => Font.draw(c, l, 10, 124 + i * 12, '#303040'));
 }
 function drawPanel(c) {
-  box(c, 3, 3, 106, 58);
+  box(c, 3, 3, 116, 58);
   Font.draw(c, 'LILÍVIA', 10, 10, '#303040');
-  const at = ageShort(); Font.draw(c, at, 104 - Font.width(at), 10, '#6a6a88');
+  const at = ageShort(); Font.draw(c, at, 114 - Font.width(at), 10, '#6a6a88');
   NEEDS.forEach((n, i) => {
     const y = 19 + i * 8, v = S.needs[n.k];
     c.drawImage(ICON[n.ic], 9, y - 1);
-    R(c, 21, y, 82, 6, '#383848'); R(c, 22, y + 1, 80, 4, '#dcdce6');
+    R(c, 21, y, 44, 6, '#383848'); R(c, 22, y + 1, 42, 4, '#dcdce6');
     const low = v < 25 && ((T >> 3) & 1);
-    R(c, 22, y + 1, Math.round(v * 0.8), 4, low ? '#e84a4a' : n.col);
-    R(c, 22, y + 1, Math.round(v * 0.8), 1, 'rgba(255,255,255,.35)');
+    R(c, 22, y + 1, Math.round(v * 0.42), 4, low ? '#e84a4a' : n.col);
+    R(c, 22, y + 1, Math.round(v * 0.42), 1, 'rgba(255,255,255,.35)');
+    Font.draw(c, ['FOME', 'SONO', 'BANHO', 'DIVERTIR', 'CARINHO'][i], 68, y - 1, '#4a4a68');
   });
 }
 function cribPart(c, cx, fy, front) {
@@ -399,8 +400,8 @@ const PEOPLE = {
   bruno: { skin: '#ebbf9c', hair: '#2a1a14', style: 'short', top: '#4a86d0', bottom: '#4a5a8a', beard: true, nm: 'TIO BRUNO', wave: true },
   nany: { skin: '#eac4a4', hair: '#2a1a14', style: 'long', top: '#8a52d8', apron: '#f2e2dc', prop: 'acai', nm: 'TIA NANY' },
   maciel: { skin: '#dfae88', hair: '#1c1412', style: 'short', top: '#d8884a', bottom: '#4a4a78', nm: 'TIO MACIEL', wave: true },
-  nana: { skin: '#e8c0a0', hair: '#1c1418', style: 'long', top: '#fafafa', bottom: '#4a4a78', wave: true, nm: 'MADRINHA NANÁ' },
-  silas: { skin: '#d9a47e', hair: '#1c1418', style: 'short', top: '#25252c', bottom: '#7a5a3a', beard: true, nm: 'TIO SILAS', wave: true },
+  nana: { skin: '#e8c0a0', hair: '#1c1418', style: 'long', top: '#fafafa', bottom: '#4a4a78', wave: true, nm: 'MADRINHA NANÁ' , sz: 0.92 },
+  silas: { skin: '#d9a47e', hair: '#1c1418', style: 'short', top: '#25252c', bottom: '#7a5a3a', beard: true, nm: 'TIO SILAS', wave: true, sz: 1.2 },
   aninha: { skin: '#e8c0a0', hair: '#7a4a2a', style: 'long', top: '#fbf3ee', skirt: true, bottom: '#f6a6c4', bow: '#f6a6c4', kid: true, nm: 'ANINHA' },
   malu: { skin: '#e2b896', hair: '#2a1a14', style: 'long', top: '#d4d4dc', skirt: true, bottom: '#c4c4ce', bow: '#ffffff', kid: true, nm: 'MALU' },
   tia_te: { skin: '#dcaa84', hair: '#1c1418', style: 'long', top: '#a02030', stripe: '#f2c230', bottom: '#2a2a30', prop: 'book', nm: 'TIA TÊ' },
@@ -427,23 +428,22 @@ const actor = (id, x) => Object.assign({ x, id }, PEOPLE[id]);
 function drawPlace(c) {
   drawInterior(c, place.bg, T);
   place.actors.forEach(a => {
-    c.save(); c.translate(a.x, 108 + (Math.sin(T / 14 + a.x) > 0.75 ? -1 : 0)); c.scale(2, 2);
-    const sto = curStage();
-    if (a.custom === 'magal') drawMagal(c, 0, 0, T);
-    else if (a.peer && sto === 0) drawBaby(c, 0, 0, { stage: 0, mood: 'happy', bow: a.id === 'livia' ? 'rosa' : 'azul', t: T });
-    else if (a.peer && sto === 1) drawCrawler(c, 0, 0, { stage: 1, mood: 'happy', bow: a.id === 'livia' ? 'rosa' : 'azul', t: T + a.x, crawl: true });
-    else if (a.peer) drawPerson(c, 0, 0, Object.assign({ t: T, ph: a.x }, a, sto >= 6 ? { kid: false, teen: false } : sto >= 4 ? { kid: false, teen: true } : { kid: true }));
-    else drawPerson(c, 0, 0, Object.assign({ t: T, ph: a.x }, a));
-    c.restore();
+    const sto = curStage(), SCP = a.peer ? PSC[sto] : a.custom === 'magal' ? 1.7 : 2 * (a.sz || 1);
+    const ay = a.custom === 'magal' ? 62 : 108 + (Math.sin(T / 14 + a.x) > 0.75 ? -1 : 0);
+    drawSized(c, a.x, ay, SCP, (cc) => {
+      if (a.custom === 'magal') drawMagal(cc, 0, 0, T);
+      else if (a.peer && sto === 0) drawBaby(cc, 0, 0, { stage: 0, mood: 'happy', bow: a.id === 'livia' ? 'rosa' : 'azul', t: T });
+      else if (a.peer && sto === 1) drawCrawler(cc, 0, 0, { stage: 1, mood: 'happy', bow: a.id === 'livia' ? 'rosa' : 'azul', t: T + a.x, crawl: true });
+      else if (a.peer) drawPerson(cc, 0, 0, Object.assign({ t: T, ph: a.x }, a, sto >= 6 ? { kid: false, teen: false } : sto >= 4 ? { kid: false, teen: true } : { kid: true }));
+      else drawPerson(cc, 0, 0, Object.assign({ t: T, ph: a.x }, a));
+    });
   });
 
   if (place.reading && place.actors[0]) { const x = place.actors[0].x - 14; box(c, x, 4, 28, 17, { inner: '#fff8e0' }); c.drawImage(ICON.book, x + 4, 8); Font.draw(c, ((T >> 4) % 3 === 0 ? '.' : (T >> 4) % 3 === 1 ? '..' : '...'), x + 14, 12, '#6a6a88'); }
   if (!place.hideLili) {
     const st = curStage(), hop = place.hop ? -Math.round(Math.abs(Math.sin(T / 3)) * 10) : 0;
-    c.save(); c.translate(place.lx, 108 + hop); c.scale(2, 2);
     const po = { stage: st, mood: mood(), bow: S.bow, nails: S.nails, hair: S.hair, job: place.working ? S.job : null, t: T, pose: place.hop ? 'up' : (place.pose === 'idle' ? undefined : place.pose) };
-    if (st === 0) drawBaby(c, 0, 0, po); else if (st === 1) drawCrawler(c, 0, 0, po); else drawGirl(c, 0, 0, po);
-    c.restore();
+    drawSized(c, place.lx, 108 + hop, PSC[st], (cc) => { if (st === 0) drawBaby(cc, 0, 0, po); else if (st === 1) drawCrawler(cc, 0, 0, po); else drawGirl(cc, 0, 0, po); });
     if (place.pans) { c.drawImage(ICON.pan, place.lx - 30, 94 + ((T >> 3) & 1) * 2, 16, 16); c.drawImage(ICON.pan, place.lx + 16, 94 + ((T >> 3) & 1 ? 0 : 2), 16, 16); }
     if (place.bg === 'piscina') { big(c, 'float', place.lx - 16, 108 - 2 * (DIMS[st].leg + 2 + Math.floor(DIMS[st].torso * 0.4)) - 12, 4); }
   }
@@ -474,6 +474,17 @@ async function visitInside(id) {
   place.bg = keep.bg; place.actors = keep.actors; place.lx = keep.lx; place.hop = false; mode = 'place';
   await fadeTo(0);
 }
+// desenha um sprite (feito em escala 2) com outra escala, sem borrar: vai para uma tela auxiliar e volta sem suavização
+const _off = document.createElement('canvas'); _off.width = 140; _off.height = 130;
+function drawSized(c, x, y, k, fn) {
+  if (k === 2) { c.save(); c.translate(x, y); c.scale(2, 2); fn(c); c.restore(); return; }
+  const o = _off.getContext('2d'); o.clearRect(0, 0, 140, 130); o.save(); o.translate(70, 120); o.scale(2, 2); fn(o); o.restore();
+  const r = k / 2, sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false;
+  c.drawImage(_off, 0, 0, 140, 130, Math.round(x - 70 * r), Math.round(y - 120 * r), Math.round(140 * r), Math.round(130 * r));
+  c.imageSmoothingEnabled = sm;
+}
+// escala da Lilívia (e dos amigos da idade dela) nos lugares: cresce até o tamanho dos adultos
+const PSC = [1.3, 1.4, 1.5, 1.6, 1.8, 1.9, 2, 2];
 async function enterPlace(d) {
   town.busy = true;
   if (d.id === 'casa') { town.busy = false; await casaDoce(d); return; }
@@ -655,7 +666,7 @@ const PLACES = {
     }
   },
   async bar() {
-    place.actors = [actor('edilene', 50), actor('magal', 120)];
+    place.actors = [actor('edilene', 40), actor('magal', 205)]; place.lx = 112;
     await say('Seja bem-vinda ao Bar do Zé Soldado, Lilívia! Aqui o seu Biso trabalhava, sabia? Hoje a Tia Edilene toca o balcão.', { who: 'TIA EDILENE' });
     for (; ;) {
       const i = await choose(['Suquinho', 'Brincar com Magal', 'Ajudar a servir', 'História do Zé', 'Comer coxinha', 'Ir embora'], { cols: 2 });

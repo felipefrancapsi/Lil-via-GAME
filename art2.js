@@ -88,18 +88,24 @@ function drawMotoboy(c, x, y, dir, t) {
 }
 // Magal, o bebê do canudinho (sentado, 20 de largura)
 function drawMagal(c, cx, fy, t) {
-  const b = ((t >> 5) & 1) ? 1 : 0;
-  disc(c, cx, fy - 1, 10, 3, 'rgba(0,0,0,.12)');
-  R(c, cx - 6, fy - 8, 12, 8, '#f8d95e'); R(c, cx - 7, fy - 5, 14, 5, '#f8d95e'); R(c, cx - 6, fy - 2, 12, 1, '#d6b02c');
-  R(c, cx - 8, fy - 3, 4, 3, '#f2c8a0'); R(c, cx + 4, fy - 3, 4, 3, '#f2c8a0');
-  R(c, cx - 7, fy - 7, 3, 4, '#f2c8a0'); R(c, cx + 4, fy - 7, 3, 4, '#f2c8a0');
-  R(c, cx - 6, fy - 17 + b, 12, 10, '#f2c8a0'); R(c, cx - 7, fy - 14 + b, 14, 5, '#f2c8a0');
-  // careca, boné virado para trás (aba atrás: só a copa aparece, com a fivelinha na testa)
-  R(c, cx - 6, fy - 20 + b, 12, 4, '#c83a3a'); R(c, cx - 5, fy - 21 + b, 10, 1, '#c83a3a'); R(c, cx - 7, fy - 17 + b, 14, 1, '#a02a2a'); R(c, cx - 2, fy - 18 + b, 4, 2, '#8a2020'); R(c, cx - 1, fy - 17 + b, 2, 1, '#f2c8a0'); R(c, cx - 5, fy - 20 + b, 3, 1, '#e86a6a');
-  R(c, cx - 4, fy - 13 + b, 2, 2, '#222'); R(c, cx + 2, fy - 13 + b, 2, 2, '#222'); R(c, cx - 5, fy - 10 + b, 2, 1, '#f08f8a'); R(c, cx + 3, fy - 10 + b, 2, 1, '#f08f8a');
-  R(c, cx - 1, fy - 9 + b, 3, 1, '#8a3b3b');
-  // copo de cerveja com canudinho
-  R(c, cx + 7, fy - 12, 6, 9, '#fdf3d8'); R(c, cx + 8, fy - 9, 4, 6, '#f2b82a'); R(c, cx + 8, fy - 11, 4, 2, '#ffffff'); R(c, cx + 10, fy - 18, 1, 9, '#2a8a4a'); R(c, cx + 7, fy - 19, 4, 1, '#2a8a4a'); R(c, cx + 6, fy - 17, 2, 6, 'rgba(255,255,255,.18)');
+  // adulto sentado no balcão: (cx, fy) é o ponto do assento; cada unidade = 2 px
+  const b = ((t >> 5) & 1) ? 1 : 0, sip = ((t >> 4) % 6) === 0 ? 1 : 0;
+  const skin = '#f2c8a0', skinD = '#d8a47c';
+  // pernas penduradas na frente do balcão
+  R(c, cx - 6, fy, 5, 11, '#3a4a78'); R(c, cx + 1, fy, 5, 11, '#3a4a78'); R(c, cx - 7, fy + 10, 6, 3, '#2a2a2a'); R(c, cx, fy + 10, 6, 3, '#2a2a2a');
+  // tronco (regata amarela)
+  R(c, cx - 7, fy - 15, 14, 15, '#f8d95e'); R(c, cx - 7, fy - 2, 14, 2, '#d6b02c'); R(c, cx - 5, fy - 15, 3, 3, skin); R(c, cx + 2, fy - 15, 3, 3, skin);
+  // braço esquerdo apoiado no balcão, direito levando o copo à boca
+  R(c, cx - 10, fy - 13, 3, 9, skin); R(c, cx - 10, fy - 5, 3, 3, skinD);
+  R(c, cx + 7, fy - 13, 3, 4, skin); R(c, cx + 8, fy - 20 + sip, 3, 8, skin);
+  // cabeça careca
+  R(c, cx - 6, fy - 29 + b, 12, 14, skin); R(c, cx - 7, fy - 26 + b, 14, 7, skin); R(c, cx - 8, fy - 24 + b, 1, 3, skinD); R(c, cx + 7, fy - 24 + b, 1, 3, skinD);
+  R(c, cx - 4, fy - 20 + b, 2, 2, '#222'); R(c, cx + 2, fy - 20 + b, 2, 2, '#222'); R(c, cx - 5, fy - 24 + b, 3, 1, '#6a4a30'); R(c, cx + 2, fy - 24 + b, 3, 1, '#6a4a30');
+  R(c, cx - 5, fy - 17 + b, 2, 1, '#f08f8a'); R(c, cx + 3, fy - 17 + b, 2, 1, '#f08f8a'); R(c, cx - 3, fy - 16 + b, 6, 1, 'rgba(90,60,40,.45)');
+  // boné vermelho virado para trás
+  R(c, cx - 6, fy - 33 + b, 12, 5, '#c83a3a'); R(c, cx - 5, fy - 34 + b, 10, 1, '#c83a3a'); R(c, cx - 7, fy - 29 + b, 14, 1, '#a02a2a'); R(c, cx - 2, fy - 30 + b, 4, 2, '#8a2020'); R(c, cx - 5, fy - 33 + b, 3, 1, '#e86a6a');
+  // copo de cerveja com canudo
+  R(c, cx + 9, fy - 26 + sip, 7, 10, '#fdf3d8'); R(c, cx + 10, fy - 22 + sip, 5, 6, '#f2b82a'); R(c, cx + 10, fy - 25 + sip, 5, 3, '#ffffff'); R(c, cx + 8, fy - 28 + sip, 1, 8, '#2a8a4a'); R(c, cx + 5, fy - 28 + sip, 4, 1, '#2a8a4a'); R(c, cx + 5, fy - 28 + sip, 1, 8, '#2a8a4a');
 }
 // ---------- profissões: roupa e acessórios sobre a Lilívia adulta ----------
 const JOBS = {
