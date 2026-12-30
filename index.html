@@ -31,11 +31,31 @@
   .ab button { position:absolute; width:54px; height:54px; border-radius:50%; border:0; background:var(--btn); color:var(--ink); font-weight:800; font-size:20px; box-shadow:0 4px 0 #b08a24; }
   .ab .a { right:0; top:0 } .ab .b { left:0; top:34px; background:#f08aa8; box-shadow:0 4px 0 #b04a68 }
   @media (hover:hover) and (pointer:fine) { .dpad, .ab { display:none } .hint { display:block; font-size:12px } #pad { padding-top:10px } #shell { width:min(100vw, calc((100dvh - 120px) * 1.5), 840px); } }
+  @media (orientation:landscape) and (max-height:520px) and (pointer:coarse) {
+    #shell { width:min(100vw, calc((100dvh - 118px) * 1.5), 840px); padding:6px 8px 8px }
+    #pad { padding:6px 4px 0 }
+    .dpad { width:84px; height:84px } .dpad button { width:28px; height:28px; font-size:13px }
+    .dpad .u { left:28px; top:0 } .dpad .d { left:28px; top:56px } .dpad .l { left:0; top:28px } .dpad .r { left:56px; top:28px } .dpad::after { left:28px; top:28px; width:28px; height:28px }
+    .ab { width:100px; height:70px } .ab button { width:42px; height:42px; font-size:16px } .ab .b { top:26px }
+  }
+  @media (orientation:portrait) and (pointer:coarse) {
+    body { align-items:stretch; padding:0 }
+    #shell { width:100vw; min-height:100dvh; border-radius:0; padding:max(env(safe-area-inset-top),10px) 8px max(env(safe-area-inset-bottom),14px); display:flex; flex-direction:column; justify-content:flex-start; gap:18px; box-shadow:none }
+    #screen { border-radius:10px 10px 36px 10px; margin-top:6px }
+    #pad { flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 14px; min-height:190px; margin-top:10px }
+    .brand { display:block !important } .grill { display:flex !important }
+    .dpad { transform:scale(1.35); transform-origin:left center } .ab { transform:scale(1.35); transform-origin:right center }
+  }
+  .brand { display:none; text-align:center; font-weight:800; font-style:italic; letter-spacing:2px; color:#e6dcff; font-size:20px; margin-top:6px; text-shadow:0 2px 0 #2c2054 }
+  .brand small { display:block; font-size:10px; letter-spacing:3px; font-style:normal; opacity:.7; margin-top:2px }
+  .grill { display:none; justify-content:center; gap:10px; margin:auto 0 6px; padding-top:18px; transform:rotate(-20deg) }
+  .grill i { display:block; width:9px; height:70px; border-radius:6px; background:#34285c; box-shadow:inset 0 3px 0 #1d1738 }
 </style>
 </head>
 <body>
 <div id="shell">
   <div id="screen"><canvas id="c" width="240" height="160" aria-label="Jogo da Lilívia"></canvas></div>
+  <div class="brand">LILÍVIA<small>PIXEL FAMILY</small></div>
   <div id="pad">
     <div class="dpad">
       <button class="u" data-k="up" aria-label="cima">▲</button>
@@ -50,12 +70,14 @@
     </div>
   </div>
 </div>
+<script>/*grill*/document.getElementById("shell").insertAdjacentHTML("beforeend","<div class=grill><i></i><i></i><i></i><i></i><i></i><i></i></div>")</script>
 <script src="font.js"></script>
 <script src="art.js"></script>
 <script src="art2.js"></script>
 <script src="stories.js"></script>
 <script src="game.js"></script>
 <script>
+  ['gesturestart','gesturechange','dblclick'].forEach(function (e) { document.addEventListener(e, function (ev) { ev.preventDefault(); }, { passive: false }); });
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
 </body>

@@ -19,7 +19,7 @@ const defaults = () => ({
   v: 1, born: Date.now(), last: Date.now(),
   needs: { fome: 78, sono: 90, higiene: 85, diversao: 70, carinho: 75 },
   stars: 0, bow: 'verde', bows: ['verde'], nails: null, sweets: [], ach: {}, seenStage: 0, seenYear: 0,
-  music: true, sfx: true, cool: {}, age0: 0, t0: Date.now(), rate: 1, hair: 'pig', dress: 'verde', job: null, coins: 0, lessons: {}, read: {}
+  music: true, sfx: true, cool: {}, age0: 0, t0: Date.now(), rate: 1, hair: 'pig', dress: 'verde', job: null, coins: 0, lessons: {}, read: {}, fast: 0, contrast: 0, visited: {}
 });
 function load() { try { const j = localStorage.getItem(KEY); if (j) { const o = Object.assign(defaults(), JSON.parse(j)); if (!JSON.parse(j).t0) { o.t0 = o.born; o.age0 = 0; } return o; } } catch (e) { } return null; }
 function save() { if (!S) return; try { S.last = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
@@ -73,7 +73,7 @@ const ACH = [
   ['passeio', 'Primeiro passeio na cidade'], ['aniv1', 'Primeiro aninho'], ['aniv2', 'Dois aninhos!'],
   ['aniv3', 'Três aninhos'], ['aniv4', 'Quatro aninhos'], ['aniv5', 'Cinco aninhos'], ['aniv6', 'Seis aninhos'], ['aniv7', 'Sete aninhos']
 ];
-[['zesoldado', 'Bar do Zé Soldado'], ['magal', 'Amiga do Magal'], ['miguel', 'Coxinha do Miguel'], ['lele', 'Médica com a Lelê'], ['primas', 'Brincou com Aninha e Malu'], ['wandinho', 'Cavalinho do Wandinho'], ['bruno', 'Voo do Tio Bruno'], ['maciel', 'Corrida de colher'], ['fabio', 'Vozes do Tio Fábio'], ['edson', 'Risadas do Tio Edson'], ['primos', 'Força do Guilherme'], ['distrib', 'Torre de caixas'], ['panelas', 'Batuqueira'], ['pulo', 'Pulou na sala da Bisa'], ['reza', 'Aprendeu a rezar'], ['terco', 'Rezou o terço'], ['biso', 'Beijinho no Biso'], ['cozinha', 'Cozinheirinha'], ['musica', 'Aula de música'], ['ingles', 'Aula de inglês'], ['leitora10', '10 histórias lidas'], ['leitora50', '50 histórias lidas'], ['leitora100', 'As 100 histórias!'], ['papaleco', 'Papaleco'], ['mamaleca', 'Mamaleca'], ['profissao', 'Escolheu uma profissão'], ['trabalho', 'Primeiro dia de trabalho'], ['salario', 'Primeiro salário']].forEach(a => ACH.push(a));
+[['zesoldado', 'Bar do Zé Soldado'], ['magal', 'Amiga do Magal'], ['miguel', 'Coxinha do Miguel'], ['lele', 'Médica com a Lelê'], ['primas', 'Brincou com Aninha e Malu'], ['wandinho', 'Cavalinho do Wandinho'], ['bruno', 'Voo do Tio Bruno'], ['maciel', 'Corrida de colher'], ['fabio', 'Vozes do Tio Fábio'], ['edson', 'Risadas do Tio Edson'], ['primos', 'Força do Guilherme'], ['distrib', 'Torre de caixas'], ['panelas', 'Batuqueira'], ['pulo', 'Pulou na sala da Bisa'], ['reza', 'Aprendeu a rezar'], ['terco', 'Rezou o terço'], ['biso', 'Beijinho no Biso'], ['cozinha', 'Cozinheirinha'], ['musica', 'Aula de música'], ['ingles', 'Aula de inglês'], ['leitora10', '10 histórias lidas'], ['leitora50', '50 histórias lidas'], ['leitora100', 'As 100 histórias!'], ['antonela', 'Primeiro beijinho na Antonela'], ['pesca', 'Pescaria com o Wandinho'], ['papaleco', 'Papaleco'], ['mamaleca', 'Mamaleca'], ['profissao', 'Escolheu uma profissão'], ['trabalho', 'Primeiro dia de trabalho'], ['salario', 'Primeiro salário']].forEach(a => ACH.push(a));
 for (let y = 8; y <= 18; y++) ACH.push(['aniv' + y, y + ' anos']);
 const pendingAch = [];
 function grant(id) { if (S.ach[id]) return; S.ach[id] = Date.now(); pendingAch.push(id); }
@@ -335,7 +335,7 @@ const PEOPLE = {
   papaleco: { skin: '#e0b090', hair: '#1a1210', style: 'short', top: '#a8c49a', bottom: '#5a5a70', glasses: true, beard: true, nm: 'PAPALECO', wave: true },
   mamaleca: { skin: '#f0cdb0', hair: '#1a1214', style: 'long', top: '#a8c49a', skirt: true, bottom: '#a8c49a', nm: 'MAMALECA', wave: true },
   voinha: { skin: '#f0c4a4', hair: '#5a3a2a', style: 'bob', top: '#fafafa', coat: true, chefhat: true, wide: true, bottom: '#7a6aa0', prop: 'whisk', wave: true, nm: 'VOINHA EDNA' },
-  wandinho: { skin: '#eab898', hair: '#cfcfd4', style: 'short', top: '#7aa88a', bottom: '#5a6a8a', glasses: true, nm: 'VOINHO WANDINHO', wave: true },
+  wandinho: { skin: '#e8b494', hair: '#8a8a94', style: 'short', hat: '#2a3060', shades: true, beard: true, top: '#d8e6f6', stripe: '#3a6ad0', bottom: '#2a4a9a', nm: 'VOINHO WANDINHO', wave: true },
   bisavo: { skin: '#ecc8a8', hair: '#f4f4f4', style: 'short', top: '#8a2a3a', bottom: '#5a5a70', glasses: true, wave: true, nm: 'BISA' },
   thamirez: { skin: '#f0cdb0', hair: '#1a1418', style: 'long', top: '#f0a0b8', apron: '#fff8e8', shades: true, prop: 'cake', nm: 'TITIA THAMIREZ' },
   bruno: { skin: '#ebbf9c', hair: '#2a1a14', style: 'short', top: '#4a86d0', bottom: '#4a5a8a', beard: true, nm: 'TIO BRUNO', wave: true },
@@ -354,11 +354,12 @@ const PEOPLE = {
   livia: { skin: '#f4cfb0', hair: '#e8c878', style: 'bob', top: '#f2a050', skirt: true, bottom: '#f2a050', kid: true, nm: 'LÍVIA' },
   edilene: { skin: '#e8b894', hair: '#4a2a1a', style: 'bob', top: '#8ab4e8', skirt: true, bottom: '#c08a60', apron: '#fff8e8', wave: true, nm: 'TIA EDILENE' },
   magal: { custom: 'magal', nm: 'MAGAL' },
-  miguel: { skin: '#f0cdb0', hair: '#5a3a22', style: 'curly', top: '#fafafa', bottom: '#a8683a', glasses: true, wave: true, nm: 'MIGUEL' },
-  rafa: { skin: '#f0cdb0', hair: '#6a3a22', style: 'bun', top: '#f6a6c4', apron: '#fff8e8', nm: 'RAFA' },
-  edson: { skin: '#f0c4a4', hair: '#8a8a94', style: 'bald', clown: true, top: '#e8403a', stripe: '#f8e060', bottom: '#3a4a8a', glasses: true, wide: true, nose: '#e84a4a', wave: true, nm: 'TIO EDSON' },
-  edicao: { skin: '#e8b894', hair: '#2a1a14', style: 'short', top: '#4a86d0', bottom: '#3a3a58', nm: 'EDIÇÃO', wave: true },
-  guilherme: { skin: '#e0a880', hair: '#1a1210', style: 'short', top: '#2a2a40', bottom: '#2a2a40', muscle: true, nm: 'GUILHERME' },
+  miguel: { skin: '#f0cdb0', hair: '#4a3224', style: 'short', beard: true, top: '#4a4a30', bottom: '#b8aa98', nm: 'MIGUEL', wave: true },
+  rafa: { skin: '#e8bc98', hair: '#3a2418', style: 'long', top: '#1f5a46', skirt: true, bottom: '#1f5a46', nm: 'RAFA', wave: true },
+  edson: { skin: '#d89a6c', hair: '#4a4650', style: 'bald', clown: true, top: '#7a1a3a', bottom: '#2a2a48', glasses: true, wide: true, nm: 'TIO EDSON', wave: true },
+  edicao: { skin: '#e4b08c', hair: '#1a1210', style: 'short', top: '#1a1a24', bottom: '#2a2a40', beard: true, nm: 'EDINHO', wave: true },
+  nathalia: { skin: '#efc8a6', hair: '#120e12', style: 'long', top: '#1a1a24', skirt: true, bottom: '#8aa0c0', belly: true, nm: 'NATHALIA', wave: true },
+  guilherme: { skin: '#e4b08c', hair: '#1a1210', style: 'short', top: '#1f2a44', bottom: '#9aa8c0', muscle: true, shades: true, beard: true, nm: 'GUILHERME' },
   lele: { skin: '#f0c8a8', hair: '#3a2218', style: 'long', top: '#7aa8d8', coat: true, nm: 'LELÊ', wave: true },
   leone: { skin: '#e4b08c', hair: '#1a1210', style: 'short', top: '#7aa8d8', coat: true, nm: 'LEONE', wave: true }
 };
@@ -366,7 +367,7 @@ const actor = (id, x) => Object.assign({ x, id }, PEOPLE[id]);
 function drawPlace(c) {
   drawInterior(c, place.bg, T);
   place.actors.forEach(a => {
-    c.save(); c.translate(a.x, 108); c.scale(2, 2);
+    c.save(); c.translate(a.x, 108 + (Math.sin(T / 14 + a.x) > 0.75 ? -1 : 0)); c.scale(2, 2);
     if (a.custom === 'magal') drawMagal(c, 0, 0, T); else drawPerson(c, 0, 0, Object.assign({ t: T, ph: a.x }, a));
     c.restore();
   });
@@ -397,7 +398,7 @@ async function casaDoce(d) {
 async function enterPlace(d) {
   town.busy = true;
   if (d.id === 'casa') { town.busy = false; await casaDoce(d); return; }
-  grant('passeio');
+  grant('passeio'); if (S) { S.visited = S.visited || {}; S.visited[d.id] = 1; }
   await fadeTo(1);
   place.bg = d.id; place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false;
   mode = 'place';
@@ -541,10 +542,17 @@ const PLACES = {
     place.actors = [actor('voinha', 50), actor('wandinho', 112)];
     await say('Lilívia! Que bom que você veio! Vem cozinhar com a vovó? Hoje a Cozinha da Edna está de portas abertas!', { who: 'VOINHA EDNA' });
     for (; ;) {
-      const i = await choose(['Cozinhar!', 'Colo da Voinha', 'Brincar com o Wandinho', 'Ir embora'], { cols: 2 });
+      const i = await choose(['Cozinhar!', 'Colo da Voinha', 'Brincar com o Wandinho', 'Pescar com o Wandinho', 'Ir embora'], { cols: 2 });
       if (i === 0) await cookMenu(RECIPES_V, 'VOINHA EDNA', 'cozinhar', 'bolo', 'voinha');
       else if (i === 1) { add({ carinho: 38 }); burst('heart', 6, place.lx, 70); await say('A Voinha deu um abraço bem apertado e um beijo estalado!', { who: 'VOINHA EDNA' }); }
       else if (i === 2) { place.hop = true; sfx('good'); await say('O Voinho Wandinho fez cavalinho nas costas e a Lilívia riu até a barriga doer!', { who: 'VOINHO WANDINHO' }); place.hop = false; add({ diversao: 24, carinho: 14 }); grant('wandinho'); }
+      else if (i === 3) {
+        await say('O Voinho Wandinho é pescador! Ele trouxe a vara de pescar e um chapéu para a Lilívia. "Quietinha, que o peixe tá chegando!"', { who: 'VOINHO WANDINHO' });
+        const hits = await timing({ theme: 'danca', rounds: 5, title: 'PESCARIA' });
+        add({ diversao: 14 + hits * 4, carinho: 12, sono: -3 }); grant('pesca'); burst('star', 4, place.lx, 70);
+        await say(hits >= 4 ? 'Fisgou um tucunaré enorme! O Wandinho tirou foto e mostrou pra todo mundo, todo orgulhoso.' : hits >= 2 ? 'Pegou uns peixinhos! Soltaram todos de volta no rio.' : 'Nenhum peixe hoje, mas a paisagem e o lanchinho valeram a pena.', { who: 'VOINHO WANDINHO' });
+        await rewardStars('pesca', 1 + hits);
+      }
       else break;
     }
   },
@@ -712,17 +720,22 @@ const PLACES = {
     }
   },
   async distrib() {
-    place.actors = [actor('edson', 40), actor('edicao', 96), actor('guilherme', 150)];
+    place.actors = [actor('edson', 14), actor('edicao', 62), actor('guilherme', 112), actor('nathalia', 160)];
     place.lx = 210;
     await say('Ho-ho-hô! Quem chegou na distribuidora? A sobrinha-neta mais linda do mundo! Bem-vinda, Lilívia!', { who: 'TIO EDSON' });
     for (; ;) {
-      const i = await choose(['Empilhar caixas', 'Piadas do Edson', 'Força do Guilherme', 'Água de coco', 'Ir embora'], { cols: 2 });
+      const i = await choose(['Empilhar caixas', 'Piadas do Edson', 'Força do Guilherme', 'Água de coco', 'Nathalia e Edinho', 'Ir embora'], { cols: 2 });
       if (i === 0) {
         const hits = await timing({ theme: 'danca', rounds: 5, title: 'EMPILHANDO CAIXAS' });
         add({ diversao: 12 + hits * 4, carinho: 8, sono: -5 }); grant('distrib'); await say(hits >= 4 ? 'Torre de caixas perfeita! O Edição fez continência.' : 'A torre balançou, mas o Guilherme segurou tudo com um dedo.', { who: 'EDIÇÃO' }); await rewardStars('distrib', 1 + hits);
       } else if (i === 1) { add({ diversao: 24, carinho: 8 }); grant('edson'); burst('star', 4, place.lx, 70); await say('O Tio Edson tirou um nariz vermelho do bolso e fez a Lilívia gargalhar até a barriguinha doer.', { who: 'TIO EDSON' }); }
       else if (i === 2) { place.hop = true; sfx('good'); await say('O Guilherme levantou três caixas de uma vez... e a Lilívia, de brinde! "Eu sou forte, olha!"', { who: 'GUILHERME' }); place.hop = false; add({ diversao: 24, carinho: 10 }); grant('primos'); }
       else if (i === 3) { sfx('eat'); add({ fome: 8, higiene: 0, diversao: 6 }); await say('Um coquinho geladinho com canudo, só pra Lilívia. Glub glub!', { who: 'TIO EDSON' }); }
+      else if (i === 4) {
+        await say('O Edinho e a Nathalia estão esperando a Antonela! A barriga da Nathalia já está bem redondinha.', { who: 'EDINHO' });
+        add({ carinho: 26, diversao: 10 }); burst('heart', 6, place.lx, 70); grant('antonela'); sfx('heart');
+        await say('A Lilívia encostou a mãozinha na barriga e deu um beijinho. A Nathalia riu: "Ela chutou! A Antonela já ama a prima!"', { who: 'NATHALIA' });
+      }
       else break;
     }
     place.lx = 190;
@@ -1046,19 +1059,64 @@ async function statusScreen() {
   });
   tapHandler = null;
 }
-async function maisMenu() {
+const PLACE_NAMES = { voinha: 'Casa da Voinha', bisavo: 'Casa da Bisa', bar: 'Bar do Zé Soldado', edilene: 'Casa da Edilene', titias: 'Casa das Titias', tia_te: 'Tia Tê (histórias)', piscina: 'Natação', musica: 'Música', ingles: 'Inglês', parque: 'Parque', distrib: 'Distribuidora', hospital: 'Hospital' };
+async function metasScreen() {
+  tapHandler = () => press('a');
+  await pageScreen(c => {
+    R(c, 0, 0, W, H, '#f6ecdc'); box(c, 4, 4, 232, 152, { fill: '#fffaf0' });
+    Font.draw(c, 'METAS DA LILÍVIA', 12, 12, '#303040');
+    const ids = Object.keys(PLACE_NAMES), seen = ids.filter(i => S.visited && S.visited[i]).length;
+    const rows = [['Marcos', Object.keys(S.ach).length + '/' + ACH.length], ['Histórias lidas', Object.keys(S.read || {}).length + '/' + STORY_TOTAL], ['Lugares visitados', seen + '/' + ids.length], ['Aulas feitas', String(Object.values(S.lessons || {}).reduce((x, y) => x + y, 0))], ['Moedas', String(S.coins || 0)]];
+    rows.forEach((r, i) => { Font.draw(c, r[0] + ':', 12, 28 + i * 12, '#6a6a88'); Font.draw(c, r[1], 150, 28 + i * 12, '#303040'); });
+    const falta = ids.filter(i => !(S.visited && S.visited[i])).map(i => PLACE_NAMES[i]);
+    Font.draw(c, falta.length ? 'Ainda não visitou:' : 'Visitou todos os lugares!', 12, 92, '#8a5a6a');
+    Font.wrap(falta.join(', '), 214).slice(0, 4).forEach((l, i) => Font.draw(c, l, 12, 104 + i * 11, '#8a5a6a'));
+  });
+  tapHandler = null;
+}
+function applyContrast() { try { cv.style.filter = S && S.contrast ? 'contrast(1.2) saturate(1.2)' : ''; } catch (e) { } }
+function exportCode() { return btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }
+async function backupMenu() {
   for (; ;) {
-    const it = ['Álbum', 'Status', 'Música: ' + (S.music ? 'sim' : 'não'), 'Sons: ' + (S.sfx ? 'sim' : 'não'), 'Ritmo: ' + ({ 0.5: 'devagar', 1: 'normal', 2: 'rápido' }[S.rate || 1]), 'Recomeçar'];
-    const i = await choose(it, { cols: 2 });
-    if (i === 0) await albumScreen();
-    else if (i === 1) await statusScreen();
-    else if (i === 2) { S.music = !S.music; save(); }
-    else if (i === 3) { S.sfx = !S.sfx; save(); }
-    else if (i === 4) { const m = ageM(); S.rate = S.rate === 1 ? 2 : S.rate === 2 ? 0.5 : 1; setAgeM(m); save(); }
-    else if (i === 5) {
+    const i = await choose(['Copiar backup', 'Colar backup', 'Recomeçar', 'Voltar'], { cols: 2, prompt: 'Backup do progresso' });
+    if (i === 0) {
+      const code = exportCode();
+      try { await navigator.clipboard.writeText(code); await say('Código copiado! Guarde numa conversa ou nota. Para recuperar, use COLAR BACKUP em outro aparelho.'); }
+      catch (e) { try { prompt('Copie este código e guarde:', code); } catch (e2) { } }
+    } else if (i === 1) {
+      let code = null; try { code = prompt('Cole aqui o código do backup:'); } catch (e) { }
+      if (!code) continue;
+      try { const o = JSON.parse(decodeURIComponent(escape(atob(code.trim())))); if (!o || !o.needs || !o.born) throw 0; S = Object.assign(defaults(), o); save(); applyContrast(); await say('Backup restaurado! A Lilívia voltou.'); return 'restore'; }
+      catch (e) { await say('Esse código não parece certo. Copie de novo e tente outra vez.'); }
+    } else if (i === 2) {
       const r = await choose(['NÃO', 'SIM'], { cols: 2, boxW: 120, prompt: 'Começar uma nova Lilívia do zero? O progresso atual será apagado.' });
       if (r === 1) { try { localStorage.removeItem(KEY); } catch (e) { } S = null; await newGame(); return 'restart'; }
     } else return;
+  }
+}
+async function ajustesMenu() {
+  for (; ;) {
+    const it = ['Música: ' + (S.music ? 'sim' : 'não'), 'Sons: ' + (S.sfx ? 'sim' : 'não'), 'Ritmo: ' + ({ 0.5: 'devagar', 1: 'normal', 2: 'rápido' }[S.rate || 1]), 'Texto: ' + (S.fast ? 'rápido' : 'normal'), 'Contraste: ' + (S.contrast ? 'alto' : 'normal'), 'Voltar'];
+    const i = await choose(it, { cols: 2, prompt: 'Ajustes' });
+    if (i === 0) S.music = !S.music;
+    else if (i === 1) S.sfx = !S.sfx;
+    else if (i === 2) { const m = ageM(); S.rate = S.rate === 1 ? 2 : S.rate === 2 ? 0.5 : 1; setAgeM(m); }
+    else if (i === 3) S.fast = S.fast ? 0 : 1;
+    else if (i === 4) { S.contrast = S.contrast ? 0 : 1; applyContrast(); }
+    else return;
+    save();
+  }
+}
+async function maisMenu() {
+  for (; ;) {
+    const i = await choose(['Álbum', 'Status', 'Metas', 'Ajustes', 'Como jogar', 'Backup'], { cols: 2 });
+    if (i === 0) await albumScreen();
+    else if (i === 1) await statusScreen();
+    else if (i === 2) await metasScreen();
+    else if (i === 3) await ajustesMenu();
+    else if (i === 4) await tutorial();
+    else if (i === 5) { const r = await backupMenu(); if (r === 'restart') return 'restart'; }
+    else return;
   }
 }
 
@@ -1066,7 +1124,7 @@ async function maisMenu() {
 async function checkGrowth() {
   const st = curStage();
   while (S.seenStage < st) {
-    S.seenStage++; sfx('grow'); burst('star', 8, 150, 70);
+    S.seenStage++; sfx('grow'); burst('star', 8, 150, 70); if (S.seenStage >= 6 && (!S.hair || S.hair === 'pig')) S.hair = S.seenStage === 6 ? 'tail' : 'long';
     const t = ['', 'Lilívia está engatinhando! Cuidado com os cantinhos da casa.', 'Primeiros passinhos! Agora ela pode PASSEAR pela cidade e visitar a família.', 'Lilívia chegou na idade de hoje: 2 aninhos! Vaidosa, esperta e cheia de graça. Agora ela até pinta as unhas!', 'Menina grande! Ela corre, canta e quer fazer tudo sozinha.', 'Mocinha! Como o tempo passa rápido...', 'Adolescente! Agora ela escolhe penteado e tem opinião sobre tudo.', 'Adulta! Hora de escolher uma profissão: PASSEAR > Trabalhar.'][S.seenStage];
     await say('A Lilívia cresceu!\nFase: ' + STAGES[S.seenStage]); await say(t);
   }
@@ -1110,11 +1168,11 @@ function drawTitle(c) {
   R(c, 0, 0, W, H, '#241c4e');
   for (let y = 0; y < 100; y += 4) R(c, 0, y, W, 4, ['#241c4e', '#2c2260', '#382a72', '#4a3584', '#614094', '#7a4aa0'][Math.min(5, y / 20 | 0)]);
   for (let i = 0; i < 40; i++) { const x = (i * 53) % 240, y = (i * 29) % 90; if (((T + i * 13) % 80) < 60) R(c, x, y, 1 + (i % 2), 1 + (i % 2), i % 3 ? '#fff8c0' : '#ffd0e8'); }
-  disc(c, 190, 30, 14, 14, '#fff2b0'); disc(c, 195, 27, 12, 12, '#7a4aa0');
+  disc(c, 214, 22, 12, 12, '#fff2b0'); disc(c, 218, 19, 10, 10, '#7a4aa0');
   R(c, 0, 128, W, 32, '#3f8f48'); R(c, 0, 128, W, 3, '#58a85c');
   disc(c, 30, 134, 40, 12, '#fff'); disc(c, 205, 138, 44, 12, '#fff');
-  c.save(); c.scale(3, 3); const lw = Font.width('LILÍVIA'); Font.draw(c, 'LILÍVIA', ((W / 3 - lw) / 2) | 0, 11, '#fff6c8', '#a04a7a'); c.restore();
-  const sub = 'um jogo de cuidar e crescer'; Font.draw(c, sub, (W - Font.width(sub)) >> 1, 52, '#ffd0e8', '#241c4e');
+  c.save(); c.scale(3, 3); const lw = Font.width('LILÍVIA'); Font.draw(c, 'LILÍVIA', ((W / 3 - lw) / 2) | 0, 4, '#fff6c8', '#a04a7a'); c.restore();
+  const sub = 'um jogo de cuidar e crescer'; Font.draw(c, sub, (W - Font.width(sub)) >> 1, 38, '#ffd0e8', '#241c4e');
   const st = S ? curStage() : 0;
   const o = { stage: st, mood: 'happy', t: T, bow: S ? S.bow : 'verde', nails: S ? S.nails : null, hair: S ? S.hair : null };
   const bob = Math.round(Math.sin(T / 20));
@@ -1122,7 +1180,12 @@ function drawTitle(c) {
   if (st === 0) drawBaby(c, 0, 0, o); else if (st === 1) drawCrawler(c, 0, 0, o); else drawGirl(c, 0, 0, o);
   c.restore();
   if ((T >> 5) & 1) { const t = 'Toque ou aperte A'; Font.draw(c, t, (W - Font.width(t)) >> 1, 148, '#ffffff', '#241c4e'); }
-  const f = 'feito com carinho pra Lilívia'; Font.draw(c, f, (W - Font.width(f)) >> 1, 64, '#c8b8e8');
+  const f = 'feito com carinho pra Lilívia'; Font.draw(c, f, (W - Font.width(f)) >> 1, 48, '#c8b8e8');
+}
+async function tutorial() {
+  await say('COMO JOGAR: use as setas para escolher e A (ou toque na tela) para confirmar. B volta.');
+  await say('As barrinhas mostram fome, sono, higiene, diversão e carinho. Quando uma estiver baixa, cuide dela em COMER, CUIDAR ou DORMIR.');
+  await say('Quando ela já anda, PASSEAR leva à cidade: visite a família, faça aulas e ouça histórias. Não existe perder: ela só fica com saudade!');
 }
 async function newGame() {
   S = defaults();
@@ -1132,11 +1195,12 @@ async function newGame() {
   await say('Uma estrelinha desceu do céu e virou uma bebê: a Lilívia!');
   await say('Ela vai crescer devagarinho, no tempo de verdade: cada dia que passa é um mês na vida dela.');
   await say('Cuide dela com muito amor: mamadeira, banho, colo e muita brincadeira. Toque nela para dar carinho!');
+  await tutorial();
   save();
   await fadeTo(1); mode = 'home'; await fadeTo(0);
 }
 async function boot() {
-  S = load();
+  S = load(); applyContrast();
   mode = 'title';
   tapHandler = null;
   for (; ;) {
@@ -1167,7 +1231,7 @@ function update() {
     const dt = (now - lastTick) / 60000; lastTick = now;
     if (!sleeping && dt > 0 && dt < 5) decay(dt, 0);
   } else lastTick = now;
-  if (dlg && dlg.n < dlg.total) dlg.n = Math.min(dlg.total, dlg.n + 0.9);
+  if (dlg && dlg.n < dlg.total) dlg.n = Math.min(dlg.total, dlg.n + (S && S.fast ? 2.4 : 0.9));
   for (let i = fx.length - 1; i >= 0; i--) { const p = fx[i]; p.x += p.vx; p.y += p.vy; if (--p.life <= 0) fx.splice(i, 1); }
   if (mode === 'town') updateTown();
 }
@@ -1206,6 +1270,7 @@ function render() {
   else if (mode === 'place') drawPlace(c);
   if (overlay) overlay(c);
   drawFx(c);
+  if (mode !== 'title') { const h = new Date().getHours(), a = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) R(c, 0, 0, W, 112, 'rgba(24,20,70,' + a + ')'); }
   if (menuUI) drawMenu(c);
   if (dlg) drawDialog(c);
   if (fadeA > 0) R(c, 0, 0, W, H, 'rgba(14,10,30,' + fadeA.toFixed(3) + ')');

@@ -292,6 +292,7 @@ function drawPerson(c, cx, fy, o) {
   R(c, cx - hw - aw, torsoTop + 1, aw, d.torso - 3, o.muscle ? skin : top); R(c, cx - hw - aw, torsoTop + d.torso - 3, aw, 2, skin);
   if (f) { R(c, cx + hw, torsoTop - 3, aw, 7, o.muscle ? skin : top); R(c, cx + hw, torsoTop - 5, aw, 2, skin); }
   else { R(c, cx + hw, torsoTop + 1, aw, d.torso - 3, o.muscle ? skin : top); R(c, cx + hw, torsoTop + d.torso - 3, aw, 2, skin); }
+  if (o.belly) disc(c, cx, torsoTop + d.torso - 3, 5, 4, o.top || '#1a1a24');
   if (o.coat) { R(c, cx - hw, torsoTop, hw * 2, d.torso + (o.skirt ? 0 : 3), '#ffffff'); R(c, cx - 1, torsoTop, 2, d.torso, top); R(c, cx - hw, torsoTop + 5, 3, 3, '#e8e8f0'); R(c, cx + 2, torsoTop + 1, 1, 7, '#383848'); }
   if (o.wide) { R(c, cx - hw + 2, torsoTop + d.torso - 2, hw * 2 - 4, 2, bottom); }
   if (o.prop === 'book') { R(c, cx - 5, torsoTop + 6, 10, 7, '#4a86d0'); R(c, cx - 4, torsoTop + 7, 8, 5, '#fff8e8'); R(c, cx, torsoTop + 7, 1, 5, '#c8bca0'); }
