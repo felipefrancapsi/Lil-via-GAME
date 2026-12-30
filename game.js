@@ -400,16 +400,17 @@ const PEOPLE = {
   nany: { skin: '#e8bc98', hair: '#1c1418', style: 'long', top: '#8a52d8', apron: '#f2e2dc', prop: 'acai', nm: 'TIA NANY' },
   maciel: { skin: '#e4b08c', hair: '#2a1a14', style: 'short', top: '#d8884a', bottom: '#4a4a78', nm: 'TIO MACIEL', wave: true },
   nana: { skin: '#e8c0a0', hair: '#1c1418', style: 'long', top: '#fafafa', bottom: '#4a4a78', wave: true, nm: 'MADRINHA NANÁ' },
-  silas: { skin: '#e4b08c', hair: '#3a2418', style: 'short', top: '#5a9a6a', bottom: '#4a4a78', beard: true, nm: 'TIO SILAS', wave: true },
-  aninha: { skin: '#e8c0a0', hair: '#3a2418', style: 'pigtailsL', top: '#f6a6c4', skirt: true, bottom: '#f6a6c4', bow: '#f6a6c4', kid: true, nm: 'ANINHA' },
-  malu: { skin: '#e8c0a0', hair: '#1c1418', style: 'bun', top: '#8fc6f2', skirt: true, bottom: '#6aa6d8', kid: true, nm: 'MALU' },
+  silas: { skin: '#d9a47e', hair: '#1c1418', style: 'short', top: '#25252c', bottom: '#7a5a3a', beard: true, nm: 'TIO SILAS', wave: true },
+  aninha: { skin: '#e8c0a0', hair: '#7a4a2a', style: 'long', top: '#fbf3ee', skirt: true, bottom: '#f6a6c4', bow: '#f6a6c4', kid: true, nm: 'ANINHA' },
+  malu: { skin: '#e2b896', hair: '#2a1a14', style: 'long', top: '#d4d4dc', skirt: true, bottom: '#c4c4ce', bow: '#ffffff', kid: true, nm: 'MALU' },
   tia_te: { skin: '#dcaa84', hair: '#1c1418', style: 'long', top: '#a02030', stripe: '#f2c230', bottom: '#2a2a30', prop: 'book', nm: 'TIA TÊ' },
   fabio: { skin: '#f0cdb0', hair: '#7a7a82', style: 'short', top: '#fafafa', stripe: '#d02030', bottom: '#4a4a78', nm: 'TIO FÁBIO', wave: true },
   debora: { skin: '#e0b090', hair: '#2a1a14', style: 'bun', top: '#e84a4a', bottom: '#e84a4a', wave: true, nm: 'PROFESSORA DÉBORA' },
   grazy: { skin: '#e8c0a0', hair: '#7a4a2a', style: 'long', top: '#b898d8', bottom: '#5a4a88', wave: true, nm: 'PROFESSORA GRAZY' },
   luh: { skin: '#e8c0a0', hair: '#c8a060', style: 'bob', top: '#d03a4a', bottom: '#4a4a78', glasses: true, wave: true, nm: 'TEACHER LUH' },
   henry: { skin: '#f0cdb0', hair: '#6a4a2a', style: 'short', top: '#4aa8b8', bottom: '#4a4a78', kid: true, wave: true, nm: 'HENRY' },
-  benicio: { skin: '#e8c4a0', hair: '#2a1a12', style: 'short', top: '#e8a050', bottom: '#4a6a8a', kid: true, wave: true, nm: 'BENÍCIO' },
+  benicio: { skin: '#f0cfb4', hair: '#6a4a30', style: 'short', top: '#f08a3c', bottom: '#d8d8dc', kid: true, wave: true, nm: 'BENÍCIO' },
+  perola: { skin: '#f0cdb0', hair: '#3a2418', style: 'bun', top: '#b8a8e8', skirt: true, bottom: '#8ec6e8', bow: '#f6a6c4', kid: true, nm: 'PÉROLA' },
   livia: { skin: '#f4cfb0', hair: '#e8c878', style: 'bob', top: '#f2a050', skirt: true, bottom: '#f2a050', kid: true, nm: 'LÍVIA' },
   edilene: { skin: '#e8b894', hair: '#4a2a1a', style: 'bob', top: '#8ab4e8', skirt: true, bottom: '#c08a60', apron: '#fff8e8', wave: true, nm: 'TIA EDILENE' },
   magal: { custom: 'magal', nm: 'MAGAL' },
@@ -807,9 +808,9 @@ const PLACES = {
   },
   async parque() {
     const st = curStage(), tier = st < 2 ? 0 : st < 4 ? 1 : 2;
-    place.actors = tier === 0 ? [actor('henry', 55), actor('benicio', 122)] : [actor('henry', 36), actor('benicio', 82), actor('livia', 128)];
+    place.actors = tier === 0 ? [actor('henry', 34), actor('benicio', 84), actor('perola', 134)] : [actor('henry', 26), actor('benicio', 64), actor('livia', 102), actor('perola', 140)];
     place.actors.forEach(a => { a.peer = true; });
-    await say(tier === 0 ? (st === 0 ? 'Os bebês da turma estão no tapetinho! O Henry e o Benício têm a mesma idade da Lilívia.' : 'Henry e Benício também estão engatinhando! A turma da Lilívia cresceu junta.') : tier === 1 ? 'Lilívia chegou! Henry, Benício e Lívia chamaram: "Vamos brincar!"' : 'Henry, Benício e Lívia estavam no banco, esperando a Lilívia. Os amigos cresceram juntos!', { who: tier === 0 ? undefined : 'HENRY' });
+    await say(tier === 0 ? (st === 0 ? 'Os bebês da turma estão no tapetinho! O Henry, o Benício e a Pérola têm a mesma idade da Lilívia.' : 'Henry, Benício e Pérola também estão engatinhando! A turma da Lilívia cresceu junta.') : tier === 1 ? 'Lilívia chegou! Henry, Benício, Lívia e Pérola chamaram: "Vamos brincar!"' : 'Henry, Benício, Lívia e Pérola estavam no banco, esperando a Lilívia. Os amigos cresceram juntos!', { who: tier === 0 ? undefined : 'HENRY' });
     for (; ;) {
       const menu = [['Tapetinho', 'Bolinha', 'Cantiga', 'Ir embora'], ['Balanço', 'Escorregador', 'Casinha', 'Pega-pega', 'Ir embora'], ['Bola', 'Patins', 'Conversar no banco', 'Pega-pega', 'Ir embora']][tier];
       const i = await choose(menu, { cols: 2 });
@@ -819,7 +820,7 @@ const PLACES = {
         ['O Henry empurrou o balanço bem devagarinho. Wiiii!', 'Lilívia desceu no escorregador de bumbum, rindo muito! De novo, de novo!', 'A Lívia arrumou a casinha e todo mundo tomou chazinho de mentirinha.', 'Correram até ficar sem fôlego! Quem pegou quem? Ninguém sabe, todo mundo ganhou.'],
         ['O Benício chutou a bola lá longe e todo mundo correu atrás, gritando "gol!".', 'Os quatro de patins, de mãos dadas, deslizaram pela pista. A Lívia só caiu duas vezes!', 'Sentaram no banco e conversaram sobre desenhos, escola e o que vão ser quando crescerem.', 'Pega-pega sem fim, até o sol ficar laranja. Quem foi o último pego? O Henry, como sempre.']
       ][tier];
-      await say(T0[i], { who: pick(['HENRY', 'BENÍCIO', 'LÍVIA']) });
+      await say(T0[i], { who: pick(['HENRY', 'BENÍCIO', 'LÍVIA', 'PÉROLA']) });
       if ((tier === 1 && i === 3) || (tier === 2 && i === 3)) { place.hop = true; await wait(900); place.hop = false; }
       add({ diversao: 26, carinho: 10, sono: -6, higiene: -6 }); burst('heart', 5, place.lx, 70); grant('amigos');
     }
