@@ -287,6 +287,8 @@ function drawPerson(c, cx, fy, o) {
   const legTop = fy - 2 - d.leg, torsoTop = legTop - d.torso, headTop = torsoTop - d.hh + 3;
   const skin = o.skin || '#e9b894', hair = o.hair || '#4a281a', top = o.top || '#d8708a', bottom = o.bottom || '#5a6aa8';
   const L = cx - (d.hw >> 1);
+  // capa de cosplay, atrás do corpo
+  if (o.cosplay) for (let i = 0; i < d.torso + d.leg - 4; i++) { const w = 9 + (i >> 2); R(c, cx - w, torsoTop + i, w * 2, 1, o.cosplay === 'maga' ? '#3a2468' : '#1f7a78'); }
   R(c, cx - 4, legTop, 3, d.leg, skin); R(c, cx + 1, legTop, 3, d.leg, skin);
   if (!o.skirt) { R(c, cx - 4, legTop, 3, d.leg - 1, bottom); R(c, cx + 1, legTop, 3, d.leg - 1, bottom); }
   R(c, cx - 5, fy - 2, 4, 2, o.shoe || '#5a4a40'); R(c, cx + 1, fy - 2, 4, 2, o.shoe || '#5a4a40');
@@ -355,7 +357,8 @@ function drawPerson(c, cx, fy, o) {
   else if (o.face === 'feliz') { R(c, cx - 2, ey + 3, 5, 1, P.mouth); R(c, cx - 1, ey + 4, 3, 2, P.mouth); }
   if (o.arms === 'hold') { R(c, cx - hw, torsoTop + 5, hw * 2, 3, o.muscle ? skin : top); R(c, cx - 3, torsoTop + 5, 6, 3, skin); }
   if (o.arms === 'face') [cx - 7, cx + 1].forEach(ax => { R(c, ax, ey - 2, 6, 6, skin); R(c, ax, ey - 2, 6, 1, P.skinSh); });
-  return { top: headTop - 4 };
+  if (o.cosplay) drawCosplay(c, cx, fy, headTop, torsoTop, legTop, o.cosplay);
+  return { top: headTop - (o.cosplay ? 14 : 4) };
 }
 
 // ---------- cenário do quarto ----------
@@ -494,5 +497,23 @@ function drawKidSmall(c, x, y, dir, step, o) {
     R(c, cx - 1 + sw, y + 10, 2, 3, P.skin);
     R(c, cx - 2 + sw * 2, y + 14, 2, 1, P.skin); R(c, cx + (1 - sw) * 1, y + 14, 2, 1, P.skin);
     R(c, cx - 3 + sw * 2, y + 15, 3, 1, P.shoe); R(c, cx + (1 - sw), y + 15, 3, 1, P.shoe);
+  }
+}
+
+// fantasias originais das gêmeas: maga (Maíra) e raposa guerreira (Maiara)
+function drawCosplay(c, cx, fy, ht, tt, lt, qual) {
+  const maga = qual === 'maga', ouro = '#f8d048';
+  [-5, 1].forEach(a => { R(c, cx + a, fy - 8, 4, 8, maga ? '#4a2a7a' : '#7a3a1a'); R(c, cx + a, fy - 8, 4, 1, ouro); });   // botas
+  R(c, cx - 7, lt - 2, 14, 2, maga ? ouro : '#7a3a1a'); R(c, cx - 1, lt - 3, 3, 3, maga ? '#e84a6a' : ouro);             // cinto
+  [-9, 7].forEach(a => R(c, cx + a, tt + 8, 2, 4, maga ? ouro : '#f4f0e8'));                                             // punhos
+  R(c, cx - 2, tt + 4, 4, 4, maga ? ouro : '#f4f0e8'); R(c, cx - 1, tt + 5, 2, 2, maga ? '#48c8e8' : '#e84a4a');         // broche
+  if (maga) {
+    R(c, cx - 11, ht + 1, 22, 3, '#4a2a8a'); for (let i = 0; i < 11; i++) { const w = 12 - i; R(c, cx - (w >> 1) + (i >> 2), ht - i, w, 1, '#5a34a0'); }
+    R(c, cx - 6, ht - 1, 12, 2, ouro); R(c, cx, ht - 6, 1, 3, ouro); R(c, cx - 1, ht - 5, 3, 1, ouro);
+    R(c, cx + 11, tt - 2, 2, 16, '#8a5a38'); disc(c, cx + 12, tt - 4, 3, 3, ouro);                                       // varinha
+  } else {
+    [-9, 4].forEach(a => { for (let i = 0; i < 6; i++) R(c, cx + a + (5 - i) / 2, ht + 2 - i, i < 1 ? 5 : 6 - i, 1, '#e8782a'); R(c, cx + a + 2, ht - 1, 1, 3, '#fbe8d8'); });   // orelhas
+    R(c, cx - 8, ht + 3, 16, 2, '#e84a4a');                                                                              // faixa
+    disc(c, cx + 13, lt + 3, 5, 6, '#e8782a'); disc(c, cx + 14, lt + 8, 3, 3, '#fbf4e8');                                // rabo
   }
 }

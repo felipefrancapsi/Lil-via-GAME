@@ -487,8 +487,8 @@ PLACES.vovosil = async function () {
 
 // ---------- Tia Simone, Maíra, Maiara e Laika ----------
 PLACES.simone = async function () {
-  place.actors = [actor('simone', 26), actor('maira', 68), actor('maiara', 110), actor('laika', 150)]; place.lx = 200;
-  await say('Olha quem chegou em Poços! Entra, meu amor, que as meninas já separaram os brinquedos.', { who: 'TIA SIMONE' });
+  place.actors = [actor('simone', 22), actor('maira', 66), actor('maiara', 118), actor('laika', 164)]; place.lx = 206;
+  await say('Olha quem chegou em Poços! Entra, meu amor, que as meninas já estão fantasiadas te esperando.', { who: 'TIA SIMONE' });
   await comQuem([
     { t: 'Tia Simone', who: 'TIA SIMONE', a: [
       ['Kit de médico', 'A tia é instrumentadora no hospital: foi entregando os instrumentos de brinquedo na ordem certinha.', 'S'],
