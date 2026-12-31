@@ -211,13 +211,13 @@ async function tirarFoto() {
 const DESEJOS = [['passeio', 'passear'], ['conversa', 'conversar com alguém'], ['video', 'fazer uma videochamada'], ['foto', 'tirar uma foto'], ['bolhas', 'estourar bolhas'], ['cosquinha', 'cosquinha'], ['esconde', 'brincar de Cadê? Achou!'], ['ritmo', 'brincar de ritmo'], ['historia', 'ouvir uma história'], ['violao', 'ouvir o Papaleco no violão'],
   ['v_voinha', 'ver a Voinha'], ['v_bisavo', 'visitar a Bisa'], ['v_thamirez', 'ver a Titia Thamirez'], ['v_nany', 'ver a Tia Nany'], ['v_jhow', 'ver os padrinhos'], ['v_clube', 'ir ao clube'], ['v_rayssa', 'ir na casa do Benício'], ['v_academia', 'treinar com o Tio Petrous'], ['v_kadu', 'brincar com a Dudinha'], ['v_casapetrous', 'ir na casa da Tia Estela'], ['v_parque', 'ir ao parque'], ['v_tia_te', 'ver a Tia Tê'], ['v_bar', 'ver o Magal'], ['v_edilene', 'ver a Rafa e o Miguel'], ['v_distrib', 'ver o Tio Edson'], ['v_casaedson', 'brincar com a Isabella'], ['v_decor', 'ir na Iraídes Decor'], ['v_lago', 'ir pescar com o Voinho'], ['v_musica', 'ir à aula de música'], ['v_piscina', 'ir à natação']];
 function desejoDeHoje() {
-  if (!S.desejo || S.desejo.dia !== S.dia) { const d = sortear('desejo', DESEJOS); S.desejo = { dia: S.dia, k: d[0], t: d[1], ok: false, ja: feito(d[0]) }; }
+  if (!S.desejo || S.desejo.dia !== S.dia) { const v = conviteDeHoje(); S.desejo = { dia: S.dia, k: v.chave, t: v.resumo, ok: false, ja: feito(v.chave) }; }
   return S.desejo;
 }
 async function conferirDesejo() {
   const d = desejoDeHoje(); if (d.ok || feito(d.k) <= (d.ja || 0)) return;
   d.ok = true; S.stars += 3; add({ diversao: 20, carinho: 12 }); grant('desejo'); sfx('grow'); burst('star', 10, mode === 'place' ? place.lx : 150, 60);
-  await say('Desejo do dia realizado: ' + d.t + '! A Lilívia ganhou 3 estrelinhas! ★'); save();
+  await say('Convite de hoje cumprido! A Lilívia ganhou 3 estrelinhas! ★'); save();
 }
 
 // ---------- roupa: cor do vestido ----------

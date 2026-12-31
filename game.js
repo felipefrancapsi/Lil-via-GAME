@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v79';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v80';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -254,6 +254,7 @@ async function choose(items, o = {}) {
     if (k === 'a') { if (m.items[m.sel].off) { sfx('miss'); continue; } sfx('ok'); res = m.sel; break; }
     if (k === 'b' && o.cancel !== false) { sfx('back'); res = -1; break; }
     if (k === 'agenda') { sfx('ok'); res = -2; break; }
+    if (k === 'convite') { sfx('ok'); res = -3; break; }
     let s = m.sel;
     if (k === 'up') s = s - cols >= 0 ? s - cols : s;
     if (k === 'down') s = s + cols < n ? s + cols : s;
@@ -1357,7 +1358,7 @@ async function ajustesMenu() {
 }
 async function maisMenu() {
   for (let sel = 0; ;) {
-    const op = [['Lojinha ★', lojinha], ['Datas especiais', datasMenu], ['Missões', missoesMenu], ['Coleções', colecoesMenu], ['Livro da vida', livroDaVida], ['Nossa família', familiaScreen], ['Videochamada', videochamada], ['Tirar foto', tirarFoto], [S.bicho ? S.bicho.nome : 'Bichinho', bichoMenu], ['Decorar o quarto', decorarQuarto], ['Agenda', async () => fazerCompromisso(await agendaScreen())], ['Álbum', albumScreen], ['Metas', metasScreen], ['Status', statusScreen], ['Ajustes', ajustesMenu], ['Como jogar', tutorial], ['Backup', backupMenu], ['Voltar']];
+    const op = [['Convite de hoje', abrirConvite], ['Lojinha ★', lojinha], ['Datas especiais', datasMenu], ['Missões', missoesMenu], ['Coleções', colecoesMenu], ['Livro da vida', livroDaVida], ['Nossa família', familiaScreen], ['Videochamada', videochamada], ['Tirar foto', tirarFoto], [S.bicho ? S.bicho.nome : 'Bichinho', bichoMenu], ['Decorar o quarto', decorarQuarto], ['Agenda', async () => fazerCompromisso(await agendaScreen())], ['Álbum', albumScreen], ['Metas', metasScreen], ['Status', statusScreen], ['Ajustes', ajustesMenu], ['Como jogar', tutorial], ['Backup', backupMenu], ['Voltar']];
     sel = await choose(op.map(x => x[0]), { cols: 2, rows: 4, start: sel });
     if (sel < 0 || !op[sel][1]) return;
     const r = await op[sel][1](undefined); await flushAch(); await conferirDesejo(); if (r === 'restart') return 'restart'; if (r === 'restore') return;
@@ -1388,9 +1389,8 @@ function promptText() {
   const w = worst(), m = mood();
   if (w) return { fome: 'Lilívia está com fome!', sono: 'Lilívia está com soninho...', higiene: 'Lilívia precisa de um banho!', diversao: 'Lilívia quer brincar!', carinho: 'Lilívia quer colo!' }[w];
   if (S.bicho && S.bicho.fome < 30 && (T >> 9) % 3 === 1) return S.bicho.nome + ' está com fome! Cuide em MAIS.';
-  const pm = passoAtual(); if (pm && (T >> 9) % 8 === 3) return pm.dica; const fj = (T >> 9) % 8 === 6 && falaDoJeito(); if (fj) return fj;
+  const fj = (T >> 9) % 8 === 6 && falaDoJeito(); if (fj) return fj;
   const f = festasDeHoje()[0], ft = FALA_TEMPO[tempoAgora()]; if ((T >> 9) % 4 === 0) return f ? f.oi : FALA_SEMANA[hojeDela().getDay()]; if ((T >> 9) % 4 === 2 && !(isNight() && tempoAgora() !== 'chuva' && tempoAgora() !== 'frio')) return ft[S.dia % ft.length];
-  const d = desejoDeHoje(); if (!d.ok && (T >> 9) & 1) return 'Desejo de hoje: ' + d.t + '!';
   return m === 'happy' ? 'Lilívia está radiante!' : 'O que a Lilívia vai fazer?';
 }
 function limparTela(e) { console.error(e); dlg = menuUI = overlay = tapHandler = mini = pesca = null; place.anim = place.cena = place.brinde = place.moto = null; place.hideLili = false; A = {}; sleeping = false; tocando = 0; }
@@ -1401,22 +1401,24 @@ async function homeVolta() {
   mode = 'home'; vestir();
   for (; ;) {
     if (S.min >= 23 * 60) await dormirNoite(true);
-    await checkGrowth(); await acordar(); await diaNovo(); await convidarFesta(); await missaoEmCasa(); await jeitoNovo(); await convidarMissao(); await convidarBicho(); await lembrarBackup(); await flushAch(); save();
+    await checkGrowth(); await acordar(); await diaNovo(); await convidarFesta(); await jeitoNovo(); await convidarBicho(); await lembrarBackup(); await flushAch(); save();
     const st = curStage();
     const items = ['COMER', 'BRINCAR', 'CUIDAR', 'DORMIR', 'PASSEAR', 'MAIS'];
+    naCasa = true;
     const c = await choose(items, {
       cols: 2, boxW: 120, cancel: false, prompt: promptText(), live: true,
-      tap: (x, y) => { const q = relogioCaixa; if (x >= q.x - 4 && x <= q.x + q.w + 4 && y >= q.y - 4 && y <= q.y + q.h + 4) { press('agenda'); return true; } if (tocarBicho(x, y)) return true; if (x >= liliRect.x && x <= liliRect.x + liliRect.w && y >= liliRect.y && y <= liliRect.y + liliRect.h) { add({ carinho: 2 }); burst('heart', 1, x, y - 8); sfx('heart'); return true; } return false; }
+      tap: (x, y) => { if (tocouNoConvite(x, y)) { press('convite'); return true; } const q = relogioCaixa; if (x >= q.x - 4 && x <= q.x + q.w + 4 && y >= q.y - 4 && y <= q.y + q.h + 4) { press('agenda'); return true; } if (tocarBicho(x, y)) return true; if (x >= liliRect.x && x <= liliRect.x + liliRect.w && y >= liliRect.y && y <= liliRect.y + liliRect.h) { add({ carinho: 2 }); burst('heart', 1, x, y - 8); sfx('heart'); return true; } return false; }
     });
-    mode = 'home';
-    if (c === -2) await fazerCompromisso(await agendaScreen());
+    naCasa = false; mode = 'home';
+    if (c === -3) await abrirConvite();
+    else if (c === -2) await fazerCompromisso(await agendaScreen());
     else if (c === 0) await comerMenu();
     else if (c === 1) await brincarMenu();
     else if (c === 2) await cuidarMenu();
     else if (c === 3) await dormir();
     else if (c === 4) await passear();
     else if (c === 5) { await maisMenu(); }
-    await flushAch(); await conferirDesejo(); mode = 'home'; await alguemLigou();
+    await flushAch(); await conferirDesejo(); mode = 'home';
   }
 }
 
@@ -1545,6 +1547,7 @@ function render() {
   if (mode !== 'title' && mode !== 'nasceu') { const h = horaAgora(), a = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) { const rua = mode === 'mapa' || mode === 'town'; R(c, 0, rua ? -EX : 0, W, rua ? EX + (mode === 'town' ? 160 : 112) : 112, 'rgba(24,20,70,' + a + ')'); } }
   if (EX) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') { /* a cidade também */ } else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
   if (mode === 'home' && !A.nopanel && EX >= 70) { c.save(); c.translate(0, -68); drawPanel(c); c.restore(); }
+  if (!semRelogio && mode === 'home') drawConvite(c);
   if (!semRelogio && S && ((mode === 'home' && !A.nopanel) || (mode === 'place' && EX >= 70))) drawRelogio(c, EX >= 70 ? -65 : 3);
   if (menuUI) drawMenu(c);
   if (dlg) drawDialog(c);

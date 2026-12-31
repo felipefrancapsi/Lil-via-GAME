@@ -802,6 +802,7 @@ PLACES.nany = async function () {
 PLACES.nana = async function () {
   const meninas = Math.random() < 0.75;   // às vezes a Aninha e a Malu estão com a mãe
   place.actors = [actor('nana', 28), actor('silas', 70)].concat(meninas ? [actor('aninha', 112), actor('malu', 148)] : []); place.lx = 205;
+  await say(BORDAO['MADRINHA NANÁ'], { who: 'MADRINHA NANÁ' });   // sempre que ela vê a Lilívia
   await say(meninas ? 'Dindinha Naná chegou! A Aninha e a Malu estavam esperando a Lilívia pra brincar!' : 'Que saudade, Lilívia! Hoje a Aninha e a Malu estão com a mãe delas, então o colo é todo seu.', { who: 'MADRINHA NANÁ' });
   const gente = [
     { t: 'Madrinha Naná', who: 'MADRINHA NANÁ', ach: 'madrinha', a: [

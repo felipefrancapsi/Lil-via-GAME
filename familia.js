@@ -344,7 +344,7 @@ A Rafa pediu para eu olhar a panela. Eu olhei. Só não falou que era para desli
 Fiz uma lista para não esquecer nada. Só esqueci onde deixei a lista.`);
 
 // ---------- os bordões na hora da chamada de vídeo ----------
-const BORDAO = { 'TIA EDILENE': 'Cadê a bonitinha da titia?', 'VOINHO WANDINHO': 'Bora pescar!' };
+const BORDAO = { 'TIA EDILENE': 'Cadê a bonitinha da titia?', 'VOINHO WANDINHO': 'Bora pescar!', 'MADRINHA NANÁ': 'Amoooooo...oooorrrrr' };
 
 // ---------- conversa dentro do carro ----------
 Object.assign(CAR_DEST, {
