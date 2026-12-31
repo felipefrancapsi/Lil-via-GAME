@@ -11,6 +11,7 @@ const NOMES_CURTOS = {
 Object.entries(CIDADES).forEach(([cid, k]) => k.lugares.forEach((l, i) => { const id = i ? l.id : cid; NOMES_CURTOS[id] = NOMES_CURTOS[id] || l.curto.toUpperCase(); }));
 const NOME_CIDADE = ['Paraguaçu', 'Poços de Caldas', 'Pouso Alegre', 'Franca', 'São Paulo', 'Olímpia', 'Uberlândia'];   // na ordem de TOWN.areas
 const nomeCurto = id => NOMES_CURTOS[id] || (PLACE_NAMES[id] || id).toUpperCase();
+Object.entries(LOJAS).forEach(([id, l]) => { NOMES_CURTOS[id] = l.nome.toUpperCase(); });   // as lojas (lojas.js)
 const areaDe = l => { const tx = l.x / 16, f = Math.floor(l.y / 16 / 9); return TOWN.areas.findIndex(([, x0, x1, r0, r1]) => tx >= x0 && tx <= x1 + 1 && f >= r0 && f <= r1); };   // -1: Alfenas e arredores
 const dentro = (x, y, a) => x >= a[0] && x < a[0] + a[2] && y >= a[1] && y < a[1] + a[3];
 // em que cidade fica o destino, e quanto de estrada é
@@ -44,6 +45,7 @@ function toqueNoMapa(x, y) {
     return;
   }
   if (dentro(x, y, botaoMapa())) { irParaASaida(); return; }
+  if (dentro(x, y, botaoTanque()) && postoDaqui()) { irAte(postoDaqui()); return; }
   if (v.ponteiro && dentro(x, y, v.ponteiro)) { irAte(v.sel); return; }
   const l = casaNoToque(x, y); if (l) irAte(l); else irParaOPonto(...pontoDaCidade(x, y));
 }

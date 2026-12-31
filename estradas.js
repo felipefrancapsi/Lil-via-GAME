@@ -150,7 +150,7 @@ function dirigir(dt) {
   const dx = held.right - held.left, dy = held.down - held.up, antes = [car.x, car.y];
   if (dx || dy) {
     v.rota = null; v.chegarEm = null;
-    const n = Math.hypot(dx, dy), mx = dx / n * dt * .12, my = dy / n * dt * .12, [x0, y0, x1, y1] = limitesDaCidade();
+    const n = Math.hypot(dx, dy), mx = dx / n * dt * .12 * lento(), my = dy / n * dt * .12 * lento(), [x0, y0, x1, y1] = limitesDaCidade();
     andarPara(car, car.x + mx, car.y + my);
     if (!bloqueado(car.x + mx, car.y, car)) car.x = clamp(car.x + mx, x0, x1);
     if (!bloqueado(car.x, car.y + my, car)) car.y = clamp(car.y + my, y0, y1);
@@ -160,7 +160,7 @@ function dirigir(dt) {
     const nasaida = dy < 0 && car.y <= y0;   // a saída é só para cima; para os lados e para baixo o carro apenas para
     if (nasaida) { v.parado = true; press('sair'); }
   } else if (v.rota) {
-    let passo = dt * .24;
+    let passo = dt * .24 * lento();
     while (passo > 0 && v.rota.length) {
       const [tx, ty] = v.rota[0], d = Math.hypot(tx - car.x, ty - car.y);
       andarPara(car, tx, ty);
@@ -200,6 +200,7 @@ function drawCidadeTela(c) {
   const [left, top] = cantoDaCidade(v.c.x, v.c.y).map(Math.round), [x0, y0, x1, y1] = limitesDaCidade();
   R(c, 0, -EX, W, EX + 112, '#7ecf9c');
   c.save(); c.translate(-left, -top - EX); c.drawImage(townBackground(), 0, 0);
+  drawRuaViva(c, left, top);
   lugaresDaCidade().forEach(l => {
     if (S && S.visited && S.visited[l.id]) estrelinha(c, l.x + 22, l.y - 30);
     if (v.convite === l.id) aviso(c, l.x - 24, l.y - 30 - Math.round(Math.abs(Math.sin(T / 14)) * 4));
@@ -221,7 +222,7 @@ function drawCidadeTela(c) {
   // a saída para outras cidades, no alto da tela quando o carro está perto
   const saida = (x, y) => { const t = 'OUTRAS CIDADES', w = Font.width(t) + 10, px = Math.round(clamp(x - w / 2, 2, W - w - 2)), py = Math.round(clamp(y, -EX + 24, 96)); R(c, px - 1, py - 1, w + 2, 15, '#24243a'); R(c, px, py, w, 13, '#e8407a'); Font.draw(c, t, px + 5, py + 3, '#ffffff'); };
   if (v.car.y - y0 < 70) saida(v.car.x - left, y0 - top - EX - 8);
-  drawBotaoMapa(c);
+  drawBotaoMapa(c); drawTanque(c);
   const nome = nomeDaCidade(v.cidade), w = Font.width(nome) + 10, x = W - w - 4;
   R(c, x - 1, -EX + 4, w + 2, 15, '#24243a'); R(c, x, -EX + 5, w, 13, '#2a7a4a'); Font.draw(c, nome, x + 5, -EX + 8, '#ffffff');
 }
@@ -369,14 +370,16 @@ async function viagemNaEstrada(id, volta, trecho) {
   const v = viagem; let chegar = false;
   const tecla = k => { if (k === 'b') chegar = true; else { v.rapido = !v.rapido; sfx('ok'); } waiters.push(tecla); }; waiters.push(tecla);
   tapHandler = (x, y) => { if (y >= 112) press('a'); else acharNaEstrada(x, y); };
+  if (lento() < 1) await say('O ponteiro está lá embaixo! Vamos bem devagarinho e abastecer no primeiro posto.', { who: 'PAPALECO' });
   let t0 = performance.now(), tick = 0;
   while (v.d < v.total && !chegar) {
     const t1 = performance.now(), dt = Math.min(120, t1 - t0); t0 = t1;
-    v.d = Math.min(v.total, v.d + dt * .07 * (v.rapido ? 3 : 1));
+    v.d = Math.min(v.total, v.d + dt * .07 * (v.rapido ? 3 : 1) * lento());
     if (++tick % 9 === 0) tone(150 + (tick % 18), 0.12, 'triangle', 0.02);
     await wait(30);
   }
   v.d = v.total; v.rapido = false;
+  gastarTanque(Math.max(1, Math.round(v.km * .1)));
   { const i = waiters.indexOf(tecla); if (i >= 0) waiters.splice(i, 1); }
   tapHandler = null; sfx('good'); await wait(900);
   if (v.achados >= 3) { add({ diversao: Math.min(24, v.achados * 4), carinho: 6 }); await say('Que olho bom! A família achou ' + v.achados + ' coisas na estrada.'); await rewardStars('estrada', 1); }

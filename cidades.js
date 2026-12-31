@@ -61,11 +61,20 @@ const CIDADES = {
     L('ibira', 'Parque Ibirapuera', 'Ibirapuera', '#2a7a3a', ['PAPALECO', 'O Ibirapuera: um pedaço de verde no meio da cidade grande.'], [['Fonte do lago', brinca('A água subiu alto e ela arregalou os olhos toda vez.', 'note')], ['Bolha de sabão', 'Estourou uma, duas, vinte bolhas.', 'B'], ['Piquenique', 'Toalha na grama e um pão de queijo trazido de Minas, por garantia.', 'F', 'f']]),
     L('mercadao', 'Mercadão', 'Mercadão', '#8a5a20', ['PAPALECO', 'O Mercadão: vitrais coloridos e o famoso sanduíche de mortadela.'], [['Sanduíche gigante', 'O sanduíche era maior que a cabeça dela. O papai "ajudou".', 'F', 'f'], ['Frutas diferentes', 'Provou uma fruta de nome difícil e fez cara de susto bom.', 'F', 'f'], ['Ver os vitrais', 'A luz colorida pintou a roupa dela. Ela olhou para as mãos, encantada.', 'S']])] },
   tur_franca: { nome: 'Franca', min: 240, ida: ['Vamos conhecer Franca, no estado de São Paulo!', 'Já aviso que vou olhar sapato.'], volta: ['Voltamos com mais sapatos do que pés.', 'Agora ela quer quicar tudo o que vê.'], lugares: [
-    L('catedral', 'Catedral de Franca', 'Catedral', '#8a5a4a', ['MAMALECA', 'A Catedral Nossa Senhora da Conceição, na praça principal.'], [['Ver os vitrais', 'Olhou cor por cor, de boca aberta.', 'S'], ['Sinal da cruz', 'Fez o sinal da cruz do jeitinho dela, começando pela orelha.', 'C'], ['Silêncio', 'Tudo quietinho... até o gritinho dela ecoar na igreja inteira.', 'S']]),
+    L('catedral', 'Catedral de Franca', 'Catedral', '#8a5a4a', ['MAMALECA', 'A Catedral Nossa Senhora da Conceição, na praça principal. Foi aqui que a tia Rô e o tio Ju se casaram!'], [['O casamento da Rô e do Ju', () => lembrarCasamento()], ['Ver os vitrais', 'Olhou cor por cor, de boca aberta.', 'S'], ['Sinal da cruz', 'Fez o sinal da cruz do jeitinho dela, começando pela orelha.', 'C'], ['Silêncio', 'Tudo quietinho... até o gritinho dela ecoar na igreja inteira.', 'S']]),
     L('relogiosol', 'Relógio do Sol', 'Relógio do Sol', '#8a6a20', ['PAPALECO', 'O Relógio do Sol marca as horas pela sombra, desde o século dezenove.'], [['Procurar a sombra', 'Achou a sombra do relógio e depois a dela. Ficou amiga das duas.', 'S'], ['Fazer sombra', brinca('Ela tampou o sol do relógio e o tempo parou. Poderosa!', 'star')], ['Brincar na praça', 'Brincou em volta do relógio até a sombra cansar.', 'B']]),
     L('pedrocao', 'Ginásio Pedrocão', 'Pedrocão', '#b85a20', ['PAPALECO', 'Franca é a capital do basquete! Este é o Pedrocão.'], [['Ver o jogo', () => jogoDoFranca()], ['Arremessar', () => quadraDeBasquete()], ['Quicar a bola', 'A bola é maior que ela. Ela abraçou a bola e considerou ganho.', 'B']]),
     L('sapato', 'Fábrica de Calçados', 'Calçados', '#6a3a22', ['MAMALECA', 'Franca é a capital do calçado masculino. Sapato para todo lado!'], [['Sapatão do papai', brinca('Enfiou os dois pés no sapato do papai. Cabia quase ela inteira.')], ['Escolher sapatinho', 'Agarrou o mais brilhante e não soltou. Escolhido.', 'B'], ['Cheiro de couro', 'Cheirou o couro e fez cara de entendida.', 'S']])] }
 };
+// a lembrança do casamento: a tia Rô e o tio Ju entram na cena, de mãos dadas
+async function lembrarCasamento() {
+  const antes = place.actors; place.actors = [actor('papaleco', 26), actor('ro', 104), actor('ju', 136)];
+  sfx('grow'); [0, .3, .6, .9].forEach((t, i) => tone([523, 659, 784, 1047][i], .5, 'sine', .05, t));
+  burst('heart', 9, 120, 40); await say('Foi nesta igreja que eu e o Ju dissemos sim.', { who: 'TIA RÔ' });
+  burst('heart', 7, 120, 40); await say('E eu chorei primeiro. Pode contar para ela.', { who: 'TIO JU' });
+  add({ carinho: 18, diversao: 6 }); await say('A Lilívia bateu palmas para os noivos, mesmo atrasada para a festa.');
+  place.actors = antes;
+}
 const lugaresDasCidades = Object.values(CIDADES).flatMap(k => k.lugares.map(l => l.id));
 async function carimboCidade(k, l) {
   S.cidades = S.cidades || []; if (S.cidades.includes(l.id)) return;
