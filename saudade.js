@@ -37,7 +37,7 @@ function velinha(c, x, y, k, t) {
   if (isNight()) disc(c, x, y - 9 * k, 9 * k, 8 * k, 'rgba(255,220,120,.22)');
   R(c, x - k, y - 7 * k, 2 * k, 7 * k, '#fff8e8'); R(c, x - 2 * k, y - k, 4 * k, k, '#c8c0b0'); const f = (t >> 3) & 1; R(c, x - (k >> 1), y - (10 + f) * k, k, (3 + f) * k, '#f8a830'); R(c, x - (k >> 1), y - 8 * k, k, k, '#fff0a0');
 }
-function jardimDaSaudade(c, t) {
+function jardimDaSaudade(c, t, d = 0) {   // d = quanto o muro e o gramado sobem
   const n = isNight();
   R(c, 0, 0, 240, 74, n ? '#2a2c5a' : '#bfe2f6'); arcoNoCeu(c, 120, 70);
   if (n) [[22, 12], [64, 6], [98, 20], [150, 9], [186, 22], [222, 10]].forEach(([x, y], i) => R(c, x, y, (t >> 5) % 6 === i ? 2 : 1, 1, '#fff8c0'));
@@ -45,39 +45,52 @@ function jardimDaSaudade(c, t) {
   disc(c, 40, 84, 90, 34, n ? '#2c4a50' : '#9ccf9c'); disc(c, 200, 86, 92, 32, n ? '#294650' : '#8cc492');
   // ipês e o murinho branco
   [[8, '#f2c838', '#ffe27a'], [232, '#e07ab0', '#f6a8cc']].forEach(([x, a, b]) => { R(c, x - 2, 30, 5, 40, '#7a5236'); disc(c, x, 22, 21, 15, tom(a, .82)); disc(c, x, 20, 20, 14, n ? tom(a, .7) : a); disc(c, x - 5, 15, 9, 6, n ? tom(b, .7) : b); });
-  R(c, 0, 56, 240, 16, n ? '#8a8aa8' : '#fbf6ea'); R(c, 0, 55, 240, 2, n ? '#6a6a8a' : '#d8ccb4'); for (let x = 12; x < 240; x += 24) R(c, x, 58, 1, 14, n ? '#7a7a98' : '#e8dfca');
-  R(c, 0, 70, 240, 42, n ? '#3a6a4a' : '#86cc7a'); for (let i = 0; i < 44; i++) R(c, (i * 47) % 238, 73 + (i * 13) % 37, 1, 2, n ? '#2f5a40' : '#66b060');
+  R(c, 0, 56 - d, 240, 16, n ? '#8a8aa8' : '#fbf6ea'); R(c, 0, 55 - d, 240, 2, n ? '#6a6a8a' : '#d8ccb4'); for (let x = 12; x < 240; x += 24) R(c, x, 58 - d, 1, 14, n ? '#7a7a98' : '#e8dfca');
+  R(c, 0, 70 - d, 240, 42 + d, n ? '#3a6a4a' : '#86cc7a'); for (let i = 0; i < 44; i++) R(c, (i * 47) % 238, 73 - d + (i * 13) % (37 + d), 1, 2, n ? '#2f5a40' : '#66b060');
   R(c, 0, 96, 240, 16, n ? '#8a8078' : '#ecdcb4'); for (let x = 4; x < 240; x += 14) R(c, x, 100 + (x % 3) * 4, 5, 1, n ? '#7a7068' : '#dcc898');
 }
-function borboletas(c, t) { if (isNight()) return; [[0, '#f8a030'], [90, '#ffffff']].forEach(([f, cor], i) => { const x = Math.round(120 + Math.sin((t + f * 9) / 70) * (70 + i * 26)), y = Math.round(34 + Math.sin((t + f) / 23) * 9 + i * 8), a = (t >> 3) & 1 ? 2 : 1; R(c, x - a, y, a, 2, cor); R(c, x + 1, y, a, 2, cor); R(c, x, y, 1, 3, '#3a3040'); }); }
+function borboletas(c, t, y0) { if (isNight()) return; [[0, '#f8a030'], [90, '#ffffff']].forEach(([f, cor], i) => { const x = Math.round(120 + Math.sin((t + f * 9) / 70) * (70 + i * 26)), y = Math.round(y0 + Math.sin((t + f) / 23) * 9 + i * 8), a = (t >> 3) & 1 ? 2 : 1; R(c, x - a, y, a, 2, cor); R(c, x + 1, y, a, 2, cor); R(c, x, y, 1, 3, '#3a3040'); }); }
 function lapide(c, x, base, w, h, escolhida) {
-  const n = isNight(), p = n ? '#8c90a6' : '#d2d4de', s = n ? '#6c7088' : '#a8acbc', r = w >> 1;
-  R(c, x - r - 3, base - 3, w + 6, 5, s); R(c, x - r - 3, base - 4, w + 6, 2, p);
-  disc(c, x, base - h + r - 2, r, r - 2, escolhida ? '#fff0a8' : s); R(c, x - r, base - h + r - 2, w, h - r - 1, escolhida ? '#fff0a8' : s);
-  disc(c, x, base - h + r - 1, r - 1, r - 3, p); R(c, x - r + 1, base - h + r - 1, w - 2, h - r - 3, p);
+  const n = isNight(), p = n ? '#8c90a6' : '#d2d4de', s = escolhida ? '#e89a20' : n ? '#6c7088' : '#a8acbc', r = w >> 1, a = Math.min(r - 2, h * .4 | 0), y = base - h + a;
+  R(c, x - r - 1, base - 3, w + 2, 5, n ? '#6c7088' : '#a8acbc'); R(c, x - r - 1, base - 4, w + 2, 2, p);
+  disc(c, x, y, r, a, s); R(c, x - r, y, w, h - a + (escolhida ? 1 : -3), s);
+  disc(c, x, y + 1, r - (escolhida ? 2 : 1), a - 1, p); R(c, x - r + (escolhida ? 2 : 1), y + 1, w - (escolhida ? 4 : 2), h - a - 4, p);
 }
-const lugarDaPedra = lista => lista.map((_, i) => lista.length > 2 ? 67 + i * 30 : 96 + i * 52);
+function nomeNaPedra(c, x, y, q) {   // (x, y) = meio da plaquinha
+  const w = Math.max(...q.n.map(l => Font.width(l))) + 4, h = q.n.length * 10; R(c, x - (w >> 1), y - (h >> 1), w, h, isNight() ? '#e0dcd0' : '#fffaf0');
+  q.n.forEach((l, i) => Font.draw(c, l, x - (Font.width(l) >> 1), y - (h >> 1) + 1 + i * 10, '#3a3448'));
+}
+// as pedras ocupam a largura toda, cada uma do tamanho do nome
+function pedras(L) {
+  const w = L.map(id => Math.max(32, ...SAUDADES[id].n.map(l => Font.width(l) + 6))), vao = L.length > 2 ? 2 : 22; let x = 120 - (w.reduce((a, b) => a + b, 0) + vao * (L.length - 1) >> 1);
+  return L.map((id, i) => { const q = { id, w: w[i], x: x + (w[i] >> 1) }; x += w[i] + vao; return q; });
+}
+function naEntrada() {   // os dois no caminho, na frente das pedras, sem tampar nenhum nome
+  const p = actor('papaleco', 32); p.sz = (p.sz || 1) * .56; place.actors = [p]; place.actors._ok = true; place.actors._k = .62; place.lx = 178;
+}
 function drawCemiterio(c, bg, t) {
-  jardimDaSaudade(c, t);
+  jardimDaSaudade(c, t, bg === 'tumulo' ? 0 : 18);
   if (bg === 'tumulo') {   // de perto: uma pedra só, com o retrato grande
     const id = place.saudade, q = SAUDADES[id], g = cuidado(id);
     lapide(c, 120, 96, 74, 94); retratoSaudade(c, id, 120, 32, 42, 46, 1.55);
-    const y0 = q.n.length > 1 ? 61 : 66; R(c, 88, y0 - 2, 64, q.n.length * 11 + 2, isNight() ? '#e0dcd0' : '#fffaf0'); q.n.forEach((l, i) => Font.draw(c, l, 120 - (Font.width(l) >> 1), y0 + i * 11, '#4a4458'));
+    nomeNaPedra(c, 120, 71, q);
     if (g.flor) florDaSaudade(c, 74, 102, g.flor, 2);
     if (velaAcesa(id)) velinha(c, 164, 102, 2, t);
   } else {
-    const L = CEMITERIOS[bg], X = lugarDaPedra(L), m = menuUI && menuUI.prompt === PERGUNTA_SAUDADE ? menuUI.sel : -1;
-    L.forEach((id, i) => { const g = cuidado(id); lapide(c, X[i], 92, 28, 52, m === i); retratoSaudade(c, id, X[i], 60, 18, 22, .78); if (g.flor) florDaSaudade(c, X[i] - 7, 96, g.flor, 1); if (velaAcesa(id)) velinha(c, X[i] + 8, 96, 1, t); });
-    if (L[m]) { const s = SAUDADES[L[m]].nome.toUpperCase(), w = Font.width(s) + 8, x = Math.round(clamp(X[m] - w / 2, 50, 238 - w)); R(c, x, 24, w, 12, '#24243a'); R(c, x + 1, 25, w - 2, 10, '#fffaf0'); Font.draw(c, s, x + 4, 26, '#4a4458'); }
+    const m = menuUI && menuUI.prompt === PERGUNTA_SAUDADE ? menuUI.sel : -1;
+    pedras(CEMITERIOS[bg]).forEach(({ id, x, w }, i) => {
+      const g = cuidado(id); lapide(c, x, 63, w, 58, m === i); retratoSaudade(c, id, x, 23, 24, 26, .9); nomeNaPedra(c, x, 48, SAUDADES[id]);
+      if (g.flor) florDaSaudade(c, x - (w >> 1) + 7, 78, g.flor, 1); if (velaAcesa(id)) velinha(c, x + (w >> 1) - 6, 77, 1, t);
+    });
   }
-  borboletas(c, t);
+  borboletas(c, t, bg === 'tumulo' ? 34 : 84);
 }
 
 // ---------- a visita ----------
 const PERGUNTA_SAUDADE = 'Quem vamos visitar?';
 const pap = t => say(t, { who: 'PAPALECO' });
 async function visitarSaudade(id) {
-  const q = SAUDADES[id], de = { bg: place.bg, lx: place.lx };
+  const q = SAUDADES[id], de = { bg: place.bg };
   await fadeTo(1); place.saudade = id; place.bg = 'tumulo'; place.anim = null; place.actors = [actor('papaleco', 32)]; place.lx = 206; await fadeTo(0);
   try {
     await pap(sortear('sau:' + id, q.diz));
@@ -87,7 +100,7 @@ async function visitarSaudade(id) {
       sel = i; await [levarFlores, acenderVelinha, oracaoDaSaudade, contarNovidade, beijoDaSaudade][i](id);
       grant('saudade'); await flushAch(); save();
     }
-  } finally { await fadeTo(1); place.bg = de.bg; place.lx = de.lx; place.anim = null; place.actors = [actor('papaleco', 22)]; await fadeTo(0); }
+  } finally { await fadeTo(1); place.bg = de.bg; place.anim = null; naEntrada(); await fadeTo(0); }
 }
 async function levarFlores(id) {
   const i = await choose(FLORES.map(f => f[0]), { cols: 2, prompt: 'Qual cor de flor?' }); if (i < 0) return;
@@ -112,10 +125,10 @@ async function beijoDaSaudade() {
   await say(sortear('saubeijo', ['Smack! O beijo voou e pousou bem no retrato.', 'Ela mandou um beijo e uma borboleta passou voando.', 'Ela encostou a mãozinha na pedra e deu um beijo.']));
 }
 for (const bg in CEMITERIOS) PLACES[bg] = async function () {
-  const L = CEMITERIOS[bg]; place.lx = 220; place.actors = [actor('papaleco', 22)];
+  const L = CEMITERIOS[bg]; naEntrada();
   await pap(sortear('sauoi', ['Aqui a gente vem matar a saudade, filha. Com calma e com carinho.', 'Vamos entrar devagarinho e dar um oi para quem a gente ama?', 'Saudade é o amor que ficou. Me dá a mão, Lilívia.']));
   for (let sel = 0; ;) {
-    const i = await choose(L.map(id => SAUDADES[id].nome).concat('Ir embora'), { cols: 2, start: sel, prompt: PERGUNTA_SAUDADE, tap: (x, y) => { if (y < 24 || y > 98) return; const k = lugarDaPedra(L).findIndex(a => Math.abs(a - x) < 15); if (k >= 0) return k; } });
+    const i = await choose(L.map(id => SAUDADES[id].nome).concat('Ir embora'), { cols: 2, start: sel, prompt: PERGUNTA_SAUDADE, tap: (x, y) => { if (y < 4 || y > 72) return; const k = pedras(L).findIndex(a => Math.abs(a.x - x) <= a.w / 2); if (k >= 0) return k; } });
     if (i < 0 || i >= L.length) break;
     sel = i; await visitarSaudade(L[i]);
   }

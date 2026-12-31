@@ -20,9 +20,10 @@ function piramide(c, x, y, h) { for (let i = 0; i < h; i++) { R(c, x - i, y - h 
 function barraca(c, x, y, a, b) { R(c, x + 2, y + 6, 2, 22, '#6a4428'); R(c, x + 20, y + 6, 2, 22, '#6a4428'); for (let i = 0; i < 6; i++) { R(c, x + i * 4, y, 4, 8, i % 2 ? a : b); R(c, x + i * 4, y + 8, 4, 2, i % 2 ? a : b); } R(c, x, y + 17, 24, 3, '#a87a4a'); R(c, x + 1, y + 20, 22, 8, '#c89a62'); ['#e0402c', '#f8c820', '#5aa838', '#f89020'].forEach((k, i) => { disc(c, x + 4 + i * 5, y + 15, 2, 2, k); disc(c, x + 6 + i * 5, y + 16, 2, 2, k); }); }
 
 PREDIOS.furnas = function (c, x, y) {
-  disc(c, x + 56, y - 46, 78, 40, '#c8b888'); disc(c, x + 56, y - 46, 74, 37, '#4aa8d8'); disc(c, x + 66, y - 52, 46, 20, '#6ac0e8');
-  [[0, -66], [34, -30], [88, -68], [92, -24], [10, -44]].forEach(([a, b]) => R(c, x + a, y + b, 8, 1, '#d8f4ff'));
-  ponteAmoras(c, x - 14, y - 46, 134); barco(c, x + 34, y - 20); barco(c, x + 74, y - 64);
+  // a margem de cima fica abaixo do asfalto: o carro passa ao lado do lago, nunca por dentro
+  disc(c, x + 56, y - 28, 84, 31, '#c8b888'); disc(c, x + 56, y - 28, 80, 28, '#4aa8d8'); disc(c, x + 66, y - 33, 48, 15, '#6ac0e8');
+  [[6, -44], [30, -8], [88, -48], [98, -12], [2, -22]].forEach(([a, b]) => R(c, x + a, y + b, 8, 1, '#d8f4ff'));
+  ponteAmoras(c, x - 14, y - 34, 134); barco(c, x + 34, y - 8); barco(c, x + 74, y - 42);
   R(c, x + 6, y + 6, 36, 27, '#24243a'); R(c, x + 7, y + 14, 34, 18, '#f8ecd4'); toldo(c, x, y + 8, '#2a6ab8', '#fff'); R(c, x + 18, y + 19, 12, 13, '#8a5a30');
   placa(c, x, y - 2, 'LAGO DE\nFURNAS');
 };

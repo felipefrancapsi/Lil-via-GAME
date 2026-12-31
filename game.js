@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v89';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v90';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -614,7 +614,7 @@ function drawPlace(c) {
     if (al) drawAnimFx(c, st);
     else {   // fora de casa também aparece por que ela está chorando
       const w = (S.poop && ageM() < 36) ? 'poop' : worst();
-      if (w && (T % 90) < 64) { const ic = w === 'poop' ? 'poop' : NEEDS.find(n => n.k === w).ic, bx = Math.round(Math.min(220, place.lx + 10)), by = Math.round(108 - alturaLili(st) - 16); box(c, bx, by, 16, 15, { inner: '#c8d4f0' }); if (ICON[ic]) c.drawImage(ICON[ic], bx + 4, by + 3); }
+      if (w && (T % 90) < 64) { const ic = w === 'poop' ? 'poop' : NEEDS.find(n => n.k === w).ic, bx = Math.round(Math.min(220, place.lx + 10)), by = Math.round(108 - alturaLili(st) * (place.actors._k || 1) - 16); box(c, bx, by, 16, 15, { inner: '#c8d4f0' }); if (ICON[ic]) c.drawImage(ICON[ic], bx + 4, by + 3); }
     }
     const v = place.vestida;
     if (v && v.bg === place.bg && v.dia === S.dia && S.min <= v.ate && !(place.cena && place.cena.roupa)) drawRoupa(c, 'vagalume', al || { x: place.lx, y: 108 }, alturaLili(st), T);
