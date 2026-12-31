@@ -106,6 +106,12 @@ const PREDIOS = {
     [[4, -3, '#8ec4f0'], [9, -6, '#f6a04a'], [13, -2, '#f8d95e']].forEach(([a, b, k]) => { R(c, x + a, y + b + 3, 1, 8, '#ffffff'); disc(c, x + a, y + b, 4, 4, '#24243a'); disc(c, x + a, y + b, 3, 3, k); });
     placa(c, x, y + 7, 'CASA DO\nBENÍCIO');
   },
+  academia(c, x, y) { // galpão da academia: halter gigante no alto e vitrine
+    R(c, x, y + 6, 48, 27, '#24243a'); R(c, x + 1, y + 7, 46, 25, '#3a4a78'); R(c, x + 1, y + 7, 46, 4, '#2a3658'); R(c, x + 1, y + 11, 46, 2, '#f8c030'); R(c, x + 1, y + 30, 46, 2, 'rgba(0,0,0,.2)');
+    R(c, x + 10, y - 2, 28, 4, '#24243a'); R(c, x + 11, y - 1, 26, 2, '#d8dce8'); [[6, 5, 14], [10, 4, 10], [34, 4, 10], [37, 5, 14]].forEach(([a, w, h]) => { R(c, x + a, y - (h >> 1), w, h, '#24243a'); R(c, x + a + 1, y - (h >> 1) + 1, w - 2, h - 2, h > 10 ? '#e84a50' : '#f8c030'); }); R(c, x + 15, y + 2, 1, 4, '#24243a'); R(c, x + 32, y + 2, 1, 4, '#24243a');
+    [[3, 0], [33, 1]].forEach(([a, k]) => { R(c, x + a, y + 16, 13, 13, '#24243a'); R(c, x + a + 1, y + 17, 11, 11, '#bfe4f8'); R(c, x + a + 2, y + 18, 2, 6, '#ffffff'); if (k) { R(c, x + a + 3, y + 24, 7, 1, '#5a5a6c'); R(c, x + a + 2, y + 22, 2, 5, '#24243a'); R(c, x + a + 9, y + 22, 2, 5, '#24243a'); } else { R(c, x + a + 6, y + 17, 1, 2, '#24243a'); R(c, x + a + 4, y + 19, 5, 8, '#c8303a'); } });
+    porta(c, x, y, '#f8c030'); placa(c, x, y + 7, 'ACADEMIA DO\nTIO PETROUS');
+  },
   jhow(c, x, y) { // casa da família: coração, cerca e jardim
     casaBase(c, x, y, '#fdeee0', '#d86a4a');
     c.drawImage(ICON.heart, x + 20, y - 2);

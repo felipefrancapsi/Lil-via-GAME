@@ -14,6 +14,7 @@ const QUEM = {
   'TIO EDSON': ['o', 'Tio Edson', 'riso'], 'EDINHO': ['o', 'Edinho', 'papo'], 'GUILHERME': ['o', 'Guilherme', 'riso'], 'NATHALIA': ['a', 'Nathalia', 'carinho'],
   'VOVÓ SIL': ['a', 'Vovó Sil', 'carinho'], 'VOVÔ IVO': ['o', 'Vovô Ivo', 'riso'], 'TIA SIMONE': ['a', 'Tia Simone', 'carinho'], 'MAÍRA': ['a', 'Maíra', 'papo'], 'MAIARA': ['a', 'Maiara', 'riso'],
   'TIO BINHO': ['o', 'Tio Binho', 'carinho'], 'TIA CARLA': ['a', 'Tia Carla', 'riso'], 'LELÊ': ['a', 'Lelê', 'papo'], 'LEONE': ['o', 'Leone', 'riso'],
+  'TIO PETROUS': ['o', 'Tio Petrous', 'riso'], 'TIA ESTELA': ['a', 'Tia Estela', 'carinho'], 'PIETRO': ['o', 'Pietro', 'riso'],
   'TIA RAYSSA': ['a', 'Tia Rayssa', 'papo'], 'TIO PHELIPE': ['o', 'Tio Phelipe', 'riso'], 'LÍVIA': ['a', 'Lívia', 'carinho'], 'BENÍCIO': ['o', 'Benício', 'riso'], 'HENRY': ['o', 'Henry', 'papo'], 'LESSI': ['a', 'Lessi', 'carinho'], 'LAIKA': ['a', 'Laika', 'riso']
 };
 const SEGREDOS = {
@@ -57,6 +58,9 @@ const SEGREDOS = {
   'LELÊ': 'Médica também tem coração mole. O meu bate mais rápido quando você vem.',
   'LEONE': 'Eu ganhei um curativo seu uma vez. Guardei na carteira.',
   'LÍVIA': 'A gente é amiga desde bebezinha. Isso é mais tempo que tudo!',
+  'TIO PETROUS': 'Eu levanto muito peso, mas o que me deixou forte de verdade foi segurar o Pietro pela primeira vez.',
+  'TIA ESTELA': 'O melhor treino da minha vida é esse aqui: a família inteira junta, rindo no tapete.',
+  'PIETRO': 'Eu guardei um lugar para você no meu time. Pode ser a camisa dez!',
   'TIO PHELIPE': 'Eu entendo de carro, mas o meu passeio preferido é a pé: do portão da sua casa até o da nossa.',
   'TIA RAYSSA': 'Quando a sua mãe contou que você vinha, eu chorei de alegria. O Benício já ia ter uma amiga para a vida toda.',
   'BENÍCIO': 'Quando eu fizer um gol de verdade, ele vai ser para você.',
@@ -844,6 +848,65 @@ Tem dia que eu só quero silêncio. Dura cinco minutos, e eu já sinto falta da 
 36+|Vocês brigam, fazem as pazes e pedem lanche. Tudo em dois minutos.
 132+|Eu piscava e vocês cresciam. Agora eu nem pisco mais.
 n|Já é de noite e vocês ligados no 220. De onde vem essa pilha?`,
+'TIO PETROUS': `Sou baixinho, mas o abraço é tamanho gigante!
+Cabelo? Troquei tudo por músculo. Achei um bom negócio!
+Bora, campeã! Só mais uma! Eu sempre falo isso umas dez vezes.
+Sabe por que a minha careca brilha? É para iluminar o treino!
+Descansar também é treino. Nisso você já é profissional.
+Levantei cem quilos hoje. Mas pegar você no colo é bem melhor.
+O segredo da força? Arroz, feijão e dormir cedo.
+Primeiro a gente aquece. Depois treina. Depois ri. Ou tudo junto!
+Quem termina o treino guarda os pesinhos. Regra da casa!
+O pote de doce está na prateleira de cima. Peguei uma escadinha!
+Aqui ninguém compete com ninguém. A gente só quer ficar mais forte que ontem.
+Água! Bebeu água hoje? Bebe mais um golinho.
+O seu pai prometeu vir treinar segunda-feira. Só não disse qual.
+Escuta essa música: não dá vontade de fazer polichinelo?
+Postura de campeã: queixo para cima e sorriso no rosto!
+Economizo tanto xampu que já dá para comprar outra barra.
+-12|Esse apertão no meu dedo tem nome: talento!
+6+|O Pietro engatinha pela academia como se fosse o dono. E é!
+24+|Polichinelo é fácil: você vira uma estrelinha e desvira.
+84+|Você já ganha de mim na corrida. No braço de ferro, ainda não!
+156+|Quer treinar comigo de verdade? Primeiro a técnica, depois o peso.
+n|A academia já fechou, mas para você eu acendo a luz de novo.`,
+'TIA ESTELA': `Que saudade! Vem cá me dar um abraço de aquecimento.
+Nosso melhor treino é aquele que a gente faz juntos.
+O Petrous conta as repetições em voz alta até quando varre a casa.
+Movimento é presente que a gente dá para o corpo.
+Escolhi uma música nova para a aula. Quer aprovar?
+Estica, respira, sorri. Pronto, já valeu o dia!
+Aqui em casa tem três coisas em todo canto: brinquedo, toalha e pesinho.
+Quem disse que dançar não é treino? É o meu preferido!
+Eu dou aula para muita gente, mas aluna fofa assim é só você.
+O Pietro nasceu flamenguista. Pelo menos é o que dizem por aqui!
+Sua mãe e eu combinamos uma caminhada. Vai ter mais conversa que passo!
+Devagar também chega. E chega sem dor nas costas!
+Coloquei a bola gigante ali só porque sabia que você vinha.
+Um dia bom começa com um copo de água e um bom-dia bem alto.
+Cansou? Senta aqui comigo. Pausa também faz parte.
+Olha no espelho: está vendo essa menina linda? É a minha aluna!
+-12|Essas perninhas não param! Já estão fazendo bicicleta.
+12+|Você e o Pietro correndo juntos valem por uma aula inteira.
+36+|Vamos fazer a ponte? Sua barriga vira o caminho dos carrinhos!
+132+|Ser forte é bonito. Ser gentil com o próprio corpo é mais ainda.
+n|Luz baixinha, música calma... Hora de alongar e descansar.`,
+'PIETRO': `Meu pai levanta um carro! De brinquedo, mas levanta.
+Olha o meu muque! Está vendo? É esse carocinho aqui!
+Eu sei fazer cambalhota. Quase sempre dá certo!
+Mengo! Vamos jogar? Eu fico no gol e você também!
+A academia é o melhor lugar para brincar de esconder.
+Meu pai diz "só mais uma" até para escovar os dentes.
+Eu contei cem polichinelos. Foram doze, mas valeram cem!
+A bola gigante é um planeta. Eu moro nela!
+Minha mãe corre muito rápido. Principalmente atrás de mim!
+Passei a mão na careca do papai e fiz um pedido.
+Você quer ser do meu time? A gente treina hoje e ganha amanhã!
+Esse tatame é lava! Só pode pisar no azul!
+Vamos fazer uma corrida de costas? Eu inventei agora!
+Guardei metade da minha banana para você. A metade maior!
+Quando eu crescer, vou ser forte e alto. O papai vai ficar com inveja!
+Sabia que dormir faz crescer? Mas hoje eu não quero crescer, não.`,
 'TIO PHELIPE': `Fala, vizinha! Veio visitar ou veio bagunçar?
 Ouviu esse motor? Pelo barulho eu já sei qual é o carro!
 Aqui em casa a bola é de espuma. Aprendi depois do segundo vaso.
@@ -972,6 +1035,7 @@ const CAR_VOLTA = {
   jhow: [['PAPALECO', 'Estou com "Bençabençoe, Migles" na cabeça e não sai mais!'], ['MAMALECA', 'Você e a Pérola não queriam se soltar. Que coisa mais linda.'], ['PAPALECO', 'A Marina e o Jhow são família escolhida a dedo.']],
   nana: [['MAMALECA', 'Tchau, Poços! Tchau, Dinda! A serra vai ficando para trás...'], ['PAPALECO', 'O Silas bateu a cabeça no lustre quando deu tchau. Coitado do lustre!'], ['MAMALECA', 'Uma hora e meia de estrada: dá tempo de um cochilo gostoso.']],
   vovosil: [['PAPALECO', 'A minha mãe chorou um pouquinho no portão. Eu também, mas não conta.'], ['MAMALECA', 'A Lessi correu atrás do carro até a esquina!'], ['PAPALECO', 'Sete horas até Alfenas. Quem conta as vacas do lado direito?']],
+  academia: [['PAPALECO', 'Amanhã eu não levanto nem o braço. O Tio Petrous não tem dó!'], ['MAMALECA', 'A Tia Estela me ensinou um alongamento. Preciso dormir bem hoje.'], ['PAPALECO', 'Viu como o Pietro ficou de olho em você? Já tem companheiro de treino.'], ['MAMALECA', 'Quem treinou mais foi a sua bochecha, de tanto rir.']],
   rayssa: [['MAMALECA', 'A Tia Rayssa ficou no portão dando tchau até a gente entrar.'], ['PAPALECO', 'A Tia Rayssa filmou tudo. Já, já o vídeo chega no celular.'], ['PAPALECO', 'Dez passinhos e já estamos em casa. Que sorte ter vizinho assim!'], ['MAMALECA', 'Esquecemos a mamadeira lá? Tudo bem, é só gritar no muro!']],
   simone: [['MAMALECA', 'Tem um botão e três lantejoulas no banco do carro. Foram as meninas!'], ['PAPALECO', 'Ainda me confundo: quem era a Maíra e quem era a Maiara?'], ['MAMALECA', 'A Laika queria vir junto. Ficou com a sua meia de lembrança.']],
   binho: [['PAPALECO', 'Adeus, prédios! Rumo ao nosso céu cheio de estrelas.'], ['MAMALECA', 'A gargalhada da Tia Carla ainda está ecoando no meu ouvido.'], ['PAPALECO', 'O Binho já mandou doze fotos. E a gente nem saiu de São Paulo!']],

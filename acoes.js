@@ -210,6 +210,17 @@ const MAIS_ACOES = {
     ['Tiara de pérolas', 'A tiara escorregou até o nariz, mas ela não tirou nem para o lanche.', 'S', ''],
     ['Soprar bolhas', 'A Tia Rayssa soprou bem devagar, e a bolha saiu gigante.', 'B', ''],
   ],
+  'TIO PETROUS': [
+    ['Aviãozinho', 'O braço do Tio Petrous virou pista de decolagem. Vuuum!', 'B', ''],
+    ['Saco de pancada', 'Puf! Um soquinho de brincadeira e o saco balançou. O Tio Petrous fingiu que caiu!', 'A', '', 2],
+    ['Contar repetições', '"Um, dois, sete, dez!" Com a Lilívia contando, o treino acaba rapidinho.', 'S', '', 2],
+    ['Cavalinho', 'O Tio Petrous deu a volta na academia inteira. Nem cansou!', 'A', 'h'],
+  ],
+  'TIA ESTELA': [
+    ['Fazer o penteado', 'Rabo de cavalo igualzinho ao da Tia Estela. Pronta para treinar!', 'C', '', 2],
+    ['Respirar fundo', 'Puxa o ar pelo nariz, solta pela boca... Ufa, que calma!', 'R', ''],
+    ['Corrida no tapete', 'Da parede até o espelho, valendo! A Tia Estela perdeu por um nariz.', 'A', 'h', 2],
+  ],
   'TIO PHELIPE': [
     ['Aviãozinho', 'Decolou! A Lilívia sobrevoou o sofá e pousou na almofada.', 'B', ''],
     ['Cabaninha', 'Um lençol, duas cadeiras e uma lanterna. Virou a casa mais legal da rua!', 'B', ''],
@@ -478,6 +489,57 @@ PLACES.rayssa = async function () {
     ['Lanchinho', 'O Tio Phelipe trouxe banana amassadinha com carinho.', 'F', 'f'],
     ['Montar bloquinhos', 'A torre ficou enorme! A Lilívia derrubou com um dedinho só.', 'S']] }].concat(tem ? [{ t: 'Benício', who: 'BENÍCIO', ach: 'amigos', a: AMIGOS.benicio }] : []));
 };
+// academia do Tio Petrous: baixinho, careca e muito forte. A Tia Estela também dá aula, e o Pietro treina no tapete
+PLACES.academia = async function () {
+  place.actors = [actor('petrous', 38), actor('estela', 84), Object.assign(actor('pietro', 130), { peer: true })];
+  await say(sortear('acad1', ['Olha quem chegou para treinar! Aquecimento de hoje: um abraço bem forte!', 'Bem-vinda à academia, campeã! Aqui o peso mais pesado é a saudade.', 'Lilívia na área! Pode aumentar a música, que agora o treino ficou bom!']), { who: 'TIO PETROUS' });
+  await say(sortear('acad2', ['O Pietro já estava no tapete esperando a parceira de treino.', 'Aqui o treino é em família: todo mundo junto, até o Pietro!', 'Vem, Lilívia! Hoje tem bola gigante, música e muita risada.']), { who: 'TIA ESTELA' });
+  await comQuem([{ t: 'Tio Petrous', who: 'TIO PETROUS', ach: 'petrous', a: [
+    ['Levantar peso', jogoPeso],
+    ['Voar alto', 'Um, dois, três e... upa! O Tio Petrous levantou a Lilívia lá no alto, com um braço só de força e o outro de cuidado.', 'A', 'h'],
+    ['Carinho na careca', 'A mãozinha passou na careca do Tio Petrous. Lisinha, lisinha! Ele fechou os olhos e riu.', 'C'],
+    ['Muque', 'O Tio Petrous mostrou o muque. A Lilívia apertou com um dedinho: duro igual pedra!', 'B'],
+    ['Flexão', 'O Tio Petrous fez flexão e ganhou um beijinho a cada descida. Fez trinta!', 'A'],
+    ['Banana amassada', 'Lanche de campeã: banana amassada com aveia, receita do Tio Petrous.', 'F', 'f']] },
+  { t: 'Tia Estela', who: 'TIA ESTELA', ach: 'estela', a: [
+    ['Circuito', async () => { await jogo({ theme: 'danca', rounds: 5, title: 'CIRCUITO DA ESTELA' }, { diversao: 22, carinho: 6, sono: -6 }, 'Circuito completo! A Tia Estela marcou o tempo: recorde da academia!', 'Faltou fôlego de tanto rir. A Tia Estela disse que risada também é treino.', 'TIA ESTELA', 'estela'); }],
+    ['Colo', 'No colo da Tia Estela a música ficou baixinha e o mundo ficou calmo.', 'C'],
+    ['Bola gigante', 'Boing, boing! A Lilívia balançou na bola gigante, bem segura pela Tia Estela.', 'A', 'h'],
+    ['Alongar', 'Estica os bracinhos, estica as perninhas... A Tia Estela alongou a Lilívia bem devagar. Que preguiça gostosa!', 'R'],
+    ['Dançar', 'A Tia Estela aumentou o som e as duas rodopiaram na frente do espelho.', 'A', 'm'],
+    ['Careta no espelho', 'O espelho da academia é enorme. A careta das duas também!', 'B']] },
+  { t: 'Pietro', who: 'PIETRO', ach: 'amigos', a: AMIGOS.pietro }]);
+};
+// levantar peso: toques rápidos sobem a barra; cada carga é mais maluca que a outra
+const CARGAS = ['duas nuvens de algodão', 'dois ursinhos', 'dois bolos da Voinha', 'duas melancias', 'dois sofás', 'dois elefantes'];
+function drawCarga(c, n, x, y) {
+  const d = (a, b, r, s, k) => disc(c, Math.round(x + a), Math.round(y + b), r, s, k), q = (a, b, w, h, k) => R(c, Math.round(x + a), Math.round(y + b), w, h, k);
+  if (n === 0) { d(-5, 1, 6, 5, '#f8b8d4'); d(5, 1, 6, 5, '#f8b8d4'); d(0, -3, 7, 6, '#fcd4e6'); }
+  else if (n === 1) { d(-6, -8, 3, 3, '#8a5830'); d(6, -8, 3, 3, '#8a5830'); d(0, -2, 9, 8, '#a8703c'); d(0, 1, 4, 3, '#e0b080'); q(-4, -5, 2, 2, '#201008'); q(3, -5, 2, 2, '#201008'); q(-1, -1, 2, 2, '#201008'); }
+  else if (n === 2) { q(-11, 0, 22, 9, '#c8864a'); q(-11, -4, 22, 6, '#fff4e4'); q(-8, 2, 3, 3, '#fff4e4'); q(3, 2, 3, 4, '#fff4e4'); d(0, -7, 3, 3, '#e8303a'); }
+  else if (n === 3) { d(0, 0, 13, 10, '#2f8a48'); [-8, -2, 4, 9].forEach(a => q(a, -7, 2, 14, '#1f6a38')); d(-5, -4, 2, 2, '#7ad08a'); }
+  else if (n === 4) { q(-15, -9, 30, 12, '#c8505a'); q(-17, -4, 6, 13, '#a83a46'); q(11, -4, 6, 13, '#a83a46'); q(-11, 1, 22, 7, '#e07a82'); q(-15, 9, 3, 3, '#5a3a24'); q(12, 9, 3, 3, '#5a3a24'); }
+  else { d(0, 0, 15, 12, '#9aa4b8'); d(-11, -3, 7, 8, '#b4bccc'); d(11, -3, 7, 8, '#b4bccc'); q(-2, 2, 5, 14, '#8a94a8'); q(-6, -4, 2, 3, '#24243a'); q(5, -4, 2, 3, '#24243a'); }
+}
+async function jogoPeso() {
+  let h = 0, n = 0, festa = -99, ultimo = T; const st = curStage(), k = [1.7, 1.7, 1.6, 1.5, 1.5, 1.5, 1.5, 1.5][st], alto = alturaLili(st) / PSC[st] * k, MAX = CARGAS.length;
+  await partida(20, (c, r) => {
+    const dt = Math.min(6, T - ultimo); ultimo = T; h = Math.max(0, h - dt * (.28 + n * .05));
+    drawInterior(c, 'academia', T); const comemora = T - festa < 40, treme = h > 60 && !comemora ? Math.round(Math.sin(T / 2)) : 0;
+    retrato(c, 'petrous', 40, 107, 1.8, comemora ? { arms: 'up', prop: null } : { wave: false });
+    lili(c, 128 + treme, 107, k, { pose: h > 8 || comemora ? 'up' : undefined });
+    const i = Math.min(n, MAX - 1), y = Math.round(107 - Math.max(12, alto * (.35 + .72 * h / 100))) - 2; R(c, 92 + treme, y, 72, 3, '#24243a'); R(c, 92 + treme, y, 72, 2, '#e4e8f0'); if (n < MAX) { drawCarga(c, i, 88 + treme, y); drawCarga(c, i, 168 + treme, y); }
+    R(c, 222, 20, 10, 78, '#24243a'); R(c, 223, 21, 8, 76, '#f4f4f8'); const a = Math.round(76 * h / 100); R(c, 223, 97 - a, 8, a, h > 66 ? '#5ac07a' : h > 33 ? '#f8c030' : '#e8606a');
+    { const t = 'Carga ' + Math.min(n + 1, MAX) + ' de ' + MAX, w = Font.width(t) + 8; R(c, 6, 9, w, 12, '#fffaf0'); Font.draw(c, t, 10, 11, '#303040'); }
+    faixa(c, 'Toque rápido para levantar!'); { const t = n < MAX ? 'Agora: ' + CARGAS[i] : 'Levantou tudo!'; Font.draw(c, t, (W - Font.width(t)) >> 1, 134, '#a04a6a'); } barraTempo(c, r);
+  }, e => {
+    if (e.k && e.k !== 'a') return; h += 14; tone(200 + h * 3, .06, 'square', .035);
+    if (h >= 100) { n++; h = 0; festa = T; sfx('good'); burst('star', 7, 128, 34); if (n >= MAX) return true; }
+  });
+  passar(10); add({ diversao: 14 + n * 3, carinho: 6, sono: -5 });
+  await say(n >= MAX ? 'Inacreditável! A Lilívia levantou até ' + CARGAS[MAX - 1] + '! O Tio Petrous pediu autógrafo.' : n ? 'Que força! A Lilívia levantou ' + CARGAS[n - 1] + '. ' + sortear('peso', ['O Tio Petrous bateu palma!', '"Essa é das minhas!", disse o Tio Petrous.', 'O Tio Petrous já quer contratar!']) : 'Hoje o peso ganhou. O Tio Petrous disse que descansar também faz parte do treino.', { who: 'TIO PETROUS' });
+  if (n >= MAX) grant('elefantes'); await rewardStars('petrous', Math.min(5, n));
+}
 // lembranças do Biso: a cena fica em tom de foto antiga
 async function lembrarBiso(who) {
   const m = sortear('biso', [
@@ -741,6 +803,7 @@ const AMIGOS = {
   livia: [['Bolinha sabão', 'A Lívia estourou uma bolha no nariz da Lilívia.', 'B'], ['Dançar', 'As duas rodaram de mãos dadas até ficar tontas.', 'A', 'h'], ['Casinha', 'A Lívia serviu sopa de folhinha num copinho.', 'B'], ['Abraço', 'A Lívia deu um abraço tão forte que as duas caíram rindo.', 'C']],
   benicio: [['Jogar bola', 'O Benício chutou e a bola passou bem no meio das perninhas.', 'A'], ['Carrinho', 'Vrum! O Benício emprestou o carrinho preferido.', 'B'], ['Pique', '"Tá com você!" E lá foi a turma correndo.', 'A', 'h'], ['Blocos', 'Montaram um castelo torto e muito bonito.', 'S']],
   henry: [['Gira-gira', 'O Henry rodou o gira-gira bem devagarinho. Wiiii!', 'A', 'h'], ['Pedrinhas', 'O Henry mostrou a coleção de pedrinhas, uma por uma.', 'S'], ['Careta', 'O Henry fez careta de macaco e a Lilívia imitou.', 'B'], ['Dividir lanche', 'O Henry dividiu o biscoitinho no meio. Quase no meio.', 'F', 'f']],
+  pietro: [['Dar a mãozinha', 'O Pietro segurou a mãozinha da Lilívia com força. Puxou ao pai!', 'C'], ['Chocalho', 'O chocalho do Pietro tem forma de pesinho. Os dois treinaram juntos!', 'B', 'm'], ['Tapete colorido', 'Deitados no tapete, os dois esticaram as perninhas ao mesmo tempo. Treino de campeões!', 'A'], ['Cadê? Achou!', 'O Pietro se escondeu atrás da toalhinha. "Achou!" Gargalhada dos dois!', 'B'], ['Beijinho', 'Um beijinho na bochecha do Pietro. Ele ficou todo contente!', 'C']],
   pedro: [['Dar a mãozinha', 'O Pedrinho agarrou o dedo da Lilívia e não soltou.', 'C'], ['Chocalho', 'A Lilívia balançou o chocalho pro Pedrinho.', 'B', 'm'], ['Cadê? Achou!', '"Achou!" O Pedrinho riu com a boca toda.', 'B'], ['Beijinho', 'Um beijinho na testa do Pedrinho.', 'C']]
 };
 PLACES.parque = async function () {

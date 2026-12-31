@@ -7,7 +7,8 @@ const CENA_REGRAS = [
   [/picolé/, { obj: 'picole' }], [/balancinho/, { obj: 'balanco' }], [/sombra/, { obj: 'guardasol' }], [/espirrar água/, { obj: 'piscina' }],
   [/sopro na|beijo de esquimó|cangote|carinho|cafuné|gargalhada|cosquinha/, { obj: 'coracoes' }],
   [/voz de bicho|adivinha o som|latir|primeiros sons/, { obj: 'bichos' }],
-  [/dança do|marchar|ginástica|muque|continência|corrida/, { obj: 'ritmo' }],
+  [/peso|muque|flexão/, { obj: 'halter' }], [/bola gigante/, { obj: 'bolona' }], [/pancada/, { obj: 'luva' }],
+  [/dança do|marchar|ginástica|continência|corrida/, { obj: 'ritmo' }],
   [/balcão/, { obj: 'registradora' }], [/tribunal/, { obj: 'martelo' }], [/psicóloga/, { obj: 'livro' }],
   [/ver casas/, { obj: 'casinha' }], [/campanha/, { obj: 'cartaz' }], [/caixa de areia|pedrinhas/, { obj: 'areia' }],
   [/massinha|bater a massa|na massa/, { obj: 'massinha' }], [/aprender novidade/, { obj: 'quadro' }],
@@ -123,6 +124,9 @@ function drawObjeto(c, o, x, t, l, h) {
     case 'bichos': { const k = (t >> 6) % 3, py = y - 44; disc(c, x, py, 9, 9, ['#c8904a', '#9a9aa8', '#ffd23c'][k]); R(c, x - 4, py - 2, 2, 2, '#201008'); R(c, x + 2, py - 2, 2, 2, '#201008'); R(c, x - 8, py - 12, 5, 6, ['#8a5830', '#70708a', '#ffd23c'][k]); R(c, x + 3, py - 12, 5, 6, ['#8a5830', '#70708a', '#ffd23c'][k]); Font.draw(c, ['AU AU!', 'MIAU!', 'PIU!'][k], x - 18, y - 66, '#ffffff', '#383848'); break; }
     case 'quadro': R(c, x - 19, y - 60, 38, 24, '#8a5a34'); R(c, x - 17, y - 58, 34, 20, '#2a5a48'); Font.draw(c, ['ABC', '1 2 3', 'Hello!'][(t >> 6) % 3], x - 13, y - 52, '#ffffff'); break;
     case 'pente': R(c, l.x - 12, l.y - h + 4 + Math.round(Math.sin(t / 7) * 4), 4, 14, '#c070d8'); for (let i = 0; i < 5; i++) R(c, l.x - 8, l.y - h + 5 + i * 3 + Math.round(Math.sin(t / 7) * 4), 3, 1, '#c070d8'); break;
+    case 'halter': { const s = Math.round(Math.abs(Math.sin(t / 14)) * 16), q = y - 12 - s; R(c, x - 11, q, 22, 3, '#d8dce8'); [[-15, 5, 15], [-10, 3, 11], [7, 3, 11], [10, 5, 15]].forEach(([a, w, k]) => { R(c, x + a, q + 1 - (k >> 1), w, k, k > 11 ? '#e84a50' : '#f8c030'); R(c, x + a, q + 1 - (k >> 1), 1, k, 'rgba(255,255,255,.35)'); }); if (b) Font.draw(c, 'UPA!', x - 10, y - 52, '#ffffff', '#383848'); break; }
+    case 'bolona': { const s = Math.round(Math.abs(Math.sin(t / 12)) * 8); disc(c, x, y - 13 - s, 14, 13, '#8a5ac8'); disc(c, x, y - 13 - s, 13, 12, '#a878e0'); disc(c, x - 5, y - 18 - s, 3, 3, '#d8bcf8'); break; }
+    case 'luva': { const s = b * 6; disc(c, x - 6 + s, y - 34, 6, 5, '#e84a50'); R(c, x - 14 + s, y - 37, 5, 7, '#ffffff'); disc(c, x + 8 - s, y - 22, 6, 5, '#e84a50'); R(c, x + 12 - s, y - 25, 5, 7, '#ffffff'); if (b) Font.draw(c, 'PUF!', x - 10, y - 54, '#ffffff', '#383848'); break; }
     case 'sapatinho': drawPresente(c, 'sapatinho', l.x, 109); break;
     case 'batom': R(c, l.x + 14, l.y - h * 0.62 + Math.sin(t / 8) * 2, 9, 4, '#383848'); R(c, l.x + 11, l.y - h * 0.62 + Math.sin(t / 8) * 2, 3, 4, '#e8306a'); break;
     case 'esmalte': mesa(); R(c, x - 3, y - 20, 6, 8, '#e8306a'); R(c, x - 1, y - 25, 3, 5, '#383848'); break;

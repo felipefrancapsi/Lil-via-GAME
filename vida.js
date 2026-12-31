@@ -30,7 +30,7 @@ const JEITOS = {
     chega: ['A Lilívia chegou distribuindo abraços, um para cada um.', 'Antes de entrar, ela já estava de braços abertos.'],
     r: ['Abraço apertado', 'carinho', ['Um abraço tão apertado que deu para ouvir dois corações.', 'Encostou a cabeça e disse baixinho: "que bom que é você".']], livro: 'Lembrou o nome de todo mundo e abraçou até quem estava com pressa.', livroB: 'Foi de colo em colo e deixou um sorriso em cada um.' },
   esportista: { n: 'Esportista', cor: '#d8a020', ic: 'ball', faz: 'nadar, correr e pular', jobs: ['atleta', 'medica', 'biologa'],
-    de: { pega: 3, bola: 2, v_piscina: 3, v_clube: 3, tummy: 2, brinquedo: 1, v_parque: 1 },
+    de: { pega: 3, bola: 2, v_piscina: 3, v_clube: 3, v_academia: 3, tummy: 2, brinquedo: 1, v_parque: 1 },
     b: ['As perninhas não param nem no colo.', 'Virou, rolou, sentou: treino completo!', 'Ela apertou o dedo do Papaleco com força de campeã.'], g: ['"Aposto uma corrida até a porta!"', 'Ela está treinando pulo de um pé só.', 'Hoje já teve gol, cambalhota e medalha de papel.'],
     chega: ['A Lilívia entrou correndo e só depois lembrou de dar oi.', 'Ela mediu o espaço com os olhos: dá para dar cambalhota!'],
     r: ['Mostrar o pulo', 'riso', ['Mostrou o pulo novo. Quase tocou o teto, segundo ela.', 'Deu uma corridinha em volta e parou com pose de campeã.']], livro: 'Correu, nadou, pulou e só parou para beber água.', livroB: 'Fez do tapete uma quadra e de cada esticada um treino.' }
