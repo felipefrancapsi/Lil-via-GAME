@@ -34,16 +34,17 @@ function relogio() {
 function deitou() { const h = horaAgora(); if (h >= 18 || h < 6) S.dormiu = noiteDe(); }
 
 // relógio no alto da tela: toque nele para abrir a agenda
-const relogioCaixa = { x: 176, y: 3, w: 61, h: 27 };
+const relogioCaixa = { x: 176, y: 3, w: 61, h: 27 };   // com espaço no topo da tela, cresce para caber a data
 function drawRelogio(c, y) {
   const h = horaAgora(), x = 176, t = hhmm(S.min);
-  relogioCaixa.y = y;
-  box(c, x, y, 61, 27);
+  const alto = EX >= 70, H2 = relogioCaixa.h = alto ? 38 : 27; relogioCaixa.y = y;
+  box(c, x, y, 61, H2);
   if (h >= 18 || h < 6) { disc(c, x + 12, y + 9, 5, 5, '#8878d8'); disc(c, x + 15, y + 7, 4, 4, '#f8f8f4'); }
   else { disc(c, x + 12, y + 9, 3, 3, '#f2b020'); [[0, -6], [0, 6], [-6, 0], [6, 0]].forEach(([a, b]) => R(c, x + 12 + a, y + 9 + b, 1, 1, '#f2b020')); }
   Font.draw(c, t, x + 23, y + 6, '#303040');
   const alerta = vacinasPendentes().length || consultaPendente();
-  const m = 'AGENDA ' + resumoAgenda(); Font.draw(c, m, x + ((61 - Font.width(m)) >> 1), y + 17, alerta ? '#c83a3a' : '#6a6a88');
+  const dia = hojeCurto(), vezDaData = !alto && (T >> 8) & 1; if (alto) Font.draw(c, dia, x + ((61 - Font.width(dia)) >> 1), y + 17, '#8a5a9a');
+  const m = vezDaData ? dia : 'AGENDA ' + resumoAgenda(); Font.draw(c, m, x + ((61 - Font.width(m)) >> 1), y + (alto ? 28 : 17), vezDaData ? '#8a5a9a' : alerta ? '#c83a3a' : '#6a6a88');
 }
 
 // ---------- acordar ----------

@@ -95,7 +95,7 @@ async function agendaScreen() {
   overlay = c => {
     const p = paginas[pg];
     R(c, 0, -EX, W, H + EX, '#f6ecdc'); box(c, 2, 2, 236, 156, { fill: '#fffaf0' });
-    Font.draw(c, p.titulo + ' - DIA ' + S.dia, 10, 9, '#303040');
+    Font.draw(c, p.titulo + ' - ' + hojeCurto(), 10, 9, '#303040');
     const dir = ageLong(); Font.draw(c, dir, 230 - Font.width(dir), 9, '#8a5a9a'); R(c, 8, 20, 224, 1, '#c8b8a0');
     if (p.itens) {
       p.itens.forEach((x, i) => {

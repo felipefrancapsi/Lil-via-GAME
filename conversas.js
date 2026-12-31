@@ -190,7 +190,7 @@ async function tirarFoto() {
   if (emCasa) A = { pose: 'up', nopanel: true }; else place.anim = null;
   semRelogio = true; fx.length = 0; render(); const f = foto.getContext('2d'); f.imageSmoothingEnabled = false;
   f.fillStyle = '#fffaf0'; f.fillRect(0, 0, foto.width, foto.height); f.drawImage(cv, 0, EX + 112 - alt, W, alt, 6 * K, 6 * K, (W - 12) * K, (alt - 6) * K);
-  f.scale(K, K); Font.draw(f, legenda, 8, alt + 4, '#303040'); Font.draw(f, onde, 8, alt + 14, '#8a5a6a'); const d = 'Dia ' + S.dia; Font.draw(f, d, 232 - Font.width(d), alt + 14, '#8a8aa0'); f.drawImage(ICON.heart, 224, alt + 3);
+  f.scale(K, K); Font.draw(f, legenda, 8, alt + 4, '#303040'); Font.draw(f, onde, 8, alt + 14, '#8a5a6a'); const d = dataCurta(hojeReal()) + '/' + hojeReal().getFullYear(); Font.draw(f, d, 232 - Font.width(d), alt + 14, '#8a8aa0'); f.drawImage(ICON.heart, 224, alt + 3);
   semRelogio = false; A = {}; sfx('good');
   const t0 = T; overlay = c => {
     R(c, 0, -EX, W, EX + H, 'rgba(20,14,40,.82)'); const kk = Math.min(0.72, 100 / foto.height * 4) / 4; c.drawImage(foto, Math.round((W - foto.width * kk) / 2), 5, Math.round(foto.width * kk), Math.round(foto.height * kk));
@@ -201,7 +201,7 @@ async function tirarFoto() {
     const i = await choose(['Compartilhar', 'Salvar no celular', 'Continuar'], { cols: 1, prompt: 'Que foto linda!' });
     if (i === 0 || i === 1) {
       await wait(250);   // espera o dedo sair da tela: o celular exige isso para compartilhar
-      const blob = await new Promise(r => foto.toBlob(r, 'image/png')), nome = 'lilivia-dia-' + S.dia + '-' + S.fotos + '.png', arq = new File([blob], nome, { type: 'image/png' });
+      const blob = await new Promise(r => foto.toBlob(r, 'image/png')), nome = 'lilivia-' + diaReal(hojeReal()) + '-' + S.fotos + '.png', arq = new File([blob], nome, { type: 'image/png' });
       if (i === 0 && navigator.canShare && navigator.canShare({ files: [arq] })) { try { await navigator.share({ files: [arq] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
       await say('Foto salva nos downloads do celular!');
