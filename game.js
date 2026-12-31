@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO='v65';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO='v66';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -32,7 +32,7 @@ const defaults = () => ({
   stars: 0, bow: 'verde', bows: ['verde'], nails: null, sweets: [], ach: {}, seenStage: 0, seenYear: 0, seenMonth: 0, sick: false, wakeDay: null, dormiu: null, comeu: null, vacina: null,
   music: true, sfx: true, cool: {}, age0: 0, t0: Date.now(), rate: 1, hair: 'pig', dress: 'verde', job: null, coins: 0, dia: 1, min: 420, feito: {}, vac: {}, consulta: null, ultMamada: null, beliscou: null, lessons: {}, read: {}, fast: 0, contrast: 0, visited: {}, poop: false, fish: {}, presentes: [],
   sac: {}, vez: {}, amigo: {}, amigoDia: {}, gosto: {}, desejo: null, surpresa: null,
-  itens: {}, usa: {}, festas: {}, niver: {}, lojaAberta: 0, bkp: 0, bkpDepois: 0, secou: null, diaVisto: ''
+  itens: {}, usa: {}, festas: {}, niver: {}, lojaAberta: 0, bkp: 0, bkpDepois: 0, secou: null, diaVisto: '', anoNasc: 0, pediuNasc: 0
 });
 const COPIA = 'lilivia.copia';   // cópia da última noite, para o caso de o save principal se estragar
 function arrumarSave(cru) {   // completa o que falta e conserta números inválidos
@@ -120,7 +120,7 @@ const ACH = [
 [['zesoldado', 'Bar do Zé Soldado'], ['magal', 'Amiga do Magal'], ['miguel', 'Coxinha do Miguel'], ['lele', 'Médica com a Lelê'], ['injecao', 'Corajosa na injeção'], ['primas', 'Brincou com Aninha e Malu'], ['wandinho', 'Cavalinho do Wandinho'], ['bruno', 'Voo do Tio Bruno'], ['maciel', 'Corrida de colher'], ['fabio', 'Vozes do Tio Fábio'], ['edson', 'Risadas do Tio Edson'], ['primos', 'Força do Guilherme'], ['distrib', 'Torre de caixas'], ['panelas', 'Batuqueira'], ['pulo', 'Pulou na sala da Bisa'], ['reza', 'Aprendeu a rezar'], ['terco', 'Rezou o terço'], ['biso', 'Beijinho no Biso'], ['cozinha', 'Cozinheirinha'], ['musica', 'Aula de música'], ['ingles', 'Aula de inglês'], ['leitora10', '10 histórias lidas'], ['leitora50', '50 histórias lidas'], ['leitora100', 'As 100 histórias!'], ['carro', 'Passeio de carro'], ['fralda', 'Trocou a fralda'], ['violao', 'Violão do Papaleco'], ['tucunare', 'Pescou um tucunaré'], ['antonela', 'Primeiro beijinho na Antonela'], ['pesca', 'Pescaria com o Wandinho'], ['papaleco', 'Papaleco'], ['mamaleca', 'Mamaleca'], ['profissao', 'Escolheu uma profissão'], ['trabalho', 'Primeiro dia de trabalho'], ['salario', 'Primeiro salário']].forEach(a => ACH.push(a));
 for (let y = 8; y <= 18; y++) ACH.push(['aniv' + y, y + ' anos']);
 const pendingAch = [];
-function grant(id) { if (S.ach[id]) return; S.ach[id] = Date.now(); pendingAch.push(id); }
+function grant(id) { if (S.ach[id]) return; S.ach[id] = +hojeDela(); pendingAch.push(id); }
 async function flushAch() {
   while (pendingAch.length) {
     const id = pendingAch.shift(), a = ACH.find(x => x[0] === id);
@@ -1352,7 +1352,7 @@ function promptText() {
   if (S.poop && ageM() < 36) return 'Lilívia fez cocô! Hora de trocar a fralda.';
   const w = worst(), m = mood();
   if (w) return { fome: 'Lilívia está com fome!', sono: 'Lilívia está com soninho...', higiene: 'Lilívia precisa de um banho!', diversao: 'Lilívia quer brincar!', carinho: 'Lilívia quer colo!' }[w];
-  const f = festasDeHoje()[0], ft = FALA_TEMPO[tempoAgora()]; if ((T >> 9) % 4 === 0) return f ? f.oi : FALA_SEMANA[hojeReal().getDay()]; if ((T >> 9) % 4 === 2 && !(isNight() && tempoAgora() !== 'chuva' && tempoAgora() !== 'frio')) return ft[S.dia % ft.length];
+  const f = festasDeHoje()[0], ft = FALA_TEMPO[tempoAgora()]; if ((T >> 9) % 4 === 0) return f ? f.oi : FALA_SEMANA[hojeDela().getDay()]; if ((T >> 9) % 4 === 2 && !(isNight() && tempoAgora() !== 'chuva' && tempoAgora() !== 'frio')) return ft[S.dia % ft.length];
   const d = desejoDeHoje(); if (!d.ok && (T >> 9) & 1) return 'Desejo de hoje: ' + d.t + '!';
   return m === 'happy' ? 'Lilívia está radiante!' : 'O que a Lilívia vai fazer?';
 }
