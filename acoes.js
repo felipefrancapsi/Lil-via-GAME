@@ -507,7 +507,7 @@ PLACES.simone = async function () {
       ['Dançar', 'As duas dançaram a música de abertura de um desenho. Que dupla!', 'A', 'hm']] },
     { t: 'Laika', who: 'LILÍVIA', a: [
       ['Fazer carinho', 'A Laika lambeu a mãozinha da Lilívia, que caiu na gargalhada.', 'C'],
-      ['Jogar bolinha', 'A Laika trouxe a bolinha de volta antes de a Lilívia piscar.', 'A', 'h'],
+      ['Jogar bolinha', 'A Lilívia rolou a bolinha devagar e a Laika foi buscar no tempo dela.', 'A', 'h'],
       ['Dar petisco', 'Com ajuda das primas, a Lilívia deu um petisco. A Laika sentou bem educada.', 'S']] }
   ]);
   place.lx = 190;

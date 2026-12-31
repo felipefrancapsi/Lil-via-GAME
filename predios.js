@@ -178,13 +178,16 @@ function drawLessi(c, x, y, t) {
   R(c, x + 2, y - 13, 1, 1, W1); R(c, x + 6, y - 13, 1, 1, W1);                                           // olhinhos
   R(c, x + 4, y - 11, 2, 1, K); R(c, x + 4, y - 8, 2, 1, '#f68a9a');
 }
-// a cachorrinha Laika (x, y = pé)
+// a cachorrinha Laika: caramelo, peito e patas brancos, orelhas pretas, focinho grisalho (x, y = pé)
 function drawLaika(c, x, y, t) {
-  x = Math.round(x); y = Math.round(y); const rabo = (t >> 2) & 1, C = '#c8843c', E = '#8a5426', W1 = '#fbf4e8';
-  R(c, x - 8, y - 11 - rabo, 2, 6, C); R(c, x - 6, y - 8, 11, 5, C); R(c, x - 2, y - 5, 6, 2, W1);
-  [-5, -2, 2, 4].forEach(a => R(c, x + a, y - 3, 1, 3, C));
-  R(c, x + 1, y - 15, 9, 8, C); R(c, x + 1, y - 18, 3, 4, E); R(c, x + 7, y - 18, 3, 4, E); R(c, x + 3, y - 11, 6, 4, W1);
-  R(c, x + 3, y - 13, 1, 1, '#24243a'); R(c, x + 7, y - 13, 1, 1, '#24243a'); R(c, x + 5, y - 10, 2, 2, '#24243a');
+  x = Math.round(x); y = Math.round(y); const rabo = (t >> 2) & 1, C = '#b8622c', CL = '#d0854a', W1 = '#fbf4e8', G = '#d8d0c8', K = '#24202a';
+  R(c, x - 10, y - 8 - rabo, 4, 2, W1); R(c, x - 9, y - 10 - rabo, 2, 3, C);                      // rabo
+  R(c, x - 8, y - 12, 13, 7, C); R(c, x - 7, y - 12, 8, 1, CL); R(c, x + 2, y - 9, 4, 4, W1);       // corpo e peito
+  [-8, -4, 2, 6].forEach(a => { R(c, x + a, y - 6, 2, 6, W1); R(c, x + a, y - 1, 3, 1, '#e8dccc'); });   // patas brancas
+  R(c, x + 2, y - 19, 9, 8, C); R(c, x, y - 18, 3, 7, K); R(c, x + 10, y - 18, 3, 7, K);            // cabeça e orelhas
+  R(c, x + 6, y - 19, 1, 4, G); R(c, x + 4, y - 14, 6, 4, G); R(c, x + 5, y - 13, 4, 3, W1);        // focinho grisalho
+  R(c, x + 4, y - 16, 2, 2, K); R(c, x + 8, y - 16, 2, 2, K); R(c, x + 6, y - 13, 2, 2, K);
+  R(c, x + 3, y - 11, 8, 1, '#8ab8c8');                                                             // coleira
 }
 
 // estradas: Uberlândia na rua de cima, Poços de Caldas na de baixo
