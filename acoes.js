@@ -263,18 +263,21 @@ PLACES.nany = async function () {
 
 // ---------- Naná, Silas, Aninha e Malu ----------
 PLACES.nana = async function () {
-  place.actors = [actor('nana', 28), actor('silas', 70), actor('aninha', 112), actor('malu', 148)]; place.lx = 205;
-  await say('Dindinha Naná chegou! A Aninha e a Malu estavam esperando a Lilívia pra brincar!', { who: 'MADRINHA NANÁ' });
-  await comQuem([
+  const meninas = Math.random() < 0.75;   // às vezes a Aninha e a Malu estão com a mãe
+  place.actors = [actor('nana', 28), actor('silas', 70)].concat(meninas ? [actor('aninha', 112), actor('malu', 148)] : []); place.lx = 205;
+  await say(meninas ? 'Dindinha Naná chegou! A Aninha e a Malu estavam esperando a Lilívia pra brincar!' : 'Que saudade, Lilívia! Hoje a Aninha e a Malu estão com a mãe delas, então o colo é todo seu.', { who: 'MADRINHA NANÁ' });
+  const gente = [
     { t: 'Madrinha Naná', who: 'MADRINHA NANÁ', ach: 'madrinha', a: [
       ['Colo da Dinda', async () => { add({ carinho: 34, diversao: 10 }); burst('heart', 6, place.lx, 70); await say('A Madrinha deu um abraço e fez cafuné nos cachinhos da Lilívia.', { who: 'MADRINHA NANÁ' }); await rewardStars('nana', 3); }],
       ['Festa do chá', 'Chazinho de mentirinha, biscoitinhos de verdade e muitos "obrigada, minha querida!"', 'B'],
       ['Ouvir história', async () => { await contarHistoria(pick(pick(STORY_SETS).list)); }],
       ['Cantar', async () => { await cantar('A Dinda cantou e as três primas fizeram o coro.', 'MADRINHA NANÁ'); }],
+      ['Ver casas', 'A Dinda é corretora na Vital: mostrou a planta de um apartamento e a Lilívia "escolheu" o quarto dela.', 'S'],
       ['Lanchinho', 'A Dinda cortou frutinhas em forma de estrela.', 'F', 'f']] },
     { t: 'Tio Silas', who: 'TIO SILAS', a: [
       ['Pega-pega', 'A Aninha, a Malu e a Lilívia correram pela sala! O Tio Silas fingiu que não conseguia pegar ninguém.', 'A', 'h'],
       ['Gigante', 'No ombro do Tio Silas, a Lilívia ficou a mais alta da casa.', 'A', 'h'],
+      ['Campanha da Vital', 'O Tio Silas é diretor de Marketing: a Lilívia virou a garota-propaganda por um minuto. Sorriso aprovado!', 'B'],
       ['Puxar a barba', 'A Lilívia puxou a barba do Tio Silas. Ele rugiu igual leão... baixinho.', 'B'],
       ['Aviãozinho', 'O Tio Silas fez um voo longo, com pouso no sofá.', 'A', 'h'],
       ['Colo do Tio', 'No colo grandão do Tio Silas cabe a Lilívia inteira e ainda sobra.', 'R']] },
@@ -290,7 +293,9 @@ PLACES.nana = async function () {
       ['Esconde-esconde', 'A Malu contou até dez pulando o sete. Achou a Lilívia rindo atrás da cortina.', 'A'],
       ['Cantar', async () => { await cantar('A Malu cantou a música preferida dela e pediu bis.', 'MALU'); }],
       ['Boneca', 'A Malu emprestou a boneca preferida. Isso é amizade de verdade.', 'C']] }
-  ]);
+  ];
+  if (!meninas) { gente.length = 2; gente[1].a = gente[1].a.filter(x => x[0] !== 'Pega-pega'); }
+  await comQuem(gente);
   place.lx = 190;
 };
 
@@ -446,6 +451,60 @@ PLACES.distrib = async function () {
       ['Sapatinho', 'A Nathalia mostrou o sapatinho da Antonela. A Lilívia achou que era pra mão.', 'B'],
       ['Colo', 'A Nathalia deu um abraço com cuidado e um beijo na testa.', 'C'],
       ['Penteado', 'A Nathalia arrumou o cabelo da Lilívia com um elástico colorido.', 'C']] }
+  ]);
+  place.lx = 190;
+};
+
+// ---------- Uberlândia ----------
+PLACES.vovosil = async function () {
+  place.actors = [actor('vovo_sil', 40), actor('vovo_ivo', 92), actor('lessi', 138)];
+  await say('Minha netinha chegou! Entra, que a casa está arrumadinha e as plantas todas regadas.', { who: 'VOVÓ SIL' });
+  await comQuem([
+    { t: 'Vovó Sil', who: 'VOVÓ SIL', a: [
+      ['Regar plantas', 'A Lilívia segurou o regador com a vovó. Metade na planta, metade no pé!|"Devagarinho, a plantinha bebe igual você." E a Lilívia regou com todo cuidado.', 'S'],
+      ['Plantar flor', 'Terrinha, sementinha, água... A vovó disse que a flor vai se chamar Lilívia.', 'S'],
+      ['Arrumar a casa', 'A vovó varreu, a Lilívia ajudou com a pazinha e espalhou tudo de novo. As duas riram muito.', 'B'],
+      ['Dobrar roupa', 'A Lilívia "dobrou" uma meia e colocou na cabeça. Serviço concluído!', 'B'],
+      ['Lanchinho', 'A Vovó Sil preparou um lanchinho caprichado. A Lilívia raspou o prato.', 'F', 'f'],
+      ['Colo da vovó', 'Colo, cafuné e cheirinho no pescoço. A vovó estava morrendo de saudade.', 'C']] },
+    { t: 'Vovô Ivo', who: 'VOVÔ IVO', a: [
+      ['Consertar', 'O Vovô Ivo apertou um parafuso e a Lilívia conferiu com o martelo de brinquedo. Ficou perfeito!', 'S'],
+      ['Ferramentas', '"Essa é a chave de fenda." A Lilívia repetiu "fenda" e guardou na caixa.', 'S'],
+      ['Aprender novidade', 'O vovô está aprendendo uma coisa nova e ensinou a Lilívia: os dois bateram palma quando deu certo.|O vovô mostrou no mapa onde fica Uberlândia. A Lilívia apontou para o teto.', 'S'],
+      ['Cavalinho', 'Pocotó, pocotó! O Vovô Ivo fez cavalinho até cansar o joelho.', 'A', 'h'],
+      ['Colo do vovô', 'O vovô deu um abraço apertado e contou uma história baixinho.', 'C']] },
+    { t: 'Lessi', who: 'LILÍVIA', a: [
+      ['Fazer carinho', 'A Lessi deitou de barriga para cima e a Lilívia fez carinho bem de leve.', 'C'],
+      ['Jogar bolinha', 'A Lilívia jogou a bolinha meio metro. A Lessi buscou, toda orgulhosa.', 'A', 'h'],
+      ['Latir junto', '"Au au!" disse a Lessi. "Au!" respondeu a Lilívia.', 'B'],
+      ['Dar petisco', 'Com a mão do vovô junto, a Lilívia deu um petisco. A Lessi abanou o rabo sem parar.', 'S']] }
+  ]);
+};
+
+// ---------- Tia Simone, Maíra, Maiara e Laika ----------
+PLACES.simone = async function () {
+  place.actors = [actor('simone', 26), actor('maira', 68), actor('maiara', 110), actor('laika', 150)]; place.lx = 200;
+  await say('Olha quem chegou em Poços! Entra, meu amor, que as meninas já separaram os brinquedos.', { who: 'TIA SIMONE' });
+  await comQuem([
+    { t: 'Tia Simone', who: 'TIA SIMONE', a: [
+      ['Kit de médico', 'A tia é instrumentadora no hospital: foi entregando os instrumentos de brinquedo na ordem certinha.', 'S'],
+      ['Lavar as mãos', '"Primeiro a água, depois o sabão, até entre os dedinhos!" Mãozinhas de cirurgiã.', 'S'],
+      ['Lanchinho', 'A Tia Simone fez um lanche caprichado e a Lilívia pediu mais.', 'F', 'f'],
+      ['Colo da tia', 'O colo é igualzinho ao da gêmea dela. A Lilívia olhou, olhou... e se aconchegou.', 'C']] },
+    { t: 'Maíra', who: 'MAÍRA', a: [
+      ['Consultar a Laika', 'A Maíra é veterinária: a Lilívia "ouviu" o coração da Laika com o estetoscópio. Tum-tum!', 'S'],
+      ['Costurar', 'A Maíra costurou uma capinha, e a Lilívia escolheu o pano mais colorido.', 'S'],
+      ['Fantasia', 'Cosplay de heroína: capa, tiara e pose. A casa toda aplaudiu!', 'B', 'h'],
+      ['Bichos de pelúcia', 'A Lilívia abraçou um sapo de pelúcia maior que ela.', 'C']] },
+    { t: 'Maiara', who: 'MAIARA', a: [
+      ['Vacinar o urso', 'A Maiara, veterinária, ensinou a Lilívia a dar uma vacina de mentirinha no urso. Sem chorar!', 'S'],
+      ['Provar cosplay', 'Orelhinhas, rabinho e um vestido costurado na hora: a Lilívia virou uma gatinha.', 'B'],
+      ['Botões', 'A Maiara mostrou os botões grandes por cor, um de cada vez, bem de pertinho.', 'S'],
+      ['Dançar', 'As duas dançaram a música de abertura de um desenho. Que dupla!', 'A', 'hm']] },
+    { t: 'Laika', who: 'LILÍVIA', a: [
+      ['Fazer carinho', 'A Laika lambeu a mãozinha da Lilívia, que caiu na gargalhada.', 'C'],
+      ['Jogar bolinha', 'A Laika trouxe a bolinha de volta antes de a Lilívia piscar.', 'A', 'h'],
+      ['Dar petisco', 'Com ajuda das primas, a Lilívia deu um petisco. A Laika sentou bem educada.', 'S']] }
   ]);
   place.lx = 190;
 };

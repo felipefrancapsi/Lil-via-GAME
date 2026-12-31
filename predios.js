@@ -21,6 +21,21 @@ const toldo = (c, x, y, a, b) => { for (let i = 0; i < 12; i++) { R(c, x + i * 4
 const florzinhas = (c, x, y) => ['#f68ab4', '#f8d95e', '#ffffff', '#f68ab4'].forEach((cl, i) => { R(c, x + i * 3, y, 2, 2, cl); R(c, x + i * 3, y + 2, 2, 2, '#3f9c6c'); });
 
 const PREDIOS = {
+  simone(c, x, y) { // casa das primas veterinárias, com patinha e botão de costura
+    casaBase(c, x, y, '#fdf0f6', '#8a5ac8');
+    disc(c, x + 24, y - 1, 4, 3, '#24243a'); [-6, -2, 3, 7].forEach((a, i) => disc(c, x + 24 + a, y - (i % 3 ? 7 : 5), 2, 2, '#24243a'));
+    drawLaika(c, x + 58, y + 32, 0);
+    placa(c, x, y + 7, 'TIA\nSIMONE');
+  },
+  vovosil(c, x, y) { // casa cheia de plantas, com a casinha da Lessi
+    casaBase(c, x, y, '#fff6e0', '#3f8a6a');
+    R(c, x + 36, y - 2, 6, 8, '#24243a'); R(c, x + 37, y - 1, 4, 7, '#b86a4a');
+    const vaso = (vx, vy) => { R(c, vx, vy, 6, 4, '#b86a4a'); disc(c, vx + 3, vy - 3, 4, 3, '#3f9c5c'); R(c, vx + 2, vy - 6, 2, 2, '#f68ab4'); };
+    [3, 11, 31, 40].forEach(a => vaso(x + a, y + 28));
+    [6, 16].forEach(a => { disc(c, x + a, y - 1, 4, 3, '#3f9c5c'); R(c, x + a - 1, y + 2, 2, 5, '#3f9c5c'); });
+    R(c, x + 52, y + 20, 14, 12, '#24243a'); R(c, x + 53, y + 21, 12, 11, '#d8904a'); R(c, x + 51, y + 17, 16, 4, '#c8404a'); R(c, x + 56, y + 25, 6, 7, '#4a2a1a'); drawLessi(c, x + 72, y + 32, 0);
+    placa(c, x, y + 7, 'VOVÓ SIL');
+  },
   voinha(c, x, y) { // casa com cozinha: chaminé fumegando e um bolo no telhado
     R(c, x + 36, y - 4, 8, 10, '#24243a'); R(c, x + 37, y - 3, 6, 9, '#b86a4a'); disc(c, x + 42, y - 8, 3, 2, '#f4f4f8'); disc(c, x + 45, y - 12, 4, 3, '#f4f4f8');
     casaBase(c, x, y, '#fff0d8', '#e87fa0');
@@ -150,4 +165,52 @@ function drawParque(c) {
   disc(c, px + 125, py + 20, 9, 6, '#24243a'); disc(c, px + 125, py + 19, 8, 5, '#f68ab4'); R(c, px + 117, py + 19, 16, 1, '#fff'); R(c, px + 124, py + 9, 2, 10, '#8a96a8');
   placa(c, px + 49, py, 'PARQUE');
   arvoreGBA(c, px + 49, py + 23); arvoreGBA(c, px + w + 1, py + 26);
+}
+
+// a cachorrinha Lessi, shih tzu preta e branca (x, y = pé)
+function drawLessi(c, x, y, t) {
+  x = Math.round(x); y = Math.round(y); const rabo = (t >> 2) & 1, K = '#1c1a22', W1 = '#fbf8f2', W2 = '#dcd6cc';
+  R(c, x - 8, y - 12 + rabo, 3, 5, W1); R(c, x - 7, y - 13 + rabo, 2, 2, K);                              // rabo peludo
+  R(c, x - 6, y - 8, 10, 6, W1); R(c, x - 5, y - 8, 4, 3, K); R(c, x - 6, y - 2, 3, 2, W2); R(c, x, y - 2, 3, 2, W2); R(c, x + 4, y - 2, 3, 2, W1);
+  R(c, x, y - 8, 7, 6, W1);                                                                               // peito
+  R(c, x - 1, y - 17, 11, 9, K); R(c, x - 2, y - 14, 3, 8, K); R(c, x + 8, y - 14, 3, 8, K);              // cabeça e orelhas caídas
+  R(c, x + 3, y - 17, 3, 6, W1); R(c, x + 2, y - 11, 5, 4, W1); R(c, x + 1, y - 10, 7, 2, W1);            // lista branca e focinho
+  R(c, x + 2, y - 13, 1, 1, W1); R(c, x + 6, y - 13, 1, 1, W1);                                           // olhinhos
+  R(c, x + 4, y - 11, 2, 1, K); R(c, x + 4, y - 8, 2, 1, '#f68a9a');
+}
+// a cachorrinha Laika (x, y = pé)
+function drawLaika(c, x, y, t) {
+  x = Math.round(x); y = Math.round(y); const rabo = (t >> 2) & 1, C = '#c8843c', E = '#8a5426', W1 = '#fbf4e8';
+  R(c, x - 8, y - 11 - rabo, 2, 6, C); R(c, x - 6, y - 8, 11, 5, C); R(c, x - 2, y - 5, 6, 2, W1);
+  [-5, -2, 2, 4].forEach(a => R(c, x + a, y - 3, 1, 3, C));
+  R(c, x + 1, y - 15, 9, 8, C); R(c, x + 1, y - 18, 3, 4, E); R(c, x + 7, y - 18, 3, 4, E); R(c, x + 3, y - 11, 6, 4, W1);
+  R(c, x + 3, y - 13, 1, 1, '#24243a'); R(c, x + 7, y - 13, 1, 1, '#24243a'); R(c, x + 5, y - 10, 2, 2, '#24243a');
+}
+
+// estradas: Uberlândia na rua de cima, Poços de Caldas na de baixo
+function estrada(c, x0, y, WW) {
+  R(c, x0, y, WW - x0, 26, '#6a6e7a'); R(c, x0, y, WW - x0, 2, '#f4f4f0'); R(c, x0, y + 24, WW - x0, 2, '#f4f4f0');
+  for (let x = x0 + 6; x < WW; x += 22) R(c, x, y + 12, 11, 2, '#f8d95e');
+}
+function placaEstrada(c, x, y, t) {
+  const w = Font.width(t) + 8;
+  R(c, x + 8, y + 10, 3, 18, '#8a8a98'); R(c, x + w - 11, y + 10, 3, 18, '#8a8a98'); R(c, x - 1, y - 1, w + 2, 15, '#24243a'); R(c, x, y, w, 13, '#2a7a4a'); Font.draw(c, t, x + 4, y + 3, '#ffffff');
+}
+function drawEstrada(c, WW) {
+  const x0 = TOWN.fim * 16, xp = 72 * 16, xu = 98 * 16;   // Poços fica perto, Uberlândia bem mais longe
+  R(c, x0, 16, WW - x0, 128, '#7ecf9c');
+  for (let x = x0 + 8; x < WW; x += 23) { R(c, x, 90 + (x % 13), 2, 5, '#3f9c6c'); R(c, x + 3, 88 + (x % 13), 2, 7, '#3f9c6c'); R(c, x + 6, 91 + (x % 13), 2, 4, '#3f9c6c'); }
+  // serra de Poços de Caldas, com o bondinho
+  for (const [mx, w, h, cor] of [[xp - 8, 46, 26, '#5a9a7a'], [xp + 26, 40, 34, '#4a8a6a'], [xp + 90, 40, 30, '#5a9a7a']]) for (let i = 0; i < h; i++) { const l = Math.round(w * (i + 3) / (h + 3)); R(c, mx - (l >> 1) + 20, 112 - h + i, l, 1, i < 4 ? '#8ac0a0' : cor); }
+  R(c, xp - 4, 90, 66, 1, '#383848'); R(c, xp + 8, 91, 1, 4, '#383848'); R(c, xp + 4, 95, 10, 8, '#e84a4a'); R(c, xp + 6, 97, 6, 3, '#bfe4f8');
+  estrada(c, x0, 52, WW); estrada(c, x0, 112, xp + 250);   // a estrada de Poços acaba na serra
+  for (let x = x0 + 20; x < xu - 20; x += 62) { arvoreGBA(c, x, 42); arvoreGBA(c, x + 30, 156); }
+  for (let x = xp + 280; x < WW; x += 34) { arvoreGBA(c, x, 112 + (x % 3) * 8); arvoreGBA(c, x + 17, 142); }
+  [[x0 + 150, 96], [x0 + 186, 100]].forEach(([x, y]) => { R(c, x, y, 18, 8, '#fff'); R(c, x + 4, y + 2, 5, 4, '#24242c'); R(c, x + 15, y - 4, 8, 7, '#fff'); R(c, x + 21, y - 2, 3, 3, '#f8b0b8'); [1, 6, 11, 15].forEach(a => R(c, x + a, y + 8, 2, 3, '#24242c')); });
+  // prédios de Uberlândia
+  [[xu + 6, 34, '#c8d4e0'], [xu + 26, 26, '#e8c8a8'], [WW - 34, 30, '#b8d8d0']].forEach(([x, h, cor]) => { R(c, x, 48 - h, 18, h, '#24243a'); R(c, x + 1, 49 - h, 16, h - 1, cor); for (let j = 52 - h; j < 44; j += 6) [3, 10].forEach(i => R(c, x + i, j, 4, 3, '#5a86b0')); });
+  placaEstrada(c, x0 + 74, 20, 'UBERLÂNDIA');
+  placaEstrada(c, x0 + 40, 84, 'POÇOS DE CALDAS');
+  // pracinha no antigo lugar da Naná
+  const px = 48 * 16; R(c, px, 30, 48, 18, '#ecdc9c'); R(c, px + 10, 36, 28, 3, '#a87a50'); R(c, px + 10, 31, 28, 3, '#c8955a'); [12, 34].forEach(a => R(c, px + a, 39, 2, 5, '#5a3a2a')); florzinhas(c, px + 2, 42); florzinhas(c, px + 35, 42);
 }

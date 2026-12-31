@@ -343,7 +343,7 @@ const town = { px: 304, py: 112, tx: 19, ty: 7, dir: 'up', moving: 0, step: 0, b
 function updateTown() {
   const p = town, mg = p.miguel;
   if (!p.busy && !dlg && !menuUI) {
-    mg.x += mg.dir * 0.6; if (mg.x > TOWN.w * 16 - 100) mg.dir = -1; if (mg.x < 30) mg.dir = 1;
+    mg.x += mg.dir * 0.6; if (mg.x > TOWN.fim * 16 - 40) mg.dir = -1; if (mg.x < 30) mg.dir = 1;
     if (Date.now() > mg.cool && Math.abs(p.px + 8 - (mg.x + 10)) < 20 && Math.abs(p.py + 8 - 56) < 22) { miguelMeet(); return; }
   }
   if (p.busy || dlg || menuUI) return;
@@ -408,8 +408,15 @@ const PEOPLE = {
   marina: { skin: '#f0cdb0', hair: '#2a1a16', style: 'bob', top: '#7a4a38', bottom: '#4a4a68', glasses: true, wave: true, nm: 'MADRINHA MARINA', sz: 0.92 },
   nana: { skin: '#e8c0a0', hair: '#1c1418', style: 'long', top: '#fafafa', bottom: '#4a4a78', wave: true, nm: 'MADRINHA NANÁ' , sz: 0.92 },
   silas: { skin: '#d9a47e', hair: '#1c1418', style: 'short', top: '#25252c', bottom: '#7a5a3a', beard: true, nm: 'TIO SILAS', wave: true, sz: 1.2 },
-  aninha: { skin: '#e8c0a0', hair: '#7a4a2a', style: 'long', top: '#fbf3ee', skirt: true, bottom: '#f6a6c4', bow: '#f6a6c4', kid: true, nm: 'ANINHA' },
-  malu: { skin: '#e2b896', hair: '#2a1a14', style: 'long', top: '#d4d4dc', skirt: true, bottom: '#c4c4ce', bow: '#ffffff', kid: true, nm: 'MALU' },
+  aninha: { skin: '#e8c0a0', hair: '#7a4a2a', style: 'long', top: '#fbf3ee', skirt: true, bottom: '#f6a6c4', bow: '#f6a6c4', kid: true, peer: true, nm: 'ANINHA' },
+  malu: { skin: '#e2b896', hair: '#2a1a14', style: 'long', top: '#d4d4dc', skirt: true, bottom: '#c4c4ce', bow: '#ffffff', kid: true, peer: true, nm: 'MALU' },
+  vovo_sil: { skin: '#d6a47e', hair: '#241a1c', style: 'bob', top: '#2a2a36', bottom: '#4a4a68', nm: 'VOVÓ SIL', wave: true },
+  vovo_ivo: { skin: '#c99070', hair: '#8a8682', style: 'short', beard: true, top: '#1f2a5a', bottom: '#5a5a70', nm: 'VOVÔ IVO', wave: true },
+  lessi: { custom: 'lessi', nm: 'LESSI' },
+  simone: { skin: '#d29a72', hair: '#2a1a16', style: 'long', top: '#7a828c', bottom: '#9a9aa4', wave: true, nm: 'TIA SIMONE' },
+  maira: { skin: '#d8a27a', hair: '#141014', style: 'long', top: '#f4f0ea', bottom: '#3a5a8a', wave: true, nm: 'MAÍRA' },
+  maiara: { skin: '#d8a27a', hair: '#141014', style: 'long', top: '#f0c4cc', bottom: '#2a2a40', wave: true, nm: 'MAIARA' },
+  laika: { custom: 'laika', nm: 'LAIKA' },
   tia_te: { skin: '#dcaa84', hair: '#1c1418', style: 'short', top: '#25253a', hp: true, wave: false, bottom: '#2a2a30', prop: 'book', nm: 'TIA TÊ' },
   fabio: { skin: '#f0cdb0', hair: '#7a7a82', style: 'short', top: '#fafafa', spfc: true, bottom: '#4a4a78', nm: 'TIO FÁBIO', wave: true },
   debora: { skin: '#e0b090', hair: '#2a1a14', style: 'bun', top: '#e84a4a', bottom: '#e84a4a', wave: true, nm: 'PROFESSORA DÉBORA' },
@@ -435,6 +442,8 @@ const PEOPLE = {
 // ---------- modelos dos amiguinhos (bebê, engatinhando e crescendo junto com a Lilívia) ----------
 // dage = diferença de idade para a Lilívia (meses); from = idade da Lilívia em que o amiguinho aparece.
 const PEER_MODEL = {
+  aninha: { dage: 12, from: 0 },   // um ano mais velha que a Lilívia
+  malu: { dage: 36, from: 0 },     // três anos mais velha
   perola: { dage: 12, from: 0, bow: 'lilas', suit: '#e6dcf8', pal: { skin: '#f0cdb0', skinSh: '#d8b090', hair: '#3a2418', hairHi: '#5a3a2a', hairD: '#24140c', dress: '#b8a8e8', dressL: '#cabef0', dressD: '#9484c8' } },
   livia: { dage: 0, from: 4, bow: 'rosa', suit: '#fbe6ec', pal: { skin: '#c98e68', skinSh: '#b07650', hair: '#1c1418', hairHi: '#3a2c34', hairD: '#100a0e', dress: '#e8707a', dressL: '#f08a92', dressD: '#c4545e' } },
   benicio: { dage: 0, from: 6, bow: 'none', suit: '#fadcb8', pal: { skin: '#f0cfb4', skinSh: '#d8b296', hair: '#6a4a30', hairHi: '#8a6848', hairD: '#44301e', dress: '#f08a3c', dressL: '#f4a45e', dressD: '#c86a24' } },
@@ -458,6 +467,8 @@ function drawPlace(c) {
     const ay = 108 + (an ? an.y : Math.sin(T / 14 + a.x) > 0.75 ? -1 : 0);
     drawSized(c, a.x, ay, SCP, (cc) => {
       if (a.custom === 'magal') drawMagal(cc, 0, 0, T);
+      else if (a.custom === 'lessi') drawLessi(cc, 0, 0, T);
+      else if (a.custom === 'laika') drawLaika(cc, 0, 0, T);
       else if (pm && pst === 0) withLook(pm.pal, () => drawBaby(cc, 0, 0, { stage: 0, mood: 'happy', bow: pm.bow, suit: pm.suit, t: T + a.x }));
       else if (pm && pst === 1) withLook(pm.pal, () => drawCrawler(cc, 0, 0, { stage: 1, mood: 'happy', bow: pm.bow, suit: pm.suit, t: T + a.x, crawl: true }));
       else if (pm) drawPerson(cc, 0, 0, Object.assign({ t: T, ph: a.x }, a, pst >= 6 ? { kid: false, teen: false } : pst >= 4 ? { kid: false, teen: true } : { kid: true }));
@@ -1080,7 +1091,9 @@ const CAR_DEST = {
   nany: [['PAPALECO', 'Vamos no açaí da Nany! Hoje tem Tia Nany e Tio Maciel.'], ['MAMALECA', 'Quem sabe a Lilívia prova um pouquinho de fruta.']],
   consultorio: [['PAPALECO', 'Hoje você vai conhecer onde o Papaleco trabalha: o consultório!'], ['MAMALECA', 'Cheio de livros... só não vale puxar todos da estante, viu?']],
   jhow: [['PAPALECO', 'Vamos na casa dos padrinhos: o Jhow e a Marina! A Pérola também mora lá.'], ['MAMALECA', 'Eles mal podem esperar pra apertar a afilhada.']],
-  nana: [['PAPALECO', 'Hoje é dia na casa da Madrinha Naná, com a Aninha e a Malu!'], ['MAMALECA', 'As primas já estão esperando pra brincar.']],
+  nana: [['PAPALECO', 'Hoje a viagem é para Poços de Caldas, ver a Madrinha Naná e o Tio Silas!'], ['MAMALECA', 'Olha a serra pela janela, filha. As primas estão esperando!']],
+  vovosil: [['PAPALECO', 'Pé na estrada: hoje é viagem longa, até Uberlândia, ver a Vovó Sil e o Vovô Ivo!'], ['MAMALECA', 'Levei lanche e paninho. A viagem é longa!']],
+  simone: [['PAPALECO', 'Vamos a Poços ver a Tia Simone, a gêmea da minha mãe, e as primas!'], ['MAMALECA', 'Maíra e Maiara, gêmeas também. Cuidado para não trocar o nome delas!']],
   tia_te: [['PAPALECO', 'Vamos na Tia Tê, a bruxinha da Grifinória!'], ['MAMALECA', 'Ela guardou uma história só pra Lilívia.']],
   parque: [['PAPALECO', 'Vamos ao parque brincar com os amiguinhos!'], ['MAMALECA', 'Levei o paninho e a garrafinha. Tudo pronto pro parque.']],
   hospital: [['PAPALECO', 'Hoje é consulta com a Tia Lelê. Ela é médica e cuida da Lilívia.'], ['MAMALECA', 'Vai ser rapidinho, e a gente volta pra casa.']],
@@ -1096,7 +1109,7 @@ const CAR_NIGHT = [
   ['MAMALECA', 'Os postes acendem, um por um, para a gente passar.'], ['PAPALECO', 'A rua está bem quietinha, só o nosso carro passeando.'], ['MAMALECA', 'Quem está com soninho? A noite chegou e a mamãe cuida.'],
   ['PAPALECO', 'Olha as luzinhas das janelas das casas. Cada uma é uma família jantando.'], ['MAMALECA', 'Shh, vamos de mansinho: a noite é de ninar.']
 ];
-const CAR_CHEGADA = { consultorio: 'Chegamos no consultório do Papaleco! Fala baixinho: aqui é lugar de escutar.', jhow: 'Chegamos na casa dos padrinhos! A Marina já abriu a porta e o Jhow acenou da sala.', voinha: 'Chegamos na casa da Voinha! Já dá pra sentir o cheirinho de bolo.', bisavo: 'Chegamos na casa da Bisa. A porta já está aberta, ela nos viu da janela.', bar: 'Olha o Bar do Zé Soldado! A Tia Edilene já acenou da porta.', edilene: 'Chegamos na casa do Miguel e da Rafa, e o cheirinho de coxinha vem lá de dentro.', thamirez: 'Chegamos na casa da Thamirez e do Bruno! Que cheiro bom de brigadeiro.', nany: 'Chegamos na casa da Nany e do Maciel! O açaí está na geladeira, geladinho.', nana: 'Chegamos na casa da Naná! A Aninha e a Malu estão na janela, acenando.', tia_te: 'Chegamos no cantinho da Tia Tê. Tem muitos livros esperando a Lilívia.', parque: 'Chegamos ao parquinho! Os amiguinhos já estão lá.', hospital: 'Chegamos ao hospital, só para visitar a Lelê e o Leone.', distrib: 'Chegamos na distribuidora do Tio Edson! Ouço a risada dele daqui.', piscina: 'Chegamos na piscina! A professora Débora está esperando.', musica: 'Chegamos na aula de música! A professora Grazy já afinou o violão.', ingles: 'Chegamos na aula de inglês, a Teacher Luh já está na porta.', lago: 'Chegamos ao pesqueiro! O Voinho Wandinho já está com as varas prontas.' };
+const CAR_CHEGADA = { simone: 'Chegamos na Tia Simone! A Laika veio abanando o rabo, e a Maíra e a Maiara logo atrás.', vovosil: 'Chegamos em Uberlândia! A Lessi já veio latindo e a Vovó Sil abriu o portão.', consultorio: 'Chegamos no consultório do Papaleco! Fala baixinho: aqui é lugar de escutar.', jhow: 'Chegamos na casa dos padrinhos! A Marina já abriu a porta e o Jhow acenou da sala.', voinha: 'Chegamos na casa da Voinha! Já dá pra sentir o cheirinho de bolo.', bisavo: 'Chegamos na casa da Bisa. A porta já está aberta, ela nos viu da janela.', bar: 'Olha o Bar do Zé Soldado! A Tia Edilene já acenou da porta.', edilene: 'Chegamos na casa do Miguel e da Rafa, e o cheirinho de coxinha vem lá de dentro.', thamirez: 'Chegamos na casa da Thamirez e do Bruno! Que cheiro bom de brigadeiro.', nany: 'Chegamos na casa da Nany e do Maciel! O açaí está na geladeira, geladinho.', nana: 'Chegamos em Poços de Caldas! A Madrinha Naná, o Tio Silas e as primas já estão no portão.', tia_te: 'Chegamos no cantinho da Tia Tê. Tem muitos livros esperando a Lilívia.', parque: 'Chegamos ao parquinho! Os amiguinhos já estão lá.', hospital: 'Chegamos ao hospital, só para visitar a Lelê e o Leone.', distrib: 'Chegamos na distribuidora do Tio Edson! Ouço a risada dele daqui.', piscina: 'Chegamos na piscina! A professora Débora está esperando.', musica: 'Chegamos na aula de música! A professora Grazy já afinou o violão.', ingles: 'Chegamos na aula de inglês, a Teacher Luh já está na porta.', lago: 'Chegamos ao pesqueiro! O Voinho Wandinho já está com as varas prontas.' };
 function carFalas(n, id) {
   const night = isNight();
   S.carBag = (S.carBag || []).filter(i => i < CAR_FALAS.length);
@@ -1113,7 +1126,7 @@ function carFalas(n, id) {
 }
 async function carPasseio(alvo) {
   const st = curStage();
-  const dest = ['voinha', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'piscina', 'musica', 'lago'];
+  const dest = ['voinha', 'vovosil', 'simone', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'piscina', 'musica', 'lago'];
   if (st >= 3) dest.push('ingles');
   const i = alvo ? dest.indexOf(alvo) : await choose(dest.map(d => PLACE_NAMES[d]).concat(['Voltar']), { cols: 2, prompt: 'Passeio de carro: para onde?' });
   if (i < 0 || i >= dest.length) return;
@@ -1123,7 +1136,7 @@ async function carPasseio(alvo) {
     if (intro) await say(intro, { who: 'PAPALECO' });
     for (const [who, txt] of carFalas(n, id)) { for (let k = 0; k < 3; k++) { tone(180 + k * 6, .5, 'triangle', .02); await wait(300); } await say(txt, { who }); }
   };
-  marcar('passeio'); passar(30);
+  marcar('passeio'); passar({ vovosil: 180, nana: 75, simone: 75 }[id] || 30);
   await carro(4, pick(['Cadeirinha afivelada, cinto conferido! Vamos passear de carro, Lilívia?', 'Todo mundo no carro! Hoje o destino é surpresa... brincadeira, é ' + PLACE_NAMES[id] + '!', 'Motor ligado, janela fechada, bebê feliz: pé na estrada!']));
   await mapaViagem(id);
   await say(CAR_CHEGADA[id] || 'Chegamos!', { who: 'MAMALECA' });
@@ -1134,7 +1147,7 @@ async function carPasseio(alvo) {
   try { await PLACES[id](); } catch (e) { console.error(e); }
   await flushAch(); save();
   await carro(2, pick(['Todo mundo no carro de novo! Hora de voltar para casa.', 'Passeio feito, cinto de volta! Vamos pra casa?', 'Foi lindo! Agora é voltar pro lar doce lar.']));
-  await mapaViagem(id, true); passar(30);
+  await mapaViagem(id, true); passar({ vovosil: 180, nana: 75, simone: 75 }[id] || 30);
   await fadeTo(1); mode = 'home'; await fadeTo(0);
   await say(pick(['De volta ao lar! A Lilívia adorou o passeio de carro.', 'Em casa de novo! A Lilívia veio dormindo, cansada de tanto passeio.', 'Casinha! A Lilívia já quer passear de novo.']));
 }
@@ -1200,7 +1213,7 @@ async function statusScreen() {
   });
   tapHandler = null;
 }
-const PLACE_NAMES = { consultorio: 'Consultório do Papaleco', voinha: 'Casa da Voinha', bisavo: 'Casa da Bisa', bar: 'Bar do Zé Soldado', edilene: 'Coxinha da Rafa e Miguel', thamirez: 'Doce Sonho', jhow: 'Casa dos Padrinhos', nany: 'Açaí Doce Sonho', nana: 'Casa Naná e Silas', tia_te: 'Casa da Tia Tê', piscina: 'Aula de natação', musica: 'Aula de música', ingles: 'Aula de inglês', parque: 'Parque', distrib: 'Distribuidora do Edson', hospital: 'Hospital', lago: 'Pesqueiro' };
+const PLACE_NAMES = { simone: 'Casa da Tia Simone (Poços de Caldas)', vovosil: 'Casa da Vovó Sil (Uberlândia)', consultorio: 'Consultório do Papaleco', voinha: 'Casa da Voinha', bisavo: 'Casa da Bisa', bar: 'Bar do Zé Soldado', edilene: 'Coxinha da Rafa e Miguel', thamirez: 'Doce Sonho', jhow: 'Casa dos Padrinhos', nany: 'Açaí Doce Sonho', nana: 'Casa Naná e Silas (Poços de Caldas)', tia_te: 'Casa da Tia Tê', piscina: 'Aula de natação', musica: 'Aula de música', ingles: 'Aula de inglês', parque: 'Parque', distrib: 'Distribuidora do Edson', hospital: 'Hospital', lago: 'Pesqueiro' };
 async function metasScreen() {
   tapHandler = () => press('a');
   await pageScreen(c => {

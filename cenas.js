@@ -148,7 +148,7 @@ async function mapaViagem(id, volta) {
   let pts = caminho(id); if (!pts) return;
   if (volta) pts = pts.slice().reverse();
   const trechos = pts.slice(1).map((p, i) => ({ a: pts[i], b: p, d: Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]) })).filter(s => s.d > 0);
-  const total = trechos.reduce((m, s) => m + s.d, 0), ms = Math.max(3500, Math.min(10000, total * 11));
+  const total = trechos.reduce((m, s) => m + s.d, 0), ms = Math.max(3500, Math.min(20000, total * 11));
   viagem = { sentido: 'lado', x: pts[0][0], y: pts[0][1], dir: pts[pts.length - 1][0] >= pts[0][0] ? 1 : -1, fim: pts[pts.length - 1], titulo: volta ? 'Voltando para casa' : (PLACE_NAMES[id] || '') };
   await fadeTo(1); mode = 'mapa'; await fadeTo(0);
   const t0 = performance.now(); let tick = 0;

@@ -3,7 +3,7 @@
 
 // ---------- cidade ----------
 const TOWN = {
-  w: 58, h: 10,
+  w: 108, h: 10, fim: 58,   // depois da coluna 'fim' são as estradas para Uberlândia (em cima) e Poços de Caldas (embaixo): só de carro
   blds: [
     { id: 'voinha', x: 0, y: 1, roof: '#e87fa0', wall: '#fff0d8', sign: 'VOINHA', label: 'Casa da Voinha' },
     { id: 'bisavo', x: 6, y: 1, roof: '#6a8fd8', wall: '#f4f0e0', sign: 'BISA', label: 'Casa da Bisa' },
@@ -13,7 +13,7 @@ const TOWN = {
     { id: 'tia_te', x: 30, y: 1, roof: '#5aa86a', wall: '#f6ecd0', sign: 'LIVROS', label: 'Casa da Tia Tê' },
     { id: 'distrib', x: 36, y: 1, roof: '#4a6a8a', wall: '#dfe6ec', sign: 'BEBIDAS', label: 'Distribuidora do Edson' },
     { id: 'nany', x: 42, y: 1, roof: '#8a52d8', wall: '#f2e6fa', sign: 'NANY', label: 'Açaí Doce Sonho' },
-    { id: 'nana', x: 48, y: 1, roof: '#40b8a0', wall: '#e6f8f2', sign: 'NANÁ', label: 'Casa Naná e Silas' },
+    { id: 'nana', x: 75, y: 5, roof: '#40b8a0', wall: '#e6f8f2', sign: 'NANÁ', label: 'Casa Naná e Silas (Poços de Caldas)' },
     { id: 'jhow', x: 54, y: 1, roof: '#d86a4a', wall: '#fdeee0', sign: 'PADRINHO', label: 'Casa dos Padrinhos' },
     { id: 'piscina', x: 0, y: 5, roof: '#40b8c8', wall: '#e8f6f8', sign: 'PISCINA', label: 'Aula de natação' },
     { id: 'musica', x: 6, y: 5, roof: '#8a52d8', wall: '#f2eafc', sign: 'MÚSICA', label: 'Aula de música' },
@@ -22,13 +22,16 @@ const TOWN = {
     { id: 'hospital', x: 24, y: 5, roof: '#f2f2f2', wall: '#f6fafc', sign: 'HOSP.', label: 'Hospital' },
     { id: 'consultorio', x: 54, y: 5, roof: '#4a7a6a', wall: '#f0ead8', sign: 'PSICO', label: 'Consultório do Papaleco' },
     { id: 'lago', x: 43, y: 5, roof: '#3a9ac8', wall: '#e0f2fa', sign: 'LAGO', label: 'Pesqueiro' }
+,
+    { id: 'vovosil', x: 101, y: 1, roof: '#3f8a6a', wall: '#fff6e0', sign: 'VOVÓ SIL', label: 'Casa da Vovó Sil e do Vovô Ivo' },
+    { id: 'simone', x: 83, y: 5, roof: '#8a5ac8', wall: '#fdf0f6', sign: 'SIMONE', label: 'Casa da Tia Simone' }
   ],
   doors: [],
   park: { x: 31, y: 5, w: 9, h: 2, door: { x: 35, y: 6 } },
   blocked(x, y) {
     if (x < 0 || y < 0 || x >= this.w || y >= this.h) return true;
     if (this.doors.some(d => d.x === x && d.y === y)) return false;
-    if (y === 0 || y === 9) return true;
+    if (y === 0 || y === 9 || x >= this.fim) return true;
     for (const b of this.blds) if (x >= b.x && x < b.x + 3 && y >= b.y && y < b.y + 2) return true;
     if ((y === 5 || y === 6) && x === 42) return true;   // beira do lago
     const p = this.park; if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h) return true;
@@ -70,6 +73,7 @@ function townBackground() {
   for (let x = 108; x < WW; x += 170) pedra(x, 133 + (x % 2));
   for (let x = 0; x <= TOWN.w * 16; x += 17) { arvoreGBA(c, x, 14); arvoreGBA(c, x + 6, 160); }
   for (let x = 3; x < TOWN.w - 3; x += 6) { arvoreGBA(c, x * 16 + 24, 34); arvoreGBA(c, x * 16 + 23, 48); }
+  drawEstrada(c, WW);
   TOWN.blds.forEach(b => PREDIOS[b.id](c, b.x * 16, b.y * 16));
   drawParque(c);
   _townCv = cv;
@@ -190,6 +194,30 @@ function drawInterior2(c, kind, t) {
     R(c, 120, 70, 110, 8, '#b88858'); R(c, 124, 78, 6, 28, '#8a6038'); R(c, 220, 78, 6, 28, '#8a6038');
     [['#6a2a8a', 140], ['#8a4ab0', 170], ['#6a2a8a', 200]].forEach(([cl, x]) => { disc(c, x, 66, 9, 5, cl); R(c, x - 9, 64, 18, 4, '#f4f4f4'); });
     disc(c, 60, 98, 52, 7, '#c8a0e0'); disc(c, 60, 98, 42, 5, '#e0c8f0');
+    return;
+  }
+  if (kind === 'simone') {
+    R(c, 0, 0, 240, 112, '#efe4f2'); R(c, 0, 62, 240, 50, '#c89c74'); R(c, 0, 62, 240, 3, '#8a5a38');
+    for (let y = 72; y < 112; y += 10) R(c, 0, y, 240, 1, '#b88c64');
+    // parede de sapos de pelúcia
+    const sapo = (x, y, g) => { disc(c, x, y, 7 * g, 6 * g, '#8ccc3c'); disc(c, x - 4 * g, y - 6 * g, 3 * g, 3 * g, '#8ccc3c'); disc(c, x + 4 * g, y - 6 * g, 3 * g, 3 * g, '#8ccc3c'); R(c, x - 4 * g, y - 6 * g, g, g, '#24243a'); R(c, x + 4 * g - g, y - 6 * g, g, g, '#24243a'); R(c, x - 3 * g, y + g, 6 * g, g, '#3f7a2c'); };
+    R(c, 8, 24, 96, 3, '#8a5a38'); R(c, 8, 46, 96, 3, '#8a5a38'); [[20, 17], [44, 17], [70, 17], [94, 17], [32, 39], [58, 39], [84, 39]].forEach(([x, y]) => sapo(x, y, 1));
+    disc(c, 126, 16, 9, 8, '#e84a6a'); disc(c, 139, 16, 9, 8, '#e84a6a'); R(c, 122, 18, 21, 6, '#e84a6a'); R(c, 127, 24, 11, 4, '#e84a6a'); R(c, 131, 28, 3, 3, '#e84a6a');
+    // manequim de cosplay e máquina de costura
+    R(c, 176, 10, 3, 6, '#8a5a38'); R(c, 170, 15, 15, 16, '#4a6ac8'); R(c, 167, 31, 21, 16, '#e84a6a'); R(c, 176, 47, 3, 14, '#8a5a38'); R(c, 170, 60, 15, 2, '#8a5a38');
+    R(c, 196, 46, 40, 4, '#8a5a38'); R(c, 200, 50, 3, 14, '#8a5a38'); R(c, 229, 50, 3, 14, '#8a5a38'); R(c, 204, 34, 24, 7, '#f4f4f8'); R(c, 222, 41, 6, 5, '#f4f4f8'); R(c, 204, 41, 4, 4, '#f4f4f8'); R(c, 205, 45, 1, 2, '#24243a'); disc(c, 230, 37, 3, 3, '#c8404a');
+    return;
+  }
+  if (kind === 'vovosil') {
+    R(c, 0, 0, 240, 112, '#f4ecd8'); R(c, 0, 62, 240, 50, '#d8b890'); R(c, 0, 62, 240, 3, '#a87a50');
+    for (let y = 72; y < 112; y += 10) R(c, 0, y, 240, 1, '#c8a478');
+    R(c, 92, 6, 56, 34, '#8a5a38'); R(c, 95, 9, 50, 28, '#bfe2f4'); R(c, 119, 9, 2, 28, '#fff'); disc(c, 108, 32, 9, 6, '#5aa86a'); disc(c, 134, 33, 8, 5, '#4a9a5a');
+    const planta = (x, y, g) => { R(c, x - 6 * g, y, 12 * g, 9 * g, '#b86a4a'); R(c, x - 7 * g, y, 14 * g, 2 * g, '#d8885a'); disc(c, x, y - 7 * g, 8 * g, 7 * g, '#3f9c5c'); disc(c, x - 4 * g, y - 11 * g, 4 * g, 4 * g, '#58b874'); R(c, x + 2 * g, y - 12 * g, 2 * g, 2 * g, '#f68ab4'); };
+    planta(14, 74, 2); planta(226, 74, 2); planta(84, 42, 1); planta(158, 42, 1);
+    R(c, 74, 51, 94, 3, '#8a5a38');
+    [[30, 14], [210, 14]].forEach(([x, y]) => { R(c, x, 0, 1, y, '#8a8a98'); R(c, x - 6, y, 12, 7, '#d8885a'); disc(c, x, y - 1, 7, 4, '#3f9c5c'); [-7, 6].forEach(a => R(c, x + a, y + 2, 2, 14, '#3f9c5c')); });
+    R(c, 44, 10, 34, 3, '#8a5a38'); [46, 55, 64].forEach((x, k) => R(c, x, 1, 7, 9, ['#4a86d0', '#e8b83c', '#c85a6a'][k]));
+    R(c, 176, 48, 24, 14, '#c8404a'); R(c, 183, 43, 10, 6, '#24243a'); R(c, 185, 45, 6, 4, '#f4ecd8'); R(c, 176, 53, 24, 2, '#8a2a30');
     return;
   }
   if (kind === 'consultorio') {
