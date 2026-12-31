@@ -157,7 +157,7 @@ function dirigir(dt) {
     const perto = lugaresDaCidade().map(l => [Math.hypot(car.x - l.x, car.y - portaDe(l)[1]), l]).filter(q => q[0] < 30).sort((a, b) => a[0] - b[0])[0];
     v.perto = perto ? perto[1] : null;
     const alvo = lugaresDaCidade().find(l => l.id === v.convite) || v.perto; if (alvo) v.marcar(alvo);   // a seta continua no destino da missão ou do convite, mesmo passando por outras casas
-    const nasaida = (dx < 0 && car.x <= x0) || (dx > 0 && car.x >= x1) || (dy < 0 && car.y <= y0) || (dy > 0 && car.y >= y1);
+    const nasaida = dy < 0 && car.y <= y0;   // a saída é só para cima; para os lados e para baixo o carro apenas para
     if (nasaida) { v.parado = true; press('sair'); }
   } else if (v.rota) {
     let passo = dt * .24;
@@ -218,10 +218,9 @@ function drawCidadeTela(c) {
       placaNome(c, nomeCurto(v.sel.id), px, py + 14, '#fffaf0', '#303040');
       v.ponteiro = [px - 16, py - 16, 32, 44];
     } }
-  // as saídas para outras cidades, na beira da tela quando o carro está perto
+  // a saída para outras cidades, no alto da tela quando o carro está perto
   const saida = (x, y) => { const t = 'OUTRAS CIDADES', w = Font.width(t) + 10, px = Math.round(clamp(x - w / 2, 2, W - w - 2)), py = Math.round(clamp(y, -EX + 24, 96)); R(c, px - 1, py - 1, w + 2, 15, '#24243a'); R(c, px, py, w, 13, '#e8407a'); Font.draw(c, t, px + 5, py + 3, '#ffffff'); };
-  if (v.car.y - y0 < 70) saida(v.car.x - left, y0 - top - EX - 8); else if (y1 - v.car.y < 46) saida(v.car.x - left, y1 - top - EX);
-  else if (v.car.x - x0 < 60) saida(30, v.car.y - top - EX - 30); else if (x1 - v.car.x < 60) saida(W - 30, v.car.y - top - EX - 30);
+  if (v.car.y - y0 < 70) saida(v.car.x - left, y0 - top - EX - 8);
   drawBotaoMapa(c);
   const nome = nomeDaCidade(v.cidade), w = Font.width(nome) + 10, x = W - w - 4;
   R(c, x - 1, -EX + 4, w + 2, 15, '#24243a'); R(c, x, -EX + 5, w, 13, '#2a7a4a'); Font.draw(c, nome, x + 5, -EX + 8, '#ffffff');

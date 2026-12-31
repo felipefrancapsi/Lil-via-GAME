@@ -5,7 +5,7 @@ const NOMES_CURTOS = {
   pedrocao: 'PEDROCÃO',
   voinha: 'VOINHA', vovosil: 'VOVÓ SIL', simone: 'TIA SIMONE', binho: 'TIO BINHO', bisavo: 'BISA', bar: 'BAR DO ZÉ', edilene: 'COXINHA', thamirez: 'DOCE SONHO', jhow: 'PADRINHOS', rayssa: 'BENÍCIO', kadu: 'DUDINHA',
   consultorio: 'CONSULTÓRIO', nany: 'AÇAÍ', nana: 'NANÁ', tia_te: 'TIA TÊ', parque: 'PARQUINHO', hospital: 'HOSPITAL', distrib: 'DISTRIBUIDORA', casaedson: 'TIO EDSON', praca: 'PRAÇA', saopedro: 'IGREJA',
-  pizzaria: 'PIZZARIA', laranjais: 'THERMAS', furnas: 'FURNAS', zoo: 'ZOO', museu: 'MUSEU', cultura: 'CULTURA', unifenas: 'UNIFENAS', feira: 'FEIRA', casaro: 'TIA RÔ', casaamalia: 'TIA AMÁLIA', agnaldo: 'TIO AGNALDO', dede: 'TIO DEDÊ',
+  pizzaria: 'PIZZARIA', laranjais: 'THERMAS', furnas: 'FURNAS', zoo: 'ZOO', museu: 'MUSEU', cultura: 'CULTURA', unifenas: 'UNIFENAS', campo: 'CAMPO', feira: 'FEIRA', casaro: 'TIA RÔ', casaamalia: 'TIA AMÁLIA', agnaldo: 'TIO AGNALDO', dede: 'TIO DEDÊ',
   pouso: 'ANA ALICE', napoliana: 'NAPOLIANA', decor: 'DECOR', academia: 'ACADEMIA', casapetrous: 'TIO PETROUS', piscina: 'NATAÇÃO', musica: 'MÚSICA', lago: 'PESCA', clube: 'TÊNIS', ingles: 'INGLÊS'
 };
 Object.entries(CIDADES).forEach(([cid, k]) => k.lugares.forEach((l, i) => { const id = i ? l.id : cid; NOMES_CURTOS[id] = NOMES_CURTOS[id] || l.curto.toUpperCase(); }));

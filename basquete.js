@@ -34,18 +34,19 @@ function arquibancada(c, y0, y1, pulo) {
 }
 function torcedorLili(c, x, y, k, gesto) {
   const st = curStage(), o = { stage: st, t: T, mood: 'happy', bow: S.bow, hair: S.hair, nails: S.nails, pose: gesto === 'maos' || gesto === 'grito' ? 'up' : gesto === 'palmas' ? 'hug' : undefined };
-  c.save(); c.translate(x, y - (gesto && (T >> 3) & 1 ? 3 : 0)); c.scale(k, k); if (st === 0) drawBaby(c, 0, 0, o); else if (st === 1) drawCrawler(c, 0, 0, o); else drawGirl(c, 0, 0, o); c.restore();
+  const e = k * PSC[st] / 2;   // o mesmo tamanho dela perto dos adultos que nos lugares
+  c.save(); c.translate(x, y - (gesto && (T >> 3) & 1 ? 3 : 0)); c.scale(e, e); if (st === 0) drawBaby(c, 0, 0, o); else if (st === 1) drawCrawler(c, 0, 0, o); else drawGirl(c, 0, 0, o); c.restore();
 }
 function familiaNaTorcida(c, k, gesto) {
-  [['papaleco', 34], ['mamaleca', 84], ['pedrao', 150]].forEach(([id, x], i) => {
+  [['papaleco', 20], ['mamaleca', 56], ['ro', 100], ['pedrao', 136], ['ju', 173]].forEach(([id, x], i) => {
     const pula = gesto && ((T >> 3) + i) & 1 ? 3 : 0, y = 110 - pula;
     retrato(c, id, x, y, k, { wave: false, prop: null });
-    const ombro = y - Math.round(24 * k), l = Math.round(17 * k);
+    const kp = k * (PEOPLE[id].sz || 1), ombro = y - Math.round(24 * kp), l = Math.round(17 * kp);
     if (gesto === 'maos') [-1, 1].forEach(d => { R(c, x + d * Math.round(9 * k) - 2, ombro - l, 4, l, '#e0aa84'); disc(c, x + d * Math.round(9 * k), ombro - l, 3, 3, '#e9b894'); });
     if (gesto === 'palmas') { const a = (T >> 2) & 1 ? 1 : 5; disc(c, x - a - 1, ombro + 6, 3, 3, '#e9b894'); disc(c, x + a + 1, ombro + 6, 3, 3, '#e9b894'); if (a === 1) R(c, x - 1, ombro - 1, 2, 4, '#f8d95e'); }
-    if (gesto === 'grito') disc(c, x, y - Math.round(31 * k), 2, 3, '#5a1a1a');
+    if (gesto === 'grito') disc(c, x, y - Math.round(31 * kp), 2, 3, '#5a1a1a');
   });
-  torcedorLili(c, 204, 110, k, gesto);
+  torcedorLili(c, 214, 110, k, gesto);
 }
 const icoTorcida = {
   maos: (c, x, y) => { [-9, 7].forEach(d => { R(c, x + d, y + 6, 3, 14, '#c8906a'); disc(c, x + d + 1, y + 5, 3, 4, '#e9b894'); }); disc(c, x, y + 16, 6, 6, '#e9b894'); },
@@ -204,7 +205,7 @@ VIAGEM.pedrocao = VIAGEM.casaro;
 ACH.push(['torcida', 'Torcedora no Pedrocão'], ['cesta', 'Primeiros arremessos']);
 PLACES.pedrocao = async function () {
   place.lx = 190; PEOPLE.pedrao.sz = idadeDoPedrao() < 16 ? 1.02 : 1.07;
-  const turma = () => { place.actors = [actor('papaleco', 30), actor('mamaleca', 80), actor('pedrao', 136)]; };
+  const turma = () => { place.actors = [actor('papaleco', 20), actor('mamaleca', 54), actor('ro', 90), actor('pedrao', 122), actor('ju', 156)]; };
   turma();
   await say('Vocês vieram! Vamos ver o jogo ou arremessar primeiro?', { who: 'PEDRÃO' }); marcar('v_tur_franca'); await carimboCidade(CIDADES.tur_franca, CIDADES.tur_franca.lugares.find(l => l.id === 'pedrocao'));
   const pedrao = { t: 'Pedrão', who: 'PEDRÃO', ach: 'pedrao', semExtras: true, a: [['Arremessar juntos', cestaComPedrao], ['Gritar Franca!', brinca('Os dois gritaram "Franca!" até o ginásio inteiro olhar.', 'note')], ['Toca aqui', brinca('Ela bateu a mãozinha na mão grande dele. Time fechado!')], ['Abraço', brinca('Abraço de torcedor, apertado.')]] };

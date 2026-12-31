@@ -1,7 +1,7 @@
 'use strict';
 // ===== Os pontos turísticos e famosos de Alfenas: no mapa e para visitar =====
 
-const todosPontos = ['praca', 'furnas', 'zoo', 'museu', 'cultura', 'unifenas', 'feira'];
+const todosPontos = ['praca', 'furnas', 'zoo', 'museu', 'cultura', 'unifenas', 'feira', 'campo'];
 async function carimbar(id) {
   S.pontos = S.pontos || []; if (S.pontos.includes(id)) return;
   S.pontos.push(id); sfx('good'); burst('star', 4, 196, 60);
@@ -41,10 +41,6 @@ PREDIOS.cultura = function (c, x, y) {
   R(c, x + 2, y + 9, 44, 22, '#24243a'); R(c, x + 3, y + 10, 42, 20, '#d8804a'); R(c, x - 2, y + 4, 52, 7, '#8a3a24'); [6, 17, 28, 39].forEach(a => { R(c, x + a, y + 17, 6, 10, '#6a3a22'); R(c, x + a + 1, y + 16, 4, 1, '#f8e0b0'); });
   R(c, x - 4, y + 31, 56, 1, '#4a4a52'); R(c, x - 4, y + 34, 56, 1, '#4a4a52'); for (let a = -2; a < 52; a += 5) R(c, x + a, y + 30, 2, 6, '#8a6a4a');
   placa(c, x, y + 4, 'CASA DE\nCULTURA');
-};
-PREDIOS.unifenas = function (c, x, y) {
-  R(c, x - 2, y + 26, 52, 7, '#7ac860'); piramide(c, x + 24, y + 29, 30); R(c, x + 21, y + 22, 7, 7, '#2a3a5a');
-  placa(c, x, y + 8, 'PIRÂMIDE\nUNIFENAS');
 };
 PREDIOS.feira = function (c, x, y) { barraca(c, x - 1, y + 5, '#d8302c', '#fff'); barraca(c, x + 25, y + 5, '#2a9a4a', '#fff'); placa(c, x, y - 2, 'FEIRA\nLIVRE'); };
 TOWN.livres.push([120, 30, 135, 40]);
@@ -135,17 +131,28 @@ const PONTOS = {
       ['Ver os trilhos', 'Os três imaginaram para onde o trem ia. Ela apontou para a casa da Voinha.', 'S']]
   },
   unifenas: {
-    nome: 'Pirâmide da Unifenas', curto: 'Pirâmide', min: 10, desejo: 'ver a pirâmide',
-    falas: [['PAPALECO', 'A famosa pirâmide da Unifenas!'], ['MAMALECA', 'Cidade universitária é assim: estudante, livro e café por todo lado.']],
-    ida: ['Vamos ver a pirâmide da Unifenas!', 'Pirâmide em Minas. Só falta o camelo.'], chegada: 'Chegamos! Olha o tamanho da pirâmide, filha.',
+    nome: 'Unifenas', min: 10, desejo: 'conhecer a Unifenas',
+    falas: [['PAPALECO', 'Chegamos na Unifenas, filha! Foi aqui que o papai e a mamãe se formaram.'], ['MAMALECA', 'Olha a nossa universidade! Quanta aula, quanto café... e olha quem veio conhecer.'], ['PAPALECO', 'Medicina, Psicologia, Odontologia, Direito... aqui se aprende de tudo. E olha a pirâmide!']],
+    ida: ['Vamos conhecer a Unifenas, onde a gente se formou!', 'É na saída da cidade. E a universidade é grande!'], chegada: 'Chegamos na Unifenas! Olha o tamanho da pirâmide, filha.',
     volta: ['Ela juntou as mãozinhas em forma de pirâmide o caminho todo.', 'Um dia ela estuda aqui. Ou ali. Ou onde quiser.'],
     acoes: [
       ['Olhar a pirâmide', 'Ela olhou para cima, para cima, para cima... e sentou no chão.', 'S'],
       ['Correr no gramado', animal('star', 'Ela correu no gramado, caiu de bumbum e levantou rindo.')],
       ['Piquenique', 'Toalha na grama, pão de queijo e suco. Um estudante deu tchau.', 'F', 'f'],
       ['Ver os estudantes', 'Um grupo de jaleco acenou. Ela quis um jaleco também.', 'S'],
-      ['Dar aula', 'Ela "deu aula" para o papai, que anotou tudo com muita atenção.', 'B'],
-      ['Aula da Tia Nany', 'É aqui que a Tia Nany estuda Direito. Ela acenou para a janela da sala, por via das dúvidas.', 'S']]
+      ['Dar aula', 'Ela "deu aula" para o papai, que anotou tudo com muita atenção.', 'B']]
+  },
+  campo: {
+    nome: 'Campo do América', curto: 'Campo', min: 10, desejo: 'jogar bola no Campo do América',
+    falas: [['PAPALECO', 'Campo do América! Quem dá o primeiro chute?'], ['MAMALECA', 'Bola, gramado e tarde boa. Só não vale chutar a canela do papai.']],
+    ida: ['Hoje tem futebol no Campo do América!', 'Levei água e uma roupa limpa. A grama que me aguarde.'], chegada: 'Chegamos no Campo do América! Olha o gol, filha.',
+    volta: ['Ela veio o caminho todo gritando "gooo!".', 'Tem grama até dentro da fralda. Foi um jogão.'],
+    acoes: [
+      ['Chute a gol', () => chuteAGol()],
+      ['Ser a goleira', () => serGoleira()],
+      ['Jogar com o Benício', () => comOBenicio()],
+      ['Torcer pelo América', 'Ela levantou os bracinhos e gritou "Amééé!". O América ganhou mais uma torcedora.', 'B'],
+      ['Correr no gramado', animal('star', 'Ela correu atrás da bola e a bola fugiu. Ela achou a maior graça.')]]
   },
   feira: {
     nome: 'Feira Livre', min: 10, desejo: 'comer pastel na feira',

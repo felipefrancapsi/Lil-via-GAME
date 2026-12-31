@@ -7,7 +7,7 @@ function tipoAnim(rotulo, tipo, flags = '') {
   if (/usar o chapéu/.test(r)) return 'chapeu';
   if (/regar|horta/.test(r)) return 'regar';
   const regras = [
-    ['alto', /voa|alto|força/], ['cavalinho', /cavalinho/], ['aviao', /aviãozinho|aviao/], ['ombro', /gigante|gol/],
+    ['moeda', /moeda|moedinha/], ['alto', /voa|alto|força/], ['cavalinho', /cavalinho/], ['aviao', /aviãozinho|aviao/], ['ombro', /gigante|gol/],
     ['esconde', /cadê|esconde/], ['careta', /careta|nariz|piada|provador|óculos|barba|imitar|assobi|varinha|chapéu seletor|fazer vozes/],
     ['cosquinha', /cosquinha/], ['danca', /dançar|estátua|penas|vai são/], ['bolhas', /bolha|chafariz|pés na água/],
     ['bola', /bola|bolinha|uva|queda de|chutar/], ['correr', /pega|correr|pique|escorrega|gira|moto|patins|balanço|carrinho|quintal/],
@@ -72,6 +72,7 @@ function animLili(st) {
     o.rot = (Math.cos(t / 50) >= 0 ? 1 : -1) * Math.PI / 2; o.pose = 'up'; }
   if (an.tipo === 'ombro') { o.x = a.x; o.y = Math.max(h, 34) + p.y; o.pose = 'up'; }
   if (an.tipo === 'colo') { o.x = p.x + d * 8; o.y = 78 + Math.sin(t / 26) * 1.5; }
+  if (an.tipo === 'moeda') o.pose = (t % MOEDA.ciclo) < 24 ? 'up' : undefined;
   if (an.tipo === 'careta') { o.y = 108 - ((t >> 5) % 3 !== 0 ? Math.abs(Math.sin(t / 5)) * 6 : 0); }
   if (an.tipo === 'esconde') { if ((t % 120) >= 55) { o.y = 108 - Math.abs(Math.sin(t / 5)) * 8; o.pose = 'up'; } }
   if (an.tipo === 'cosquinha') { o.x = a.x + d * 22 + ((t >> 1) & 1 ? 2 : -2); o.rot = Math.sin(t / 3) * 0.16; }
@@ -86,6 +87,20 @@ function animLili(st) {
   if (an.tipo === 'bolo') { const cheira = (t % 70) < 45; o.x = a.x + d * (cheira ? 40 : 45); o.rot = cheira ? -d * 0.16 : 0; o.y = 108 - (cheira ? Math.abs(Math.sin(t / 6)) * 2 : 0); }
   return o;
 }
+// onde fica a água de cada fonte: [meio, altura]; a moeda cai do lado mais longe dela, para dar para ver
+const MOEDA = { ciclo: 110, voo: 55, agua: { praca: [92, 79], fonte: [130, 92] } };
+function drawMoeda(c, t, l, h) {
+  const [X, Y] = MOEDA.agua[place.bg] || [l.x > 120 ? l.x - 60 : l.x + 60, 100], tx = X + (l.x > X ? -28 : 28);
+  const f = t % MOEDA.ciclo, x0 = l.x + (tx > l.x ? 8 : -8), y0 = l.y - h * 0.6;
+  if (f < MOEDA.voo) {
+    const p = f / MOEDA.voo, x = Math.round(x0 + (tx - x0) * p), y = Math.round(y0 + (Y - y0) * p - Math.sin(p * Math.PI) * 44), w = 1 + Math.abs(Math.round(Math.sin(f / 4) * 3));
+    disc(c, x, y, w + 2, 7, '#8a6a10'); disc(c, x, y, w + 1, 6, '#f8d030'); R(c, x - 1, y - 3, 2, 5, '#fff8c0');
+  } else {
+    const p = (f - MOEDA.voo) / (MOEDA.ciclo - MOEDA.voo);
+    [-3, -2, -1, 1, 2, 3].forEach(i => R(c, Math.round(tx + i * (3 + p * 10)), Math.round(Y - Math.sin(p * Math.PI) * (20 - Math.abs(i) * 3)), 2, 3, '#e8fbff'));
+    Font.draw(c, 'PLIM!', Math.round(Math.max(2, Math.min(208, tx - 14))), Math.round(Y - 34), '#ffffff', '#383848');
+  }
+}
 // objetos e efeitos por cima
 function drawAnimFx(c, st) {
   const an = place.anim; if (!an) return;
@@ -95,6 +110,7 @@ function drawAnimFx(c, st) {
   if (an.tipo === 'careta' || an.tipo === 'cosquinha' || an.tipo === 'cavalinho') riso(l.x, l.y - h - 12);
   if (an.tipo === 'alto' && Math.abs(Math.sin(t / 14)) > 0.8) Font.draw(c, 'UPA!', Math.round(Math.min(208, l.x + 14)), 12, '#ffffff', '#383848');
   if (an.tipo === 'esconde') Font.draw(c, (t % 120) < 55 ? 'Cadê?' : 'ACHOU!', Math.round(Math.max(2, Math.min(196, a.x - 16))), 8, '#ffffff', '#383848');
+  if (an.tipo === 'moeda') drawMoeda(c, t, l, h * (place.actors._k || 1));
   if (an.tipo === 'bola') { const k = (Math.sin(t / 16) + 1) / 2; big(c, 'ball', a.x + (l.x - a.x) * k - 8, 86 - Math.sin(k * Math.PI) * 44, 2); }
   if (an.tipo === 'comer' && ICON.apple && !(place.cena && place.cena.obj)) { const k = (t % 40) / 40; big(c, ageM() < 6 ? 'bottle' : 'apple', a.x + (l.x - a.x) * k - 8, 70 + (96 - h * 0.5 - 70) * k, 2); }
   if (an.tipo === 'album') drawAlbum(c, a.x + lado(a.x) * 6, Math.round(t < 30 ? 108 - t * 0.6 : 90), t);

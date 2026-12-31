@@ -13,7 +13,16 @@ function mesesDe(dias) {
 }
 // quantos dias ela já viveu (jogos salvos antes da semana por noite só têm os meses)
 function diasDela() { if (!S) return 0; const m = ageM(); return S.dias !== undefined && Math.floor(mesesDe(S.dias)) === Math.floor(m) ? S.dias : diasDe(m); }
-function semanaPassou() { const d = diasDela() + 7; S.dias = d; S.age0 = mesesDe(d); }
+// quantos dias andar nesta noite: 7, ou menos quando há data especial antes disso (o Ano-Novo se comemora na noite do dia 31)
+function passoDaSemana() {
+  const h = hojeDela(), hoje = dt(h.getFullYear(), h.getMonth() + 1, h.getDate()), falta = d => Math.round((d - hoje) / 864e5);
+  const datas = calendario(mais(hoje, 1)).map(x => falta(x.quando) - (x.id === 'anonovo' ? 1 : 0));
+  // o dia dela: todo mês no primeiro ano (mesversário), depois uma vez por ano (aniversário)
+  const m = hoje.getMonth() + (hoje.getDate() >= NASCEU.getDate() ? 1 : 0), dela = dt(hoje.getFullYear(), m + 1, NASCEU.getDate());
+  if (ageM() < 12 || dela.getMonth() === NASCEU.getMonth()) datas.push(falta(dela));
+  return Math.min(7, ...datas.filter(n => n > 0));
+}
+function semanaPassou() { const d = diasDela() + passoDaSemana(); S.dias = d; S.age0 = mesesDe(d); }
 function hojeDela() {
   if (QS.has('data')) return new Date(QS.get('data') + 'T12:00:00');
   return new Date(NASCEU.getFullYear(), NASCEU.getMonth(), NASCEU.getDate() + diasDela(), 12);
@@ -68,7 +77,7 @@ function tempoNoVidro(c, t) {
 // nos lugares: por cima do cenário ao ar livre, ou só no vidro da janela
 const VIDROS = { consultorio: [124, 8, 34, 26], edilene: [102, 14, 56, 36], jhow: [98, 10, 36, 24], thamirez: [102, 14, 32, 24], nany: [152, 20, 66, 24], nana: [102, 10, 32, 22], vovosil: [95, 9, 50, 28], binho: [81, 7, 78, 38], casaedson: [16, 10, 26, 30], casaamalia: [21, 14, 31, 30], casaro: [17, 45, 28, 16], decor: [28, 16, 20, 40], hospital: [162, 16, 56, 30], casapetrous: [129, 10, 34, 30] };
 const COBERTOS = ['mercadao', 'pedrocao', 'sapato'];   // passeios da cidade que são dentro de um prédio
-const LA_FORA = ['parque', 'clube', 'lago', 'laranjais', 'serra', 'quintal', 'dede', 'saopedro', 'praca', 'furnas', 'zoo', 'cultura', 'unifenas', 'feira'];
+const LA_FORA = ['parque', 'clube', 'lago', 'laranjais', 'serra', 'quintal', 'dede', 'saopedro', 'praca', 'furnas', 'zoo', 'cultura', 'unifenas', 'feira', 'campo'];
 const aoArLivre = bg => LA_FORA.includes(bg) || !!(CIDADES[bg] || (CENAS[bg] && !COBERTOS.includes(bg)));
 function arcoNoCeu(c, x = 72, y = 82, r = 60) { if (tempoAgora() !== 'arcoiris' || isNight()) return; c.save(); c.globalAlpha = .8; drawArcoIris(c, x, y, r, 3); c.restore(); }
 function tempoNoLugar(c, bg) {

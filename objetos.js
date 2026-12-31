@@ -135,6 +135,8 @@ function drawObjeto(c, o, x, t, l, h) {
 }
 // roupas e fantasias sobre a Lilívia (l = posição dela, h = altura)
 function drawRoupa(c, roupa, l, h, t) {
+  const st = curStage(), d = DIMS[st], k = PSC[st] * (place.actors._k || 1); h = (st < 2 ? [37, 32][st] : d.leg + d.torso + d.hh - 1) * k;
+  const olhos = Math.round(l.y - h + (st < 2 ? [12, 11][st] : (d.eyeY || 9) + 1) * k);
   const x = Math.round(l.x), topo = Math.round(l.y - h), peito = Math.round(l.y - h * 0.42), w = Math.round(h * 0.34);
   if (roupa === 'vagalume') {   // fantasia original: vaga-lume de capuz amarelo, anteninhas que acendem e asas
     [-1, 1].forEach(s => { disc(c, x + s * (w + 5), peito + 2 + ((t >> 3) & 1) * 2, 7, 9, 'rgba(190,235,255,.85)'); R(c, x + s * (w + 3) - 1, topo + 3, 3, h * 0.4, '#f8d030'); });
@@ -144,8 +146,8 @@ function drawRoupa(c, roupa, l, h, t) {
   }
   if (roupa === 'raposa') { [-1, 1].forEach(s => { const bx = x + s * (w - 3); for (let i = 0; i < 9; i++) R(c, bx - (i >> 1), topo - 6 + i, 1 + (i >> 1) * 2, 1, '#e8782a'); R(c, bx - 1, topo - 1, 3, 4, '#fff0e0'); }); disc(c, x + w + 8, l.y - 12 + Math.sin(t / 10) * 3, 8, 6, '#e8782a'); disc(c, x + w + 13, l.y - 14 + Math.sin(t / 10) * 3, 3, 3, '#fff0e0'); }
   if (roupa === 'capa') { [-1, 1].forEach(s => { for (let i = 0; i < l.y - peito - 2; i++) { const e = 4 + (i >> 2); R(c, s < 0 ? x - w - e + 2 : x + w - 2, peito + i, e, 1, '#5a34a0'); } }); R(c, x - w, peito - 1, w * 2, 3, '#5a34a0'); disc(c, x, peito + 1, 2, 2, '#f8d040'); }
-  if (roupa === 'chapeuMago') { for (let i = 0; i < 16; i++) R(c, x - (i >> 1), topo - 10 + i, 1 + (i >> 1) * 2, 1, '#7a5a3a'); R(c, x - w - 2, topo + 6, w * 2 + 4, 3, '#5a4028'); Font.draw(c, ['Coragem!', 'Alegria!', 'Carinho!'][(t >> 6) % 3], Math.max(2, x - 24), Math.max(2, topo - 24), '#ffffff', '#383848'); }
-  if (roupa === 'oculos') { const oy = Math.round(topo + h * 0.34); [-1, 1].forEach(s => { R(c, x + s * 7 - 5, oy - 4, 11, 9, '#24243a'); R(c, x + s * 7 - 3, oy - 2, 7, 5, 'rgba(200,235,255,.6)'); }); R(c, x - 2, oy - 1, 4, 2, '#24243a'); }
+  if (roupa === 'chapeuMago') { for (let i = 0; i < 15; i++) R(c, x - (i >> 1), topo - 14 + i, 1 + (i >> 1) * 2, 1, '#7a5a3a'); R(c, x - 7, topo - 4, 15, 2, '#c8a030'); R(c, x - w - 2, topo + 1, w * 2 + 4, 3, '#5a4028'); const s = ['Coragem!', 'Alegria!', 'Carinho!'][(t >> 6) % 3]; Font.draw(c, s, Math.max(2, Math.min(238 - Font.width(s), x - (Font.width(s) >> 1))), 3, '#ffffff', '#383848'); }
+  if (roupa === 'oculos') { const oy = olhos; [-1, 1].forEach(s => { R(c, x + s * 7 - 5, oy - 4, 11, 9, '#24243a'); R(c, x + s * 7 - 3, oy - 2, 7, 5, 'rgba(200,235,255,.6)'); }); R(c, x - 2, oy - 1, 4, 2, '#24243a'); }
   if (roupa === 'bone') { R(c, x - w, topo, w * 2, 9, '#c83a3a'); R(c, x - w - 6, topo + 7, w + 8, 3, '#a02a2a'); }
   if (roupa === 'laco') { const y = topo + 1; R(c, x - 12, y - 4, 9, 8, '#f06a9a'); R(c, x + 3, y - 4, 9, 8, '#f06a9a'); R(c, x - 3, y - 2, 6, 5, '#c03a6a'); }
 }

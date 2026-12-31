@@ -10,7 +10,7 @@ const TOWN = {
   // [nome, da coluna, até a coluna, da avenida, até a avenida, rua 1, rua 2, km, minutos de viagem]
   areas: [['PARAGUAÇU', 142, 196, 4, 6, 158, 178, 30, 30], ['POÇOS DE CALDAS', 174, 228, 0, 2, 190, 210, 105, 105], ['POUSO ALEGRE', 206, 260, 4, 6, 222, 242, 109, 110], ['FRANCA', 238, 292, 0, 2, 254, 274, 256, 220], ['SÃO PAULO', 270, 324, 4, 6, 286, 306, 314, 270], ['OLÍMPIA', 302, 356, 0, 2, 318, 338, 392, 330], ['UBERLÂNDIA', 334, 388, 4, 6, 350, 370, 486, 400]],
   // chão que já tem desenho próprio (prédios altos, parque, laranjais): ali não entra casa
-  ocupado: [[290, 34, 299, 40], [309, 34, 320, 40], [356, 34, 365, 40], [321, 7, 338, 14], [303, 1, 317, 5], [341, 19, 351, 23]],
+  ocupado: [[290, 34, 299, 40], [309, 34, 320, 40], [356, 34, 365, 40], [321, 7, 338, 14], [303, 1, 317, 5], [341, 19, 351, 23], [114, 25, 131, 32], [136, 34, 145, 40]],
   blds: [
     { id: 'clube', x: 4, y: 2, label: 'Alfenas Tênis Clube' }, { id: 'piscina', x: 33, y: 2, label: 'Aula de natação' }, { id: 'cemiterio', x: 52, y: 2, label: 'Cemitério de Alfenas' }, { id: 'musica', x: 59, y: 2, label: 'Aula de música' }, { id: 'lago', x: 84, y: 2, label: 'Pesqueiro' }, { id: 'ingles', x: 108, y: 2, label: 'Aula de inglês' },
     { id: 'voinha', x: 3, y: 11, label: 'Casa da Voinha' }, { id: 'bisavo', x: 7, y: 11, label: 'Casa da Bisa' }, { id: 'bar', x: 11, y: 11, label: 'Bar do Zé Soldado' }, { id: 'thamirez', x: 15, y: 11, label: 'Doce Sonho' },   // vizinhos, um colado no outro
@@ -18,9 +18,9 @@ const TOWN = {
     { id: 'edilene', x: 8, y: 20, label: 'Coxinha da Rafa e Miguel' }, { id: 'academia', x: 108, y: 20, label: 'Academia do Tio Petrous' },
     { id: 'tia_te', x: 6, y: 29, label: 'Casa da Tia Tê' }, { id: 'distrib', x: 28, y: 29, label: 'Distribuidora do Edson' }, { id: 'casa', x: 51, y: 29, label: 'Nossa Casa' }, { id: 'estudio', x: 65, y: 29, label: 'Estúdio do Papaleco' }, { id: 'rayssa', x: 56, y: 29, label: 'Casa do Benício e da Tia Rayssa' },
     { id: 'jhow', x: 11, y: 38, label: 'Casa dos Padrinhos' }, { id: 'casaedson', x: 33, y: 38, label: 'Casa do Tio Edson e da Tia Iraídes' }, { id: 'nany', x: 107, y: 38, label: 'Açaí Doce Sonho' }, { id: 'napoliana', x: 92, y: 29, label: 'Casa da Tia Napoliana' }, { id: 'casaamalia', x: 84, y: 20, label: 'Casa do Tio Matheus e da Tia Amália' },
-    { id: 'decor', x: 9, y: 47, label: 'Iraídes Decor' }, { id: 'casapetrous', x: 32, y: 47, label: 'Casa do Tio Petrous e da Tia Estela' }, { id: 'pizzaria', x: 40, y: 38, label: 'Bacana Pizzaria' }, { id: 'museu', x: 63, y: 11, label: 'Museu da Memória' }, { id: 'cultura', x: 37, y: 20, label: 'Casa de Cultura' }, { id: 'feira', x: 79, y: 20, label: 'Feira Livre' }, { id: 'unifenas', x: 113, y: 29, label: 'Pirâmide da Unifenas' }, { id: 'zoo', x: 88, y: 47, label: 'Parque e Zoológico' }, { id: 'furnas', x: 125, y: 38, label: 'Lago de Furnas' }, { id: 'saopedro', x: 101, y: 47, label: 'Igreja São Pedro' }, { id: 'hospital', x: 108, y: 47, label: 'Hospital' },
+    { id: 'decor', x: 9, y: 47, label: 'Iraídes Decor' }, { id: 'casapetrous', x: 32, y: 47, label: 'Casa do Tio Petrous e da Tia Estela' }, { id: 'pizzaria', x: 40, y: 38, label: 'Bacana Pizzaria' }, { id: 'museu', x: 63, y: 11, label: 'Museu da Memória' }, { id: 'cultura', x: 37, y: 20, label: 'Casa de Cultura' }, { id: 'feira', x: 79, y: 20, label: 'Feira Livre' }, { id: 'unifenas', x: 121, y: 29, label: 'Unifenas' }, { id: 'campo', x: 58, y: 47, label: 'Campo do América' }, { id: 'zoo', x: 88, y: 47, label: 'Parque e Zoológico' }, { id: 'furnas', x: 125, y: 38, label: 'Lago de Furnas' }, { id: 'saopedro', x: 101, y: 47, label: 'Igreja São Pedro' }, { id: 'hospital', x: 108, y: 47, label: 'Hospital' },
     { id: 'agnaldo', x: 145, y: 38, label: 'Loja do Tio Agnaldo (Paraguaçu)' },
-    { id: 'dede', x: 139, y: 29, label: 'Trilha do Tio Dedê' },
+    { id: 'dede', x: 139, y: 38, label: 'Trilha do Tio Dedê' },
     { id: 'nana', x: 177, y: 2, label: 'Casa Naná e Silas (Poços de Caldas)' }, { id: 'simone', x: 217, y: 2, label: 'Casa da Tia Simone' },
     { id: 'pouso', x: 209, y: 38, label: 'Casa da Ana Alice e da Regiane (Pouso Alegre)' },
     { id: 'binho', x: 294, y: 56, label: 'Casa do Tio Binho e da Tia Carla' }, { id: 'vovosil', x: 377, y: 56, label: 'Casa da Vovó Sil e do Vovô Ivo' },
@@ -37,11 +37,11 @@ const TOWN = {
   praca: { x: 53, y: 19, w: 13, h: 3 },
   campo: { x: 52, y: 45, w: 14, h: 4 },
   // os outros pontos turísticos das cidades: [lugar, coluna, linha]
-  marcos: [['aviao', 185, 38], ['teatro_pg', 145, 56], ['fonte', 198, 2], ['relogio', 177, 20], ['teleferico', 217, 20], ['cristo_pa', 249, 38], ['fonte_pa', 209, 56], ['mercadao_pa', 249, 56], ['relogiosol', 241, 2], ['sapato', 241, 20], ['ibira', 273, 38], ['mercadao', 273, 56], ['tubal', 337, 38], ['mercado', 337, 56], ['teatro', 377, 38]],
+  marcos: [['aviao', 185, 38], ['teatro_pg', 145, 56], ['fonte', 198, 2], ['relogio', 177, 20], ['teleferico', 217, 2], ['cristo_pa', 249, 38], ['fonte_pa', 209, 56], ['mercadao_pa', 249, 56], ['relogiosol', 241, 2], ['sapato', 241, 20], ['ibira', 273, 38], ['mercadao', 273, 56], ['tubal', 337, 38], ['mercado', 337, 56], ['teatro', 377, 38]],
   vacas: [[124, 9], [127, 11], [124, 45], [124, 20], [150, 9], [160, 20], [150, 34], [168, 34], [232, 12], [297, 14], [366, 10], [378, 20], [200, 45], [264, 50], [328, 45]],
   rio: 132,   // o rio passa por baixo das estradas
   // onde não nasce árvore: [x, y, x, y]
-  livres: [[7, 55, 87, 63], [120, 0, 134, 4], [119, 36, 131, 40], [130, 0, 135, 63], [137, 27, 143, 32], [232, 28, 240, 32], [194, 27, 224, 32], [160, 27, 186, 31], [230, 33, 250, 36], [262, 27, 282, 31], [355, 27, 385, 31], [290, 34, 299, 40], [309, 34, 320, 40], [356, 34, 365, 40], [321, 7, 338, 14], [303, 1, 317, 5], [341, 19, 351, 23]],
+  livres: [[7, 55, 87, 63], [120, 0, 134, 4], [119, 36, 131, 40], [130, 0, 135, 63], [137, 27, 143, 32], [232, 28, 240, 32], [194, 27, 224, 32], [160, 27, 186, 31], [230, 33, 250, 36], [262, 27, 282, 31], [355, 27, 385, 31], [290, 34, 299, 40], [309, 34, 320, 40], [356, 34, 365, 40], [321, 7, 338, 14], [303, 1, 317, 5], [341, 19, 351, 23], [113, 23, 132, 32], [135, 33, 145, 41], [212, 0, 224, 4]],
   blocked(x, y) {
     if (x < 0 || y < 0 || x >= this.fim || y >= FILA * this.filas) return true;
     if (this.doors.some(d => d.x === x && d.y === y)) return false;

@@ -80,6 +80,15 @@ function drawCidadeCena(c, kind, t) {
 
 // ---------- no mapa ----------
 const MINIATURA = {
+  teleferico(c, x, y) {   // a serra com o Cristo no alto e o bondinho subindo da estação
+    for (const [dx, w, h, cor] of [[-4, 88, 28, '#5a9a7a'], [36, 112, 38, '#4a8a6a']]) for (let i = 0; i < h; i++) { const l = Math.round(w * (i + 4) / (h + 4)); R(c, x + dx - (l >> 1), y + 33 - h + i, l, 1, i < 4 ? '#a8d0b0' : i % 9 === 0 ? '#427a5e' : cor); }
+    const cx = x + 36, cy = y - 5;
+    R(c, cx - 5, cy - 3, 11, 5, '#9a9aa8'); R(c, cx - 3, cy - 21, 7, 19, '#24243a'); R(c, cx - 14, cy - 19, 29, 5, '#24243a'); R(c, cx - 2, cy - 20, 5, 18, '#f6f6fa'); R(c, cx - 13, cy - 18, 27, 3, '#f6f6fa'); disc(c, cx, cy - 23, 4, 4, '#24243a'); disc(c, cx, cy - 23, 3, 3, '#f6f6fa');
+    const fio = a => y + 14 - Math.round(a * .28);
+    for (let a = 0; a <= 70; a++) R(c, x - 38 + a, fio(a), 1, 1, '#24243a');
+    [16, 46].forEach(a => { const bx = x - 38 + a, by = fio(a); R(c, bx, by, 1, 4, '#24243a'); R(c, bx - 6, by + 4, 13, 11, '#24243a'); R(c, bx - 5, by + 5, 11, 9, '#e84a4a'); R(c, bx - 3, by + 7, 7, 3, '#bfe4f8'); });
+    R(c, x - 46, y + 18, 18, 15, '#24243a'); R(c, x - 45, y + 19, 16, 14, '#f0d8a0'); R(c, x - 48, y + 14, 22, 5, '#b8603c'); R(c, x - 40, y + 24, 6, 9, '#6a3a22');
+  },
   aviao(c, x, y) { R(c, x + 22, y + 20, 3, 13, '#a8a8b0'); R(c, x + 8, y + 15, 32, 6, '#f4f4f8'); disc(c, x + 40, y + 17, 4, 3, '#f4f4f8'); R(c, x + 8, y + 19, 32, 2, '#d8302c'); R(c, x + 8, y + 8, 6, 8, '#d8302c'); for (let i = 0; i < 8; i++) R(c, x + 24 - i, y + 19 + i, 9, 1, '#c8ccd8'); },
   teatro_pg(c, x, y) { R(c, x + 4, y + 13, 40, 20, '#f0c890'); R(c, x + 2, y + 9, 44, 4, '#b8603c'); R(c, x + 12, y + 16, 24, 4, '#24243a'); R(c, x + 20, y + 23, 9, 10, '#6a3a22'); },
   cristo_pa(c, x, y) { disc(c, x + 24, y + 33, 24, 12, '#4a8a6a'); R(c, x + 22, y + 6, 5, 16, '#f6f6fa'); R(c, x + 15, y + 9, 19, 3, '#f6f6fa'); disc(c, x + 24, y + 4, 2, 2, '#f6f6fa'); },
