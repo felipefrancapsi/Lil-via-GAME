@@ -6,12 +6,12 @@ function pascoa(y) { const a = y % 19, b = y / 100 | 0, c = y % 100, d = b >> 2,
 const domingo = (y, m, n) => { const d = dt(y, m, 1); return dt(y, m, 1 + (7 - d.getDay()) % 7 + 7 * (n - 1)); };
 // [id, nome, dia da festa, saudação]
 const DATAS = [
-  ['anonovo', 'Ano-Novo', y => dt(y, 1, 1), 'Feliz Ano-Novo!'], ['carnaval', 'Carnaval', y => mais(pascoa(y), -47), 'É Carnaval!'],
-  ['pascoa', 'Páscoa', y => pascoa(y), 'Feliz Páscoa!'], ['maes', 'Dia das Mães', y => domingo(y, 5, 2), 'Feliz Dia das Mães, Mamaleca!'],
-  ['junina', 'Festa junina', y => dt(y, 6, 24), 'Viva São João!'], ['avos', 'Dia dos Avós', y => dt(y, 7, 26), 'Feliz Dia dos Avós!'],
-  ['pais', 'Dia dos Pais', y => domingo(y, 8, 2), 'Feliz Dia dos Pais, Papaleco!'], ['advogada', 'Dia da Advogada', y => dt(y, 8, 11), 'Parabéns, doutora Mamaleca!'],
-  ['psicologo', 'Dia do Psicólogo', y => dt(y, 8, 27), 'Parabéns, psicólogo Papaleco!'], ['criancas', 'Dia das Crianças', y => dt(y, 10, 12), 'Feliz Dia das Crianças!'],
-  ['natal', 'Natal', y => dt(y, 12, 25), 'Feliz Natal!']
+  ['anonovo', 'Ano-Novo', y => dt(y, 1, 1), 'Feliz Ano-Novo!', 'O Ano-Novo está chegando!'], ['carnaval', 'Carnaval', y => mais(pascoa(y), -47), 'É Carnaval!', 'O Carnaval está chegando!'],
+  ['pascoa', 'Páscoa', y => pascoa(y), 'Feliz Páscoa!', 'A Páscoa está chegando!'], ['maes', 'Dia das Mães', y => domingo(y, 5, 2), 'Feliz Dia das Mães, Mamaleca!', 'O Dia das Mães está chegando!'],
+  ['junina', 'Festa junina', y => dt(y, 6, 24), 'Viva São João!', 'A festa junina está chegando!'], ['avos', 'Dia dos Avós', y => dt(y, 7, 26), 'Feliz Dia dos Avós!', 'O Dia dos Avós está chegando!'],
+  ['pais', 'Dia dos Pais', y => domingo(y, 8, 2), 'Feliz Dia dos Pais, Papaleco!', 'O Dia dos Pais está chegando!'], ['advogada', 'Dia da Advogada', y => dt(y, 8, 11), 'Parabéns, doutora Mamaleca!', 'O Dia da Advogada está chegando!'],
+  ['psicologo', 'Dia do Psicólogo', y => dt(y, 8, 27), 'Parabéns, psicólogo Papaleco!', 'O Dia do Psicólogo está chegando!'], ['criancas', 'Dia das Crianças', y => dt(y, 10, 12), 'Feliz Dia das Crianças!', 'O Dia das Crianças está chegando!'],
+  ['natal', 'Natal', y => dt(y, 12, 25), 'Feliz Natal!', 'O Natal está chegando!']
 ];
 const nomeProprio = n => n.toLowerCase().replace(/(^|\s)(\S)/g, (_, a, b) => a + b.toUpperCase());
 const nomeDe = id => nomeProprio(PEOPLE[id].nm);
@@ -19,7 +19,7 @@ const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julh
 // todas as datas, com a próxima vez de cada uma. falta = quantas noites de sono (meses) até lá
 function calendario(d = hojeDela()) {
   const h = d.getFullYear() * 12 + d.getMonth(), Y = d.getFullYear(), out = [];
-  const por = (id, nome, ini, oi) => { for (const y of [Y, Y + 1]) { const a = ini(y), n = a.getFullYear() * 12 + a.getMonth() - h; if (n >= 0) { out.push({ id, nome, oi, quando: a, falta: n, chave: id + a.getFullYear(), vale: n === 0 }); return; } } };
+  const por = (id, nome, ini, viva, chega) => { for (const y of [Y, Y + 1]) { const a = ini(y), n = a.getFullYear() * 12 + a.getMonth() - h; if (n >= 0) { out.push({ id, nome, viva, oi: n === 0 && d.getDate() < a.getDate() ? chega || 'Vem aí: ' + nome + '!' : viva, quando: a, falta: n, chave: id + a.getFullYear(), vale: n === 0 }); return; } } };
   DATAS.forEach(x => por(...x));
   // o aniversário da Lilívia tem a festa própria dela, quando completa cada ano
   Object.entries((S && S.niver) || {}).forEach(([p, [m, dia]]) => { if (PEOPLE[p]) por('niver:' + p, 'Aniversário: ' + nomeDe(p), y => dt(y, m, Math.min(dia, new Date(y, m, 0).getDate())), 'Tem aniversário: ' + nomeDe(p) + '!'); });
@@ -88,10 +88,10 @@ async function quadrilha() {
 }
 const FESTAS = {
   natal: { bg: 'casa', gente: () => [actor('voinha', 22), actor('wandinho', 58), actor('mamaleca', 96), actor('papaleco', 134)], lx: 200, itens: ['gorro', 'natal'], async f() {
-    await say('Noite de Natal! A Voinha trouxe a rabanada, e o Voinho já "provou" três.', { who: 'VOINHA EDNA' }); await say('Psiu! Ouvi um barulhinho perto da árvore. Tem três presentes com o nome da Lilívia!', { who: 'PAPALECO' }); await abrirPresentes(); await playMelody([330, 330, 330, 0, 330, 330, 330, 0, 330, 392, 262, 294, 330], .2); await say('O melhor presente deste Natal tem laço na cabeça e se chama Lilívia.', { who: 'MAMALECA' }); } },
+    await say(hojeDela().getDate() < 24 ? 'A família adiantou a festa de Natal! A Voinha trouxe a rabanada, e o Voinho já "provou" três.' : 'Noite de Natal! A Voinha trouxe a rabanada, e o Voinho já "provou" três.', { who: 'VOINHA EDNA' }); await say('Psiu! Ouvi um barulhinho perto da árvore. Tem três presentes com o nome da Lilívia!', { who: 'PAPALECO' }); await abrirPresentes(); await playMelody([330, 330, 330, 0, 330, 330, 330, 0, 330, 392, 262, 294, 330], .2); await say('O melhor presente deste Natal tem laço na cabeça e se chama Lilívia.', { who: 'MAMALECA' }); } },
   anonovo: { bg: 'casa', gente: SALA, lx: 180, itens: ['cartola'], async f() {
     const ano = hojeDela().getFullYear();
-    await say(ano + ' está chegando! Vamos fazer a contagem com a Lilívia?', { who: 'PAPALECO' }); let n = 10; overlay = c => { const t = n ? String(n) : 'FELIZ ' + ano + '!'; c.save(); const k = n ? 6 : 2; c.scale(k, k); Font.draw(c, t, Math.round((W / k - Font.width(t)) / 2), Math.round(30 / k), '#ffffff', '#a04a7a'); c.restore(); };
+    await say('Vamos comemorar a chegada de ' + ano + ', com contagem e tudo?', { who: 'PAPALECO' }); let n = 10; overlay = c => { const t = n ? String(n) : 'FELIZ ' + ano + '!'; c.save(); const k = n ? 6 : 2; c.scale(k, k); Font.draw(c, t, Math.round((W / k - Font.width(t)) / 2), Math.round(30 / k), '#ffffff', '#a04a7a'); c.restore(); };
     try { for (; n > 0; n--) { tone(n < 4 ? 784 : 523, .12, 'triangle', .07); await wait(620); } sfx('grow'); burst('star', 14, 120, 50); await wait(1200); } finally { overlay = null; } await fogos(); await say('Que ' + ano + ' seja cheinho de risada, saúde e colo. Feliz ano novo, Lilívia!', { who: 'MAMALECA' }); } },
   carnaval: { bg: 'casa', gente: () => [actor('thamirez', 30), actor('bruno', 76), actor('mamaleca', 122)], lx: 184, itens: ['penas'], async f() { await say('O bloquinho da Lilívia vai sair! Confete na mão e pé no ritmo!', { who: 'TIO BRUNO' }); await jogoRitmo(); place.hop = true; await playMelody([523, 659, 523, 784, 659, 523, 659, 784], .16); place.hop = false; await say('O bloco deu a volta na sala inteira. Tem confete até na geladeira!', { who: 'TITIA THAMIREZ' }); } },
   pascoa: { bg: 'casa', gente: SALA, lx: 180, itens: ['coelho'], async f() { await say('Tem pegadas de coelho no quintal! Quem será que passou por aqui?', { who: 'MAMALECA' }); await cacaOvos(); await say(ageM() < 24 ? 'Os ovinhos são de brinquedo: chocolate, só depois dos 2 aninhos.' : 'Um ovinho agora, o resto depois do almoço. O Papaleco também, viu?', { who: 'MAMALECA' }); } },
@@ -119,7 +119,7 @@ async function fazerFesta(x, valendo) {
   add({ diversao: 40, carinho: 40 });
   if (valendo && !S.festas[x.chave]) {
     S.festas[x.chave] = 1; S.stars += 8; const g = ((F && F.itens) || []).filter(i => darItem(i)); grant('festa'); grant('f_' + (p ? 'niver' : x.id)); save(); sfx('grow'); burst('star', 10, 150, 60);
-    await say(x.oi + ' A Lilívia ganhou 8 estrelinhas' + (g.length ? ' e um presente: ' + g.map(i => itemDe(i).nome.toLowerCase()).join(' e ') + '!' : '!')); if (g.length) await say('Já está vestida! Para trocar: CUIDAR > Visual > Guarda-roupa.');
+    await say(x.viva + ' A Lilívia ganhou 8 estrelinhas' + (g.length ? ' e um presente: ' + g.map(i => itemDe(i).nome.toLowerCase()).join(' e ') + '!' : '!')); if (g.length) await say('Já está vestida! Para trocar: CUIDAR > Visual > Guarda-roupa.');
   }
 }
 let _convidou = '';

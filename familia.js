@@ -734,8 +734,8 @@ function drawFregueses(c) {
 // o Pedrão tinha 14 anos quando a Lilívia nasceu, e cresce junto com o calendário do jogo
 const idadeDoPedrao = () => 14 + Math.floor(ageM() / 12);
 async function cestaComPedrao() {
-  await say('Bola na mão, olho no aro. Vamos juntos: um, dois... já!', { who: 'PEDRÃO' });
-  await jogo({ theme: 'danca', title: 'FRANCA BASQUETE', rounds: 4 }, { diversao: 24, carinho: 10, sono: -4 }, 'CESTA! O Pedrão levantou a Lilívia como se fosse a taça.', 'A bola beliscou o aro e saiu. O Pedrão piscou: "De novo!"', 'PEDRÃO', 'cesta');
+  await say('Bola na mão, olho no aro. Vamos ver quem faz mais!', { who: 'PEDRÃO' });
+  await quadraDeBasquete(true);
 }
 async function boloDaRo() {
   await say('Hoje tem bolo de nozes. Guarda a receita e me ajuda a separar.', { who: 'TIA RÔ' });
@@ -751,7 +751,8 @@ PLACES.casaro = async function () {
   await say(sortear('pedrao1', ['Lilívia! Hoje você é do meu time.', 'Chegou a torcida! Bora jogar!', 'Eu estava te esperando com a bola!']), { who: 'PEDRÃO' });
   await comQuem([
     { t: 'Pedrão', who: 'PEDRÃO', ach: 'pedrao', semExtras: true, a: [
-      ['Fazer cesta', cestaComPedrao],
+      ['Arremessar juntos', cestaComPedrao],
+      ['Ir ao jogo', () => jogoDoFranca()],
       ['Ver o drible', 'O Pedrão passou a bola por baixo da perna. Ela acompanhou com os olhos e riu.', 'B'],
       ['Enterrada', 'O Pedrão levantou a Lilívia até a tabela: a primeira enterrada dela!', 'A', 'h'],
       ['Camisa do time', 'Ele vestiu nela uma camisa do time. Ficou um vestido. Torcedora oficial!', 'B'],

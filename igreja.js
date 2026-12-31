@@ -77,8 +77,10 @@ async function missa() {
       const i = await choose(['Ficar de pé', 'Sentar', 'Ajoelhar'], { cols: 1, prompt: 'E a Lilívia?' });
       if (i === certo) { certos++; sfx('good'); burst('star', 3, place.lx, 60); } else sfx('miss');
     }
-    await say('O coral cantou bonito. A Lilívia acompanhou: "aaaa... amém!"');
-    await playMelody(HINO, .28); burst('note', 5, place.lx, 60);
+    await say('O Papaleco e a banda tocaram o canto. A Lilívia acompanhou: "aaaa... amém!"');
+    semRelogio = true; cenaDaBanda({ onde: 'igreja', modo: 'som', toca: true, gesto: 'palmas' });
+    try { await playMelody(HINO, .28); } finally { overlay = null; semRelogio = false; }
+    burst('note', 5, place.lx, 60);
     await say('A paz de Cristo! A Lilívia mandou beijo para o banco inteiro.');
     await say('Vem cá receber a bênção. Deus te guarde, pequena.', { who: 'PADRE RHILTON' });
     marcar('missa'); add({ diversao: 22, carinho: 16 }); burst('heart', 8, place.lx, 60); grant('missa');
@@ -104,6 +106,7 @@ PLACES.saopedro = async function () {
   await say(sortear('padre1', ['Olha quem veio à casa de Deus! Que alegria, Lilívia!', 'A minha amiguinha chegou! A missa fica mais bonita com você.', 'Deus te abençoe! Entra, que a igreja é sua também.']), { who: 'PADRE RHILTON' });
   await presenteDosTios();
   await comQuem([
+    { t: 'Ver o Papaleco tocar', who: '', ja: missaComBanda },
     { t: 'Padre Rhilton', who: 'PADRE RHILTON', ach: 'missa', semExtras: true, a: [
       ['Ir à missa', missa],
       ['Tocar o sino', tocarSino],
@@ -191,6 +194,7 @@ function drawIgreja(c, kind, t) {
     [[14, 46], [60, 52]].forEach(([x, y]) => { R(c, x, y, 3, 92 - y, '#8a6a48'); for (let k = -3; k <= 3; k++) { R(c, x + 1 + k * 4, y - 6 + Math.abs(k) * 2, 6, 3, '#3f8a48'); R(c, x + 1 + k * 3, y - 2 + Math.abs(k) * 3, 4, 2, '#55a858'); } });
     return;
   }
+  if (kind === 'missa') { drawAltar(c, 66, false); [[0], [196]].forEach(([x]) => { R(c, x, 92, 44, 5, '#7a4628'); R(c, x + 4, 97, 4, 12, '#5a3420'); R(c, x + 36, 97, 4, 12, '#5a3420'); }); return; }
   const tempo = liturgia();
   R(c, 0, 0, 240, 112, '#a8643a'); for (let x = 0; x < 240; x += 10) { R(c, x, 8, 1, 68, '#8a4e2a'); R(c, x + 1, 8, 1, 68, '#bc7648'); } R(c, 0, 8, 240, 2, '#7a4224');
   R(c, 117, 12, 6, 34, '#5a3420'); R(c, 106, 20, 28, 6, '#5a3420'); R(c, 118, 18, 4, 22, '#e8c8a0'); R(c, 110, 21, 20, 3, '#e8c8a0');

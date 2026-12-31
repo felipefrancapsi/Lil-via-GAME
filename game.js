@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v83';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v84';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1230,14 +1230,14 @@ const CAR_NIGHT = [
 const CAR_CHEGADA = { casaedson: 'Chegamos na casa do Tio Edson! Dá para ouvir a risada dele lá do portão.', decor: 'Chegamos na Iraídes Decor! A vitrine está uma lindeza.', casapetrous: 'Chegamos na casa do Petrous e da Estela! Já dá para ouvir o liquidificador.', kadu: 'Chegamos na casa da Dudinha! O Tio KaDu abriu o portão e a Tia Carol já está acenando.', academia: 'Chegamos na academia do Tio Petrous! Já dá para ouvir a música animada lá dentro.', clube: 'Chegamos no Alfenas Tênis Clube! A Lilívia já viu a água e começou a bater as perninhas de alegria.', binho: 'Chegamos em São Paulo! O Tio Binho desceu para ajudar com as bolsas e a Tia Carla já veio rindo.', simone: 'Chegamos na Tia Simone! A Laika veio abanando o rabo, e a Maíra e a Maiara logo atrás.', vovosil: 'Chegamos em Uberlândia! A Lessi já veio latindo e a Vovó Sil abriu o portão.', consultorio: 'Chegamos no consultório do Papaleco! Fala baixinho: aqui é lugar de escutar.', jhow: 'Chegamos na casa dos padrinhos! A Marina já abriu a porta e o Jhow acenou da sala.', voinha: 'Chegamos na casa da Voinha! Já dá pra sentir o cheirinho de bolo.', bisavo: 'Chegamos na casa da Bisa. A porta já está aberta, ela nos viu da janela.', bar: 'Olha o Bar do Zé Soldado! A Tia Edilene já acenou da porta.', edilene: 'Chegamos na casa do Miguel e da Rafa, e o cheirinho de coxinha vem lá de dentro.', thamirez: 'Chegamos na casa da Thamirez e do Bruno! Que cheiro bom de brigadeiro.', nany: 'Chegamos na casa da Nany e do Maciel! O açaí está na geladeira, geladinho.', nana: 'Chegamos em Poços de Caldas! A Madrinha Naná, o Tio Silas e as primas já estão no portão.', tia_te: 'Chegamos no cantinho da Tia Tê. Tem muitos livros esperando a Lilívia.', parque: 'Chegamos ao parquinho! Os amiguinhos já estão lá.', hospital: 'Chegamos ao hospital, só para visitar a Lelê e o Leone.', distrib: 'Chegamos na distribuidora do Tio Edson! Ouço a risada dele daqui.', piscina: 'Chegamos na piscina! A professora Débora está esperando.', musica: 'Chegamos na aula de música! A professora Grazy já afinou o violão.', ingles: 'Chegamos na aula de inglês, a Teacher Luh já está na porta.', lago: 'Chegamos ao pesqueiro! O Voinho Wandinho já está com as varas prontas.' };
 function destinosDeCarro() {
   const st = curStage();
-  const dest = ['voinha', 'vovosil', 'simone', 'binho', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'rayssa', 'kadu', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'casaedson', 'praca', 'saopedro', 'pizzaria', 'furnas', 'zoo', 'museu', 'cultura', 'unifenas', 'feira', 'tur_paraguacu', 'tur_pocos', 'tur_pouso', 'tur_sp', 'tur_franca', 'laranjais', 'casaro', 'tur_uber', 'casaamalia', 'agnaldo', 'dede', 'pouso', 'napoliana', 'decor', 'academia', 'casapetrous', 'piscina', 'musica', 'lago', 'clube'];
+  const dest = ['voinha', 'vovosil', 'simone', 'binho', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'rayssa', 'kadu', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'casaedson', 'praca', 'saopedro', 'pizzaria', 'furnas', 'zoo', 'museu', 'cultura', 'unifenas', 'feira', 'tur_paraguacu', 'tur_pocos', 'tur_pouso', 'tur_sp', 'tur_franca', 'laranjais', 'casaro', 'pedrocao', 'estudio', 'tur_uber', 'casaamalia', 'agnaldo', 'dede', 'pouso', 'napoliana', 'decor', 'academia', 'casapetrous', 'piscina', 'musica', 'lago', 'clube'];
   if (st >= 3) dest.push('ingles');
   return dest;
 }
 // minutos de estrada saindo de Alfenas (cada trecho); no carro ela descansa e gasta menos
 const VIAGEM = { laranjais: 330, casaro: 240, agnaldo: 40, dede: 20, pouso: 150, nana: 90, simone: 90, binho: 270, vovosil: 420 };
 function viajar(id) { const m = VIAGEM[id]; if (!m) { passar(30); return; } S.min = Math.min(1439, S.min + m); decay(m * 0.35, 0); relogio(); }
-async function carPasseio(alvo) {
+async function carPasseio(alvo, dirigiu) {
   place.novos = [];
   const st = curStage();
   const dest = destinosDeCarro();
@@ -1249,9 +1249,12 @@ async function carPasseio(alvo) {
     if (intro) await say(intro, { who: 'PAPALECO' });
     for (const [who, txt] of carFalas(n, id, volta)) { for (let k = 0; k < 3; k++) { tone(180 + k * 6, .5, 'triangle', .02); await wait(300); } await say(txt, { who }); }
   };
-  const vizinho = id === 'rayssa';   // a casa do Benício é ao lado: vai a pé, sem carro
+  const vizinho = id === 'rayssa' && !dirigiu;   // a casa do Benício é ao lado: vai a pé, sem carro
   if (vizinho) { marcar('passeio'); const f = sortear('cd:' + id, CAR_DEST[id]); await say(f[1], { who: f[0] }); }
-  else {
+  else if (dirigiu) {   // já veio dirigindo pelo mapa: é só descer do carro
+    marcar('passeio'); if (!cidadeDe(id)) viajar(id);
+    await say(CAR_CHEGADA[id] || 'Chegamos!', { who: 'MAMALECA' });
+  } else {
   marcar('passeio'); viajar(id);
   await carro(4, sortear('ida' + (st < 5), (st < 5 ? ['Cadeirinha afivelada, cinto conferido! Vamos passear de carro, Lilívia?', 'Motor ligado, janela fechada, Lilívia feliz: pé na estrada!', 'Cadeirinha: certo. Paninho: certo. Lilívia: certíssima!'] : ['Cinto afivelado? Então vamos, Lilívia!', 'Quem escolhe a música hoje é a Lilívia. Até a segunda curva!']).concat(['Todo mundo no carro! Hoje o destino é surpresa... brincadeira, é ' + PLACE_NAMES[id] + '!', 'Tanque cheio e família completa. Partiu!'])));
   await mapaViagem(id);
@@ -1283,7 +1286,7 @@ async function passear() {
   const ape = curStage() >= 2;   // bebê pequeno não passeia a pé
   const opcoes = ['IR PARA O MAPA', 'De carro, pela lista'].concat(ape ? ['A pé, pela cidade'] : [], ['Voltar']);
   const modo = await choose(opcoes, { cols: 1, rows: opcoes.length, prompt: 'Como vamos passear?' });
-  if (modo === 0) { const id = await escolherNoMapa(); if (id) await carPasseio(id); return; }
+  if (modo === 0) { const id = await escolherNoMapa(); if (id) await carPasseio(id, true); return; }
   if (modo === 1) { await carPasseio(); return; }
   if (!ape || modo !== 2) return;
   await fadeTo(1);
@@ -1555,8 +1558,8 @@ function render() {
   else if (mode === 'place') drawPlace(c);
   if (overlay) overlay(c);
   drawFx(c);
-  if (mode !== 'title' && mode !== 'nasceu') { const h = horaAgora(), a = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) { const rua = mode === 'mapa' || mode === 'town'; R(c, 0, rua ? -EX : 0, W, rua ? EX + (mode === 'town' ? 160 : 112) : 112, 'rgba(24,20,70,' + a + ')'); } }
-  if (EX) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') { /* a cidade também */ } else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
+  if (mode !== 'title' && mode !== 'nasceu' && !(overlay && overlay.cheia)) { const h = horaAgora(), a = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) { const rua = mode === 'mapa' || mode === 'town'; R(c, 0, rua ? -EX : 0, W, rua ? EX + (mode === 'town' ? 160 : 112) : 112, 'rgba(24,20,70,' + a + ')'); } }
+  if (EX && !(overlay && overlay.cheia)) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') { /* a cidade também */ } else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
   if (mode === 'home' && !A.nopanel && EX >= 70) { c.save(); c.translate(0, -68); drawPanel(c); c.restore(); }
   if (!semRelogio && mode === 'home') drawConvite(c);
   if (!semRelogio && S && ((mode === 'home' && !A.nopanel) || (mode === 'place' && EX >= 70))) drawRelogio(c, EX >= 70 ? -65 : 3);

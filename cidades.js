@@ -63,7 +63,7 @@ const CIDADES = {
   tur_franca: { nome: 'Franca', min: 240, ida: ['Vamos conhecer Franca, no estado de São Paulo!', 'Já aviso que vou olhar sapato.'], volta: ['Voltamos com mais sapatos do que pés.', 'Agora ela quer quicar tudo o que vê.'], lugares: [
     L('catedral', 'Catedral de Franca', 'Catedral', '#8a5a4a', ['MAMALECA', 'A Catedral Nossa Senhora da Conceição, na praça principal.'], [['Ver os vitrais', 'Olhou cor por cor, de boca aberta.', 'S'], ['Sinal da cruz', 'Fez o sinal da cruz do jeitinho dela, começando pela orelha.', 'C'], ['Silêncio', 'Tudo quietinho... até o gritinho dela ecoar na igreja inteira.', 'S']]),
     L('relogiosol', 'Relógio do Sol', 'Relógio do Sol', '#8a6a20', ['PAPALECO', 'O Relógio do Sol marca as horas pela sombra, desde o século dezenove.'], [['Procurar a sombra', 'Achou a sombra do relógio e depois a dela. Ficou amiga das duas.', 'S'], ['Fazer sombra', brinca('Ela tampou o sol do relógio e o tempo parou. Poderosa!', 'star')], ['Brincar na praça', 'Brincou em volta do relógio até a sombra cansar.', 'B']]),
-    L('pedrocao', 'Ginásio Pedrocão', 'Pedrocão', '#b85a20', ['PAPALECO', 'Franca é a capital do basquete! Este é o Pedrocão.'], [['Fazer cesta', async () => { await jogo({ theme: 'danca', title: 'CESTA NO PEDROCÃO', rounds: 4 }, { diversao: 22, carinho: 8, sono: -4 }, 'Cesta! A torcida gritou o nome dela.', 'A bola quicou no aro e caiu no papai. Vale o riso.', 'PAPALECO', 'cesta'); }], ['Torcer', brinca('Gritou tão alto que o juiz olhou.', 'note')], ['Quicar a bola', 'A bola é maior que ela. Ela abraçou a bola e considerou ganho.', 'B']]),
+    L('pedrocao', 'Ginásio Pedrocão', 'Pedrocão', '#b85a20', ['PAPALECO', 'Franca é a capital do basquete! Este é o Pedrocão.'], [['Ver o jogo', () => jogoDoFranca()], ['Arremessar', () => quadraDeBasquete()], ['Quicar a bola', 'A bola é maior que ela. Ela abraçou a bola e considerou ganho.', 'B']]),
     L('sapato', 'Fábrica de Calçados', 'Calçados', '#6a3a22', ['MAMALECA', 'Franca é a capital do calçado masculino. Sapato para todo lado!'], [['Sapatão do papai', brinca('Enfiou os dois pés no sapato do papai. Cabia quase ela inteira.')], ['Escolher sapatinho', 'Agarrou o mais brilhante e não soltou. Escolhido.', 'B'], ['Cheiro de couro', 'Cheirou o couro e fez cara de entendida.', 'S']])] }
 };
 const lugaresDasCidades = Object.values(CIDADES).flatMap(k => k.lugares.map(l => l.id));
@@ -125,7 +125,7 @@ Object.entries(CIDADES).forEach(([cid, k]) => {
       const turma = [{ t: l.curto, who: '', semExtras: true, a: l.acoes }];
       if (l.id === 'pedrocao') {
         PEOPLE.pedrao.sz = idadeDoPedrao() < 16 ? 1.02 : 1.07; place.actors = [actor('papaleco', 30), actor('mamaleca', 80), actor('pedrao', 136)];
-        turma.push({ t: 'Pedrão', who: 'PEDRÃO', ach: 'pedrao', semExtras: true, a: [['Fazer cesta', cestaComPedrao], ['Torcer juntos', brinca('Os dois gritaram "Franca!" até o ginásio inteiro olhar.', 'note')], ['Toca aqui', brinca('Ela bateu a mãozinha na mão grande dele. Time fechado!')]] });
+        turma.push({ t: 'Pedrão', who: 'PEDRÃO', ach: 'pedrao', semExtras: true, a: [['Arremessar juntos', cestaComPedrao], ['Torcer juntos', brinca('Os dois gritaram "Franca!" até o ginásio inteiro olhar.', 'note')], ['Toca aqui', brinca('Ela bateu a mãozinha na mão grande dele. Time fechado!')]] });
       }
       await say(l.fala[1], { who: l.fala[0] });
       if (l.id === 'pedrocao') await say('Este é o meu ginásio! Vem que eu te mostro.', { who: 'PEDRÃO' });

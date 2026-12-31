@@ -16,7 +16,7 @@ const TOWN = {
     { id: 'voinha', x: 3, y: 11, label: 'Casa da Voinha' }, { id: 'bisavo', x: 7, y: 11, label: 'Casa da Bisa' }, { id: 'bar', x: 11, y: 11, label: 'Bar do Zé Soldado' }, { id: 'thamirez', x: 15, y: 11, label: 'Doce Sonho' },   // vizinhos, um colado no outro
     { id: 'consultorio', x: 31, y: 11, label: 'Consultório do Papaleco' }, { id: 'kadu', x: 85, y: 11, label: 'Casa da Dudinha' },
     { id: 'edilene', x: 8, y: 20, label: 'Coxinha da Rafa e Miguel' }, { id: 'academia', x: 108, y: 20, label: 'Academia do Tio Petrous' },
-    { id: 'tia_te', x: 6, y: 29, label: 'Casa da Tia Tê' }, { id: 'distrib', x: 28, y: 29, label: 'Distribuidora do Edson' }, { id: 'casa', x: 51, y: 29, label: 'Nossa Casa' }, { id: 'rayssa', x: 56, y: 29, label: 'Casa do Benício e da Tia Rayssa' },
+    { id: 'tia_te', x: 6, y: 29, label: 'Casa da Tia Tê' }, { id: 'distrib', x: 28, y: 29, label: 'Distribuidora do Edson' }, { id: 'casa', x: 51, y: 29, label: 'Nossa Casa' }, { id: 'estudio', x: 65, y: 29, label: 'Estúdio do Papaleco' }, { id: 'rayssa', x: 56, y: 29, label: 'Casa do Benício e da Tia Rayssa' },
     { id: 'jhow', x: 11, y: 38, label: 'Casa dos Padrinhos' }, { id: 'casaedson', x: 33, y: 38, label: 'Casa do Tio Edson e da Tia Iraídes' }, { id: 'nany', x: 107, y: 38, label: 'Açaí Doce Sonho' }, { id: 'napoliana', x: 92, y: 29, label: 'Casa da Tia Napoliana' }, { id: 'casaamalia', x: 84, y: 20, label: 'Casa do Tio Matheus e da Tia Amália' },
     { id: 'decor', x: 9, y: 47, label: 'Iraídes Decor' }, { id: 'casapetrous', x: 32, y: 47, label: 'Casa do Tio Petrous e da Tia Estela' }, { id: 'pizzaria', x: 40, y: 38, label: 'Bacana Pizzaria' }, { id: 'museu', x: 63, y: 11, label: 'Museu da Memória' }, { id: 'cultura', x: 37, y: 20, label: 'Casa de Cultura' }, { id: 'feira', x: 79, y: 20, label: 'Feira Livre' }, { id: 'unifenas', x: 113, y: 29, label: 'Pirâmide da Unifenas' }, { id: 'zoo', x: 88, y: 47, label: 'Parque e Zoológico' }, { id: 'furnas', x: 125, y: 38, label: 'Lago de Furnas' }, { id: 'saopedro', x: 101, y: 47, label: 'Igreja São Pedro' }, { id: 'hospital', x: 108, y: 47, label: 'Hospital' },
     { id: 'agnaldo', x: 145, y: 38, label: 'Loja do Tio Agnaldo (Paraguaçu)' },
@@ -26,18 +26,18 @@ const TOWN = {
     { id: 'binho', x: 294, y: 56, label: 'Casa do Tio Binho e da Tia Carla' }, { id: 'vovosil', x: 377, y: 56, label: 'Casa da Vovó Sil e do Vovô Ivo' },
     // o ponto principal de cada cidade, onde o carro para
     { id: 'tur_paraguacu', x: 166, y: 47, label: 'Passear em Paraguaçu' }, { id: 'tur_pocos', x: 198, y: 11, label: 'Passear em Poços de Caldas' }, { id: 'tur_pouso', x: 230, y: 47, label: 'Passear em Pouso Alegre' },
-    { id: 'tur_sp', x: 294, y: 47, label: 'Passear em São Paulo' }, { id: 'tur_franca', x: 262, y: 11, label: 'Passear em Franca' }, { id: 'laranjais', x: 326, y: 11, label: 'Thermas dos Laranjais (Olímpia)' }, { id: 'casaro', x: 281, y: 20, label: 'Casa da Tia Rô e do Tio Ju (Franca)' }, { id: 'tur_uber', x: 358, y: 47, label: 'Passear em Uberlândia' }
+    { id: 'tur_sp', x: 294, y: 47, label: 'Passear em São Paulo' }, { id: 'tur_franca', x: 262, y: 11, label: 'Passear em Franca' }, { id: 'laranjais', x: 326, y: 11, label: 'Thermas dos Laranjais (Olímpia)' }, { id: 'casaro', x: 281, y: 20, label: 'Casa da Tia Rô e do Tio Ju (Franca)' }, { id: 'pedrocao', x: 281, y: 2, label: 'Ginásio Pedrocão (Franca)' }, { id: 'tur_uber', x: 358, y: 47, label: 'Passear em Uberlândia' }
   ],
   // casas de enfeite, sem placa: [coluna, linha, parede, telhado]
   vizinhas: [[12, 2, '#e8f0e4', '#6a8a9a'], [40, 2, '#f8ecd4', '#7a8a5a'], [66, 2, '#fbe4e4', '#a86a6a'], [115, 2, '#fbeee0', '#5a7a9a'], [25, 11, '#fbeee0', '#a86a6a'], [40, 11, '#e4ecf6', '#5a7a9a'], [52, 11, '#f8ecd4', '#a8683c'], [78, 11, '#fbe4e4', '#6a8a9a'], [104, 11, '#f8ecd4', '#6a8a9a'], [112, 11, '#eef0f6', '#a86a6a'],
-    [25, 20, '#eef0f6', '#7a8a5a'], [90, 20, '#e8f0e4', '#a8683c'], [13, 29, '#e4ecf6', '#7a6a9a'], [38, 29, '#fbeee0', '#6a8a9a'], [65, 29, '#e8f0e4', '#a86a6a'], [104, 29, '#fbe4e4', '#7a8a5a'], 
+    [25, 20, '#eef0f6', '#7a8a5a'], [90, 20, '#e8f0e4', '#a8683c'], [13, 29, '#e4ecf6', '#7a6a9a'], [38, 29, '#fbeee0', '#6a8a9a'], [104, 29, '#fbe4e4', '#7a8a5a'], 
     [3, 38, '#fbeee0', '#5a7a9a'], [25, 38, '#e8f0e4', '#a86a6a'], [52, 38, '#eef0f6', '#6a8a9a'], [64, 38, '#f8ecd4', '#7a6a9a'], [78, 38, '#fbeee0', '#7a8a5a'], [90, 38, '#e4ecf6', '#a86a6a'], [40, 47, '#fbe4e4', '#7a8a5a'], [78, 47, '#e8f0e4', '#5a7a9a'], ],
   doors: [], arvores: [],
   park: { x: 80, y: 29, w: 9, h: 2, door: { x: 84, y: 30 } },
   praca: { x: 53, y: 19, w: 13, h: 3 },
   campo: { x: 52, y: 45, w: 14, h: 4 },
   // os outros pontos turísticos das cidades: [lugar, coluna, linha]
-  marcos: [['aviao', 185, 38], ['teatro_pg', 145, 56], ['fonte', 198, 2], ['relogio', 177, 20], ['teleferico', 217, 20], ['cristo_pa', 249, 38], ['fonte_pa', 209, 56], ['mercadao_pa', 249, 56], ['relogiosol', 241, 2], ['pedrocao', 281, 2], ['sapato', 241, 20], ['ibira', 273, 38], ['mercadao', 273, 56], ['tubal', 337, 38], ['mercado', 337, 56], ['teatro', 377, 38]],
+  marcos: [['aviao', 185, 38], ['teatro_pg', 145, 56], ['fonte', 198, 2], ['relogio', 177, 20], ['teleferico', 217, 20], ['cristo_pa', 249, 38], ['fonte_pa', 209, 56], ['mercadao_pa', 249, 56], ['relogiosol', 241, 2], ['sapato', 241, 20], ['ibira', 273, 38], ['mercadao', 273, 56], ['tubal', 337, 38], ['mercado', 337, 56], ['teatro', 377, 38]],
   vacas: [[124, 9], [127, 11], [124, 45], [124, 20], [150, 9], [160, 20], [150, 34], [168, 34], [232, 12], [297, 14], [366, 10], [378, 20], [200, 45], [264, 50], [328, 45]],
   rio: 132,   // o rio passa por baixo das estradas
   // onde não nasce árvore: [x, y, x, y]

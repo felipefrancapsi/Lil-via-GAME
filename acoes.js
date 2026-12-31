@@ -355,7 +355,7 @@ async function comQuem(pessoas) {
     if (i < 0 || i > n) return;
     if (i < ajuda.length) { await ajuda[i][1](); continue; }
     sel = i - ajuda.length;
-    await comPessoa(pessoas[sel]);
+    if (pessoas[sel].ja) await pessoas[sel].ja(); else await comPessoa(pessoas[sel]);
     await imprevisto(false);
   }
 }

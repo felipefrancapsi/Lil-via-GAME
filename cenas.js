@@ -102,31 +102,29 @@ function drawCarrinho(c, x, y, sentido) {
     else { R(c, x - 7, y + 1, 3, 2, '#f2a020'); R(c, x + 5, y + 1, 3, 2, '#f2a020'); }
   }
 }
-// PASSEAR > IR PARA O MAPA: primeiro as estradas da região, depois a cidade e o lugar; devolve o id ou null
+// PASSEAR > IR PARA O MAPA: o carro sai de casa e anda livre por Alfenas; na saída, escolhe a cidade. Devolve o lugar onde parou, ou null
 async function escolherNoMapa() {
   const lugares = destinosDeCarro().map(id => { const d = TOWN.doors.find(p => p.id === id); return d && { id, x: d.x * 16 + 8, y: d.y * 16 }; }).filter(Boolean);
   const pm = passoAtual(), cv0 = S.convite && S.convite.dia === S.dia && !S.convite.feito ? S.convite : null;
   const convite = (pm && pm.em) || (cv0 && cv0.id) || null;
-  let sel = lugares.find(l => l.id === convite) || lugares.find(l => l.id === 'voinha') || lugares[0];
-  const marcar = l => { sel = l; viagem.sel = l; viagem.titulo = PLACE_NAMES[l.id]; mostrarNaTela(l); };
-  viagem = { escolhe: true, tela: 'regiao', lugares, marcar, convite, t0: T, cidade: -1, rola: 0, perto: false };
-  marcar(sel); viagem.cidade = areaDe(sel);
+  const marcar = l => { viagem.sel = l; viagem.titulo = PLACE_NAMES[l.id]; };
+  viagem = { escolhe: true, lugares, marcar, convite, t0: T };
+  estacionar(-1);
   await fadeTo(1); mode = 'mapa'; await fadeTo(0);
-  const vizinho = (k, L) => {   // o lugar mais próximo naquela direção
-    const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[k];
-    let melhor = null, custo = 1e9;
-    L.forEach(([l, x, y, a, b]) => { const ax = (x - a) * dx + (y - b) * dy, lado = Math.abs((x - a) * dy) + Math.abs((y - b) * dx); if (ax > 8 && ax + lado * 2 < custo) { custo = ax + lado * 2; melhor = l; } });
-    return melhor;
-  };
   tapHandler = toqueNoMapa;
   let res = null;
   for (; ;) {
-    const k = await nextPress(), v = viagem, seta = k === 'left' || k === 'right' || k === 'up' || k === 'down';
-    if (k === 'a') { if (v.tela === 'regiao') { abrirCidade(v.cidade); continue; } sfx('ok'); res = sel.id; break; }
-    if (k === 'b') { if (v.tela !== 'regiao') { voltarAsEstradas(); continue; } sfx('back'); break; }
-    if (!seta) continue;
-    if (v.tela === 'regiao') { const n = cidadeNaDirecao(v.cidade, k); if (n !== null) { v.cidade = n; v.t0 = T; sfx('ok'); } }
-    else { const L = cartoes().L, eu = L.find(q => q.l === sel) || L[0], meio = q => [q.r[0] + q.r[2] / 2, q.r[1] + q.r[3] / 2]; const n = vizinho(k, L.map(q => [q.l, ...meio(q), ...meio(eu)])); if (n) { marcar(n); sfx('ok'); } }
+    const k = await nextPress(), v = viagem;
+    if (v.tela === 'regiao') {
+      if (k === 'a') await trocarDeCidade(v.cidade);
+      else if (k === 'b') voltarParaACidade();
+      else if (k === 'left' || k === 'right' || k === 'up' || k === 'down') { const n = cidadeNaDirecao(v.cidade, k); if (n !== null) { v.cidade = n; v.t0 = T; sfx('ok'); } }
+      continue;
+    }
+    if (k === 'b') { if (v.rota) { v.rota = null; v.chegarEm = null; continue; } sfx('back'); break; }
+    if (k === 'a') { if (v.perto) { sfx('ok'); res = v.perto.id; break; } irAte(v.sel); continue; }
+    if (k === 'sair' || (k === 'chegou' && v.chegarEm === 'saida')) abrirCidades();
+    else if (k === 'chegou') { if (v.chegarEm) { res = v.chegarEm.id; break; } v.parado = false; }
   }
   tapHandler = null;
   await fadeTo(1); viagem = null; mode = 'home';
@@ -143,10 +141,10 @@ function drawViagem(c) {
   if (v.estrada) { drawEstrada(c); return; }
   drawMapaEscolha(c);
   box(c, 0, 112, W, 48);
-  if (S.letra) { legendaGrande(c, v.tela === 'regiao' ? textoRegiao()[0] : v.titulo, 'B: voltar'); return; }
-  if (v.tela === 'regiao') { const [t, l] = textoRegiao(); Font.draw(c, t, 10, 121, '#303040'); Font.wrap(l, 222).slice(0, 1).forEach(q => Font.draw(c, q, 10, 134, '#6a6a88')); Font.draw(c, 'Toque numa cidade. B: sair', 10, 146, '#b0306a'); return; }
-  Font.draw(c, v.titulo, 10, 122, '#303040');
-  Font.draw(c, v.cidade < 0 ? 'Arraste para cima e para baixo.' : 'Toque num lugar para ir.', 10, 136, '#6a6a88');
-  Font.draw(c, v.cidade < 0 ? 'Toque na casa para ir. B: voltar' : 'B: voltar ao mapa', 10, 147, '#b0306a');
+  if (S.letra) { legendaGrande(c, v.tela === 'regiao' ? textoRegiao()[0] : v.titulo, v.tela === 'regiao' ? 'B: voltar' : 'A: ir  B: sair'); return; }
+  if (v.tela === 'regiao') { const [t, l] = textoRegiao(); Font.draw(c, t, 10, 121, '#303040'); Font.wrap(l, 222).slice(0, 1).forEach(q => Font.draw(c, q, 10, 134, '#6a6a88')); Font.draw(c, 'Toque na cidade. B: voltar', 10, 146, '#b0306a'); return; }
+  Font.draw(c, (v.perto ? 'Chegamos: ' : 'A: ir para ') + nomeCurto(v.sel.id), 10, 122, '#303040');
+  Font.draw(c, v.perto ? 'Aperte A para entrar.' : 'Setas ou toque: dirigir o carro.', 10, 136, '#6a6a88');
+  Font.draw(c, v.perto ? 'Setas: continuar dirigindo.' : 'Toque na casa para ir. B: sair', 10, 147, '#b0306a');
 }
 async function mapaViagem(id, volta) { await viagemNaEstrada(id, volta); }   // toda ida de carro é pela estrada

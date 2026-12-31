@@ -79,14 +79,13 @@ function drawRegiao(c) {
     if (S && S.visited && k >= 0 && lugares.some(l => S.visited[l.id])) estrelinha(c, x - 20, y - 18);
     if (v.convite && lugares.some(l => l.id === v.convite)) aviso(c, x + 22, y - 20 - Math.round(Math.abs(Math.sin(T / 14)) * 4));
   });
-  const k = Math.min(1, (T - v.t0) / 34), p = rota[Math.round(k * (rota.length - 1))], q = rota[Math.min(rota.length - 1, Math.round(k * (rota.length - 1)) + 2)];
-  if (i >= 0) drawCarrinho(c, p[0], p[1] + (compacto() ? -4 : 4), k >= 1 ? 'lado' : q[0] < p[0] ? 'volta' : 'lado');
-  else { const [x, y] = pontoRegiao(-1); drawCarrinho(c, x + 32, y + (compacto() ? 4 : 22), 'volta'); }
+  { const [x, y] = pontoRegiao(v.de); drawCarrinho(c, x + (compacto() ? 14 : 32), y + (compacto() ? 0 : -2), 'volta'); }
   nuvens(c, -EX + 8, .12, .5);
+  const t = 'PARA QUAL CIDADE?', w = Font.width(t) + 12, x = (W - w) >> 1; R(c, x - 1, -EX + 3, w + 2, 16, '#24243a'); R(c, x, -EX + 4, w, 14, '#fff6c0'); Font.draw(c, t, x + 6, -EX + 8, '#303040');
 }
 function textoRegiao() {
   const v = viagem, i = v.cidade, q = TOWN.areas[i];
-  return [nomeDaCidade(i), i < 0 ? 'Nossa cidade: casa, família e aulas.' : q[7] + ' km de Alfenas, ' + horasDe(q[8]) + ' de estrada.'];
+  return [nomeDaCidade(i), i === v.de ? 'Vocês estão aqui.' : i < 0 ? 'Nossa cidade: casa, família e aulas.' : q[7] + ' km de Alfenas, ' + horasDe(q[8]) + ' de estrada.'];
 }
 // a cidade mais próxima naquela direção
 function cidadeNaDirecao(de, tecla) {
@@ -96,86 +95,135 @@ function cidadeNaDirecao(de, tecla) {
 }
 const toqueNaRegiao = (x, y) => Object.keys(REGIAO).map(Number).map(k => { const [a, b] = pontoRegiao(k); return [k, Math.hypot((x - a) * .7, y - (b - 4))]; }).filter(([, d]) => d < 24).sort((a, b) => a[1] - b[1]).map(([k]) => k)[0];
 
-// ---------- a telinha da cidade: cada lugar é uma casa grande na rua ----------
-const NOMES_CARTAO = { nana: 'NANÁ E SILAS', simone: 'TIA SIMONE', pouso: 'ANA ALICE', casaro: 'TIA RÔ E TIO JU', binho: 'TIO BINHO', vovosil: 'VOVÓ SIL E VOVÔ IVO', laranjais: 'THERMAS DOS LARANJAIS', agnaldo: 'LOJA DO TIO AGNALDO' };
-const nomeCartao = id => id.startsWith('tur_') ? 'PASSEAR NA CIDADE' : NOMES_CARTAO[id] || nomeCurto(id);
-const lugaresDaCidade = () => viagem.lugares.filter(l => areaDe(l) === viagem.cidade).sort((a, b) => (b.id.startsWith('tur_') ? 1 : 0) - (a.id.startsWith('tur_') ? 1 : 0));
-const botaoMapa = () => [3, -EX + 3, 46, 18];
-const botaoZoom = k => [218 - k * 23, -EX + 2, 20, 20];   // 0: aproximar, 1: afastar
+// ---------- dentro da cidade: as ruas de verdade, e o carro anda livre ----------
+const lugaresDaCidade = () => viagem.lugares.filter(l => areaDe(l) === viagem.cidade);
+const botaoMapa = () => [3, -EX + 3, 58, 18];   // VIAJAR: o carro vai sozinho até a saída
 function drawBotaoMapa(c) {
   const [x, y, w, h] = botaoMapa(); R(c, x, y, w, h, '#24243a'); R(c, x + 1, y + 1, w - 2, h - 2, '#fffaf0');
-  for (let i = 0; i < 5; i++) R(c, x + 5 + i, y + 9 - i, 1, 1 + i * 2, '#e8407a'); Font.draw(c, 'MAPA', x + 14, y + 5, '#303040');
+  for (let i = 0; i < 5; i++) R(c, x + 9 - i, y + 5 + i, 1 + i * 2, 1, '#e8407a'); Font.draw(c, 'VIAJAR', x + 17, y + 5, '#303040');
 }
-// Alfenas em ruas, de cima para baixo: o centro da família fica no meio
-const RUAS_ALFENAS = [
-  ['AULAS E SAÚDE', ['piscina', 'musica', 'ingles', 'clube', 'academia', 'consultorio', 'hospital']],
-  ['CASAS DA FAMÍLIA', ['tia_te', 'jhow', 'edilene', 'kadu', 'nany', 'napoliana', 'casaamalia', 'casaedson', 'casapetrous', 'dede', 'decor', 'distrib']],
-  ['PERTINHO DE CASA', ['voinha', 'bisavo', 'bar', 'thamirez', 'rayssa']],
-  ['CENTRO', ['praca', 'saopedro', 'pizzaria', 'parque', 'feira', 'museu', 'cultura', 'unifenas']],
-  ['PASSEIOS', []]   // e tudo o que não está acima
-];
-function cartoes() {
-  const v = viagem, L = lugaresDaCidade(), n = Math.max(1, L.length);
-  if (v.cidade >= 0) {   // cidades pequenas: cabe tudo na tela
-    const topo = -EX + (compacto() ? 24 : Math.min(96, Math.round((EX + 112) * .38))), alt = 110 - topo;
-    const cols = compacto() ? n : n === 1 ? 1 : 2, lin = Math.ceil(n / cols), h = Math.floor(alt / lin), w = Math.floor(236 / cols);
-    return { topo, max: 0, placas: [], L: L.map((l, k) => { const sozinho = k === n - 1 && cols === 2 && n % 2 === 1; return { l, r: [2 + (sozinho ? (236 - w) >> 1 : (k % cols) * w), topo + Math.floor(k / cols) * h, w, h] }; }) };
+// até onde o carro vai: um pouco além dos lugares da cidade; passando disso, é a saída para outra cidade
+function limitesDaCidade() {
+  const L = lugaresDaCidade(), xs = L.map(l => l.x), ys = L.map(l => l.y);
+  return [Math.max(12, Math.min(...xs) - 90), Math.max(20, Math.min(...ys) - 96), Math.min(TOWN.w * 16 - 12, Math.max(...xs) + 90), Math.min(TOWN.h * 16 - 8, Math.max(...ys) + 80)];
+}
+// canto da tela (em pontos da cidade) quando o meio dela está em (cx, cy)
+function cantoDaCidade(cx, cy) {
+  const [x0, y0, x1, y1] = limitesDaCidade(), alt = EX + 112;
+  const lim = (p, tam, a, b, max) => clamp(b - a <= tam ? (a + b - tam) / 2 : clamp(p, a, b - tam), 0, max - tam);
+  return [lim(cx - W / 2, W, x0 - 30, x1 + 30, TOWN.w * 16), lim(cy - alt / 2, alt, y0 - 40, y1 + 30, TOWN.h * 16)];
+}
+function arrastarMapa(dx, dy) {
+  const v = viagem; if (!v || v.tela !== 'cidade') return;
+  const [left, top] = cantoDaCidade(v.c.x, v.c.y); v.c = { x: left + W / 2 - dx, y: top + (EX + 112) / 2 - dy }; v.livre = true;
+}
+// a rua (avenida) logo abaixo de um ponto, e a porta de cada lugar
+const avDe = y => meioAv(clamp(Math.floor(y / (FILA * 16)), 0, TOWN.avenidas.length - 1));
+const portaDe = l => [l.x, l.y + 30];
+// o carro não passa por cima das casas
+const sobreCasa = (d, x, y) => Math.abs(x - d.x * 16 - 8) < 28 && y > d.y * 16 - 30 && y < d.y * 16 + 18;
+const bloqueado = (x, y, car) => TOWN.doors.some(d => sobreCasa(d, x, y) && !sobreCasa(d, car.x, car.y));
+// o caminho pelas ruas, para quando o carro vai sozinho
+function rotaDeCarro([ax, ay], [bx, by]) {
+  const a0 = Math.floor(avDe(ay) / (FILA * 16)), a1 = Math.floor(avDe(by) / (FILA * 16)), nos = [[ax, a0], [bx, a1]];
+  TOWN.ruas.forEach(([t, i, j]) => { for (let r = i; r <= j; r++) nos.push([t * 16 + 16, r]); });
+  const dist = nos.map(() => 1e9), de = [], feitos = new Set(); dist[0] = 0;
+  while (feitos.size < nos.length) {
+    let u = -1; nos.forEach((_, i) => { if (!feitos.has(i) && (u < 0 || dist[i] < dist[u])) u = i; }); if (u === 1 || dist[u] >= 1e9) break; feitos.add(u);
+    nos.forEach(([x, r], i) => {
+      const [x0, r0] = nos[u]; let w = 1e9;
+      if (r === r0) w = Math.abs(x - x0);
+      else if (x === x0 && TOWN.ruas.some(([t, p, q]) => t * 16 + 16 === x && r >= p && r <= q && r0 >= p && r0 <= q)) w = Math.abs(r - r0) * FILA * 16;
+      if (w < 1e9 && dist[u] + w < dist[i]) { dist[i] = dist[u] + w; de[i] = u; }
+    });
   }
-  const topo = -EX + 24, cols = v.perto ? 2 : 3, w = Math.floor(236 / cols), h = v.perto ? 108 : 68, placas = [], lista = [], ja = RUAS_ALFENAS.flatMap(q => q[1]);
-  let y = 0;
-  RUAS_ALFENAS.forEach(([nome, ids]) => {
-    const rua = ids.length ? ids.map(id => L.find(l => l.id === id)).filter(Boolean) : L.filter(l => !ja.includes(l.id)); if (!rua.length) return;
-    placas.push([nome, y]); y += 17;
-    rua.forEach((l, k) => { const naLinha = Math.min(cols, rua.length - Math.floor(k / cols) * cols), sobra = (236 - naLinha * w) >> 1; lista.push({ l, y: y + Math.floor(k / cols) * h, x: 2 + sobra + (k % cols) * w }); });
-    y += Math.ceil(rua.length / cols) * h;
-  });
-  const max = Math.max(0, y - (111 - topo)), rola = clamp(v.rola || 0, 0, max);
-  return { topo, max, placas: placas.map(([nome, p]) => [nome, topo + p - rola]), L: lista.map(q => ({ l: q.l, r: [q.x, topo + q.y - rola, w, h] })) };
+  const volta = []; for (let i = 1; i !== undefined; i = de[i]) volta.push(nos[i]);
+  return volta.reverse().map(([x, r]) => [x, meioAv(r)]).concat([[bx, by]]);
 }
-// rola a rua até o lugar marcado aparecer
-function mostrarNaTela(l) {
-  const v = viagem; if (!v || v.tela !== 'cidade' || v.cidade >= 0) return;
-  const { L, topo, max } = cartoes(), q = L.find(q => q.l === l); if (!q) return;
-  const [, y, , h] = q.r; if (y < topo + 4) v.rola = clamp(v.rola - (topo - y) - 17, 0, max); else if (y + h > 111) v.rola = clamp(v.rola + (y + h - 111) + 8, 0, max);
+function andarPara(car, x, y) {
+  const dx = x - car.x, dy = y - car.y; if (Math.abs(dx) < .01 && Math.abs(dy) < .01) return;
+  car.s = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'lado' : 'volta') : dy > 0 ? 'baixo' : 'cima';
 }
-function drawCartao(c, l, r) {
-  const v = viagem, [x, y, w, h] = r, sel = l === v.sel, nt = isNight(), s = h >= 92 && w >= 100 ? 2 : 1, meio = x + (w >> 1), chao = y + h - 22;
-  R(c, x, chao, w, 5, '#d6cdb8'); R(c, x, chao + 5, w, 12, nt ? '#4a4e60' : '#6a6e7a'); for (let a = x + 4; a < x + w - 6; a += 16) R(c, a, chao + 10, 8, 2, '#f8d95e');
-  if (sel) { c.globalAlpha = .45 + .2 * Math.sin(T / 9); disc(c, meio, chao - 16 * s, 30 * s, 22 * s, '#fff6a0'); c.globalAlpha = 1; }
-  disc(c, meio, chao, 24 * s, 4 * s, 'rgba(20,70,50,.3)');
-  if (w >= 100) { arvoreGBA(c, x + 16, chao + 1); arvoreGBA(c, x + w - 18, chao + 1); }
-  c.save(); c.translate(meio - 24 * s, chao - 33 * s); c.scale(s, s); c.beginPath(); c.rect(-10, -22, 68, 55); c.clip();   // o corte esconde a plaquinha pequena
-  if (PREDIOS[l.id]) PREDIOS[l.id](c, 0, 0); else if (l.id === 'praca') { arvoreGBA(c, 4, 26); arvoreGBA(c, 44, 26); disc(c, 24, 28, 18, 6, '#8a94a4'); disc(c, 24, 27, 15, 4, '#5ab4e8'); R(c, 22, 14, 5, 13, '#e8e4c8'); disc(c, 24, 14, 8, 3, '#c8d0da'); for (let i = -1; i <= 1; i++) R(c, 24 + i * 6, 6 + Math.abs(i) * 4 + ((T >> 3) & 1), 2, 5, '#c8ecff'); } else { arvoreGBA(c, 8, 30); arvoreGBA(c, 40, 30); R(c, 16, 6, 18, 2, '#8a5a3a'); [17, 32].forEach(a => R(c, a, 8, 1, 24, '#8a5a3a')); [21, 28].forEach(a => R(c, a, 8, 1, 17, '#6a6a7a')); R(c, 20, 25, 10, 3, '#e8404a'); }
-  c.restore();
-  const linhas = Font.wrap(nomeCartao(l.id), w - 10).slice(0, 2), pw = Math.max(...linhas.map(t => Font.width(t))) + 8, ph = linhas.length * 9 + 5, px = Math.round(clamp(meio - pw / 2, 2, W - pw - 2)), py = chao + 4;
-  R(c, px, py, pw, ph, '#24243a'); R(c, px + 1, py + 1, pw - 2, ph - 2, sel ? '#ffd4e6' : '#fffaf0'); linhas.forEach((t, n) => Font.draw(c, t, Math.round(px + (pw - Font.width(t)) / 2), py + 3 + n * 9, sel ? '#8a1a48' : '#303040'));
-  if (S && S.visited && S.visited[l.id]) estrelinha(c, meio + 24 * s - 2, chao - 30 * s);
-  if (v.convite === l.id) aviso(c, meio - 24 * s, chao - 30 * s - Math.round(Math.abs(Math.sin(T / 14)) * 4));
-  if (sel) setaDestino(c, meio, chao - 30 * s - Math.round(Math.abs(Math.sin(T / 12)) * 5) + 6);
+// a cada quadro: as setas seguradas dirigem; sem elas, o carro segue o caminho escolhido com o toque
+function dirigir(dt) {
+  const v = viagem, car = v.car; if (v.tela !== 'cidade' || v.parado || dlg || menuUI) return;
+  const dx = held.right - held.left, dy = held.down - held.up, antes = [car.x, car.y];
+  if (dx || dy) {
+    v.rota = null; v.chegarEm = null;
+    const n = Math.hypot(dx, dy), mx = dx / n * dt * .12, my = dy / n * dt * .12, [x0, y0, x1, y1] = limitesDaCidade();
+    andarPara(car, car.x + mx, car.y + my);
+    if (!bloqueado(car.x + mx, car.y, car)) car.x = clamp(car.x + mx, x0, x1);
+    if (!bloqueado(car.x, car.y + my, car)) car.y = clamp(car.y + my, y0, y1);
+    const perto = lugaresDaCidade().map(l => [Math.hypot(car.x - l.x, car.y - portaDe(l)[1]), l]).filter(q => q[0] < 30).sort((a, b) => a[0] - b[0])[0];
+    v.perto = perto ? perto[1] : null; if (v.perto) v.marcar(v.perto);
+    const nasaida = (dx < 0 && car.x <= x0) || (dx > 0 && car.x >= x1) || (dy < 0 && car.y <= y0) || (dy > 0 && car.y >= y1);
+    if (nasaida) { v.parado = true; press('sair'); }
+  } else if (v.rota) {
+    let passo = dt * .24;
+    while (passo > 0 && v.rota.length) {
+      const [tx, ty] = v.rota[0], d = Math.hypot(tx - car.x, ty - car.y);
+      andarPara(car, tx, ty);
+      if (d <= passo) { car.x = tx; car.y = ty; passo -= d; v.rota.shift(); } else { car.x += (tx - car.x) / d * passo; car.y += (ty - car.y) / d * passo; passo = 0; }
+    }
+    if (!v.rota.length) { v.rota = null; v.parado = true; press('chegou'); }
+  }
+  if (car.x !== antes[0] || car.y !== antes[1]) { v.livre = false; if (T % 9 === 0) tone(150 + (T % 18), 0.1, 'triangle', 0.02); }
+}
+function irAte(l) { const v = viagem; v.marcar(l); v.chegarEm = l; v.perto = null; v.parado = false; v.rota = rotaDeCarro([v.car.x, v.car.y], portaDe(l)); sfx('ok'); }
+function irParaOPonto(x, y) {
+  const v = viagem, [x0, y0, x1, y1] = limitesDaCidade(); v.chegarEm = null; v.perto = null; v.parado = false;
+  v.rota = rotaDeCarro([v.car.x, v.car.y], [clamp(x, x0 + 2, x1 - 2), clamp(y, y0 + 2, y1 - 2)]); sfx('ok');
+}
+// o botão VIAJAR: sobe pela rua mais perto até a saída
+function irParaASaida() {
+  const v = viagem, car = v.car, [x0, y0, x1] = limitesDaCidade(), ruas = TOWN.ruas.map(([t]) => t * 16 + 16).filter(x => x > x0 && x < x1).sort((a, b) => Math.abs(a - car.x) - Math.abs(b - car.x));
+  const rx = ruas.length ? ruas[0] : car.x; v.chegarEm = 'saida'; v.perto = null; v.parado = false; v.rota = [[car.x, avDe(car.y)], [rx, avDe(car.y)], [rx, y0]]; sfx('ok');
+}
+// põe o carro na cidade i: em Alfenas sai de casa; nas outras, chega pela rua de baixo
+function estacionar(i) {
+  const v = viagem; v.tela = 'cidade'; v.de = v.cidade = i; v.rota = null; v.chegarEm = null; v.perto = null; v.parado = false; v.livre = false;
+  const L = lugaresDaCidade(), casa = TOWN.doors.find(d => d.id === 'casa');
+  v.car = i < 0 ? { x: casa.x * 16 + 46, y: avDe(casa.y * 16) + 2, s: 'lado' } : { x: Math.round(L.reduce((m, l) => m + l.x, 0) / L.length) + 40, y: avDe(Math.max(...L.map(l => l.y))) + 2, s: 'lado' };
+  v.c = { x: v.car.x, y: v.car.y - 20 };
+  v.marcar(L.find(l => l.id === v.convite) || L.find(l => l.id === 'voinha') || L.find(l => l.id.startsWith('tur_')) || L[0]);
+}
+// a casa (ou o chão) que está debaixo do dedo
+function pontoDaCidade(x, y) { const [left, top] = cantoDaCidade(viagem.c.x, viagem.c.y).map(Math.round); return [x + left, y + EX + top]; }
+function casaNoToque(x, y) {
+  const [wx, wy] = pontoDaCidade(x, y), longe = l => Math.hypot(l.x - wx, l.y - wy);
+  return lugaresDaCidade().filter(l => Math.abs(l.x - wx) < 36 && wy - l.y > -40 && wy - l.y < 30).sort((a, b) => longe(a) - longe(b))[0];
 }
 function drawCidadeTela(c) {
-  const v = viagem, i = v.cidade, nt = isNight(), { topo, L, placas, max } = cartoes(), grama = nt ? '#3f6e62' : '#8ad89a';
-  if (i < 0) {
-    R(c, 0, -EX, W, EX + 112, grama);
-    c.save(); c.beginPath(); c.rect(0, topo, W, 112 - topo); c.clip();
-    for (let k = 0; k < 40; k++) { const y = topo + (((k * 97 - (v.rola || 0)) % 420) + 420) % 420 - 20; disc(c, (k * 61) % W, y, 16, 5, nt ? '#386458' : '#7acc8c'); }
-    placas.forEach(([nome, y]) => { const w = Font.width(nome) + 12, x = (W - w) >> 1; R(c, 0, y + 8, W, 1, nt ? '#2c5048' : '#68b87c'); R(c, x - 1, y + 2, w + 2, 14, '#24243a'); R(c, x, y + 3, w, 12, '#2a7a4a'); Font.draw(c, nome, x + 6, y + 5, '#ffffff'); });
-    L.forEach(({ l, r }) => { if (r[1] < 112 && r[1] + r[3] > topo) drawCartao(c, l, r); });
-    c.restore();
-    R(c, 0, -EX, W, 24, '#2a7a4a'); R(c, 0, -EX + 24, W, 1, '#24243a'); Font.draw(c, 'ALFENAS', 58, -EX + 9, '#ffffff');
-    [0, 1].forEach(k => { const [x, y, w, h] = botaoZoom(k), fim = !k && v.perto; R(c, x, y, w, h, '#24243a'); R(c, x + 1, y + 1, w - 2, h - 2, '#fffaf0'); const cor = fim ? '#b8b8c8' : '#303040'; R(c, x + 5, y + 9, 10, 2, cor); if (!k) R(c, x + 9, y + 5, 2, 10, cor); });
-    if (max) { const alt = 111 - topo, t = Math.max(14, Math.round(alt * alt / (alt + max))), y = topo + Math.round((alt - t) * (v.rola || 0) / max); R(c, 236, y, 3, t, '#24243a'); R(c, 237, y + 1, 1, t - 2, '#fffaf0'); }
-  } else {
-    for (let y = -EX; y < 112; y += 4) { const k = (y + EX) / (EX + 112); R(c, 0, y, W, 4, nt ? (k < .2 ? '#141c46' : '#222c5c') : (k < .2 ? '#8cd0f4' : '#bfe8fa')); }
-    if (nt) for (let s = 0; s < 24; s++) R(c, (s * 67) % W, -EX + (s * 29) % Math.max(30, topo + EX - 10), 1, 1, (s + (T >> 5)) % 5 ? '#fff8c8' : '#8a90b8');
-    nuvens(c, -EX + 18, .1, nt ? .15 : .85);
-    R(c, 0, topo - 6, W, 112 - topo + 6, grama); disc(c, 30, topo - 4, 60, 9, nt ? '#346056' : '#74c886'); disc(c, 200, topo - 4, 80, 12, nt ? '#346056' : '#74c886');
-    if (!compacto()) { c.save(); c.translate(W / 2, topo - 2); const s = topo + EX > 84 ? 2 : 1; c.scale(s, s); ICONE_CIDADE[i](c, 0, 0); c.restore(); }
-    const titulo = nomeDaCidade(i), tw = Font.width(titulo) + 10, tx = compacto() ? W - tw - 4 : Math.round((W - tw) / 2), ty = -EX + (compacto() ? 5 : 24);
-    R(c, tx - 1, ty - 1, tw + 2, 15, '#24243a'); R(c, tx, ty, tw, 13, '#2a7a4a'); Font.draw(c, titulo, tx + 5, ty + 3, '#ffffff');
-    L.forEach(({ l, r }) => drawCartao(c, l, r));
-  }
+  const v = viagem, agora = performance.now(), dt = Math.min(60, agora - (v.t || agora)); v.t = agora; dirigir(dt);
+  if (!v.livre) { v.c.x += (v.car.x - v.c.x) * .14; v.c.y += (v.car.y - 20 - v.c.y) * .14; }   // a tela segue o carro
+  const [left, top] = cantoDaCidade(v.c.x, v.c.y).map(Math.round), [x0, y0, x1, y1] = limitesDaCidade();
+  R(c, 0, -EX, W, EX + 112, '#7ecf9c');
+  c.save(); c.translate(-left, -top - EX); c.drawImage(townBackground(), 0, 0);
+  lugaresDaCidade().forEach(l => {
+    if (S && S.visited && S.visited[l.id]) estrelinha(c, l.x + 22, l.y - 30);
+    if (v.convite === l.id) aviso(c, l.x - 24, l.y - 30 - Math.round(Math.abs(Math.sin(T / 14)) * 4));
+  });
+  setaDestino(c, v.sel.x, v.sel.y - 24 - Math.round(Math.abs(Math.sin(T / 12)) * 7) + 7);
+  drawCarrinho(c, Math.round(v.car.x), Math.round(v.car.y), v.car.s);
+  c.restore();
+  drawTempoRua(c, 0, -EX, W, EX + 112);
+  // o lugar marcado está fora da tela: uma bolinha na beirada aponta para lá (tocar nela leva)
+  v.ponteiro = null;
+  { const sx = v.sel.x - left, sy = v.sel.y - top - EX;
+    if (sx < 6 || sx > W - 6 || sy < -EX + 16 || sy > 118) {
+      const px = Math.round(clamp(sx, 14, W - 14)), py = Math.round(clamp(sy, -EX + 36, 92)), ang = Math.atan2(sy - py || sy - 40, sx - px || sx - 120);
+      disc(c, px, py, 12, 12, '#24243a'); disc(c, px, py, 11, 11, '#e8407a');
+      for (let i = -5; i <= 6; i++) { const meia = Math.round((6 - i) * .6); for (let j = -meia; j <= meia; j++) R(c, Math.round(px + Math.cos(ang) * i - Math.sin(ang) * j), Math.round(py + Math.sin(ang) * i + Math.cos(ang) * j), 2, 2, '#ffffff'); }
+      placaNome(c, nomeCurto(v.sel.id), px, py + 14, '#fffaf0', '#303040');
+      v.ponteiro = [px - 16, py - 16, 32, 44];
+    } }
+  // as saídas para outras cidades, na beira da tela quando o carro está perto
+  const saida = (x, y) => { const t = 'OUTRAS CIDADES', w = Font.width(t) + 10, px = Math.round(clamp(x - w / 2, 2, W - w - 2)), py = Math.round(clamp(y, -EX + 24, 96)); R(c, px - 1, py - 1, w + 2, 15, '#24243a'); R(c, px, py, w, 13, '#e8407a'); Font.draw(c, t, px + 5, py + 3, '#ffffff'); };
+  if (v.car.y - y0 < 70) saida(v.car.x - left, y0 - top - EX - 8); else if (y1 - v.car.y < 46) saida(v.car.x - left, y1 - top - EX);
+  else if (v.car.x - x0 < 60) saida(30, v.car.y - top - EX - 30); else if (x1 - v.car.x < 60) saida(W - 30, v.car.y - top - EX - 30);
   drawBotaoMapa(c);
+  const nome = nomeDaCidade(v.cidade), w = Font.width(nome) + 10, x = W - w - 4;
+  R(c, x - 1, -EX + 4, w + 2, 15, '#24243a'); R(c, x, -EX + 5, w, 13, '#2a7a4a'); Font.draw(c, nome, x + 5, -EX + 8, '#ffffff');
 }
 
 // ---------- a viagem: a estrada sobe ou desce, conforme o lado em que o destino fica no mapa ----------
@@ -271,22 +319,31 @@ function drawEstrada(c) {
 function drawFaixaDaViagem(c) {
   const v = viagem, y = -EX + 3, f = Math.min(1, v.d / v.total);
   R(c, 3, y, 234, 24, '#24243a'); R(c, 4, y + 1, 232, 22, '#fffaf0');
-  const nome = v.volta ? 'Voltando para casa' : v.area >= 0 ? 'Alfenas para ' + nomeDaCidade(v.area) : 'Passeio em Alfenas';
+  const nome = v.de !== undefined ? nomeDaCidade(v.de) + ' para ' + nomeDaCidade(v.volta ? -1 : v.area) : v.volta ? 'Voltando para casa' : v.area >= 0 ? 'Alfenas para ' + nomeDaCidade(v.area) : 'Passeio em Alfenas';
   Font.draw(c, nome, 9, y + 4, '#303040');
-  if (v.area >= 0) { const falta = Math.ceil(v.km * (1 - f)) + ' km'; Font.draw(c, falta, 231 - Font.width(falta), y + 4, '#b05a10'); }
+  if (v.km) { const falta = Math.ceil(v.km * (1 - f)) + ' km'; Font.draw(c, falta, 231 - Font.width(falta), y + 4, '#b05a10'); }
   R(c, 10, y + 16, 220, 3, '#c8c8d8'); R(c, 10, y + 16, Math.round(220 * f), 3, '#e8407a');
   [[0], ...v.via.map(([, p]) => [v.volta ? 1 - p : p]), [1]].forEach(([p]) => { disc(c, 10 + Math.round(220 * p), y + 17, 3, 3, '#24243a'); disc(c, 10 + Math.round(220 * p), y + 17, 2, 2, '#ffffff'); });
   const px = 10 + Math.round(220 * f); R(c, px - 5, y + 13, 11, 6, '#24243a'); R(c, px - 4, y + 14, 9, 4, '#c6ccd6'); R(c, px - 4, y + 19, 2, 2, '#24243a'); R(c, px + 3, y + 19, 2, 2, '#24243a');
   if (v.achados) { const t = 'Achados: ' + v.achados, w = Font.width(t) + 8; R(c, 236 - w, y + 27, w + 1, 13, '#24243a'); R(c, 237 - w, y + 28, w - 1, 11, '#fff6c0'); Font.draw(c, t, 240 - w, y + 30, '#6a4a10'); }
 }
-function montarViagem(id, volta) {
-  const area = cidadeDe(id), i = area ? TOWN.areas.indexOf(area) : -1, casa = TOWN.doors.find(d => d.id === 'casa'), alvo = TOWN.doors.find(d => d.id === id);
+// quantos km (ou minutos, campo 8) entre duas cidades: pelo mesmo ramo é a diferença; em ramos diferentes, passa por Alfenas
+function entreCidades(a, b, campo) {
+  const d = i => i < 0 ? 0 : TOWN.areas[i][campo], mesmo = a >= 0 && b >= 0 && (ROTAS[a].includes(b) || ROTAS[b].includes(a));
+  return mesmo ? Math.abs(d(a) - d(b)) : d(a) + d(b);
+}
+function montarViagem(id, volta, trecho) {
+  const area = trecho ? TOWN.areas[trecho.para] : cidadeDe(id), i = area ? TOWN.areas.indexOf(area) : -1, casa = TOWN.doors.find(d => d.id === 'casa'), alvo = TOWN.doors.find(d => d.id === id);
   const paraBaixo = i >= 0 ? REGIAO[i][0][1] > REGIAO[-1][0][1] : !!alvo && alvo.y > casa.y;
-  const km = area ? area[7] : 0, dura = area ? 6000 + km * 32 : 3600, total = Math.round(dura * .07);
+  const km = trecho ? entreCidades(trecho.de, trecho.para, 7) : area ? area[7] : 0, dura = area || trecho ? 6000 + km * 32 : 3600, total = Math.round(dura * .07);
   const via = (PASSA_POR[i] || []).map(([n, f]) => [n, volta ? 1 - f : f]);
   const v = { estrada: true, escolhe: false, area: i, id, volta, km, total, d: 0, sobe: volta ? paraBaixo : !paraBaixo, via: PASSA_POR[i] || [], achados: 0, dito: '', ditoAte: 0, rapido: false, coisas: [], placas: [], titulo: volta ? 'Voltando para casa' : PLACE_NAMES[id] || '', casaFim: !area && !volta ? id : volta && !area ? 'casa' : null };
-  const passa = via.map(([n, f]) => [n, f]);
-  if (area) {
+  const passa = trecho ? [] : via.map(([n, f]) => [n, f]);
+  if (trecho) {
+    const de = nomeDaCidade(trecho.de), para = nomeDaCidade(trecho.para);
+    Object.assign(v, { de: trecho.de, via: [], titulo: 'Indo para ' + para });
+    v.placas.push([60, de, -1], [Math.round(total * .18), para + ' ' + Math.round(km * .82) + ' KM', 1], [Math.round(total * .66), para + ' ' + Math.round(km * .34) + ' KM', -1]);
+  } else if (area) {
     const destino = volta ? 'ALFENAS' : nomeDaCidade(i);
     v.ponte = total > 640 && (i === 3 || i === 5 || i === 6) ? Math.round(total * .46) : 0;   // para o lado de Franca, a ponte sobre a represa
     v.placas.push([60, volta ? nomeDaCidade(i) : 'ALFENAS', -1], [Math.round(total * .18), destino + ' ' + Math.round(km * .82) + ' KM', 1]);
@@ -305,8 +362,8 @@ function acharNaEstrada(x, y) {
   q.achado = T; v.achados++; v.dito = ACHAVEIS[q.tipo]; v.ditoAte = T + 110; sfx('heart'); burst('heart', 3, q.tela[0], q.tela[1]);
   return true;
 }
-async function viagemNaEstrada(id, volta) {
-  viagem = montarViagem(id, volta);
+async function viagemNaEstrada(id, volta, trecho) {
+  viagem = montarViagem(id, volta, trecho);
   await fadeTo(1); mode = 'mapa'; await fadeTo(0);
   const v = viagem; let chegar = false;
   const tecla = k => { if (k === 'b') chegar = true; else { v.rapido = !v.rapido; sfx('ok'); } waiters.push(tecla); }; waiters.push(tecla);

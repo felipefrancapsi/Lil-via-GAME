@@ -185,10 +185,10 @@ async function alguemLigou() {
 
 // ---------- foto de lembrança ----------
 let semRelogio = false;
-async function tirarFoto() {
+async function tirarFoto(altura) {
   const emCasa = mode === 'home', legenda = 'Lilívia, ' + ageLong(), onde = emCasa ? 'Em casa' : (PLACE_NAMES[place.bg] || 'Passeio').replace(/ \(.*/, '');
   await say(sortear('xis', ['Todo mundo olhando para cá... Xis!', 'Preparar... sorrir... e...', 'Um, dois, três... abacaxi!', 'Junta mais! Mais um pouquinho! Agora!', 'Olha o passarinho! Piu, piu!']));
-  const foto = document.createElement('canvas'), K = 4, alt = 112 + Math.min(EX, 30); foto.width = W * K; foto.height = (alt + 26) * K;
+  const foto = document.createElement('canvas'), K = 4, alt = altura || 112 + Math.min(EX, 30); foto.width = W * K; foto.height = (alt + 26) * K;
   if (emCasa) A = { pose: 'up', nopanel: true }; else place.anim = null;
   semRelogio = true; fx.length = 0; render(); const f = foto.getContext('2d'); f.imageSmoothingEnabled = false;
   f.fillStyle = '#fffaf0'; f.fillRect(0, 0, foto.width, foto.height); f.drawImage(cv, 0, EX + 112 - alt, W, alt, 6 * K, 6 * K, (W - 12) * K, (alt - 6) * K);
