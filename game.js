@@ -15,7 +15,7 @@ fitCanvas(); addEventListener('resize', fitCanvas);
 const QS = new URLSearchParams(location.search);
 const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de verdade = 1 mês de vida
 const KEY = 'lilivia.v1';
-const VERSAO = 'v47';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v48';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1139,10 +1139,15 @@ function carFalas(n, id) {
   }
   return out;
 }
-async function carPasseio(alvo) {
+function destinosDeCarro() {
   const st = curStage();
   const dest = ['voinha', 'vovosil', 'simone', 'binho', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'piscina', 'musica', 'lago'];
   if (st >= 3) dest.push('ingles');
+  return dest;
+}
+async function carPasseio(alvo) {
+  const st = curStage();
+  const dest = destinosDeCarro();
   const i = alvo ? dest.indexOf(alvo) : await choose(dest.map(d => PLACE_NAMES[d]).concat(['Voltar']), { cols: 1, rows: 8, prompt: 'Passeio de carro: para onde?' });
   if (i < 0 || i >= dest.length) return;
   const id = dest[i];
@@ -1168,16 +1173,18 @@ async function carPasseio(alvo) {
 }
 async function passear() {
   if (S.sick && await oferecerMedico('A Lilívia está dodói. Levar na Dra. Lelê antes de passear?')) return;
-  if (curStage() < 2) { await carPasseio(); return; }
   if (curStage() >= 7) {
     const i = await choose(['Passear', 'Trabalhar', 'Mudar profissão', 'Voltar'], { cols: 2 });
     if (i === 1) { await trabalhar(); return; }
     if (i === 2) { await escolherProfissao(); return; }
     if (i !== 0) return;
   }
-  const modo = await choose(['A pé, pela cidade', 'De carro', 'Voltar'], { cols: 1, prompt: 'Como vamos passear?' });
+  const ape = curStage() >= 2;   // bebê pequeno não passeia a pé
+  const opcoes = ['IR PARA O MAPA', 'De carro, pela lista'].concat(ape ? ['A pé, pela cidade'] : [], ['Voltar']);
+  const modo = await choose(opcoes, { cols: 1, rows: opcoes.length, prompt: 'Como vamos passear?' });
+  if (modo === 0) { const id = await escolherNoMapa(); if (id) await carPasseio(id); return; }
   if (modo === 1) { await carPasseio(); return; }
-  if (modo !== 0) return;
+  if (!ape || modo !== 2) return;
   await fadeTo(1);
   marcar('passeio'); await walkTown(); passar(60);
   mode = 'home'; await fadeTo(0);
