@@ -3,6 +3,7 @@
 // a primeira regra que combinar com o nome da ação vale
 const CENA_REGRAS = [
   [/vacina|injeção/, { obj: 'vacina' }],
+  [/tênis/, { obj: 'tenis' }],
   [/picolé/, { obj: 'picole' }], [/balancinho/, { obj: 'balanco' }], [/sombra/, { obj: 'guardasol' }], [/espirrar água/, { obj: 'piscina' }],
   [/sopro na|beijo de esquimó|cangote|carinho|cafuné|gargalhada|cosquinha/, { obj: 'coracoes' }],
   [/voz de bicho|adivinha o som|latir|primeiros sons/, { obj: 'bichos' }],
@@ -113,6 +114,7 @@ function drawObjeto(c, o, x, t, l, h) {
     case 'picole': R(c, x - 5, y - 32, 10, 14, '#f0608a'); R(c, x - 3, y - 34, 6, 3, '#f0608a'); R(c, x - 3, y - 30, 2, 9, '#ffb0c8'); R(c, x - 1, y - 18, 3, 9, '#e0c088'); if (t > 30) R(c, x + 5, y - 20 + ((t >> 2) % 8), 2, 3, '#f0608a'); break;
     case 'balanco': { const s2 = Math.sin(t / 20) * 9; R(c, l.x - 24, l.y - 62, 48, 3, '#8a5a34'); [-12, 12].forEach(d => { for (let i = 0; i < 48; i++) R(c, Math.round(l.x + d + s2 * i / 48), l.y - 60 + i, 1, 1, '#606a7a'); }); R(c, l.x - 14 + s2, l.y - 12, 28, 4, '#c8704a'); break; }
     case 'guardasol': R(c, x, y - 48, 2, 48, '#8a5a34'); for (let i = 0; i < 11; i++) R(c, x + 1 - 4 - i * 2, y - 56 + i, 8 + i * 4, 1, i % 4 < 2 ? '#fff' : '#4a86d0'); break;
+    case 'tenis': { const up = Math.sin(t / 12) * 6; for (let i = 0; i < 12; i++) R(c, Math.round(x - 14 + i * 0.6), Math.round(y - 14 - i + up), 3, 2, '#383848'); disc(c, x - 3, y - 32 + up, 7, 9, '#d83a4a'); disc(c, x - 3, y - 32 + up, 5, 7, '#f4f4fa'); for (let i = -4; i <= 4; i += 3) { R(c, x - 3 + i, y - 38 + up, 1, 13, '#c8c8d8'); R(c, x - 8, y - 32 + i + up, 11, 1, '#c8c8d8'); } const k = (Math.sin(t / 18) + 1) / 2; disc(c, x + 6 + k * 16, y - 4 - Math.abs(Math.sin(t / 9)) * 12, 3, 3, '#d8f030'); break; }
     case 'barba': if (b) Font.draw(c, 'Puxa!', x - 14, y - 52, '#ffffff', '#383848'); break;
     case 'osso': R(c, x - 8, y - 8, 16, 4, '#f4ead8'); [-9, 7].forEach(dx => { disc(c, x + dx + 1, y - 9, 2, 2, '#f4ead8'); disc(c, x + dx + 1, y - 3, 2, 2, '#f4ead8'); }); break;
     case 'bandeira': { R(c, x - 1, y - 52, 2, 52, '#8a8a98'); const s2 = (t >> 4) & 1; R(c, x + 1, y - 52 + s2, 26, 6, '#d8202a'); R(c, x + 1, y - 46 + s2, 26, 6, '#ffffff'); R(c, x + 1, y - 40 + s2, 26, 6, '#181820'); big(c, 'ball', x - 18, y - 12 - Math.abs(Math.sin(t / 8)) * 14, 2); break; }

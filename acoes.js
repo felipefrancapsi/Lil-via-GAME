@@ -209,7 +209,7 @@ const MAIS_ACOES = {
 // opções da vez: a principal e os minijogos ficam; o resto se alterna a cada mês de vida
 function acoesDaVez(p) {
   const fixas = p.a.filter((x, k) => k === 0 || typeof x[1] === 'function');
-  const extras = (MAIS_ACOES[p.who] || []).filter(x => curStage() >= (x[4] || 0) && !p.a.some(y => y[0] === x[0]));
+  const extras = (p.semExtras ? [] : MAIS_ACOES[p.who] || []).filter(x => curStage() >= (x[4] || 0) && !p.a.some(y => y[0] === x[0]));
   const roda = p.a.filter(x => !fixas.includes(x)).concat(extras);
   if (!roda.length) return fixas;
   const n = Math.min(roda.length, Math.max(2, 6 - fixas.length)), ini = (mesAtual() * n) % roda.length;
@@ -264,7 +264,7 @@ function socorro() {
 }
 const avisoSocorro = L => !L.length ? null : L[0][0] === 'Trocar fralda' ? 'Ela fez cocô!' : 'Ela está com fome!';
 // estas já têm cena própria (outro cenário, minijogo ou animação específica)
-const CENA_PROPRIA = /ver a moto|toboágua|de boia|regar plantas|plantar flor|ver as vacas|ferramentas|mengo|ir pescar|pescar!|cozinhar|fazer doces|usar o chapéu|álbum|ver fotos|provar o bolo|cheirar o bolo|no quintal|regar a horta/i;
+const CENA_PROPRIA = /jogar tênis|ver a moto|toboágua|de boia|regar plantas|plantar flor|ver as vacas|ferramentas|mengo|ir pescar|pescar!|cozinhar|fazer doces|usar o chapéu|álbum|ver fotos|provar o bolo|cheirar o bolo|no quintal|regar a horta/i;
 // ações de uma pessoa: fica no menu dela até escolher Voltar
 async function comPessoa(p) {
   let sel = 0;
@@ -589,11 +589,11 @@ PLACES.clube = async function () {
   place.actors = [actor('papaleco', 28), actor('mamaleca', 72), actor('benicio', 114), actor('perola', 150)]; place.lx = 190;
   // todo mundo de roupa de praia: Mamaleca de maiô, Papaleco de regata e short
   [{ swim: 'regata', top: '#ffffff', bottom: '#2a8a8a' }, { swim: 'maio', top: '#d8306a' }, { swim: 'regata', top: '#f08a3c', bottom: '#2a6ad8' }, { swim: 'maio', top: '#8a5ac8' }].forEach((r, i) => Object.assign(place.actors[i], r, { shoe: '#e8a040' })); place.boia = false; place.escorrega = null;
-  await say('O CLUBE! A Lilívia ama esse lugar: olhou a piscina e já abriu o maior sorriso. O Benício e a Pérola também vieram!', { who: 'MAMALECA' });
+  await say('O Alfenas Tênis Clube! A Lilívia ama esse lugar: olhou a piscina e já abriu o maior sorriso. O Benício e a Pérola também vieram!', { who: 'MAMALECA' });
   add({ diversao: 14 });
   const boia = (txt, who) => async () => { place.boia = true; comecarAnim('perto', who); sfx('splash'); passar(15); add({ diversao: 24, higiene: 6, sono: -6, carinho: 6 }); place.cena = { obj: 'piscina', t0: T }; await say(txt, { who }); place.boia = false; place.anim = null; place.cena = null; };
   await comQuem([
-    { t: 'Papaleco', who: 'PAPALECO', a: [
+    { t: 'Papaleco', who: 'PAPALECO', semExtras: true, a: [
       ['Nadar de boia', boia('Boia na cintura, Papaleco segurando firme: a Lilívia bateu as perninhas e espirrou água em todo mundo!', 'PAPALECO')],
       ['Toboágua', async () => {
         place.escorrega = T; sfx('grow'); passar(10); add({ diversao: 30, carinho: 8 });
@@ -601,8 +601,9 @@ PLACES.clube = async function () {
         place.escorrega = null; sfx('splash'); burst('star', 5, 150, 70);
       }],
       ['Jogar bola', 'Bola colorida pra lá e pra cá na beira da piscina.', 'A', 'h'],
-      ['Voa, Lilívia!', 'Papaleco levantou a Lilívia bem alto e desceu até molhar só o pezinho.', 'A', 'h']] },
-    { t: 'Mamaleca', who: 'MAMALECA', a: [
+      ['Voa, Lilívia!', 'Papaleco levantou a Lilívia bem alto e desceu até molhar só o pezinho.', 'A', 'h'],
+      ['Jogar tênis', async () => { place.cena = { obj: 'tenis', t0: T }; comecarAnim('perto', 'PAPALECO'); passar(10); add({ diversao: 20, carinho: 6 }); await say('Na quadra de saibro, o Papaleco mostrou a raquete e rolou a bolinha amarela bem devagar para a Lilívia.', { who: 'PAPALECO' }); place.cena = null; place.anim = null; }]] },
+    { t: 'Mamaleca', who: 'MAMALECA', semExtras: true, a: [
       ['Picolé', 'Picolé de fruta geladinho! Metade na boca, metade na barriga.', 'F', 'f'],
       ['Pés na água', 'Sentadas na borda, chutando água. A Mamaleca ficou toda molhada e riu muito.', 'B'],
       ['Balancinho', 'No balanço do parquinho do clube: vai e vem, vai e vem... "Mais alto!"', 'A', 'h'],
