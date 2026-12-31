@@ -96,7 +96,7 @@ async function agendaScreen() {
 
 // ---------- mamada, tummy time e cartões ----------
 async function mamar(peito) {
-  if (S.ultMamada && S.ultMamada.dia === S.dia && S.min - S.ultMamada.min < 120) { await say('Ela acabou de mamar: ainda está satisfeita. Daqui a um tempinho!', { who: 'MAMALECA' }); return; }
+  if (S.ultMamada && S.ultMamada.dia === S.dia && S.min - S.ultMamada.min < 120 && S.needs.fome >= 35) { await say('Ela acabou de mamar: ainda está satisfeita. Daqui a um tempinho!', { who: 'MAMALECA' }); return; }
   await say(peito ? 'Barriga com barriga, boca bem aberta pegando quase toda a aréola. Aperte A no verde!' : 'No colo, meio sentadinha, sem pressa. Aperte A no verde!', { who: 'MAMALECA' });
   const hits = await timing({ theme: 'mamada', rounds: 3, title: 'MAMADA EFETIVA' });
   passar(25);

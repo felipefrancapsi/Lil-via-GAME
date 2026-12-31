@@ -22,7 +22,7 @@ async function fazerAqui(a, who) {
   const [, fala, tipo, flags = ''] = a;
   if (typeof fala === 'function') { await fala(); return; }
   if (flags.includes('f') && curStage() === 0) {
-    add({ fome: 14, carinho: 6 }); sfx('eat');
+    add({ fome: 45, carinho: 6 }); sfx('eat');   // mamadeira de verdade: mata a fome
     comecarAnim(tipoAnim(a[0], tipo, flags), who);
     await say('A Lilívia ainda é bebezinha: cheirou, fez carinha de curiosa e ganhou a mamadeira.', { who });
     place.anim = null;
@@ -177,9 +177,7 @@ const MAIS_ACOES = {
     ['Dobrar roupinha', 'A Lilívia ajudou a dobrar as roupas. Do jeito dela.', 'S', '', 2],
   ],
   'VOVÔ IVO': [
-    ['Mengooo!', '"Mengooooo!" A Lilívia gritou junto: "Meee!"', 'B', 'm'],
     ['Água é líquida', '"Bom mesmo é tomar água porque é líquido!" E os dois beberam.', 'S', ''],
-    ['Olha a vaca!', '"Olha o pé de churrasco!" O Vovô Ivo apontou a vaca.', 'B', ''],
     ['Consertar coisas', 'A Lilívia segurou o parafuso como assistente oficial.', 'S', '', 2],
   ],
   'TIA SIMONE': [
@@ -217,14 +215,35 @@ function acoesDaVez(p) {
   const n = Math.min(roda.length, Math.max(2, 6 - fixas.length)), ini = (mesAtual() * n) % roda.length;
   return fixas.concat(Array.from({ length: n }, (_, k) => roda[(ini + k) % roda.length]));
 }
+// se ela precisar de algo durante a visita, a solução aparece no próprio menu
+function socorro() {
+  const L = [];
+  if (S.poop && ageM() < 36) L.push(['Trocar fralda', async () => {
+    sfx('splash'); S.poop = false; S.trocou = (S.dia || 1) * 1440 + S.min; passar(10); add({ higiene: 55, carinho: 8 }); grant('fralda'); save(); burst('heart', 4, place.lx, 70);
+    await say('Fralda trocada ali mesmo, com lencinho e pomadinha. Passou o choro!', { who: 'MAMALECA' });
+  }]);
+  if (S.needs.fome < 35) {
+    const m = ageM();
+    if (m < 24) L.push(['Dar de mamar', async () => { await mamar(true); save(); }]);
+    if (m < 6) L.push(['Dar mamadeira', async () => { await mamar(false); save(); }]);
+    else L.push(['Dar um lanche', async () => {
+      comecarAnim('comer', ''); sfx('eat'); passar(10); add({ fome: 55, carinho: 6 }); S.beliscou = S.min; save();
+      await say('Comeu tudinho e ficou satisfeita.', { who: 'MAMALECA' });
+      place.anim = null;
+    }]);
+  }
+  return L;
+}
+const avisoSocorro = L => !L.length ? null : L[0][0] === 'Trocar fralda' ? 'Ela fez cocô!' : 'Ela está com fome!';
 // ações de uma pessoa: fica no menu dela até escolher Voltar
 async function comPessoa(p) {
   let sel = 0;
   for (; ;) {
-    const lista = acoesDaVez(p);
-    const i = await choose(lista.map(x => x[0]).concat(['Voltar']), { cols: 2, start: sel });
+    const ajuda = socorro(), lista = ajuda.concat(acoesDaVez(p));
+    const i = await choose(lista.map(x => x[0]).concat(['Voltar']), { cols: 2, start: ajuda.length ? 0 : sel, prompt: avisoSocorro(ajuda) || undefined });
     if (i < 0 || i >= lista.length) return;
-    sel = i;
+    if (i < ajuda.length) { await ajuda[i][1](); continue; }
+    sel = i - ajuda.length;
     await fazer(lista[i], p.who);
     if (p.ach) grant(p.ach);
   }
@@ -232,10 +251,12 @@ async function comPessoa(p) {
 async function comQuem(pessoas) {
   let sel = 0; place.anim = null;
   for (; ;) {
-    const i = await choose(pessoas.map(p => p.t).concat(['Ir embora']), { cols: 2, start: sel, prompt: 'Com quem?' });
-    if (i < 0 || i >= pessoas.length) return;
-    sel = i;
-    await comPessoa(pessoas[i]);
+    const ajuda = socorro();
+    const i = await choose(ajuda.map(a => a[0]).concat(pessoas.map(p => p.t), ['Ir embora']), { cols: 2, start: ajuda.length ? 0 : sel, prompt: avisoSocorro(ajuda) || 'Com quem?' });
+    if (i < 0 || i >= ajuda.length + pessoas.length) return;
+    if (i < ajuda.length) { await ajuda[i][1](); continue; }
+    sel = i - ajuda.length;
+    await comPessoa(pessoas[sel]);
   }
 }
 
@@ -653,18 +674,18 @@ PLACES.vovosil = async function () {
   await say('Mengoooo!', { who: 'VOVÔ IVO' });
   await comQuem([
     { t: 'Vovó Sil', who: 'VOVÓ SIL', a: [
-      ['Regar plantas', 'A Lilívia segurou o regador com a vovó. Metade na planta, metade no pé!|"Devagarinho, a plantinha bebe igual você." E a Lilívia regou com todo cuidado.', 'S'],
-      ['Plantar flor', 'Terrinha, sementinha, água... A vovó disse que a flor vai se chamar Lilívia.', 'S'],
+      ['Regar plantas', regarComVovo],
+      ['Plantar flor', plantarFlor],
       ['Arrumar a casa', 'A vovó varreu, a Lilívia ajudou com a pazinha e espalhou tudo de novo. As duas riram muito.', 'B'],
       ['Dobrar roupa', 'A Lilívia "dobrou" uma meia e colocou na cabeça. Serviço concluído!', 'B'],
       ['Lanchinho', 'A Vovó Sil preparou um lanchinho caprichado. A Lilívia raspou o prato.', 'F', 'f'],
       ['Colo da vovó', 'Colo, cafuné e cheirinho no pescoço. A vovó estava morrendo de saudade.', 'C']] },
     { t: 'Vovô Ivo', who: 'VOVÔ IVO', a: [
-      ['Mengoooo!', '"Mengoooo!" gritou o Vovô Ivo. "Gooo!" respondeu a Lilívia, com os bracinhos para cima.', 'B', 'h'],
+      ['Mengoooo!', gritoMengo],
       ['Tomar água', '"Bom mesmo é tomar água porque é líquido, porque se fosse sólido a gente comia!" E a Lilívia bebeu tudinho.', 'F'],
-      ['Ver as vacas', '"Olha o pé de churrasco!" O vovô apontou as vacas lá fora e a Lilívia fez "muuu".', 'S'],
+      ['Ver as vacas', verVacas],
       ['Consertar', 'O Vovô Ivo apertou um parafuso e a Lilívia conferiu com o martelo de brinquedo. Ficou perfeito!', 'S'],
-      ['Ferramentas', '"Essa é a chave de fenda." A Lilívia repetiu "fenda" e guardou na caixa.', 'S'],
+      ['Ferramentas', pegarFerramenta],
       ['Aprender novidade', 'O vovô está aprendendo uma coisa nova e ensinou a Lilívia: os dois bateram palma quando deu certo.|O vovô mostrou no mapa onde fica Uberlândia. A Lilívia apontou para o teto.', 'S'],
       ['Cavalinho', 'Pocotó, pocotó! O Vovô Ivo fez cavalinho até cansar o joelho.', 'A', 'h'],
       ['Colo do vovô', 'O vovô deu um abraço apertado e contou uma história baixinho.', 'C']] },
@@ -675,6 +696,88 @@ PLACES.vovosil = async function () {
       ['Dar petisco', 'Com a mão do vovô junto, a Lilívia deu um petisco. A Lessi abanou o rabo sem parar.', 'S']] }
   ]);
 };
+
+// a fala acompanha a idade: até 6 meses não fala, depois balbucia, e só mais tarde diz palavras
+const FALAS_DA_IDADE = [
+  ['A Lilívia sentou na poltrona, cruzou as perninhas e perguntou: "Cuma cê tá?" O Papaleco respondeu bem sério.', 24, 'O Papaleco sentou a Lilívia na poltrona dele. Ela olhou bem para ele e sorriu. "Entendo...", disse ele, bem sério.', 'O Papaleco sentou a Lilívia na poltrona dele. Ela olhou bem e soltou um "ba-ba-bá". "Entendo...", disse ele, bem sério.'],
+  ['A Lilívia repetiu: "Vai Paulo!"', 12, 'A Lilívia balançou os bracinhos.', 'A Lilívia gritou: "Babá!"'],
+  ['A Lilívia apontou o vermelho e disse "réd!"', 12, 'A Lilívia olhou bem para o vermelho.', 'A Lilívia bateu a mão no vermelho: "Dá!"'],
+  ['A Lilívia miou pra professora.', 12, 'A Lilívia sorriu para a professora.', 'A Lilívia soltou um "mamama" para a professora.'],
+  ['"Bá!", disse a Lilívia.', 6, 'A Lilívia acompanhou a bola com os olhinhos.', ''],
+  ['A Lilívia disse "dez!" e o Edinho aceitou.', 18, 'A Lilívia sorriu e o Edinho aceitou.', 'A Lilívia disse "dá!" e o Edinho aceitou.'],
+  ['"Au!" respondeu a Lilívia.', 6, 'A Lilívia arregalou os olhinhos e sorriu.', ''],
+  ['Lilívia pediu bis: "De novo, de novo!"', 18, 'A Lilívia abriu um sorrisão.', 'Lilívia pediu bis do jeitinho dela: "Da-da-dá!"'],
+  ['"Mamãe", disse ela, bem baixinho.', 12, 'Ela abraçou a boneca e sorriu.', '"Ma-ma-ma", fez ela, bem baixinho.'],
+  ['A Lilívia bateu palminhas e pediu mais: "Mais, mais!"', 18, 'A Lilívia sorriu e esticou os bracinhos.', 'A Lilívia bateu palminhas: "Ba-ba-ba!"'],
+  ['a Lilívia cantou "lálálá" bem alto!', 12, 'a Lilívia mexeu os pezinhos, animada!', 'a Lilívia soltou um "ba-ba-bá" bem alto!'],
+  ['A Lilívia cantou bem pertinho da barriga, pra Antonela ouvir.', 12, 'A Lilívia encostou a mãozinha na barriga, pertinho da Antonela.', 'A Lilívia balbuciou bem pertinho da barriga, pra Antonela ouvir.'],
+];
+function porIdade(t) {
+  const m = ageM();
+  FALAS_DA_IDADE.forEach(([de, min, antes, balbucio]) => { if (m < min && t.includes(de)) t = t.replace(de, m < 6 ? antes : balbucio); });
+  return t;
+}
+// muda o cenário (quintal, serra) só com quem está fazendo a ação, e depois volta
+async function emCena(bg, who, fn) {
+  const antes = { bg: place.bg, actors: place.actors, lx: place.lx };
+  const quem = place.actors[atorDe(who)];
+  await fadeTo(1); place.bg = bg; place.actors = [Object.assign({}, quem, { x: 56 })]; place.lx = 150; place.anim = null; await fadeTo(0);
+  await fn();
+  place.anim = null;
+  await fadeTo(1); Object.assign(place, antes); await fadeTo(0);
+}
+const efeito = tipo => { passar(10); add(FX[tipo]); };
+async function regarComVovo() {
+  const who = 'VOVÓ SIL';
+  await emCena('quintal', who, async () => {
+    await say('"Segura firme o regador, meu amor. Só um pouquinho de água em cada planta!"', { who });
+    place.anim = { tipo: 'regar', i: 0, t0: T };
+    const hits = await timing({ theme: 'regar', rounds: 3, title: 'REGAR AS PLANTAS' });
+    efeito('S'); add({ diversao: hits * 4 }); burst('star', 2 + hits, 150, 70);
+    await say(hits === 3 ? '"Que jardineira! Nem uma gota fora do vaso." As flores até cresceram!' : hits ? 'Quase tudo na planta e um pouquinho no pé. A vovó riu e bateu palma.' : 'Foi água para todo lado! A vovó riu: "A planta toma banho na próxima."', { who });
+    await rewardStars('regar', 1 + hits);
+  });
+}
+async function plantarFlor() {
+  const who = 'VOVÓ SIL';
+  await emCena('quintal', who, async () => {
+    const an = { tipo: 'plantar', i: 0, t0: T, fase: 0 }; place.anim = an;
+    const passo = async (f, fala) => { an.fase = f; an.tf = T; sfx(f === 3 ? 'good' : 'ok'); await say(fala, { who }); };
+    await passo(0, '"Primeiro a gente faz o buraquinho." A Lilívia cavou com a pazinha.');
+    await passo(1, '"Agora a sementinha, bem devagar." Plim, plim, plim!');
+    await passo(2, '"Um golinho de água para ela acordar." A Lilívia regou.');
+    await passo(3, 'Olha só, nasceu! A vovó disse que essa flor se chama Lilívia.');
+    S.flores = (S.flores || 0) + 1; efeito('S'); save();
+  });
+}
+async function gritoMengo() {
+  comecarAnim('musica', 'VOVÔ IVO');
+  await say('Mengoooooo!', { who: 'VOVÔ IVO' });
+  const m = ageM();
+  if (m < 6) await say('A Lilívia arregalou os olhinhos e balançou os bracinhos.');
+  else if (m < 12) await say('"Ba-ba-bá!" respondeu a Lilívia, com os bracinhos para cima.', { who: 'LILÍVIA' });
+  else {
+    place.hop = true; sfx('good'); await say(m < 24 ? 'Vai Paulooo!' : 'VAI SÃO PAULOOOO!', { who: 'LILÍVIA' }); place.hop = false;
+    await say('"Ah, não! Minha neta é são-paulina?!" O Vovô Ivo caiu na risada.', { who: 'VOVÔ IVO' });
+  }
+  place.anim = null; efeito('B');
+}
+async function verVacas() {
+  const who = 'VOVÔ IVO';
+  await emCena('serra', who, async () => {
+    place.anim = { tipo: 'perto', i: 0, t0: T };
+    await say('"Olha o pé de churrasco!" O vovô apontou as vacas lá na montanha.', { who });
+    const m = ageM();
+    await say(m < 6 ? 'A Lilívia olhou as vacas com os olhos bem abertos.' : m < 12 ? '"Bu-bu-bu!" A Lilívia esticou o bracinho para as vacas.' : '"Muuuu!" A Lilívia apontou uma por uma.', m < 6 ? {} : { who: 'LILÍVIA' });
+    efeito('S');
+  });
+}
+async function pegarFerramenta() {
+  place.anim = { tipo: 'ferramenta', i: atorDe('VOVÔ IVO'), t0: T }; sfx('miss');
+  await say('NÃÃÃOOO, NÃO PODE!', { who: 'VOVÓ SIL E VOVÔ IVO' });
+  await say('O Vovô Ivo trocou a ferramenta de verdade pelo martelinho de brinquedo. Ufa!', { who: 'VOVÓ SIL' });
+  place.anim = null; efeito('B');
+}
 
 // ---------- Tia Simone, Maíra, Maiara e Laika ----------
 PLACES.simone = async function () {

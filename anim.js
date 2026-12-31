@@ -39,6 +39,7 @@ const alturaLili = st => [30, 32, 38, 40, 42, 44, 44, 44][st] * PSC[st];
 // como a pessoa fica durante a animação
 function animAtor(a, i) {
   const an = place.anim;
+  if (an && an.tipo === 'ferramenta') return { x: a.x + (((T >> 2) & 1) && T - an.t0 < 60 ? 1 : -1), y: T - an.t0 < 40 ? -Math.abs(Math.sin(T / 4)) * 4 : 0, look: { arms: 'up', face: 'uau' } };   // todo mundo se assusta
   if (!an || an.i !== i) return null;
   const t = T - an.t0, s = Math.sin(t / 14), o = { x: a.x, y: 0, look: {} };
   if (an.tipo === 'alto') { const noAlto = Math.abs(s) > 0.45; o.look = { arms: noAlto ? 'up' : 'hold', face: noAlto ? 'uau' : 'feliz' }; o.y = noAlto ? 0 : 2; }
@@ -53,7 +54,7 @@ function animAtor(a, i) {
   if (an.tipo === 'abraco') o.look = { arms: 'hold', face: 'feliz' };
   if (an.tipo === 'album') { o.look = { arms: 'hold', face: 'feliz' }; o.y = t < 30 ? Math.sin(t / 30 * Math.PI) * 5 : 0; }   // abaixa, pega o álbum e volta
   if (an.tipo === 'chapeu') o.look = { hat: null, face: 'feliz', arms: t < 25 ? 'hold' : null };   // o chapéu foi para a cabeça dela
-  if (an.tipo === 'regar') o.look = { arms: 'hold', face: 'feliz' };
+  if (an.tipo === 'regar' || an.tipo === 'plantar') o.look = { face: 'feliz' };
   if (an.tipo === 'bolo') o.look = { arms: 'hold', face: 'feliz' };
   if (an.tipo === 'correr') { o.x = 120 + Math.sin(t / 45) * 66; o.y = -Math.abs(Math.sin(t / 6)) * 5; o.look = { face: 'feliz' }; }
   return o;
@@ -76,7 +77,8 @@ function animLili(st) {
   if (an.tipo === 'abraco') { o.x = a.x + d * (14 + Math.max(0, 20 - t)); o.rot = -d * 0.12 * (1 + Math.sin(t / 12)) / 2; }
   if (an.tipo === 'correr') { const dir = Math.cos(t / 45) >= 0 ? 1 : -1; o.x = Math.max(14, Math.min(226, p.x + dir * 30)); o.y = 108 - Math.abs(Math.cos(t / 6)) * 6; }
   if (an.tipo === 'comer') { o.y = 108 - ((t >> 3) & 1) * 2; o.eating = true; }
-  if (an.tipo === 'regar') o.x = a.x + d * 58;
+  if (an.tipo === 'regar' || an.tipo === 'plantar') { o.x = a.x + d * 44; o.y = 108 - (an.tipo === 'plantar' && an.fase < 2 ? Math.abs(Math.sin(t / 7)) * 3 : 0); }
+  if (an.tipo === 'ferramenta') { o.x = 150 + Math.sin(t / 8) * 4; o.pose = 'up'; }
   if (an.tipo === 'album') { const k = Math.min(1, Math.max(0, (t - 20) / 30)); o.x = a.x + d * (30 - 22 * k); o.y = 108 - 26 * k; }   // sobe para o colo
   if (an.tipo === 'bolo') { const cheira = (t % 70) < 45; o.x = a.x + d * (cheira ? 40 : 45); o.rot = cheira ? -d * 0.16 : 0; o.y = 108 - (cheira ? Math.abs(Math.sin(t / 6)) * 2 : 0); }
   return o;
@@ -104,11 +106,30 @@ function drawAnimFx(c, st) {
     R(c, hx - w / 2 - 5, hy, w + 10, 4, cor); R(c, hx - w / 2, hy - Math.round(15 * s), w, Math.round(15 * s), cor); R(c, hx - w / 2 + 3, hy - Math.round(15 * s) - 3, w - 6, 3, cor); R(c, hx - w / 2, hy - 4, w, 2, '#8a94c8');
     if (t > 30) riso(l.x, hy - 34);
   }
+  const d2 = lado(a.x);
+  const regador = (px, py) => {   // quem rega é a Lilívia
+    R(c, px - 6, py, 12, 9, '#4a9ad8'); R(c, px - 4, py - 4, 8, 2, '#2a6aa8'); R(c, px + (d2 > 0 ? 6 : -12), py + 1, 6, 3, '#4a9ad8');
+    for (let k = 0; k < 6; k++) { const p = ((t + k * 6) % 30) / 30; R(c, Math.round(px + d2 * (12 + p * 10)), Math.round(py + 3 + p * p * (105 - py)), 2, 3, '#8ad0ff'); }
+  };
+  const flor = (fx, tam, cor) => { R(c, fx, 108 - 4 - tam * 2, 1, 4 + tam * 2, '#2a7a38'); R(c, fx - 3, 104, 3, 2, '#2a7a38'); disc(c, fx, 108 - 5 - tam * 2, tam, tam, cor); R(c, fx - 1, 108 - 6 - tam * 2, 2, 2, '#fff8e0'); };
   if (an.tipo === 'regar') {
-    const d = lado(a.x), px = Math.round(a.x + d * 12), py = 80;
-    R(c, px - 6, py, 12, 9, '#4a9ad8'); R(c, px - 4, py - 4, 8, 2, '#2a6aa8'); R(c, px + d * 6 - (d < 0 ? 6 : 0), py + 1, 6, 3, '#4a9ad8');
-    for (let i = 0; i < 6; i++) { const p = ((t + i * 6) % 30) / 30; R(c, Math.round(px + d * (13 + p * 12)), Math.round(py + 3 + p * p * 30), 2, 3, '#8ad0ff'); }
-    const fx = Math.round(px + d * 26); R(c, fx, 96, 1, 12, '#2a7a38'); disc(c, fx, 95, 3 + Math.min(2, t / 60), 3 + Math.min(2, t / 60), '#f06a8a'); R(c, fx - 1, 94, 2, 2, '#fff8e0');
+    const px = Math.round(l.x + d2 * 14), fx = px + d2 * 22;
+    regador(px, Math.round(l.y - 20));
+    flor(fx, 3 + Math.min(3, t / 80 | 0), '#f06a8a'); flor(fx + d2 * 14, 2 + Math.min(3, t / 100 | 0), '#ffd23c');
+  }
+  if (an.tipo === 'plantar') {
+    const hx = Math.round(l.x + d2 * 24), f = an.fase, k = T - (an.tf || an.t0);
+    disc(c, hx, 109, 13, 4, '#8a5a34'); disc(c, hx + d2 * 16, 108, 5, 3, '#a06a40');   // canteiro e terra cavada
+    if (f < 2) disc(c, hx, 108, 6, 2, '#4a2c1c');
+    if (f === 0) { const sobe = Math.abs(Math.sin(t / 7)) * 8, px = Math.round(l.x + d2 * 12); R(c, px, Math.round(92 - sobe), 2, 12, '#b07848'); R(c, px - 2, Math.round(103 - sobe), 6, 5, '#9a9aa8'); }
+    if (f === 1) for (let s2 = 0; s2 < 3; s2++) { const p = Math.min(1, ((k + s2 * 10) % 40) / 30); R(c, hx - 3 + s2 * 3, Math.round(82 + p * 24), 2, 2, '#e8c070'); }
+    if (f === 2) regador(Math.round(l.x + d2 * 10), Math.round(l.y - 20));
+    if (f === 3) { flor(hx, 1 + Math.min(5, k / 12 | 0), '#f06a8a'); if (k > 60 && t % 25 === 0) burst('heart', 1, hx, 80); }
+  }
+  if (an.tipo === 'ferramenta') {
+    const mx = Math.round(l.x - 16), my = Math.round(l.y - h * 0.75 + Math.sin(t / 5) * 4);
+    R(c, mx, my, 3, 16, '#c8c8d0'); R(c, mx - 3, my - 5, 9, 4, '#c8c8d0'); R(c, mx - 3, my - 9, 3, 5, '#c8c8d0'); R(c, mx + 3, my - 9, 3, 5, '#c8c8d0'); R(c, mx, my + 9, 3, 7, '#d83a3a');   // chave inglesa
+    Font.draw(c, 'NÃÃÃO!', 30 + ((t >> 2) & 1), 10, '#ffffff', '#c83a3a');
   }
   if (an.tipo === 'bolhas') for (let i = 0; i < 9; i++) { const yy = 96 - ((t * 0.7 + i * 17) % 76), xx = (a.x + l.x) / 2 - 40 + i * 10 + Math.sin(t / 12 + i) * 4; c.drawImage(ICON.bubble, Math.round(xx), Math.round(yy)); }
   if (an.tipo === 'musica' || an.tipo === 'danca') for (let i = 0; i < 4; i++) { const yy = 60 - ((t * 0.6 + i * 15) % 56); c.drawImage(ICON.note, Math.round((a.x + l.x) / 2 - 30 + i * 18), Math.round(yy)); }

@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v51';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v55';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -181,6 +181,7 @@ setInterval(() => { if (!document.hidden) save(); }, 8000);
 // ---------- diálogo e menus ----------
 let dlg = null, menuUI = null, overlay = null, mode = 'title', fadeA = 0;
 async function say(text, o = {}) {
+  if (typeof porIdade === 'function' && S) text = porIdade(text);
   const lines = Font.wrap(text, 216), pages = [];
   for (let i = 0; i < lines.length; i += 3) pages.push(lines.slice(i, i + 3));
   for (const pg of pages) {
@@ -420,7 +421,7 @@ const PEOPLE = {
   wandinho: { skin: '#e8b494', hair: '#8a8a94', style: 'short', hat: '#2a3060', shades: true, top: '#d8e6f6', stripe: '#3a6ad0', bottom: '#2a4a9a', nm: 'VOINHO WANDINHO', wave: true },
   bisavo: { skin: '#ecc8a8', hair: '#f4f4f4', style: 'short', top: '#8a2a3a', bottom: '#5a5a70', glasses: true, wave: true, nm: 'BISA' },
   thamirez: { skin: '#f0cdb0', hair: '#1a1418', style: 'long', top: '#f0a0b8', apron: '#fff8e8', shades: true, prop: 'cake', nm: 'TITIA THAMIREZ' },
-  bruno: { skin: '#ebbf9c', hair: '#2a1a14', style: 'short', top: '#4a86d0', bottom: '#4a5a8a', beard: true, nm: 'TIO BRUNO', wave: true },
+  bruno: { skin: '#c28a62', hair: '#2a1a14', style: 'short', top: '#4a86d0', bottom: '#4a5a8a', sz: 1.14, wide: true, nm: 'TIO BRUNO', wave: true },
   nany: { skin: '#eac4a4', hair: '#2a1a14', style: 'long', top: '#8a52d8', apron: '#f2e2dc', prop: 'acai', nm: 'TIA NANY' },
   maciel: { skin: '#dfae88', hair: '#1c1412', style: 'short', top: '#d8884a', bottom: '#4a4a78', nm: 'TIO MACIEL', wave: true },
   jhow: { skin: '#d8a07a', hair: '#1c1412', style: 'short', top: '#8c9aa0', bottom: '#3a4a68', glasses: true, beard: true, wave: true, nm: 'PADRINHO JHOW', sz: 1.1 },
@@ -508,6 +509,10 @@ function drawPlace(c) {
     if (al && al.rot) { const meio = alturaLili(st) / 2; c.save(); c.translate(lx, ly - meio); c.rotate(al.rot); drawSized(c, 0, meio, PSC[st], pintar); c.restore(); }
     else drawSized(c, lx, ly, PSC[st], pintar);
     if (al) drawAnimFx(c, st);
+    else {   // fora de casa também aparece por que ela está chorando
+      const w = (S.poop && ageM() < 36) ? 'poop' : worst();
+      if (w && (T % 90) < 64) { const ic = w === 'poop' ? 'poop' : NEEDS.find(n => n.k === w).ic, bx = Math.round(Math.min(220, place.lx + 10)), by = Math.round(108 - alturaLili(st) - 16); box(c, bx, by, 16, 15, { inner: '#c8d4f0' }); if (ICON[ic]) c.drawImage(ICON[ic], bx + 4, by + 3); }
+    }
     if (place.curativo && place.bg === 'hospital') { R(c, place.lx + 6, 108 - PSC[st] * 9, 7, 3, '#f2c090'); R(c, place.lx + 8, 108 - PSC[st] * 9, 3, 3, '#fff'); }
     if (place.pans) { c.drawImage(ICON.pan, place.lx - 30, 94 + ((T >> 3) & 1) * 2, 16, 16); c.drawImage(ICON.pan, place.lx + 16, 94 + ((T >> 3) & 1 ? 0 : 2), 16, 16); }
     if (place.bg === 'piscina') { const dm = DIMS[st] || { leg: 4, torso: 8 }; big(c, 'float', (al ? al.x : place.lx) - 16, 108 - 2 * (dm.leg + 2 + Math.floor(dm.torso * 0.4)) - 12, 4); }
@@ -968,12 +973,14 @@ async function cuidar(k) {
   if (k === 'dentes' && st >= 1) marcar('dentes');
   passar(k === 'banho' ? 25 : 10);
   if (k === 'banho') {
-    if (n.higiene > 92 && !noite) { await say('Lilívia já está cheirosinha, não precisa de banho agora!'); return; }
-    await say(st < 2 ? 'Hora do banho! A água está morninha.' : 'Hora do banho de espuma!');
+    const sujou = S.poop && ageM() < 36;
+    if (n.higiene > 92 && !noite && !sujou) { await say('Lilívia já está cheirosinha, não precisa de banho agora!'); return; }
+    await say(sujou ? 'Fez cocô? Então vai direto para o banho! A água está morninha.' : st < 2 ? 'Hora do banho! A água está morninha.' : 'Hora do banho de espuma!');
     A = { tub: true, pose: 'up' }; sfx('splash'); burst('bubble', 6, liliRect.x + 22, 60);
     await wait(1200); sfx('splash'); await wait(1200); A = { tub: true }; await wait(600); A = {};
-    add({ higiene: 65, carinho: 6, diversao: 6 }); grant('banho'); burst('heart', 4, 150, 70);
-    await say('Que banho gostoso! Lilívia está cheirosinha e limpinha.');
+    if (sujou) { S.poop = false; S.trocou = (S.dia || 1) * 1440 + S.min; grant('fralda'); }   // banho também limpa o cocô
+    add({ higiene: 65, carinho: 6, diversao: 6 }); grant('banho'); burst('heart', 4, 150, 70); save();
+    await say(sujou ? 'Cocô limpo, banho tomado e fralda nova. Lilívia está cheirosinha!' : 'Que banho gostoso! Lilívia está cheirosinha e limpinha.');
   } else if (k === 'fralda') {
     if (ageM() >= 36) {
       A = { pose: 'front' }; sfx('ok'); await wait(1100); A = {};
@@ -1152,6 +1159,9 @@ function destinosDeCarro() {
   if (st >= 3) dest.push('ingles');
   return dest;
 }
+// minutos de estrada saindo de Alfenas (cada trecho); no carro ela descansa e gasta menos
+const VIAGEM = { nana: 90, simone: 90, binho: 270, vovosil: 420 };
+function viajar(id) { const m = VIAGEM[id]; if (!m) { passar(30); return; } S.min = Math.min(1439, S.min + m); decay(m * 0.35, 0); relogio(); }
 async function carPasseio(alvo) {
   const st = curStage();
   const dest = destinosDeCarro();
@@ -1163,7 +1173,7 @@ async function carPasseio(alvo) {
     if (intro) await say(intro, { who: 'PAPALECO' });
     for (const [who, txt] of carFalas(n, id)) { for (let k = 0; k < 3; k++) { tone(180 + k * 6, .5, 'triangle', .02); await wait(300); } await say(txt, { who }); }
   };
-  marcar('passeio'); passar({ vovosil: 240, nana: 75, simone: 75, binho: 150 }[id] || 30);
+  marcar('passeio'); viajar(id);
   await carro(4, pick(['Cadeirinha afivelada, cinto conferido! Vamos passear de carro, Lilívia?', 'Todo mundo no carro! Hoje o destino é surpresa... brincadeira, é ' + PLACE_NAMES[id] + '!', 'Motor ligado, janela fechada, bebê feliz: pé na estrada!']));
   await mapaViagem(id);
   await say(CAR_CHEGADA[id] || 'Chegamos!', { who: 'MAMALECA' });
@@ -1174,7 +1184,7 @@ async function carPasseio(alvo) {
   try { await PLACES[id](); } catch (e) { console.error(e); }
   await flushAch(); save();
   await carro(2, pick(['Todo mundo no carro de novo! Hora de voltar para casa.', 'Passeio feito, cinto de volta! Vamos pra casa?', 'Foi lindo! Agora é voltar pro lar doce lar.']));
-  await mapaViagem(id, true); passar({ vovosil: 240, nana: 75, simone: 75, binho: 150 }[id] || 30);
+  await mapaViagem(id, true); viajar(id);
   await fadeTo(1); mode = 'home'; await fadeTo(0);
   await say(pick(['De volta ao lar! A Lilívia adorou o passeio de carro.', 'Em casa de novo! A Lilívia veio dormindo, cansada de tanto passeio.', 'Casinha! A Lilívia já quer passear de novo.']));
 }

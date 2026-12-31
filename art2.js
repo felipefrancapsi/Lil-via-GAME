@@ -65,8 +65,12 @@ function townBackground() {
   const rua = (x, y, w, h) => { R(c, x - 2, y - 2, w + 4, h + 4, '#a8d890'); R(c, x - 1, y - 1, w + 2, h + 2, '#cdbb72'); R(c, x, y, w, h, '#ecdc9c'); };
   const ligas = TOWN.ligas;
   rua(0, 50, WW, 28); rua(0, 114, WW, 13); ligas.forEach(tx => rua(tx * 16 + 1, 80, 14, 32));
-  R(c, 0, 50, WW, 28, '#ecdc9c'); R(c, 0, 114, WW, 13, '#ecdc9c'); ligas.forEach(tx => R(c, tx * 16 + 1, 76, 14, 40, '#ecdc9c'));
-  for (let y = 52; y < 126; y += 5) for (let x = 2; x < WW; x += 7) if ((y < 76 || y > 114) && (x * 3 + y * 5) % 11 < 4) R(c, x + (y % 3), y, 2, 1, '#d8c47c');
+  // Alfenas é toda asfaltada: meio-fio claro e faixa amarela, igual à estrada
+  const asf = '#6a6e7a';
+  R(c, 0, 50, WW, 28, asf); R(c, 0, 114, WW, 13, asf); ligas.forEach(tx => R(c, tx * 16 + 1, 76, 14, 40, asf));
+  R(c, 0, 50, WW, 2, '#d8d8d0'); R(c, 0, 76, WW, 2, '#d8d8d0'); R(c, 0, 114, WW, 1, '#d8d8d0'); R(c, 0, 126, WW, 1, '#d8d8d0');
+  ligas.forEach(tx => { R(c, tx * 16 + 1, 76, 14, 2, asf); R(c, tx * 16 + 1, 114, 14, 1, asf); });
+  for (let x = 6; x < WW; x += 22) { R(c, x, 63, 11, 2, '#f8d95e'); R(c, x, 120, 11, 1, '#f8d95e'); }
   // capim
   const tufo = (x, y) => { [[0, 2, 4], [3, 0, 6], [6, 2, 4]].forEach(([dx, dy, h]) => { R(c, x + dx, y + dy, 2, h, '#3f9c6c'); R(c, x + dx, y + dy, 1, 2, '#66bc88'); }); R(c, x - 1, y + 6, 10, 1, '#5cb484'); };
   for (let x = 2; x < WW - 10; x += 26) { tufo(x + (x % 7), 135); tufo(x + 12, 18 + (x % 3) * 3); if (!ligas.includes((x / 16) | 0) && !ligas.includes(((x + 10) / 16) | 0)) tufo(x + 3, 84 + (x % 2) * 16); }
@@ -78,6 +82,7 @@ function townBackground() {
   drawEstrada(c, WW);
   TOWN.blds.forEach(b => PREDIOS[b.id](c, b.x * 16, b.y * 16));
   drawParque(c);
+  placaEstrada(c, 776, 86, 'ALFENAS');
   _townCv = cv;
   return cv;
 }
@@ -157,6 +162,20 @@ function jobDeco(c, cx, torsoTop, htop, d, job, t) {
 // ---------- interiores novos ----------
 function drawInterior2(c, kind, t) {
   const wave = (Math.sin(t / 20) * 1.5) | 0;
+  if (kind === 'serra') {   // as vacas lá na montanha
+    R(c, 0, 0, 240, 112, '#a8dcf4'); disc(c, 210, 18, 9, 9, '#ffd84a');
+    [[30, 16], [130, 22]].forEach(([x, y]) => { const xx = x + wave * 2; disc(c, xx, y, 16, 6, '#fff'); disc(c, xx + 12, y + 2, 14, 5, '#fff'); });
+    disc(c, 60, 112, 110, 70, '#5a9a7a'); disc(c, 185, 116, 100, 84, '#4a8a6a'); R(c, 0, 92, 240, 68, '#78c868');
+    for (let i = 0; i < 40; i++) R(c, (i * 47) % 238, 96 + (i * 13) % 55, 1, 3, '#5aaa50');
+    [[46, 62, 1], [96, 80, -1], [150, 52, 1], [196, 70, -1]].forEach(([x, y, d], i) => {
+      const pasta = ((t >> 5) + i) % 4 === 0 ? 4 : 0;
+      R(c, x - 10, y - 8, 20, 10, '#ffffff'); R(c, x - 6, y - 8, 6, 5, '#24242c'); R(c, x + 3, y - 4, 5, 5, '#24242c');
+      [-9, -5, 4, 8].forEach(dx => R(c, x + dx, y + 2, 2, 5, '#24242c'));
+      const hx = x + d * 12; R(c, hx - 4, y - 12 + pasta, 8, 8, '#ffffff'); R(c, hx - 4, y - 6 + pasta, 8, 3, '#f8b0b8'); R(c, hx - 2, y - 10 + pasta, 1, 2, '#201008'); R(c, hx + 1, y - 10 + pasta, 1, 2, '#201008'); R(c, hx - 5, y - 13 + pasta, 2, 2, '#c8a878'); R(c, hx + 3, y - 13 + pasta, 2, 2, '#c8a878');
+    });
+    if ((t % 150) < 50) Font.draw(c, 'Muuu!', 140, 30, '#ffffff', '#383848');
+    return;
+  }
   if (kind === 'quintal') {
     const nt = isNight();
     R(c, 0, 0, 240, 68, nt ? '#1a2250' : '#a8dcf4');
@@ -169,6 +188,7 @@ function drawInterior2(c, kind, t) {
     R(c, 14, 30, 9, 50, '#8a5a34'); disc(c, 18 + wave, 26, 24, 18, '#3f8f48'); disc(c, 6 + wave, 36, 14, 11, '#4a9c52'); disc(c, 34 + wave, 36, 15, 11, '#4a9c52');   // árvore
     [[14, 20], [28, 30], [6, 36]].forEach(([x, y]) => disc(c, x + wave, y, 2, 2, '#e8404a'));
     [178, 194, 210, 226].forEach((x, i) => { R(c, x + 2, 76, 1, 12, '#2a7a38'); disc(c, x + 2 + (i & 1 ? wave : -wave), 75, 4, 4, ['#f06a8a', '#ffd23c', '#c070d8', '#ff8a3a'][i]); R(c, x + 1 + (i & 1 ? wave : -wave), 74, 2, 2, '#fff8e0'); });
+    for (let i = 0; i < Math.min(8, (S && S.flores) || 0); i++) { const x = 46 + i * 14; R(c, x, 124, 1, 10, '#2a7a38'); disc(c, x, 123, 3, 3, ['#f06a8a', '#ffd23c', '#c070d8', '#ff8a3a'][i % 4]); R(c, x - 1, 122, 2, 2, '#fff8e0'); }   // flores que ela plantou
     for (let i = 0; i < 6; i++) { const x = (t / 4 + i * 7) % 50; R(c, 90 + x, 110, 2, 1, '#38261c'); R(c, 92 + x, 110, 1, 1, '#1a1008'); }   // formigas
     if (!nt) { const px = 150 + Math.round(Math.sin(t / 60) * 6), py = 40 + ((t >> 5) % 4 === 0 ? -2 : 0); disc(c, px, py, 5, 4, '#e8a020'); disc(c, px + 4, py - 3, 3, 3, '#e8a020'); R(c, px + 7, py - 3, 2, 1, '#d05010'); R(c, px + 5, py - 4, 1, 1, '#201008'); R(c, px - 6, py + 2 - ((t >> 3) & 1) * 3, 5, 2, '#b07010'); }   // passarinho
     return;
