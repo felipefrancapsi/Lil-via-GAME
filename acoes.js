@@ -345,6 +345,7 @@ async function comPessoa(p) {
   }
 }
 async function comQuem(pessoas) {
+  pessoas = quemFicou(pessoas);
   let sel = 0; place.anim = null; place.aconteceu = false;
   await imprevisto(true);
   for (; ;) {
@@ -436,11 +437,7 @@ PLACES.consultorio = async function () {
 };
 
 // ---------- Voinha e Voinho ----------
-PLACES.voinha = async function () {
-  place.actors = [actor('voinha', 50), actor('wandinho', 112)];
-  await say('Lilívia! Que bom que você veio! Vem cozinhar com a vovó? Hoje a Cozinha da Edna está de portas abertas!', { who: 'VOINHA EDNA' });
-  await say('Bora pescar!', { who: 'VOINHO WANDINHO' });
-  await comQuem([
+const GENTE_DA_VOINHA = () => [
     { t: 'Voinha Edna', who: 'VOINHA EDNA', a: [
       ['Cozinhar!', async () => { await cookMenu(RECIPES_V, 'VOINHA EDNA', 'cozinhar', 'bolo', 'voinha'); }],
       ['Festa do buffet', festaBuffet],
@@ -452,12 +449,17 @@ PLACES.voinha = async function () {
       ['Ver fotos', 'A Voinha abriu o álbum e contou quem é quem na família. A Lilívia apontou uma por uma.', 'S']] },
     { t: 'Voinho Wandinho', who: 'VOINHO WANDINHO', ach: 'wandinho', a: [
       ['Cavalinho', 'O Voinho fez cavalinho nas costas e a Lilívia riu até a barriga doer!|Upa, upa, cavalinho! O Wandinho trotou pela cozinha com a Lilívia nas costas.', 'A', 'h'],
-      ['Ir pescar', async () => { await say('O Voinho pegou a vara e o chapéu: "Bora pescar! Hoje o tucunaré não me escapa!"', { who: 'VOINHO WANDINHO' }); await visitInside('lago'); await say('De volta à cozinha! A Voinha já está com a frigideira pronta.', { who: 'VOINHA EDNA' }); }],
+      ['Ir pescar', async () => { await say('O Voinho pegou a vara e o chapéu: "Bora pescar! Hoje o tucunaré não me escapa!"', { who: 'VOINHO WANDINHO' }); await visitInside('lago'); await say(ehSabado() ? 'De volta! Quando a Voinha chegar da feira, vai ter peixe fresco.' : 'De volta à cozinha! A Voinha já está com a frigideira pronta.', { who: ehSabado() ? 'VOINHO WANDINHO' : 'VOINHA EDNA' }); }],
       ['Causo de pescador', '"Uma vez peguei um peixe tão grande que a foto dele pesou dois quilos!" A Lilívia arregalou os olhos.', 'S'],
       ['Usar o chapéu', 'O Voinho colocou o chapéu na Lilívia. Sumiu a cabeça inteira!', 'B'],
       ['Assobiar', 'O Voinho assobiou igual passarinho. A Lilívia fez biquinho tentando imitar.', 'B', 'm'],
       ['No quintal', 'Passearam no quintal vendo as folhas, as formigas e um passarinho curioso.', 'B']] }
-  ]);
+  ];
+PLACES.voinha = async function () {
+  place.actors = [actor('voinha', 50), actor('wandinho', 112)];
+  await say('Lilívia! Que bom que você veio! Vem cozinhar com a vovó? Hoje a Cozinha da Edna está de portas abertas!', { who: 'VOINHA EDNA' });
+  await say('Bora pescar!', { who: 'VOINHO WANDINHO' });
+  await comQuem(GENTE_DA_VOINHA());
 };
 
 // ---------- Bar do Zé Soldado ----------
@@ -766,10 +768,7 @@ PLACES.jhow = async function () {
 };
 
 // ---------- Thamirez e Bruno ----------
-PLACES.thamirez = async function () {
-  place.actors = [actor('thamirez', 50), actor('bruno', 112)];
-  await say(pick(['Lilívia, vem fazer doces com a titia! O Tio Bruno é o provador oficial.', 'Chegou a minha confeiteirinha! O forno já está quentinho, vem!']), { who: 'TITIA THAMIREZ' });
-  await comQuem([
+const GENTE_DA_THAMIREZ = () => [
     { t: 'Titia Thamirez', who: 'TITIA THAMIREZ', a: [
       ['Fazer doces', doces],
       ['Colo da Titia', 'A Titia fez cafuné e sussurrou: "Você é a minha docinha favorita."', 'C'],
@@ -784,7 +783,11 @@ PLACES.thamirez = async function () {
       ['Bochecha', 'A Lilívia apertou as bochechas do Tio Bruno. "Ai, ai, ai!" Ela apertou de novo.', 'B'],
       ['Jogar bola', 'A bola foi e voltou pelo tapete várias vezes.', 'A'],
       ['Cosquinha', 'Cosquinha no pezinho! A Lilívia se torceu de rir.', 'B']] }
-  ]);
+  ];
+PLACES.thamirez = async function () {
+  place.actors = [actor('thamirez', 50), actor('bruno', 112)];
+  await say(pick(['Lilívia, vem fazer doces com a titia! O Tio Bruno é o provador oficial.', 'Chegou a minha confeiteirinha! O forno já está quentinho, vem!']), { who: 'TITIA THAMIREZ' });
+  await comQuem(GENTE_DA_THAMIREZ());
 };
 
 // ---------- Nany e Maciel ----------

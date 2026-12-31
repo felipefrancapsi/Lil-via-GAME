@@ -65,7 +65,7 @@ function guia(c, cam, camY, x, y, cor) {
 }
 function drawGuias(c, cam, camY) {
   if (rua.alvo) guia(c, cam, camY, rua.alvo[0], rua.alvo[1], '#e8407a');
-  const p = passoAtual(), d = p && TOWN.doors.find(q => q.id === p.em && q.x < TOWN.fim); if (d) guia(c, cam, camY, d.x, d.y, '#e8a010');
+  const p = passoAtual(), d = p && !p.espera && TOWN.doors.find(q => q.id === p.em && q.x < TOWN.fim); if (d) guia(c, cam, camY, d.x, d.y, '#e8a010');
   const n = (S.rua.fig || []).length; if (n && !dlg && !menuUI) { const t = 'Figurinhas por aqui: ' + n, y = EX ? -EX + 24 : 22; R(c, 4, y, Font.width(t) + 8, 11, 'rgba(36,36,58,.72)'); Font.draw(c, t, 8, y + 2, '#ffffff'); }
 }
 // guarda o caminho, para quem vem atrás

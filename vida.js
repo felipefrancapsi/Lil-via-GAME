@@ -194,13 +194,13 @@ const MISSOES = [
       emCenaCom(['PAPALECO', 'MAMALECA']); const L = ['Continue curiosa', 'Ligue para a família', 'Coma mais brigadeiro'], i = await choose(L, { cols: 1, cancel: false, prompt: 'Recado para a Lilívia do futuro:' }); await say('"' + L[i] + '. Com amor, eu mesma."'); await F('MAMALECA', 'A gente pôs um bilhete também. Mas esse você só lê quando abrir.'); await say('A cápsula foi enterrada no quintal, embaixo da árvore. O futuro já sabe onde procurar.'); burst('heart', 10, 110, 60); } }] }
 ];
 const missaoAtual = () => S.missao && MISSOES.find(m => m.id === S.missao.id);
-const passoAtual = () => { const m = missaoAtual(); return m ? m.passos[S.missao.p] : null; };
-async function comecarMissao(m) { S.missao = { id: m.id, p: 0 }; save(); sfx('good'); await say('Missão: ' + m.nome + '!\n' + m.passos[0].dica); }
+const passoAtual = () => { const m = missaoAtual(); return m ? passoNoSabado(m.passos[S.missao.p], S.missao.id + ':' + S.missao.p) : null; };
+async function comecarMissao(m) { S.missao = { id: m.id, p: 0 }; save(); sfx('good'); await say('Missão: ' + m.nome + '!\n' + passoAtual().dica); }
 async function fazerPasso() {
   const m = missaoAtual(), p = passoAtual(); if (!p) return;
   const antes = { actors: place.actors, lx: place.lx, bg: place.bg }; await p.faz(); Object.assign(place, antes); place.hop = false; passar(20); add({ diversao: 14, carinho: 10 });
   if (!S.missao || S.missao.id !== m.id) return; S.missao.p++;
-  if (S.missao.p < m.passos.length) { sfx('good'); save(); await say('Missão ' + S.missao.p + '/' + m.passos.length + '. Agora: ' + m.passos[S.missao.p].dica); return; }
+  if (S.missao.p < m.passos.length) { sfx('good'); save(); await say('Missão ' + S.missao.p + '/' + m.passos.length + '. ' + (passoAtual().espera ? '' : 'Agora: ') + passoAtual().dica); return; }
   const nova = !S.missoes[m.id]; S.missoes[m.id] = (S.missoes[m.id] || 0) + 1; S.missao = null; marcar('missao'); contarGente(m.de, 3); const n = nova ? 6 : 2; S.stars += n; sfx('grow'); burst('star', 14, 120, 50);
   await playMelody([523, 659, 784, 1047], .14); await say('Missão cumprida: ' + m.nome + '! A Lilívia ganhou ' + n + ' estrelinhas! ★');
   if (m.premio && darItem(m.premio)) await say('E um presente especial: ' + itemDe(m.premio).nome + '! Está na Lojinha, em "' + LOJA.find(l => l[0] === itemDe(m.premio).cat)[1] + '".');
@@ -208,7 +208,7 @@ async function fazerPasso() {
 }
 // ao chegar num lugar: passo da missão e a reação do jeito dela
 async function chegadaVida(id) {
-  const p = passoAtual(); if (p && p.em === id) { try { await fazerPasso(); } catch (e) { limparTela(e); } await flushAch(); return; }
+  const p = passoAtual(); if (p && p.em === id && !p.espera) { try { await fazerPasso(); } catch (e) { limparTela(e); } await flushAch(); return; }
   const j = JEITOS[S.jeitoVisto]; if (j && j.de['v_' + id] && Math.random() < .5) { burst(j.ic, 3, place.lx, 60); await say(sortear('ch:' + S.jeitoVisto, j.chega)); }
 }
 async function missaoEmCasa() { const p = passoAtual(); if (p && p.em === 'casa') { await cena('casa', [], 190, fazerPasso); await flushAch(); } }
@@ -226,8 +226,8 @@ async function missoesMenu() {
     const i = sel = await choose(L.map(m => m === at ? '> ' + m.nome + ' (' + S.missao.p + '/' + m.passos.length + ')' : S.missoes[m.id] ? '★ ' + m.nome : ageM() < (m.min || 0) ? { t: m.nome + ': aos ' + idade(m), off: true } : m.nome).concat('Voltar'), { cols: 1, rows: 6, start: Math.max(0, sel), prompt: 'Missões: ' + Object.keys(S.missoes).length + ' de ' + MISSOES.length });
     if (i < 0 || i >= L.length) return; const m = L[i];
     if (m === at) {
-      await say('Agora: ' + passoAtual().dica); const r = await choose(['Ir agora', 'Desistir da missão', 'Voltar'], { cols: 1, prompt: m.nome });
-      if (r === 0) { const em = passoAtual().em; if (em === 'casa') await missaoEmCasa(); else if (em === 'rayssa' || destinosDeCarro().includes(em)) await carPasseio(em); return; }
+      await say((passoAtual().espera ? '' : 'Agora: ') + passoAtual().dica); const r = await choose(['Ir agora', 'Desistir da missão', 'Voltar'], { cols: 1, prompt: m.nome });
+      if (r === 0) { const em = passoAtual().em; if (passoAtual().espera) return; if (em === 'casa') await missaoEmCasa(); else if (em === 'rayssa' || destinosDeCarro().includes(em)) await carPasseio(em); return; }
       if (r === 1) { S.missao = null; save(); await say('Sem problema. Ela fica aqui para quando vocês quiserem.'); } continue;
     }
     if (at) { await say('Uma missão de cada vez! Terminem "' + at.nome + '" primeiro.'); continue; }

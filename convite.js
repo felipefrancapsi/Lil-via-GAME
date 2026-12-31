@@ -40,24 +40,26 @@ function novoConvite() {
   const base = { dia: S.dia, feito: false };
   const f = festasDeHoje().find(x => !S.festas[x.chave]);
   if (f) return Object.assign(base, { tipo: 'festa', chave: 'festa', resumo: 'Hoje tem festa!' });
-  const p = passoAtual(); if (p) return Object.assign(base, { tipo: 'passo', chave: 'missao', resumo: 'Missão: ' + missaoAtual().nome });
+  const p = passoAtual(); if (p && !p.espera) return Object.assign(base, { tipo: 'passo', pm: chaveDoPasso(), chave: 'missao', resumo: 'Missão: ' + missaoAtual().nome });
   const m = missoesLivres()[0];
   if (m && S.dia >= 2 && S.dia >= (S.missaoDia || 0)) { S.missaoDia = S.dia + 3; return Object.assign(base, { tipo: 'missao', m: m.id, chave: 'missao', quem: m.de, texto: m.oi, resumo: 'Missão: ' + m.nome }); }
   if (S.dia % 5 === 4) { const who = sortear('ligou', LIGAR); return Object.assign(base, { tipo: 'video', chave: 'video', quem: who, texto: comNome('Trim, trim! É {o}!', who), resumo: comNome('Chamada de vídeo {do}', who) }); }
   const pode = destinosDeCarro(), folga = fimDeSemana() && S.min <= 12 * 60;
-  const L = CONVITES.filter(c => pode.includes(c[0]) && (folga || !longe(c[0])));
+  const L = CONVITES.filter(c => pode.includes(c[0]) && (folga || !longe(c[0])) && (c[0] === 'feira' ? ehSabado() : !foraDeCasa(c[0])));
   // rodízio: ninguém é convidado de novo antes de todos terem tido a sua vez
   let vistos = S.rodizio || [];
   if (CONVITES.filter(c => pode.includes(c[0])).every(c => vistos.includes(c[0]))) vistos = vistos.slice(-1);
   let novas = L.filter(c => !vistos.includes(c[0]));
   if (!novas.length) novas = L;   // só faltam as viagens longas: elas esperam o fim de semana
-  const fora = novas.filter(c => longe(c[0])), c = sortear('convite', folga && fora.length ? fora : novas);
+  const fora = novas.filter(c => longe(c[0])), feira = novas.find(c => c[0] === 'feira'), c = feira || sortear('convite', folga && fora.length ? fora : novas);
   S.rodizio = vistos.filter(x => x !== c[0]).concat(c[0]);
   return Object.assign(base, { tipo: 'visita', id: c[0], chave: 'v_' + c[0], quem: c[1], texto: c[2], resumo: c[3] });
 }
 function conviteDeHoje() {
   const v = S.convite;
-  if (!v || v.dia !== S.dia || (v.tipo === 'passo' && !v.feito && !passoAtual())) { S.convite = novoConvite(); S.desejo = null; }
+  const p = passoAtual(), vale = p && !p.espera;
+  if (!v || v.dia !== S.dia || (v.tipo === 'passo' && !v.feito && !vale)) { S.convite = novoConvite(); S.desejo = null; }
+  else if (v.feito && v.tipo !== 'festa' && vale && v.pm !== chaveDoPasso()) { S.convite = { dia: S.dia, feito: false, tipo: 'passo', pm: chaveDoPasso(), chave: 'missao', resumo: 'Missão: ' + missaoAtual().nome }; S.desejo = null; }   // a missão tem uma parte nova: o cartão volta
   return S.convite;
 }
 // quando o cartão aparece: de dia, com ela bem, e enquanto o convite não foi aceito nem cumprido

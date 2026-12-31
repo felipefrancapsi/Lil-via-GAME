@@ -39,7 +39,11 @@ function drawRelogio(c, y) {
   const h = horaAgora(), x = 176, t = hhmm(S.min);
   const alto = EX >= 70, H2 = relogioCaixa.h = alto ? 38 : 27; relogioCaixa.y = y;
   box(c, x, y, 61, H2);
-  if (h >= 18 || h < 6) { disc(c, x + 12, y + 9, 5, 5, '#8878d8'); disc(c, x + 15, y + 7, 4, 4, '#f8f8f4'); }
+  const tp = tempoAgora();
+  if (tp === 'chuva' || tp === 'nublado') {
+    const k = tp === 'chuva' ? '#7c8ca4' : '#a8b8c8'; disc(c, x + 9, y + 9, 4, 3, k); disc(c, x + 14, y + 7, 5, 4, k); R(c, x + 6, y + 9, 13, 3, k);
+    if (tp === 'chuva') [8, 12, 16].forEach((a, i) => R(c, x + a, y + 12 + (((T >> 3) + i) & 1), 1, 3, '#3a8ae0'));
+  } else if (h >= 18 || h < 6) { disc(c, x + 12, y + 9, 5, 5, '#8878d8'); disc(c, x + 15, y + 7, 4, 4, '#f8f8f4'); }
   else { disc(c, x + 12, y + 9, 3, 3, '#f2b020'); [[0, -6], [0, 6], [-6, 0], [6, 0]].forEach(([a, b]) => R(c, x + 12 + a, y + 9 + b, 1, 1, '#f2b020')); }
   Font.draw(c, t, x + 23, y + 6, '#303040');
   const alerta = vacinasPendentes().length || consultaPendente();

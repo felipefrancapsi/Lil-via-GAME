@@ -54,12 +54,12 @@ function drawTurismo(c, kind, t) {
   const arvore = (x, y, r) => { R(c, x - 2, y, 5, 92 - y, '#8a6040'); disc(c, x, y, r, r * .8, '#3f8a48'); disc(c, x - 6, y - 6, r * .6, r * .5, '#55a858'); };
   const titulo = (s, cor) => { const w = Font.width(s) + 14; R(c, 119 - (w >> 1), 4, w + 2, 17, '#24243a'); R(c, 120 - (w >> 1), 5, w, 15, cor); Font.draw(c, s, 120 - (Font.width(s) >> 1), 9, '#fff8e8'); };
   if (kind === 'furnas') {
-    R(c, 0, 0, 240, 112, ceu); disc(c, 196, 34, 9, 9, noite ? '#e8e8f8' : '#f8d840'); disc(c, 60, 56, 90, 20, '#4a8a58'); disc(c, 190, 58, 100, 16, '#3f7a50');
+    R(c, 0, 0, 240, 112, ceu); arcoNoCeu(c); disc(c, 196, 34, 9, 9, noite ? '#e8e8f8' : '#f8d840'); disc(c, 60, 56, 90, 20, '#4a8a58'); disc(c, 190, 58, 100, 16, '#3f7a50');
     R(c, 0, 62, 240, 34, noite ? '#2a5a8a' : '#4aa8d8'); for (let i = 0; i < 14; i++) R(c, (i * 37 + (t >> 2)) % 250 - 10, 66 + (i * 7) % 26, 9, 1, '#d8f4ff');
     ponteAmoras(c, 0, 62, 240); barco(c, 130 + Math.round(Math.sin(t / 40) * 8), 82);
     R(c, 0, 94, 240, 18, '#c89a62'); for (let x = 0; x < 240; x += 14) R(c, x, 94, 1, 18, '#8a6a40'); titulo('PONTE DAS AMORAS', '#2a6ab8');
   } else if (kind === 'zoo') {
-    R(c, 0, 0, 240, 112, ceu); R(c, 0, 70, 240, 42, '#7ac860'); arvore(10, 46, 20); arvore(118, 38, 24); arvore(232, 50, 18);
+    R(c, 0, 0, 240, 112, ceu); arcoNoCeu(c); R(c, 0, 70, 240, 42, '#7ac860'); arvore(10, 46, 20); arvore(118, 38, 24); arvore(232, 50, 18);
     disc(c, 176, 90, 44, 9, '#4aa8d8'); capivara(c, 150, 74); macaco(c, 222, 44 + Math.round(Math.sin(t / 20) * 2)); R(c, 126, 46, 40, 3, '#8a6040'); arara(c, 134, 27); arara(c, 154, 30);
     for (let x = 0; x < 240; x += 18) R(c, x, 78, 3, 14, '#a87a4a'); R(c, 0, 82, 240, 2, '#a87a4a'); R(c, 0, 92, 240, 20, '#e0c890'); titulo('PARQUE E ZOOLÓGICO', '#2a7a3a');
   } else if (kind === 'museu') {
@@ -68,15 +68,15 @@ function drawTurismo(c, kind, t) {
     [[10, 28], [44, 24]].forEach(([x, y]) => { R(c, x, y, 26, 24, '#6a4428'); R(c, x + 2, y + 2, 22, 20, '#d8c8a8'); disc(c, x + 13, y + 10, 4, 4, '#6a5a4a'); R(c, x + 7, y + 15, 12, 7, '#6a5a4a'); });
     R(c, 204, 66, 28, 4, '#6a4428'); R(c, 210, 46, 4, 20, '#2a2a34'); R(c, 210, 44, 14, 5, '#2a2a34'); R(c, 220, 49, 4, 8, '#8a8a94'); R(c, 206, 62, 20, 4, '#2a2a34'); titulo('MUSEU DA MEMÓRIA', '#8a3a24');
   } else if (kind === 'cultura') {
-    R(c, 0, 0, 240, 112, ceu); R(c, 6, 36, 228, 50, '#d8804a'); R(c, 0, 26, 240, 12, '#8a3a24'); for (let x = 0; x < 240; x += 8) R(c, x, 26, 1, 12, '#6a2a18');
+    R(c, 0, 0, 240, 112, ceu); arcoNoCeu(c); R(c, 6, 36, 228, 50, '#d8804a'); R(c, 0, 26, 240, 12, '#8a3a24'); for (let x = 0; x < 240; x += 8) R(c, x, 26, 1, 12, '#6a2a18');
     for (let x = 18; x < 220; x += 34) { R(c, x, 52, 18, 30, '#6a3a22'); disc(c, x + 9, 52, 9, 6, '#6a3a22'); R(c, x + 8, 52, 2, 30, '#4a2616'); }
     R(c, 0, 84, 240, 10, '#c8c0b0'); R(c, 0, 94, 240, 18, '#8a7a6a'); for (let x = 2; x < 240; x += 12) R(c, x, 96, 5, 16, '#6a4a34'); R(c, 0, 99, 240, 2, '#b8b8c4'); R(c, 0, 108, 240, 2, '#b8b8c4'); titulo('CASA DE CULTURA', '#8a3a24');
   } else if (kind === 'unifenas') {
-    R(c, 0, 0, 240, 112, ceu); disc(c, 30, 22, 13, 5, noite ? '#3a3c6a' : '#fff'); R(c, 0, 78, 240, 34, '#7ac860'); piramide(c, 140, 86, 62); R(c, 132, 68, 17, 18, '#2a3a5a');
+    R(c, 0, 0, 240, 112, ceu); arcoNoCeu(c); disc(c, 30, 22, 13, 5, noite ? '#3a3c6a' : '#fff'); R(c, 0, 78, 240, 34, '#7ac860'); piramide(c, 140, 86, 62); R(c, 132, 68, 17, 18, '#2a3a5a');
     arvore(16, 56, 16); arvore(226, 54, 18); R(c, 0, 92, 240, 20, '#d8d0c0'); for (let x = 0; x < 240; x += 20) R(c, x, 92, 1, 20, '#b8b0a0'); titulo('PIRÂMIDE UNIFENAS', '#2a4a8a');
   } else {
-    R(c, 0, 0, 240, 112, ceu); [['#d8302c', 2], ['#2a9a4a', 62], ['#e88a20', 122], ['#2a6ab8', 182]].forEach(([k, x]) => { R(c, x + 4, 40, 3, 50, '#6a4428'); R(c, x + 49, 40, 3, 50, '#6a4428'); for (let i = 0; i < 14; i++) R(c, x + i * 4, 30, 4, 14, i % 2 ? k : '#fff'); R(c, x, 68, 56, 6, '#a87a4a'); R(c, x + 2, 74, 52, 16, '#c89a62'); for (let i = 0; i < 8; i++) disc(c, x + 7 + i * 6, 65, 3, 3, ['#e0402c', '#f8c820', '#5aa838', '#f89020'][(i + (x >> 3)) % 4]); });
-    R(c, 0, 90, 240, 22, '#b8b0a0'); for (let x = 0; x < 240; x += 16) R(c, x, 90, 1, 22, '#98907f'); titulo('FEIRA LIVRE', '#2a7a3a');
+    R(c, 0, 0, 240, 112, ceu); arcoNoCeu(c); [['#d8302c', 2], ['#2a9a4a', 62], ['#e88a20', 122], ['#2a6ab8', 182]].forEach(([k, x]) => { R(c, x + 4, 40, 3, 50, '#6a4428'); R(c, x + 49, 40, 3, 50, '#6a4428'); for (let i = 0; i < 14; i++) R(c, x + i * 4, 30, 4, 14, i % 2 ? k : '#fff'); R(c, x, 68, 56, 6, '#a87a4a'); R(c, x + 2, 74, 52, 16, '#c89a62'); for (let i = 0; i < 8; i++) disc(c, x + 7 + i * 6, 65, 3, 3, ['#e0402c', '#f8c820', '#5aa838', '#f89020'][(i + (x >> 3)) % 4]); });
+    R(c, 0, 90, 240, 22, '#b8b0a0'); for (let x = 0; x < 240; x += 16) R(c, x, 90, 1, 22, '#98907f'); if (ehSabado()) bancaDeCroche(c); titulo('FEIRA LIVRE', '#2a7a3a');
   }
 }
 

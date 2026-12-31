@@ -206,7 +206,7 @@ PLACES.pedrocao = async function () {
   place.lx = 190; PEOPLE.pedrao.sz = idadeDoPedrao() < 16 ? 1.02 : 1.07;
   const turma = () => { place.actors = [actor('papaleco', 30), actor('mamaleca', 80), actor('pedrao', 136)]; };
   turma();
-  await say('Vocês vieram! Vamos ver o jogo ou arremessar primeiro?', { who: 'PEDRÃO' });
+  await say('Vocês vieram! Vamos ver o jogo ou arremessar primeiro?', { who: 'PEDRÃO' }); marcar('v_tur_franca'); await carimboCidade(CIDADES.tur_franca, CIDADES.tur_franca.lugares.find(l => l.id === 'pedrocao'));
   const pedrao = { t: 'Pedrão', who: 'PEDRÃO', ach: 'pedrao', semExtras: true, a: [['Arremessar juntos', cestaComPedrao], ['Gritar Franca!', brinca('Os dois gritaram "Franca!" até o ginásio inteiro olhar.', 'note')], ['Toca aqui', brinca('Ela bateu a mãozinha na mão grande dele. Time fechado!')], ['Abraço', brinca('Abraço de torcedor, apertado.')]] };
   for (let sel = 0; ;) {
     const i = await choose(['Ver o jogo', 'Arremessar', 'Com o Pedrão', 'Tirar foto', 'Ir embora'], { cols: 2, start: sel, prompt: 'O que vamos fazer no Pedrocão?' });

@@ -636,7 +636,7 @@ function drawInterior(c, kind, t) {
     c.drawImage(ICON.float, 20, 78 + wave, 16, 16);
     R(c, 200, 4, 30, 8, '#e84a4a'); R(c, 202, 6, 26, 4, '#fff');
   } else if (kind === 'parque') {
-    R(c, 0, 0, 240, 56, '#a8dcf6'); R(c, 0, 50, 240, 62, '#7ac85a');
+    R(c, 0, 0, 240, 56, '#a8dcf6'); arcoNoCeu(c, 120, 76); R(c, 0, 50, 240, 62, '#7ac85a');
     disc(c, 40, 16, 14, 5, '#fff'); disc(c, 170, 22, 18, 6, '#fff'); disc(c, 205, 12, 10, 4, '#fff');
     for (let x = 0; x < 240; x += 8) R(c, x, 50, 4, 8, '#6ab04a');
     R(c, 14, 20, 8, 40, '#8a5a38'); disc(c, 18, 22, 22, 18, '#4a9a50'); disc(c, 8, 28, 10, 8, '#5aa860'); disc(c, 30, 26, 10, 8, '#5aa860');

@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v86';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v87';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -577,7 +577,7 @@ function espacar(lista) {
 }
 function drawPlace(c) {
   if (place.actors.length && !place.actors._ok) espacar(place.actors);
-  drawInterior(c, place.bg, T); if (place.decor) drawDecor(c, place.decor);
+  drawInterior(c, place.bg, T); tempoNoLugar(c, place.bg); if (place.decor) drawDecor(c, place.decor);
   if (place.moto && (place.bg === 'quintal' || place.bg === 'casa')) drawMoto(c, place.moto.x, 108);
   _fundo.getContext('2d').drawImage(cv, 0, EX, W, 1, 0, 0, W, 1);
   if (place.bg === 'bar') drawFregueses(c);
@@ -646,11 +646,13 @@ async function casaDoce(d) {
   }
   town.busy = false; town.ty = d.y + 2; town.py = town.ty * 16;
 }
+// ninguém nem nada do lugar anterior aparece na chegada
+function lugarLimpo() { place.actors = []; place.mood = null; place.anim = null; place.curativo = false; }
 async function visitInside(id) {
   const keep = { bg: place.bg, actors: place.actors, lx: place.lx };
   S.visited = S.visited || {}; S.visited[id] = 1; marcar('v_' + id);
   await fadeTo(1);
-  place.bg = id; place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false; mode = 'place';
+  place.bg = id; lugarLimpo(); place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false; mode = 'place';
   await fadeTo(0);
   try { await PLACES[id](); } catch (e) { limparTela(e); }
   await flushAch(); save();
@@ -675,7 +677,7 @@ async function enterPlace(d) {
   if (d.id === 'casa') { town.busy = false; await casaDoce(d); return; }
   grant('passeio'); if (S) { S.visited = S.visited || {}; S.visited[d.id] = 1; marcar('v_' + d.id); }
   await fadeTo(1);
-  place.bg = d.id; place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false;
+  place.bg = d.id; lugarLimpo(); place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false;
   mode = 'place';
   await fadeTo(0); await chegouComChuva(d.id); await chegadaVida(d.id);
   try { await PLACES[d.id](); } catch (e) { limparTela(e); }
@@ -1245,10 +1247,45 @@ function destinosDeCarro() {
 // minutos de estrada saindo de Alfenas (cada trecho); no carro ela descansa e gasta menos
 const VIAGEM = { laranjais: 330, casaro: 240, agnaldo: 40, dede: 20, pouso: 150, nana: 90, simone: 90, binho: 270, vovosil: 420 };
 function viajar(id) { const m = VIAGEM[id]; if (!m) { passar(30); return; } S.min = Math.min(1439, S.min + m); decay(m * 0.35, 0); relogio(); }
-async function carPasseio(alvo, dirigiu) {
+// minutos de carro de um lugar para outro
+const areaDoLugar = id => { const a = cidadeDe(id); return a ? TOWN.areas.indexOf(a) : -1; };
+const tempoEntre = (de, para) => { const a = areaDoLugar(de), b = areaDoLugar(para); return a === b ? 30 : entreCidades(a, b, 8); };
+const chaveDoPasso = () => S.missao ? S.missao.id + ':' + S.missao.p : '';
+const daParaSeguir = (de, para) => !S.sick && (para === 'rayssa' || destinosDeCarro().includes(para)) && S.min + tempoEntre(de, para) <= 21 * 60;
+async function seguirPara(de, para) {   // vai direto, sem passar em casa
+  await conferirDesejo(); await viagemNaEstrada(para, false, { de: areaDoLugar(de), para: areaDoLugar(para) });
+  const m = tempoEntre(de, para); S.min = Math.min(1439, S.min + m); decay(m * .35, 0); relogio(); save();
+  await carPasseio(para, true, 'missao');
+}
+// na saída de uma visita: continuar a missão, ir a outro lugar ou voltar para casa. Devolve true se a família seguiu para outro lugar
+async function eAgora(id) {
+  if (S.sick || id === 'hospital') return false;
+  const area = areaDoLugar(id), fora = area >= 0;   // em outra cidade, o passeio só acaba quando a família quiser
+  for (; ;) {
+    const p = passoAtual(), em = p && !p.espera && p.em !== id && p.em !== 'casa' && daParaSeguir(id, p.em) ? p.em : null, passeia = S.min < (fora ? 21 : 18) * 60;
+    if (!em && !passeia) { if (fora) await say('Já é noite em ' + NOME_CIDADE[area] + '. Hora de pegar a estrada para casa.', { who: 'MAMALECA' }); return false; }
+    const mapa = passeia && ['mapa', fora ? 'Continuar em ' + NOME_CIDADE[area] : 'Ir para outro lugar'];
+    const L = [em && ['missao', 'Missão: ' + PLACE_NAMES[em]], fora && mapa, ['casa', 'Voltar para casa' + (p && p.em === 'casa' ? ' (missão)' : '')], !fora && mapa].filter(Boolean);
+    const i = await choose(L.map(q => q[1]), { cols: 1, rows: L.length, prompt: 'E agora, para onde?' }), k = i >= 0 ? L[i][0] : fora && passeia ? 'mapa' : 'casa';
+    if (k === 'casa') return false;
+    if (k === 'missao') { await seguirPara(id, em); return true; }
+    await conferirDesejo(); const alvo = await escolherNoMapa(id);
+    if (alvo === 'casa') { passar(20); await chegouEmCasa(); return true; }
+    if (alvo) { await carPasseio(alvo, true, 'mapa'); return true; }
+    mode = 'place'; await fadeTo(0);   // desistiu do mapa: continua onde estava
+  }
+}
+async function chegouEmCasa() {
   place.novos = [];
+  await fadeTo(1); mode = 'home'; await fadeTo(0);
+  await conferirDesejo();
+  const pc = passoAtual(); if (pc && pc.em === 'casa' && !S.sick && S.min < 21 * 60 && await choose(['Fazer agora!', 'Depois'], { cols: 1, rows: 2, prompt: 'A missão continua em casa' }) === 0) { await missaoEmCasa(); return; }
+  await say(sortear('chegou', ['De volta ao lar! A Lilívia adorou o passeio de carro.', 'Em casa de novo! A Lilívia veio dormindo, cansada de tanto passeio.', 'Casinha! A Lilívia já quer passear de novo.', 'Porta aberta, sapatos na entrada: lar, doce lar!', 'Chegamos! E a Lilívia trouxe um montão de história na cabeça.', 'Casa! O sofá até sorriu quando viu a gente chegar.']));
+}
+async function carPasseio(alvo, dirigiu, seguindo) {
+  if (!seguindo) place.novos = [];
   const st = curStage();
-  const dest = destinosDeCarro();
+  const dest = destinosDeCarro().concat(TOWN.pontos.some(p => p.id === alvo) ? [alvo] : []);
   const i = alvo ? dest.indexOf(alvo) : await choose(dest.map(d => PLACE_NAMES[d]).concat(['Voltar']), { cols: 1, rows: 8, prompt: 'Passeio de carro: para onde?' });
   if (i < 0 || i >= dest.length) return;
   const id = dest[i];
@@ -1260,28 +1297,38 @@ async function carPasseio(alvo, dirigiu) {
   const vizinho = id === 'rayssa' && !dirigiu;   // a casa do Benício é ao lado: vai a pé, sem carro
   if (vizinho) { marcar('passeio'); const f = sortear('cd:' + id, CAR_DEST[id]); await say(f[1], { who: f[0] }); }
   else if (dirigiu) {   // já veio dirigindo pelo mapa: é só descer do carro
-    marcar('passeio'); if (!cidadeDe(id)) viajar(id);
-    await say(CAR_CHEGADA[id] || 'Chegamos!', { who: 'MAMALECA' });
+    marcar('passeio'); if (!cidadeDe(id) && seguindo !== 'missao') viajar(id); else if (cidadeDe(id) && seguindo === 'mapa') passar(15);
   } else {
   marcar('passeio'); viajar(id);
-  await carro(4, sortear('ida' + (st < 5), (st < 5 ? ['Cadeirinha afivelada, cinto conferido! Vamos passear de carro, Lilívia?', 'Motor ligado, janela fechada, Lilívia feliz: pé na estrada!', 'Cadeirinha: certo. Paninho: certo. Lilívia: certíssima!'] : ['Cinto afivelado? Então vamos, Lilívia!', 'Quem escolhe a música hoje é a Lilívia. Até a segunda curva!']).concat(['Todo mundo no carro! Hoje o destino é surpresa... brincadeira, é ' + PLACE_NAMES[id] + '!', 'Tanque cheio e família completa. Partiu!'])));
+  await carro(4, sortear('ida' + (st < 5), (st < 5 ? ['Cadeirinha afivelada, cinto conferido! Vamos passear de carro, Lilívia?', 'Motor ligado, janela fechada, cinto no lugar: pé na estrada!', 'Cadeirinha: certo. Paninho: certo. Lilívia: certíssima!'] : ['Cinto afivelado? Então vamos, Lilívia!', 'Quem escolhe a música hoje é a Lilívia. Até a segunda curva!']).concat(['Todo mundo no carro! Hoje o destino é surpresa... brincadeira, é ' + PLACE_NAMES[id] + '!', 'Tanque cheio e família completa. Partiu!'])));
   await mapaViagem(id);
   await say(CAR_CHEGADA[id] || 'Chegamos!', { who: 'MAMALECA' });
   }
   add({ carinho: 10, diversao: 8, sono: 4 }); if (!vizinho) grant('carro'); S.visited = S.visited || {}; S.visited[id] = 1; marcar('v_' + id);
   await fadeTo(1);
-  place.bg = id; place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false; mode = 'place';
-  await fadeTo(0); await chegouComChuva(id); await chegadaVida(id); await achadosDoPasseio(id);
+  place.bg = id; lugarLimpo(); place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false; mode = 'place';
+  await fadeTo(0); if (dirigiu) await say(CAR_CHEGADA[id] || 'Chegamos!', { who: 'MAMALECA' });
+  const passo0 = chaveDoPasso();
+  await chegouComChuva(id); await chegadaVida(id);
+  // terminou uma parte da missão: dá para ir direto para a próxima parada
+  if (passo0 && S.missao && chaveDoPasso() !== passo0) {
+    const em = passoAtual().em;
+    if (em !== id && em !== 'casa' && !passoAtual().espera) {
+      if (!daParaSeguir(id, em)) await say('Já está ficando tarde. A missão continua amanhã!', { who: 'MAMALECA' });
+      else if (await choose(['Ir agora!', 'Ficar mais um pouco'], { cols: 1, rows: 2, prompt: 'Próxima parada: ' + PLACE_NAMES[em] }) === 0) { await seguirPara(id, em); return; }
+    }
+  }
+  await achadosDoPasseio(id); place.irPara = null; place.deCarro = true;
   try { await PLACES[id](); } catch (e) { limparTela(e); }
-  await flushAch(); save();
+  place.deCarro = false; await flushAch(); save();
+  if (place.irPara) { const alvo = place.irPara; place.irPara = null; await seguirPara(id, alvo); return; }
+  if (await eAgora(id)) return;
   if (vizinho) { const f = sortear('cv:' + id, CAR_VOLTA[id]); await fadeTo(1); mode = 'home'; place.novos = []; await fadeTo(0); await say(f[1], { who: f[0] }); await conferirDesejo(); return; }
   if (place.novos.length) { place.bg = 'carro'; }
   await carro(2, place.novos.length ? 'Cinto conferido! E olha quem vai no banco com ela: ' + place.novos.map(id => PRESENTE_NOME[id]).join(' e ') + '.' : sortear('volta', ['Todo mundo no carro de novo! Hora de voltar para casa.', 'Passeio feito, cinto de volta! Vamos pra casa?', 'Foi lindo! Agora é voltar pro lar doce lar.', 'Tchau, tchau, pessoal! Quem deu o último beijo ganhou.', 'Bolsa, mamadeira, Lilívia... tudo aqui. Simbora!', 'Já deu saudade! Mas a nossa casinha está esperando.']), true);
   place.novos = [];
   await mapaViagem(id, true); viajar(id);
-  await fadeTo(1); mode = 'home'; await fadeTo(0);
-  await conferirDesejo();
-  await say(sortear('chegou', ['De volta ao lar! A Lilívia adorou o passeio de carro.', 'Em casa de novo! A Lilívia veio dormindo, cansada de tanto passeio.', 'Casinha! A Lilívia já quer passear de novo.', 'Porta aberta, sapatos na entrada: lar, doce lar!', 'Chegamos! E a Lilívia trouxe um montão de história na cabeça.', 'Casa! O sofá até sorriu quando viu a gente chegar.']));
+  await chegouEmCasa();
 }
 async function passear() {
   if (S.sick && await oferecerMedico('A Lilívia está dodói. Levar na Dra. Lelê antes de passear?')) return;
@@ -1419,7 +1466,7 @@ async function homeVolta() {
   for (; ;) {
     if (S.crianca) { await turnoDaCrianca(); continue; }
     if (S.min >= 23 * 60) await dormirNoite(true);
-    await checkGrowth(); await acordar(); await diaNovo(); await convidarFesta(); await jeitoNovo(); await convidarBicho(); await lembrarBackup(); await flushAch(); save();
+    await checkGrowth(); await acordar(); await diaNovo(); await avisoDaFeira(); await convidarFesta(); await jeitoNovo(); await convidarBicho(); await lembrarBackup(); await flushAch(); save();
     const st = curStage();
     const items = ['COMER', 'BRINCAR', 'CUIDAR', 'DORMIR', 'PASSEAR', 'MAIS'];
     naCasa = true;
@@ -1571,10 +1618,10 @@ function render() {
   if (mode === 'home' && !A.nopanel && EX >= 70) { c.save(); c.translate(0, -68); drawPanel(c); c.restore(); }
   if (!semRelogio && mode === 'home') drawConvite(c);
   if (!semRelogio && S && ((mode === 'home' && !A.nopanel) || (mode === 'place' && EX >= 70))) drawRelogio(c, EX >= 70 ? -65 : 3);
+  if (fadeA > 0) R(c, 0, -EX, W, H + EX, 'rgba(14,10,30,' + fadeA.toFixed(3) + ')');   // antes das falas e dos menus: eles nunca ficam escondidos no escuro
   if (menuUI) drawMenu(c);
   if (mode === 'home' && naCasa && !sleeping && !A.nopanel && !dlg && !S.crianca) drawAjuda(c);
   if (dlg) drawDialog(c);
-  if (fadeA > 0) R(c, 0, -EX, W, H + EX, 'rgba(14,10,30,' + fadeA.toFixed(3) + ')');
   c.setTransform(1, 0, 0, 1, 0, 0);
 }
 const PASSO = 1000 / 60;

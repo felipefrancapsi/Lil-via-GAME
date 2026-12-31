@@ -2,8 +2,8 @@
 // ===== Passeios nas cidades: Paraguaçu, Poços de Caldas, Pouso Alegre, São Paulo, Franca e Uberlândia =====
 
 const faixaNome = (c, s, cor) => { const w = Font.width(s) + 14; R(c, 119 - (w >> 1), 4, w + 2, 17, '#24243a'); R(c, 120 - (w >> 1), 5, w, 15, cor); Font.draw(c, s, 120 - (Font.width(s) >> 1), 9, '#fff8e8'); };
-const ceuDaCena = () => isNight() ? '#2a2c5a' : '#a8d8f8';
-const fundo = (c, chao) => { R(c, 0, 0, 240, 112, ceuDaCena()); R(c, 0, 80, 240, 32, chao); };
+const ceuDaCena = () => isNight() ? '#2a2c5a' : { chuva: '#94a6ba', nublado: '#b8c8d4', frio: '#cfe0ea' }[tempoAgora()] || '#a8d8f8';
+const fundo = (c, chao) => { R(c, 0, 0, 240, 112, ceuDaCena()); arcoNoCeu(c); R(c, 0, 80, 240, 32, chao); };
 const copa = (c, x, y, r) => { R(c, x - 2, y, 5, 90 - y, '#8a6040'); disc(c, x, y, r, r * .8, '#3f8a48'); disc(c, x - 5, y - 5, r * .6, r * .5, '#55a858'); };
 const flores = (c, x0, y, n, passo = 9) => { for (let i = 0; i < n; i++) { const x = x0 + i * passo; R(c, x + 1, y + 2, 1, 4, '#3f8a48'); disc(c, x + 1, y, 3, 3, ['#e8404a', '#f8c820', '#f078b0', '#fff'][i % 4]); } };
 
@@ -13,19 +13,19 @@ const CENAS = {
   aviao(c, t) { fundo(c, '#7ac860'); copa(c, 18, 52, 18); copa(c, 224, 48, 20); R(c, 128, 58, 8, 34, '#a8a8b0'); R(c, 118, 90, 28, 6, '#8a8a94'); const y = 46; R(c, 96, y, 74, 13, '#f4f4f8'); disc(c, 170, y + 6, 8, 6, '#f4f4f8'); R(c, 96, y + 8, 74, 3, '#d8302c'); for (let i = 0; i < 18; i++) R(c, 126 - i, y + 8 + i, 20, 1, '#c8ccd8'); for (let i = 0; i < 14; i++) R(c, 96 + (i >> 1), y - 14 + i, 10 + (i >> 1), 1, '#d8302c'); for (let x = 108; x < 166; x += 10) disc(c, x, y + 4, 2, 2, '#4aa8d8'); R(c, 180, y - 6 + ((t >> 2) % 3), 1, 26 - ((t >> 2) % 3) * 2, '#4a4a52'); flores(c, 66, 104, 16); },
   teatro_pg(c) { fundo(c, '#c8b8a0'); c.translate(14, 0); R(c, 70, 34, 120, 50, '#f0c890'); R(c, 66, 28, 128, 7, '#b8603c'); for (let i = 0; i < 10; i++) R(c, 130 - i * 3, 24 + i, i * 6 + 1, 1, '#b8603c'); [82, 112, 142, 168].forEach(x => { R(c, x, 46, 10, 16, '#7ac8e8'); disc(c, x + 5, 46, 5, 4, '#7ac8e8'); }); R(c, 118, 64, 24, 20, '#6a3a22'); R(c, 129, 64, 1, 20, '#c89060'); R(c, 100, 36, 60, 7, '#24243a'); for (let x = 103; x < 158; x += 7) R(c, x, 38, 3, 3, ['#f8c820', '#fff'][(x >> 2) % 2]); },
   catedral_pa(c) { fundo(c, '#c8c0b0'); copa(c, 14, 54, 18); copa(c, 228, 52, 18); c.translate(14, 0); R(c, 82, 48, 100, 36, '#e8c8a0'); [88, 150].forEach(x => { R(c, x, 38, 24, 46, '#f0dcb8'); disc(c, x + 12, 38, 12, 8, '#8a5a4a'); R(c, x + 11, 24, 2, 7, '#4a4a52'); R(c, x + 8, 26, 8, 1, '#4a4a52'); R(c, x + 7, 44, 10, 14, '#7a5a3a'); }); for (let i = 0; i < 12; i++) R(c, 131 - i * 2, 36 + i, i * 4 + 1, 1, '#8a5a4a'); disc(c, 131, 56, 6, 6, '#7ac8e8'); R(c, 123, 68, 17, 16, '#6a3a22'); disc(c, 131, 68, 8, 5, '#6a3a22'); },
-  cristo_pa(c) { R(c, 0, 0, 240, 112, ceuDaCena()); disc(c, 136, 118, 120, 64, '#4a8a6a'); R(c, 0, 92, 240, 20, '#7ac860'); R(c, 128, 44, 18, 12, '#8a8a94'); R(c, 133, 28, 8, 18, '#f4f0e8'); R(c, 116, 30, 42, 5, '#f4f0e8'); disc(c, 137, 25, 4, 4, '#f4f0e8'); for (let x = 8; x < 240; x += 14) { const h = 6 + (x * 5) % 9; R(c, x, 92 - h, 9, h, '#d8a890'); R(c, x, 92 - h, 9, 2, '#b8603c'); } },
+  cristo_pa(c) { R(c, 0, 0, 240, 112, ceuDaCena()); arcoNoCeu(c); disc(c, 136, 118, 120, 64, '#4a8a6a'); R(c, 0, 92, 240, 20, '#7ac860'); R(c, 128, 44, 18, 12, '#8a8a94'); R(c, 133, 28, 8, 18, '#f4f0e8'); R(c, 116, 30, 42, 5, '#f4f0e8'); disc(c, 137, 25, 4, 4, '#f4f0e8'); for (let x = 8; x < 240; x += 14) { const h = 6 + (x * 5) % 9; R(c, x, 92 - h, 9, h, '#d8a890'); R(c, x, 92 - h, 9, 2, '#b8603c'); } },
   fonte_pa(c, t) { fundo(c, '#c8c0b0'); copa(c, 16, 48, 20); copa(c, 224, 46, 22); copa(c, 62, 58, 13); disc(c, 134, 96, 56, 10, '#8a8a94'); disc(c, 134, 94, 51, 7, '#4aa8d8'); R(c, 128, 68, 12, 26, '#a8a8b0'); disc(c, 134, 68, 22, 5, '#c8c8d0'); const luz = ['#f868a8', '#58e898', '#f8d840', '#7ac8f8'][(t >> 5) % 4]; for (let k = -3; k <= 3; k++) { const h = 34 - Math.abs(k) * 7 + Math.round(Math.sin((t + k * 11) / 9) * 4); R(c, 133 + k * 7, 66 - h, 2, h, luz); R(c, 132 + k * 9, 66 - h + 4, 2, 2, '#fff'); } },
   mercadao_pa(c) { fundo(c, '#b8b0a0'); R(c, 10, 26, 220, 56, '#d8e0c8'); R(c, 6, 20, 228, 8, '#2a7a5a'); for (let i = 0; i < 4; i++) { const x = 20 + i * 56; R(c, x, 40, 34, 42, '#5a3a22'); for (let j = 0; j < 7; j++) R(c, x - 3 + j * 6, 34, 6, 8, j % 2 ? '#f4f4f8' : '#d8302c'); } R(c, 96, 70, 96, 8, '#a87a4a'); R(c, 100, 78, 88, 14, '#c89a62'); for (let i = 0; i < 3; i++) { const x = 104 + i * 17; disc(c, x + 7, 67, 8, 5, '#e8b040'); R(c, x, 67, 15, 3, '#e8b040'); R(c, x + 2, 66, 11, 1, '#c88a20'); } R(c, 158, 60, 30, 10, '#8a6040'); for (let i = 0; i < 6; i++) { const x = 162 + i * 4, y = 58 + (i % 2) * 3; disc(c, x, y + 2, 3, 3, '#e8303a'); R(c, x - 1, y - 1, 3, 2, '#3f8a48'); } },
   thermas(c, t) { fundo(c, '#c8b8a0'); R(c, 40, 30, 160, 52, '#f0d8a0'); R(c, 34, 24, 172, 8, '#b8603c'); R(c, 100, 14, 40, 16, '#f0d8a0'); disc(c, 120, 14, 22, 9, '#b8603c'); for (let x = 52; x < 190; x += 24) { R(c, x, 46, 12, 30, '#7a5a3a'); disc(c, x + 6, 46, 6, 5, '#7a5a3a'); } disc(c, 140, 96, 62, 10, '#e8e4dc'); disc(c, 140, 95, 56, 7, '#58c8d8'); for (let i = 0; i < 6; i++) R(c, 104 + i * 15 + Math.round(Math.sin((t + i * 20) / 12) * 3), 82 - ((t >> 2) + i * 5) % 16, 2, 5, '#ffffff'); },
   relogio(c, t) { fundo(c, '#7ac860'); copa(c, 16, 50, 18); copa(c, 226, 46, 20); disc(c, 130, 74, 50, 36, '#c8c0b0'); disc(c, 130, 74, 46, 33, '#3f8a48'); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; disc(c, 130 + Math.round(Math.cos(a) * 38), 74 + Math.round(Math.sin(a) * 26), 4, 3, i % 3 ? '#f8c820' : '#e8404a'); } R(c, 129, 52, 3, 22, '#fff'); R(c, 130, 73, 24, 3, '#fff'); disc(c, 130, 74, 3, 3, '#24243a'); flores(c, 6, 104, 27); },
   fonte(c, t) { fundo(c, '#5a9a58'); [12, 50, 196, 232].forEach((x, i) => copa(c, x, 38 + (i % 2) * 8, 24)); disc(c, 130, 94, 58, 11, '#8a8a94'); disc(c, 130, 92, 52, 8, '#4aa8d8'); R(c, 112, 60, 36, 30, '#a8a8b0'); R(c, 118, 34, 9, 28, '#f4f0e8'); disc(c, 122, 33, 5, 5, '#f4f0e8'); R(c, 132, 38, 9, 24, '#f4f0e8'); disc(c, 136, 37, 5, 5, '#f4f0e8'); R(c, 126, 44, 7, 4, '#f4f0e8'); for (let i = 0; i < 8; i++) R(c, 116 + i * 4, 64 + ((t >> 1) + i * 5) % 24, 1, 3, '#d8f4ff'); },
-  teleferico(c, t) { R(c, 0, 0, 240, 112, ceuDaCena()); disc(c, 170, 100, 110, 70, '#4a8a6a'); disc(c, 40, 106, 100, 50, '#5a9a7a'); R(c, 0, 90, 240, 22, '#7ac860'); R(c, 171, 22, 6, 20, '#f4f0e8'); R(c, 162, 26, 24, 4, '#f4f0e8'); disc(c, 174, 20, 4, 4, '#f4f0e8'); R(c, 166, 42, 16, 6, '#d8d4cc'); for (let x = 0; x < 170; x += 2) R(c, x, 80 - Math.round(x * .24), 2, 1, '#2a2a38'); [30, 110].forEach((b, i) => { const x = b + Math.round((t / 3) % 40), y = 80 - Math.round(x * .24); R(c, x + 6, y, 1, 6, '#2a2a38'); R(c, x, y + 6, 14, 12, i ? '#2a6ab8' : '#d8302c'); R(c, x + 2, y + 8, 10, 5, '#bcd8ee'); }); },
+  teleferico(c, t) { R(c, 0, 0, 240, 112, ceuDaCena()); arcoNoCeu(c); disc(c, 170, 100, 110, 70, '#4a8a6a'); disc(c, 40, 106, 100, 50, '#5a9a7a'); R(c, 0, 90, 240, 22, '#7ac860'); R(c, 171, 22, 6, 20, '#f4f0e8'); R(c, 162, 26, 24, 4, '#f4f0e8'); disc(c, 174, 20, 4, 4, '#f4f0e8'); R(c, 166, 42, 16, 6, '#d8d4cc'); for (let x = 0; x < 170; x += 2) R(c, x, 80 - Math.round(x * .24), 2, 1, '#2a2a38'); [30, 110].forEach((b, i) => { const x = b + Math.round((t / 3) % 40), y = 80 - Math.round(x * .24); R(c, x + 6, y, 1, 6, '#2a2a38'); R(c, x, y + 6, 14, 12, i ? '#2a6ab8' : '#d8302c'); R(c, x + 2, y + 8, 10, 5, '#bcd8ee'); }); },
   sabia(c, t) { fundo(c, '#7ac860'); copa(c, 14, 44, 22); copa(c, 230, 50, 18); copa(c, 190, 40, 22); disc(c, 120, 92, 92, 14, '#4aa8d8'); for (let i = 0; i < 3; i++) { const x = 110 + i * 24 + Math.round(Math.sin((t + i * 40) / 30) * 6); disc(c, x, 88, 6, 4, '#fff'); disc(c, x + 5, 83, 3, 3, '#fff'); R(c, x + 8, 83, 3, 2, '#f89020'); } const sx = 140, sy = 36; R(c, 120, 48, 46, 3, '#8a6040'); disc(c, sx, sy + 6, 7, 6, '#c88a40'); disc(c, sx + 5, sy, 4, 4, '#c88a40'); R(c, sx + 8, sy, 3, 2, '#f8c820'); },
   tubal(c, t) { fundo(c, '#c8c0b0'); copa(c, 14, 46, 20); copa(c, 228, 44, 22); [70, 190].forEach(x => { R(c, x, 40, 30, 40, '#e8e0d0'); for (let y = 45; y < 74; y += 9) for (let a = 4; a < 28; a += 8) R(c, x + a, y, 4, 5, '#7aa8c8'); }); disc(c, 134, 96, 60, 10, '#8a8a94'); disc(c, 134, 94, 55, 7, '#58c8d8'); const luz = ['#f8d840', '#f868a8', '#58e898', '#d8f4ff'][(t >> 5) % 4]; for (let k = -4; k <= 4; k++) { const h = 30 - Math.abs(k) * 5 + Math.round(Math.sin((t + k * 9) / 10) * 5); R(c, 133 + k * 10, 92 - h, 2, h, luz); R(c, 131 + k * 10, 92 - h - 2, 6, 3, '#fff'); } },
   mercado(c) { fundo(c, '#b8b0a0'); R(c, 8, 26, 224, 56, '#f0c860'); for (let i = 0; i < 4; i++) { const x = 8 + i * 56; disc(c, x + 28, 28, 27, 9, '#b8603c'); R(c, x + 12, 44, 32, 38, '#6a3a22'); disc(c, x + 28, 44, 16, 8, '#6a3a22'); } R(c, 96, 68, 90, 8, '#a87a4a'); R(c, 100, 76, 82, 14, '#c89a62'); for (let i = 0; i < 4; i++) { disc(c, 108 + i * 13, 64, 7, 5, '#f8d860'); R(c, 108 + i * 13, 62, 2, 2, '#c8a030'); R(c, 158 + i * 7, 57, 5, 11, ['#8a3a24', '#c87820', '#5a2a1a', '#e8a030'][i]); } },
   teatro(c) { fundo(c, '#d8d0c0'); c.translate(14, 0); for (let i = 0; i < 46; i++) R(c, 40 + i, 34 + i, 170 - i * 2, 1, '#f8f8f4'); R(c, 34, 30, 182, 6, '#d8d8d4'); R(c, 92, 52, 66, 28, '#2a2a38'); R(c, 92, 52, 10, 28, '#c8303a'); R(c, 148, 52, 10, 28, '#c8303a'); R(c, 0, 80, 240, 2, '#b8b0a0'); disc(c, 24, 26, 12, 5, isNight() ? '#3a3c6a' : '#fff'); },
   masp(c) { fundo(c, '#c8c0b0'); [30, 200].forEach(x => { R(c, x, 26, 12, 58, '#d8302c'); }); R(c, 30, 24, 182, 8, '#d8302c'); R(c, 42, 32, 158, 30, '#8a98a8'); for (let x = 44; x < 198; x += 14) R(c, x, 34, 11, 26, '#bcd8ee'); R(c, 42, 62, 158, 4, '#6a6a74'); R(c, 0, 94, 240, 18, '#6a6e7a'); for (let x = 6; x < 240; x += 24) R(c, x, 102, 12, 2, '#f8d95e'); },
-  ibira(c, t) { R(c, 0, 0, 240, 112, ceuDaCena()); for (let x = 6; x < 240; x += 22) { const h = 16 + (x * 7) % 26; R(c, x, 62 - h, 16, h, '#8a98b0'); for (let y = 66 - h; y < 58; y += 7) R(c, x + 3, y, 3, 3, '#d8e8f8'); } R(c, 0, 62, 240, 50, '#7ac860'); copa(c, 18, 52, 18); copa(c, 224, 50, 20); disc(c, 130, 86, 76, 12, '#4aa8d8'); for (let k = -2; k <= 2; k++) R(c, 129 + k * 8, 84 - 26 + Math.abs(k) * 7 + Math.round(Math.sin(t / 9 + k) * 2), 2, 28 - Math.abs(k) * 7, '#e8f8ff'); R(c, 0, 100, 240, 12, '#d8d0c0'); },
+  ibira(c, t) { R(c, 0, 0, 240, 112, ceuDaCena()); arcoNoCeu(c); for (let x = 6; x < 240; x += 22) { const h = 16 + (x * 7) % 26; R(c, x, 62 - h, 16, h, '#8a98b0'); for (let y = 66 - h; y < 58; y += 7) R(c, x + 3, y, 3, 3, '#d8e8f8'); } R(c, 0, 62, 240, 50, '#7ac860'); copa(c, 18, 52, 18); copa(c, 224, 50, 20); disc(c, 130, 86, 76, 12, '#4aa8d8'); for (let k = -2; k <= 2; k++) R(c, 129 + k * 8, 84 - 26 + Math.abs(k) * 7 + Math.round(Math.sin(t / 9 + k) * 2), 2, 28 - Math.abs(k) * 7, '#e8f8ff'); R(c, 0, 100, 240, 12, '#d8d0c0'); },
   mercadao(c) { R(c, 0, 0, 240, 112, '#f0e0b8'); for (let i = 0; i < 4; i++) { const x = 14 + i * 56; R(c, x, 30, 40, 40, '#6a4428'); disc(c, x + 20, 30, 20, 12, '#6a4428'); ['#d8302c', '#f8c820', '#2a9a4a', '#2a6ab8'].forEach((k, j) => { R(c, x + 3 + (j % 2) * 18, 32 + (j >> 1) * 18, 16, 16, k); }); disc(c, x + 20, 30, 16, 9, '#7ac8e8'); R(c, x + 19, 24, 2, 46, '#6a4428'); } R(c, 0, 80, 240, 32, '#a89878'); R(c, 100, 74, 100, 8, '#a87a4a'); for (let i = 0; i < 4; i++) { const x = 108 + i * 24; disc(c, x, 68, 10, 4, '#d8a058'); R(c, x - 9, 68, 18, 4, '#d86a6a'); disc(c, x, 73, 10, 3, '#d8a058'); } },
   catedral(c) { fundo(c, '#c8c0b0'); copa(c, 16, 52, 18); copa(c, 226, 50, 18); c.translate(14, 0); R(c, 76, 52, 100, 32, '#e8d0a8'); R(c, 106, 36, 40, 48, '#f0dcb8'); for (let i = 0; i < 12; i++) R(c, 126 - i * 2, 24 + i, i * 4 + 1, 1, '#8a5a4a'); R(c, 125, 20, 2, 5, '#4a4a52'); R(c, 122, 21, 8, 1, '#4a4a52'); [80, 158].forEach(x => { R(c, x, 46, 13, 38, '#f0dcb8'); for (let i = 0; i < 8; i++) R(c, x + 6 - i, 38 + i, i * 2 + 1, 1, '#8a5a4a'); R(c, x + 3, 56, 7, 18, '#7ac8e8'); }); disc(c, 126, 50, 9, 9, '#6a4428'); disc(c, 126, 50, 7, 7, '#7ac8e8'); R(c, 119, 50, 15, 1, '#6a4428'); R(c, 126, 43, 1, 15, '#6a4428'); [[112, 68], [126, 64], [140, 68]].forEach(([x, y]) => { R(c, x - 5, y, 10, 84 - y, '#6a3a22'); disc(c, x, y, 5, 4, '#6a3a22'); }); },
   relogiosol(c, t) { fundo(c, '#d8d0c0'); copa(c, 16, 48, 20); copa(c, 224, 46, 22); R(c, 56, 40, 34, 40, '#e8d0a8'); for (let i = 0; i < 16; i++) R(c, 73 - i, 24 + i, i * 2 + 1, 1, '#8a5a4a'); R(c, 118, 66, 28, 26, '#a8a8b0'); R(c, 112, 90, 40, 6, '#8a8a94'); disc(c, 132, 60, 34, 10, '#c8c8d0'); disc(c, 132, 58, 30, 8, '#f4f0e8'); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; R(c, 132 + Math.round(Math.cos(a) * 25), 58 + Math.round(Math.sin(a) * 6), 2, 1, '#24243a'); } for (let i = 0; i < 18; i++) R(c, 132, 58 - i, (18 - i) >> 1, 1, '#8a6a30'); const a = ((S.min || 600) - 360) / 720 * Math.PI; if (!isNight()) for (let i = 2; i < 22; i++) R(c, 132 - Math.round(Math.cos(a) * i), 58 + Math.round(Math.sin(a) * i * .28), 2, 1, '#6a5a3a'); },
@@ -75,7 +75,7 @@ async function carimboCidade(k, l) {
 }
 function drawCidadeCena(c, kind, t) {
   for (const k of Object.values(CIDADES)) { const l = k.lugares.find(q => q.id === kind); if (l) { c.save(); CENAS[kind](c, t); c.restore(); faixaNome(c, l.nome.toUpperCase(), l.cor); return; } }
-  c.save(); CENAS[CIDADES[kind].lugares[0].id](c, t); c.restore(); faixaNome(c, CIDADES[kind].nome.toUpperCase(), '#2a4a8a');
+  c.save(); CENAS[CIDADES[kind].lugares[0].id](c, t); c.restore(); faixaNome(c, CIDADES[kind].lugares[0].nome.toUpperCase(), CIDADES[kind].lugares[0].cor);
 }
 
 // ---------- no mapa ----------
@@ -112,29 +112,27 @@ PREDIOS.tur_pouso = (c, x, y) => { R(c, x + 6, y + 15, 36, 18, '#e8c8a0'); [7, 3
 
 // ---------- o passeio ----------
 Object.entries(CIDADES).forEach(([cid, k]) => {
-  PLACE_NAMES[cid] = 'Passear em ' + k.nome; VIAGEM[cid] = k.min; CAR_CHEGADA[cid] = 'Chegamos em ' + k.nome + '! Por onde começamos?';
-  CAR_DEST[cid] = [['PAPALECO', k.ida[0]], ['MAMALECA', k.ida[1]]]; CAR_VOLTA[cid] = [['PAPALECO', k.volta[0]], ['MAMALECA', k.volta[1]]];
   DESEJOS.push(['v_' + cid, 'passear em ' + k.nome]);
-  PLACES[cid] = async function () {
-    place.lx = 196; place.actors = [actor('papaleco', 30), actor('mamaleca', 84)];
-    for (let volta = 0; volta < 20; volta++) {
-      const i = await choose(k.lugares.map(l => l.nome).concat(['Voltar para casa']), { cols: 1, rows: k.lugares.length + 1, prompt: 'Onde vamos em ' + k.nome + '?' });
-      if (i < 0 || i >= k.lugares.length) break;
-      const l = k.lugares[i];
-      await fadeTo(1); place.bg = l.id; place.anim = null; await fadeTo(0);
-      const turma = [{ t: l.curto, who: '', semExtras: true, a: l.acoes }];
-      if (l.id === 'pedrocao') {
-        PEOPLE.pedrao.sz = idadeDoPedrao() < 16 ? 1.02 : 1.07; place.actors = [actor('papaleco', 30), actor('mamaleca', 80), actor('pedrao', 136)];
-        turma.push({ t: 'Pedrão', who: 'PEDRÃO', ach: 'pedrao', semExtras: true, a: [['Arremessar juntos', cestaComPedrao], ['Torcer juntos', brinca('Os dois gritaram "Franca!" até o ginásio inteiro olhar.', 'note')], ['Toca aqui', brinca('Ela bateu a mãozinha na mão grande dele. Time fechado!')]] });
-      }
-      await say(l.fala[1], { who: l.fala[0] });
-      if (l.id === 'pedrocao') await say('Este é o meu ginásio! Vem que eu te mostro.', { who: 'PEDRÃO' });
-      await carimboCidade(k, l);
-      await comQuem(turma);
-      place.actors = [actor('papaleco', 30), actor('mamaleca', 84)];
-      await fadeTo(1); place.bg = cid; await fadeTo(0);
-    }
-    place.lx = 190;
-  };
+  // cada ponto turístico é um lugar do mapa: entrou nele, é ele que abre (o primeiro usa o nome da cidade, os outros o seu)
+  k.lugares.forEach((l, n) => {
+    const id = n ? l.id : cid; if (l.id === 'pedrocao') return;   // o ginásio tem a sua própria visita
+    PLACE_NAMES[id] = (l.id === 'thermas' ? l.curto : l.nome) + ' (' + k.nome + ')'; VIAGEM[id] = k.min; CAR_CHEGADA[id] = ['Chegamos! Todo mundo desce, de mãos dadas.', 'Chegamos! Olha só que lugar.', 'É aqui! Quem desce primeiro?', 'Chegamos! Já preparei a câmera.'][n];
+    CAR_DEST[id] = [['PAPALECO', k.ida[0]], ['MAMALECA', k.ida[1]]]; CAR_VOLTA[id] = [['PAPALECO', k.volta[0]], ['MAMALECA', k.volta[1]]];
+    PLACES[id] = async function () {
+      place.lx = 196; place.actors = [actor('papaleco', 30), actor('mamaleca', 84)]; marcar('v_' + cid);
+      await say(l.fala[1], { who: l.fala[0] }); await carimboCidade(k, l); await noPonto(l); place.lx = 190;
+    };
+  });
 });
+// o que fazer num ponto turístico: as brincadeiras dele, direto
+async function noPonto(l) {
+  const p = { t: l.curto, who: '', semExtras: true, a: l.acoes }; let sel = 0; place.anim = null; place.aconteceu = false; await imprevisto(true);
+  for (; ;) {
+    const ajuda = socorro(), lista = ajuda.concat(l.acoes), i = await choose(lista.map(x => x[0]).concat(['Tirar foto', 'Ir embora']), { cols: 2, start: ajuda.length ? 0 : sel, prompt: avisoSocorro(ajuda) || l.nome });
+    if (i < 0 || i > lista.length) return;
+    if (i === lista.length) { await tirarFoto(); await flushAch(); await conferirDesejo(); continue; }
+    if (i < ajuda.length) { await ajuda[i][1](); continue; }
+    sel = i - ajuda.length; await fazerAcao(p, lista[i]); await imprevisto(false);
+  }
+}
 ACH.push(['viajante', 'Viajante de carteirinha']);

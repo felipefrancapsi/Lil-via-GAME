@@ -53,6 +53,8 @@ const TOWN = {
   }
 };
 TOWN.blds.forEach(b => TOWN.doors.push({ id: b.id, x: b.x + 1, y: b.y + 1, label: b.label }));
+TOWN.pontos = TOWN.marcos.map(([id, x, y]) => ({ id, x: x + 1, y: y + 1 }));   // cada ponto turístico abre ele mesmo
+const noMapa = id => TOWN.doors.find(d => d.id === id) || TOWN.pontos.find(d => d.id === id);
 // em cada cidade: a praça do centro e as casas espalhadas pelos quarteirões (o miolo fica livre para a praça)
 TOWN.pracinhas = [];
 (function povoar() {

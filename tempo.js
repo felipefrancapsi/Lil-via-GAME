@@ -54,6 +54,34 @@ function drawTempoRua(c, x, y, w, h) {
   else if (t === 'nublado') R(c, x, y, w, h, 'rgba(70,84,110,.15)');
   else if (t === 'frio') { R(c, x, y, w, h, 'rgba(226,238,250,.2)'); for (let i = 0; i < 4; i++) { const px = ((i * 97 + T * .25) % (w + 120)) - 60; disc(c, x + px, y + (i * 71) % h, 46, 5, 'rgba(255,255,255,.2)'); } }
 }
+// no carro: a chuva, as gotas escorrendo e o limpador no para-brisa
+function tempoNoVidro(c, t) {
+  const q = tempoAgora();
+  if (q === 'nublado') R(c, 9, 7, 222, 55, 'rgba(70,84,110,.12)');
+  if (q === 'frio') { R(c, 9, 7, 222, 55, 'rgba(236,244,252,.22)'); R(c, 9, 54, 222, 8, 'rgba(255,255,255,.3)'); }   // vidro embaçado embaixo
+  if (q !== 'chuva') return;
+  R(c, 9, 24, 222, 38, 'rgba(40,60,100,.24)'); drawChuva(c, 9, 7, 222, 55, 60);
+  for (let i = 0; i < 16; i++) { const x = 14 + (i * 61) % 210, y = 9 + ((i * 23 + Math.floor(t / (5 + i % 4))) % 48); R(c, x, y, 2, 3, 'rgba(232,244,255,.85)'); R(c, x, y - 3, 1, 3, 'rgba(232,244,255,.35)'); }
+  const a = (.5 - .5 * Math.cos(t / 16)) * 1.9 + .2;   // vlap, vlop
+  [[78, 62], [172, 62]].forEach(([x, y]) => { for (let k = 6; k < 50; k++) R(c, Math.round(x - Math.cos(a) * k), Math.round(y - Math.sin(a) * k), k > 16 ? 3 : 2, 2, '#1a1a26'); });
+}
+// nos lugares: por cima do cenário ao ar livre, ou só no vidro da janela
+const VIDROS = { consultorio: [124, 8, 34, 26], edilene: [102, 14, 56, 36], jhow: [98, 10, 36, 24], thamirez: [102, 14, 32, 24], nany: [152, 20, 66, 24], nana: [102, 10, 32, 22], vovosil: [95, 9, 50, 28], binho: [81, 7, 78, 38], casaedson: [16, 10, 26, 30], casaamalia: [21, 14, 31, 30], casaro: [17, 45, 28, 16], decor: [28, 16, 20, 40], hospital: [162, 16, 56, 30], casapetrous: [129, 10, 34, 30] };
+const COBERTOS = ['mercadao', 'pedrocao', 'sapato'];   // passeios da cidade que são dentro de um prédio
+const LA_FORA = ['parque', 'clube', 'lago', 'laranjais', 'serra', 'quintal', 'dede', 'saopedro', 'praca', 'furnas', 'zoo', 'cultura', 'unifenas', 'feira'];
+const aoArLivre = bg => LA_FORA.includes(bg) || !!(CIDADES[bg] || (CENAS[bg] && !COBERTOS.includes(bg)));
+function arcoNoCeu(c, x = 72, y = 82, r = 60) { if (tempoAgora() !== 'arcoiris' || isNight()) return; c.save(); c.globalAlpha = .8; drawArcoIris(c, x, y, r, 3); c.restore(); }
+function tempoNoLugar(c, bg) {
+  const t = tempoAgora(); if (t === 'sol') return;
+  if (aoArLivre(bg)) {
+    if (t === 'arcoiris') return;   // já vem no céu do cenário, atrás de tudo
+    drawTempoRua(c, 0, 0, W, 112); return;
+  }
+  const j = VIDROS[bg]; if (!j) return; const [x, y, w, h] = j;
+  if (t === 'arcoiris') { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); drawArcoIris(c, x + (w >> 1), y + h, Math.min(w >> 1, h) - 2, 1); c.restore(); return; }
+  R(c, x, y, w, h, t === 'chuva' ? 'rgba(84,98,120,.62)' : t === 'nublado' ? 'rgba(150,164,178,.5)' : 'rgba(232,241,250,.5)');
+  if (t === 'chuva') drawChuva(c, x, y, w, h, Math.round(w * h / 48));
+}
 function drawGuardaChuva(c, x, y) { R(c, x + 8, y - 6, 1, 14, '#6a4a3a'); for (let i = 0; i < 7; i++) { const w = 6 + i * 2.6; R(c, x + 8 - w / 2, y - 12 + i, w, 1, i === 6 ? '#c8306a' : '#f0609a'); } R(c, x + 4, y - 9, 2, 2, '#ffffff'); R(c, x + 11, y - 8, 2, 2, '#ffffff'); R(c, x + 8, y - 14, 1, 2, '#6a4a3a'); }
 const pocas = (c, x, y, n) => { for (let i = 0; i < n; i++) disc(c, x + i * 34, y + (i % 2) * 5, 8, 2, '#8ab4dc'); };
 
@@ -84,10 +112,9 @@ const NO_CARRO = {
 };
 function falaDoCarro() { const t = tempoAgora(), dia = !isNight(); return t === 'sol' && !dia ? null : t === 'nublado' && !dia ? null : sortear('ct:' + t, NO_CARRO[t]); }
 // lugares ao ar livre: a chuva para na hora certa
-const AO_AR_LIVRE = ['parque', 'clube', 'lago', 'laranjais'];
 async function chegouComChuva(id) {
   if (!chovendo()) return;
-  if (AO_AR_LIVRE.includes(id)) { S.secou = S.dia * 3 + parteDoDia(); if (_tempoFixo) _tempoFixo = 'arcoiris'; return void await say('A chuva parou bem na hora! E ainda deixou um arco-íris de presente.', { who: 'PAPALECO' }); }
+  if (aoArLivre(id)) { S.secou = S.dia * 3 + parteDoDia(); if (_tempoFixo) _tempoFixo = 'arcoiris'; return void await say('A chuva parou bem na hora! E ainda deixou um arco-íris de presente.', { who: 'PAPALECO' }); }
   if (id === 'bar') { sfx('splash'); await say('"A CHUVA!", gritou o Magal da porta, de braços abertos. O bar inteiro riu: era a frase do Biso!', { who: 'MAGAL' }); grant('achuva'); }
 }
 

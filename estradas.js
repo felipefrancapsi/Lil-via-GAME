@@ -122,7 +122,7 @@ const avDe = y => meioAv(clamp(Math.floor(y / (FILA * 16)), 0, TOWN.avenidas.len
 const portaDe = l => [l.x, l.y + 30];
 // o carro não passa por cima das casas
 const sobreCasa = (d, x, y) => Math.abs(x - d.x * 16 - 8) < 28 && y > d.y * 16 - 30 && y < d.y * 16 + 18;
-const bloqueado = (x, y, car) => TOWN.doors.some(d => sobreCasa(d, x, y) && !sobreCasa(d, car.x, car.y));
+const bloqueado = (x, y, car) => TOWN.doors.concat(TOWN.pontos).some(d => sobreCasa(d, x, y) && !sobreCasa(d, car.x, car.y));
 // o caminho pelas ruas, para quando o carro vai sozinho
 function rotaDeCarro([ax, ay], [bx, by]) {
   const a0 = Math.floor(avDe(ay) / (FILA * 16)), a1 = Math.floor(avDe(by) / (FILA * 16)), nos = [[ax, a0], [bx, a1]];
@@ -155,7 +155,8 @@ function dirigir(dt) {
     if (!bloqueado(car.x + mx, car.y, car)) car.x = clamp(car.x + mx, x0, x1);
     if (!bloqueado(car.x, car.y + my, car)) car.y = clamp(car.y + my, y0, y1);
     const perto = lugaresDaCidade().map(l => [Math.hypot(car.x - l.x, car.y - portaDe(l)[1]), l]).filter(q => q[0] < 30).sort((a, b) => a[0] - b[0])[0];
-    v.perto = perto ? perto[1] : null; if (v.perto) v.marcar(v.perto);
+    v.perto = perto ? perto[1] : null;
+    const alvo = lugaresDaCidade().find(l => l.id === v.convite) || v.perto; if (alvo) v.marcar(alvo);   // a seta continua no destino da missão ou do convite, mesmo passando por outras casas
     const nasaida = (dx < 0 && car.x <= x0) || (dx > 0 && car.x >= x1) || (dy < 0 && car.y <= y0) || (dy > 0 && car.y >= y1);
     if (nasaida) { v.parado = true; press('sair'); }
   } else if (v.rota) {
@@ -333,7 +334,8 @@ function entreCidades(a, b, campo) {
   return mesmo ? Math.abs(d(a) - d(b)) : d(a) + d(b);
 }
 function montarViagem(id, volta, trecho) {
-  const area = trecho ? TOWN.areas[trecho.para] : cidadeDe(id), i = area ? TOWN.areas.indexOf(area) : -1, casa = TOWN.doors.find(d => d.id === 'casa'), alvo = TOWN.doors.find(d => d.id === id);
+  const curto = !!trecho && trecho.de === trecho.para; if (curto) trecho = null;   // de uma casa para outra na mesma cidade
+  const area = curto ? undefined : trecho ? TOWN.areas[trecho.para] : cidadeDe(id), i = area ? TOWN.areas.indexOf(area) : -1, casa = TOWN.doors.find(d => d.id === 'casa'), alvo = noMapa(id);
   const paraBaixo = i >= 0 ? REGIAO[i][0][1] > REGIAO[-1][0][1] : !!alvo && alvo.y > casa.y;
   const km = trecho ? entreCidades(trecho.de, trecho.para, 7) : area ? area[7] : 0, dura = area || trecho ? 6000 + km * 32 : 3600, total = Math.round(dura * .07);
   const via = (PASSA_POR[i] || []).map(([n, f]) => [n, volta ? 1 - f : f]);

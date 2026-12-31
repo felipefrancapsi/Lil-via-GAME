@@ -16,7 +16,7 @@ function laranjeira(c, x, y) { R(c, x - 2, y - 8, 5, 9, '#7a4a30'); disc(c, x, y
 
 // lá dentro: piscina de ondas, rio lento, toboágua (no mesmo lugar do escorregador do clube) e os laranjais
 function drawThermas(c, t) {
-  R(c, 0, 0, 240, 60, '#bfe6fa'); disc(c, 112, 16, 8, 8, '#ffe066'); [[64, 14], [156, 12]].forEach(([x, y]) => { const xx = x + Math.sin(t / 90 + x) * 5; disc(c, xx, y, 11, 5, '#fff'); disc(c, xx + 9, y + 1, 8, 4, '#fff'); });
+  R(c, 0, 0, 240, 60, '#bfe6fa'); arcoNoCeu(c, 60, 70); disc(c, 112, 16, 8, 8, '#ffe066'); [[64, 14], [156, 12]].forEach(([x, y]) => { const xx = x + Math.sin(t / 90 + x) * 5; disc(c, xx, y, 11, 5, '#fff'); disc(c, xx + 9, y + 1, 8, 4, '#fff'); });
   R(c, 0, 40, 240, 72, '#86cf62'); [14, 44, 74].forEach(x => laranjeira(c, x, 48));
   // o toboágua gigante, lá no fundo
   R(c, 106, 14, 3, 40, '#8a96a8'); R(c, 118, 14, 3, 40, '#8a96a8'); for (let y = 20; y < 52; y += 7) R(c, 109, y, 9, 2, '#8a96a8'); R(c, 102, 11, 23, 5, '#e8504a'); R(c, 102, 11, 23, 2, '#f8d030');

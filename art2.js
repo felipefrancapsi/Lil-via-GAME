@@ -93,7 +93,7 @@ function drawInterior2(c, kind, t) {
   if (kind === 'casaamalia' || kind === 'agnaldo' || kind === 'dede' || kind === 'pouso' || kind === 'napoliana' || kind === 'casaro') return drawInteriorFamilia(c, kind, t);
   const wave = (Math.sin(t / 20) * 1.5) | 0;
   if (kind === 'serra') {   // as vacas lá na montanha
-    R(c, 0, 0, 240, 112, '#a8dcf4'); disc(c, 210, 18, 9, 9, '#ffd84a');
+    R(c, 0, 0, 240, 112, '#a8dcf4'); arcoNoCeu(c); disc(c, 210, 18, 9, 9, '#ffd84a');
     [[30, 16], [130, 22]].forEach(([x, y]) => { const xx = x + wave * 2; disc(c, xx, y, 16, 6, '#fff'); disc(c, xx + 12, y + 2, 14, 5, '#fff'); });
     disc(c, 60, 112, 110, 70, '#5a9a7a'); disc(c, 185, 116, 100, 84, '#4a8a6a'); R(c, 0, 92, 240, 68, '#78c868');
     for (let i = 0; i < 40; i++) R(c, (i * 47) % 238, 96 + (i * 13) % 55, 1, 3, '#5aaa50');
@@ -108,7 +108,7 @@ function drawInterior2(c, kind, t) {
   }
   if (kind === 'laranjais') return drawThermas(c, t);
   if (kind === 'clube') {   // piscina, toboágua, guarda-sol e coqueiro
-    R(c, 0, 0, 240, 60, '#bfe6fa'); disc(c, 116, 14, 8, 8, '#ffe066'); [[80, 14], [150, 10]].forEach(([x, y]) => { const xx = x + Math.sin(t / 90 + x) * 5; disc(c, xx, y, 11, 5, '#fff'); disc(c, xx + 9, y + 2, 8, 4, '#fff'); });
+    R(c, 0, 0, 240, 60, '#bfe6fa'); arcoNoCeu(c); disc(c, 116, 14, 8, 8, '#ffe066'); [[80, 14], [150, 10]].forEach(([x, y]) => { const xx = x + Math.sin(t / 90 + x) * 5; disc(c, xx, y, 11, 5, '#fff'); disc(c, xx + 9, y + 2, 8, 4, '#fff'); });
     R(c, 0, 40, 240, 72, '#86cf62'); R(c, 138, 34, 66, 19, '#c8683a'); R(c, 140, 36, 62, 1, '#fff'); R(c, 140, 50, 62, 1, '#fff'); R(c, 170, 34, 1, 19, '#fff'); for (let x = 140; x < 202; x += 4) R(c, x, 40, 1, 6, '#e8e8f0'); R(c, 138, 40, 66, 1, '#fff'); R(c, 0, 52, 240, 34, '#f4f0e4'); R(c, 6, 56, 190, 26, '#2a9ad8'); R(c, 9, 59, 184, 20, '#52c4ee');
     for (let i = 0; i < 14; i++) R(c, 14 + i * 13 + Math.round(Math.sin(t / 20 + i) * 3), 63 + (i % 3) * 6, 7, 1, '#c8f0ff');
     R(c, 0, 86, 240, 26, '#f0dcae'); for (let i = 0; i < 240; i += 16) R(c, i, 86, 1, 26, '#dcc690');
@@ -123,7 +123,7 @@ function drawInterior2(c, kind, t) {
   }
   if (kind === 'quintal') {
     const nt = isNight();
-    R(c, 0, 0, 240, 68, nt ? '#1a2250' : '#a8dcf4');
+    R(c, 0, 0, 240, 68, nt ? '#1a2250' : '#a8dcf4'); arcoNoCeu(c, 130, 72);
     if (nt) { [[20, 8], [62, 20], [104, 9], [150, 28], [214, 12]].forEach(([x, y]) => R(c, x, y, 2, 2, '#fff8c0')); disc(c, 205, 22, 9, 9, '#f4f0c8'); }
     else { disc(c, 205, 20, 10, 10, '#ffd84a'); [[40, 18], [122, 26]].forEach(([x, y]) => { const xx = x + wave * 2; disc(c, xx, y, 16, 6, '#ffffff'); disc(c, xx + 12, y + 2, 14, 5, '#ffffff'); }); }
     for (let x = 0; x < 240; x += 12) { R(c, x + 1, 48, 9, 24, '#f4ead8'); R(c, x + 3, 45, 5, 3, '#f4ead8'); }   // cerca
@@ -140,18 +140,22 @@ function drawInterior2(c, kind, t) {
   }
   if (kind === 'carro') {
     // vista do banco de trás, olhando pelo para-brisa
-    const nt = isNight();
-    for (let y = 0; y < 62; y += 2) R(c, 0, y, 240, 2, nt ? (y < 20 ? '#10163a' : y < 40 ? '#1a2250' : '#2a3068') : (y < 20 ? '#7cc4ee' : y < 40 ? '#9ad6f4' : '#bfe6f6'));
-    if (nt) { [[20, 8], [52, 22], [84, 10], [120, 26], [150, 6], [172, 30], [214, 12], [232, 28], [36, 34], [100, 38]].forEach(([x, y], i) => R(c, x, y, 1 + (i & 1), 1, ((t >> 4) + i) % 6 ? '#fff8c8' : '#8a90b8')); disc(c, 190, 18, 9, 9, '#f6eab0'); disc(c, 194, 16, 8, 8, '#10163a'); }
+    const nt = isNight(), tempo = tempoAgora(), fechado = tempo === 'chuva' || tempo === 'nublado';   // céu fechado: sem sol, sem lua
+    const ceu = nt ? (fechado ? ['#161a30', '#20253e', '#2c324c'] : ['#10163a', '#1a2250', '#2a3068']) : tempo === 'chuva' ? ['#7c8ca0', '#92a2b4', '#a8b6c4'] : tempo === 'nublado' ? ['#a4b6c6', '#b8c8d4', '#ccd8e0'] : tempo === 'frio' ? ['#c4d8e6', '#d4e4ee', '#e4eef4'] : ['#7cc4ee', '#9ad6f4', '#bfe6f6'];
+    for (let y = 0; y < 62; y += 2) R(c, 0, y, 240, 2, ceu[y < 20 ? 0 : y < 40 ? 1 : 2]);
+    if (fechado) for (let i = 0; i < 6; i++) { const x = ((i * 56 - t * .4) % 336 + 336) % 336 - 40, cor = nt ? '#343a54' : tempo === 'chuva' ? '#5e6c80' : '#e6edf2'; disc(c, x, 13 + (i % 2) * 7, 26, 7, cor); disc(c, x + 16, 10 + (i % 2) * 7, 18, 7, cor); }
+    else if (nt) { [[20, 8], [52, 22], [84, 10], [120, 26], [150, 6], [172, 30], [214, 12], [232, 28], [36, 34], [100, 38]].forEach(([x, y], i) => R(c, x, y, 1 + (i & 1), 1, ((t >> 4) + i) % 6 ? '#fff8c8' : '#8a90b8')); disc(c, 190, 18, 9, 9, '#f6eab0'); disc(c, 194, 16, 8, 8, '#10163a'); }
     else {
       disc(c, 190, 18, 9, 9, '#fff4b8');
       for (let i = 0; i < 4; i++) { const x = ((i * 70 - t * .5) % 300 + 300) % 300 - 40; disc(c, x, 14 + (i % 2) * 12, 18, 5, '#ffffff'); disc(c, x + 12, 11 + (i % 2) * 12, 12, 5, '#fff'); }
+      if (tempo === 'arcoiris') drawArcoIris(c, 112, 56, 44);
     }
     disc(c, 50, 50, 70, 14, nt ? '#1c3a3c' : '#7ec47a'); disc(c, 180, 52, 80, 16, nt ? '#16302e' : '#6ab46a');
     for (let i = 0; i < 6; i++) { const x = ((i * 58 - t * 1.6) % 348 + 348) % 348 - 54; const h = 8 + (i % 3) * 3; R(c, x + 5, 44 - h + 6, 3, h, '#7a5a3a'); disc(c, x + 6, 42 - h + 4, 8, 7, i % 2 ? '#3f9a52' : '#4aa85c'); }
     // estrada em perspectiva
     for (let y = 46; y < 62; y++) { const k = (y - 46) / 16, hw = 14 + k * 70; R(c, 120 - hw, y, hw * 2, 1, '#5e5e6c'); R(c, 120 - hw, y, 2, 1, '#f4e8a0'); R(c, 120 + hw - 2, y, 2, 1, '#f4e8a0'); }
     for (let i = 0; i < 4; i++) { const p = ((i * 4 + t * .25) % 16); const y = 46 + p, w = 1 + p / 5; R(c, 120 - w / 2, y, w, 2 + p / 6, '#f4e8a0'); }
+    tempoNoVidro(c, t);
     // teto, colunas e retrovisor
     R(c, 0, 0, 240, 7, '#2a2a3a'); R(c, 0, 0, 9, 66, '#2a2a3a'); R(c, 231, 0, 9, 66, '#2a2a3a');
     R(c, 106, 7, 28, 10, '#1c1c28'); R(c, 108, 9, 24, 6, '#9ac0d8'); R(c, 118, 7, 4, 3, '#1c1c28');
@@ -318,7 +322,7 @@ function drawInterior2(c, kind, t) {
     return;
   }
   if (kind === 'lago') {
-    for (let y = 0; y < 52; y += 2) R(c, 0, y, 240, 2, y < 18 ? '#8fd0f4' : y < 36 ? '#aee0f8' : '#cdeefa');
+    for (let y = 0; y < 52; y += 2) R(c, 0, y, 240, 2, y < 18 ? '#8fd0f4' : y < 36 ? '#aee0f8' : '#cdeefa'); arcoNoCeu(c, 130, 70);
     disc(c, 30, 20, 11, 11, '#fff4b8');
     for (let i = 0; i < 3; i++) { const x = ((i * 90 - t * .25) % 300 + 300) % 300 - 30; disc(c, x, 14 + (i % 2) * 10, 20, 5, '#fff'); disc(c, x + 14, 11 + (i % 2) * 10, 12, 4, '#fff'); }
     disc(c, 60, 56, 80, 16, '#7ec47a'); disc(c, 200, 54, 90, 18, '#6ab46a');

@@ -1,20 +1,22 @@
 'use strict';
 // ===== Passear de carro pelo mapa: dirigir pela cidade e escolher para qual ir =====
 const NOMES_CURTOS = {
-  estudio: 'ESTÚDIO',
+  estudio: 'ESTÚDIO', casa: 'NOSSA CASA',
   pedrocao: 'PEDROCÃO',
   voinha: 'VOINHA', vovosil: 'VOVÓ SIL', simone: 'TIA SIMONE', binho: 'TIO BINHO', bisavo: 'BISA', bar: 'BAR DO ZÉ', edilene: 'COXINHA', thamirez: 'DOCE SONHO', jhow: 'PADRINHOS', rayssa: 'BENÍCIO', kadu: 'DUDINHA',
   consultorio: 'CONSULTÓRIO', nany: 'AÇAÍ', nana: 'NANÁ', tia_te: 'TIA TÊ', parque: 'PARQUINHO', hospital: 'HOSPITAL', distrib: 'DISTRIBUIDORA', casaedson: 'TIO EDSON', praca: 'PRAÇA', saopedro: 'IGREJA',
   pizzaria: 'PIZZARIA', laranjais: 'THERMAS', furnas: 'FURNAS', zoo: 'ZOO', museu: 'MUSEU', cultura: 'CULTURA', unifenas: 'UNIFENAS', feira: 'FEIRA', casaro: 'TIA RÔ', casaamalia: 'TIA AMÁLIA', agnaldo: 'TIO AGNALDO', dede: 'TIO DEDÊ',
   pouso: 'ANA ALICE', napoliana: 'NAPOLIANA', decor: 'DECOR', academia: 'ACADEMIA', casapetrous: 'TIO PETROUS', piscina: 'NATAÇÃO', musica: 'MÚSICA', lago: 'PESCA', clube: 'TÊNIS', ingles: 'INGLÊS'
 };
-const nomeCurto = id => id.startsWith('tur_') ? 'PASSEIO' : NOMES_CURTOS[id] || (PLACE_NAMES[id] || id).toUpperCase();
+Object.entries(CIDADES).forEach(([cid, k]) => k.lugares.forEach((l, i) => { const id = i ? l.id : cid; NOMES_CURTOS[id] = NOMES_CURTOS[id] || l.curto.toUpperCase(); }));
+const NOME_CIDADE = ['Paraguaçu', 'Poços de Caldas', 'Pouso Alegre', 'Franca', 'São Paulo', 'Olímpia', 'Uberlândia'];   // na ordem de TOWN.areas
+const nomeCurto = id => NOMES_CURTOS[id] || (PLACE_NAMES[id] || id).toUpperCase();
 const areaDe = l => { const tx = l.x / 16, f = Math.floor(l.y / 16 / 9); return TOWN.areas.findIndex(([, x0, x1, r0, r1]) => tx >= x0 && tx <= x1 + 1 && f >= r0 && f <= r1); };   // -1: Alfenas e arredores
 const dentro = (x, y, a) => x >= a[0] && x < a[0] + a[2] && y >= a[1] && y < a[1] + a[3];
 // em que cidade fica o destino, e quanto de estrada é
-const cidadeDe = id => { const d = TOWN.doors.find(p => p.id === id); return d ? TOWN.areas[areaDe({ x: d.x * 16 + 8, y: d.y * 16 })] : undefined; };
+const cidadeDe = id => { const d = noMapa(id); return d ? TOWN.areas[areaDe({ x: d.x * 16 + 8, y: d.y * 16 })] : undefined; };
 const horasDe = m => m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : '');
-TOWN.doors.forEach(d => { const q = cidadeDe(d.id); if (q) VIAGEM[d.id] = q[8]; });   // o tempo gasto segue a distância
+TOWN.doors.concat(TOWN.pontos).forEach(d => { const q = cidadeDe(d.id); if (q) VIAGEM[d.id] = q[8]; });   // o tempo gasto segue a distância
 
 // o carro saiu da cidade (ou tocou em VIAJAR): para qual cidade?
 function abrirCidades() { const v = viagem; v.tela = 'regiao'; v.cidade = v.de; v.rota = null; v.t0 = T; sfx('ok'); }
@@ -47,7 +49,7 @@ function toqueNoMapa(x, y) {
 }
 // dedos no mapa: um toque escolhe, arrastar anda pelas ruas da cidade
 const DEDOS = { p: new Map(), ini: null, mexeu: false };
-const escolhendoNoMapa = () => mode === 'mapa' && viagem && viagem.escolhe;
+const escolhendoNoMapa = () => mode === 'mapa' && viagem && viagem.escolhe && !menuUI && !dlg;
 const pontoNaTela = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * (H + EX) / r.height - EX]; };
 function gestoNoMapa(e) {
   if (!escolhendoNoMapa()) return false;

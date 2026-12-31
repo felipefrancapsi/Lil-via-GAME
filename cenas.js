@@ -103,13 +103,14 @@ function drawCarrinho(c, x, y, sentido) {
   }
 }
 // PASSEAR > IR PARA O MAPA: o carro sai de casa e anda livre por Alfenas; na saída, escolhe a cidade. Devolve o lugar onde parou, ou null
-async function escolherNoMapa() {
-  const lugares = destinosDeCarro().map(id => { const d = TOWN.doors.find(p => p.id === id); return d && { id, x: d.x * 16 + 8, y: d.y * 16 }; }).filter(Boolean);
-  const pm = passoAtual(), cv0 = S.convite && S.convite.dia === S.dia && !S.convite.feito ? S.convite : null;
-  const convite = (pm && pm.em) || (cv0 && cv0.id) || null;
+async function escolherNoMapa(origem) {
+  const lugares = destinosDeCarro().concat(TOWN.pontos.map(p => p.id), ['casa']).map(id => { const d = noMapa(id); return d && { id, x: d.x * 16 + 8, y: d.y * 16 }; }).filter(Boolean);
+  const p0 = passoAtual(), pm = p0 && !p0.espera ? p0 : null, cv0 = S.convite && S.convite.dia === S.dia && !S.convite.feito ? S.convite : null;
+  const convite = (pm && (origem || pm.em !== 'casa') && pm.em) || (cv0 && cv0.id) || null;
   const marcar = l => { viagem.sel = l; viagem.titulo = PLACE_NAMES[l.id]; };
-  viagem = { escolhe: true, lugares, marcar, convite, t0: T };
-  estacionar(-1);
+  viagem = { escolhe: true, lugares, marcar, convite, motivo: pm ? 'Missão' : 'Convite', t0: T };
+  const aqui = lugares.find(l => l.id === origem); const deOnde = aqui ? areaDe(aqui) : -1; estacionar(deOnde);
+  if (aqui) { const [px, py] = portaDe(aqui); Object.assign(viagem.car, { x: px, y: py }); viagem.c = { x: px, y: py - 20 }; }
   await fadeTo(1); mode = 'mapa'; await fadeTo(0);
   tapHandler = toqueNoMapa;
   let res = null;
@@ -121,14 +122,19 @@ async function escolherNoMapa() {
       else if (k === 'left' || k === 'right' || k === 'up' || k === 'down') { const n = cidadeNaDirecao(v.cidade, k); if (n !== null) { v.cidade = n; v.t0 = T; sfx('ok'); } }
       continue;
     }
-    if (k === 'b') { if (v.rota) { v.rota = null; v.chegarEm = null; continue; } sfx('back'); break; }
+    if (k === 'b') { if (v.rota) { v.rota = null; v.chegarEm = null; continue; } sfx('back');
+      if (v.de === deOnde) break;   // não mudou de cidade: volta para onde estava
+      if (v.de < 0) { res = 'casa'; break; }
+      const c = await choose(['Continuar em ' + NOME_CIDADE[v.de], 'Voltar para casa'], { cols: 1, rows: 2, prompt: 'E agora, para onde?' }); tapHandler = toqueNoMapa;
+      if (c === 1) { await trocarDeCidade(-1); res = 'casa'; break; }
+      continue; }
     if (k === 'a') { if (v.perto) { sfx('ok'); res = v.perto.id; break; } irAte(v.sel); continue; }
     if (k === 'sair' || (k === 'chegou' && v.chegarEm === 'saida')) abrirCidades();
     else if (k === 'chegou') { if (v.chegarEm) { res = v.chegarEm.id; break; } v.parado = false; }
   }
   tapHandler = null;
   await fadeTo(1); viagem = null; mode = 'home';
-  if (!res) await fadeTo(0);
+  if (!origem && (!res || res === 'casa')) { await fadeTo(0); return null; }
   return res;
 }
 // seta grande, com contorno, pulando sobre o lugar escolhido (a ponta fica em x, y)
@@ -141,10 +147,10 @@ function drawViagem(c) {
   if (v.estrada) { drawEstrada(c); return; }
   drawMapaEscolha(c);
   box(c, 0, 112, W, 48);
-  if (S.letra) { legendaGrande(c, v.tela === 'regiao' ? textoRegiao()[0] : v.titulo, v.tela === 'regiao' ? 'B: voltar' : 'A: ir  B: sair'); return; }
+  if (S.letra) { legendaGrande(c, v.tela === 'regiao' ? textoRegiao()[0] : v.perto ? PLACE_NAMES[v.perto.id] : v.titulo, v.tela === 'regiao' ? 'B: voltar' : 'A: ir  B: sair'); return; }
   if (v.tela === 'regiao') { const [t, l] = textoRegiao(); Font.draw(c, t, 10, 121, '#303040'); Font.wrap(l, 222).slice(0, 1).forEach(q => Font.draw(c, q, 10, 134, '#6a6a88')); Font.draw(c, 'Toque na cidade. B: voltar', 10, 146, '#b0306a'); return; }
-  Font.draw(c, (v.perto ? 'Chegamos: ' : 'A: ir para ') + nomeCurto(v.sel.id), 10, 122, '#303040');
+  Font.draw(c, (v.perto ? 'Chegamos: ' : 'A: ir para ') + nomeCurto((v.perto || v.sel).id) + (!v.perto && v.sel.id === v.convite ? ' (' + v.motivo.toLowerCase() + ')' : ''), 10, 122, '#303040');
   Font.draw(c, v.perto ? 'Aperte A para entrar.' : 'Setas ou toque: dirigir o carro.', 10, 136, '#6a6a88');
-  Font.draw(c, v.perto ? 'Setas: continuar dirigindo.' : 'Toque na casa para ir. B: sair', 10, 147, '#b0306a');
+  Font.draw(c, v.perto ? (v.convite && v.convite !== v.perto.id ? v.motivo + ' em: ' + nomeCurto(v.convite) : 'Setas: continuar dirigindo.') : 'Toque na casa para ir. B: sair', 10, 147, '#b0306a');
 }
 async function mapaViagem(id, volta) { await viagemNaEstrada(id, volta); }   // toda ida de carro é pela estrada

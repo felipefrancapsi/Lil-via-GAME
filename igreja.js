@@ -154,7 +154,7 @@ PLACES.praca = async function () {
 };
 function drawPracaCena(c, t) {
   const noite = isNight(), palmeira = (x, y) => { R(c, x, y, 3, 92 - y, '#8a7058'); for (let k = -3; k <= 3; k++) { R(c, x + 1 + k * 4, y - 5 + Math.abs(k) * 2, 6, 3, '#3f8a48'); R(c, x + 1 + k * 3, y - 1 + Math.abs(k) * 3, 4, 2, '#55a858'); } };
-  R(c, 0, 0, 240, 112, noite ? '#2a2c5a' : '#9fd0f4'); disc(c, 40, 14, 14, 5, noite ? '#3a3c6a' : '#fff'); disc(c, 56, 12, 10, 6, noite ? '#3a3c6a' : '#fff');
+  R(c, 0, 0, 240, 112, noite ? '#2a2c5a' : '#9fd0f4'); arcoNoCeu(c, 130, 76); disc(c, 40, 14, 14, 5, noite ? '#3a3c6a' : '#fff'); disc(c, 56, 12, 10, 6, noite ? '#3a3c6a' : '#fff');
   // a Matriz
   R(c, 180, 36, 42, 48, '#f2d488'); R(c, 188, 30, 26, 6, '#f2d488'); R(c, 194, 26, 14, 4, '#b8503a'); R(c, 200, 15, 2, 11, '#8a6a30'); R(c, 197, 18, 8, 2, '#8a6a30');
   [170, 214].forEach(x => { R(c, x, 24, 20, 60, '#f6dc94'); [24, 46].forEach(y => R(c, x, y, 20, 3, '#b8503a')); [30, 52].forEach(y => { R(c, x + 6, y + 2, 8, 11, '#b8503a'); R(c, x + 8, y + 4, 4, 9, '#6a3a22'); }); disc(c, x + 10, 20, 9, 6, '#7a9a8a'); R(c, x + 7, 11, 6, 5, '#f6dc94'); disc(c, x + 10, 11, 4, 3, '#7a9a8a'); R(c, x + 9, 3, 2, 6, '#4a4a52'); });
@@ -188,7 +188,7 @@ function drawFachada(c, x, y) {   // (x, y) = canto de baixo, à esquerda; 138 d
 function drawIgreja(c, kind, t) {
   if (kind === 'praca') return drawPracaCena(c, t);
   if (kind === 'saopedro') {
-    R(c, 0, 0, 240, 112, '#bfe4f8'); disc(c, 30, 16, 14, 5, '#fff'); disc(c, 44, 14, 10, 6, '#fff'); disc(c, 196, 24, 16, 5, '#fff');
+    R(c, 0, 0, 240, 112, '#bfe4f8'); arcoNoCeu(c, 70, 84); disc(c, 30, 16, 14, 5, '#fff'); disc(c, 44, 14, 10, 6, '#fff'); disc(c, 196, 24, 16, 5, '#fff');
     drawFachada(c, 96, 78); for (let i = 0; i < 4; i++) R(c, 156 - i * 6, 78 + i * 3, 36 + i * 12, 3, i & 1 ? '#c8bca8' : '#dcd2c0');
     R(c, 0, 90, 240, 22, '#d8c8a8'); for (let y = 96; y < 112; y += 8) for (let x = (y & 8) ? 0 : 12; x < 240; x += 24) R(c, x, y, 12, 8, '#cbb996');
     [[14, 46], [60, 52]].forEach(([x, y]) => { R(c, x, y, 3, 92 - y, '#8a6a48'); for (let k = -3; k <= 3; k++) { R(c, x + 1 + k * 4, y - 6 + Math.abs(k) * 2, 6, 3, '#3f8a48'); R(c, x + 1 + k * 3, y - 2 + Math.abs(k) * 3, 4, 2, '#55a858'); } });
