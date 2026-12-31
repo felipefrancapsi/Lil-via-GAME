@@ -124,7 +124,7 @@ const Font = (() => {
     if (cache[key]) return cache[key];
     const cv = document.createElement('canvas');
     cv.width = 8; cv.height = 15;
-    const c = cv.getContext('2d');
+    const c = cv.getContext('2d', { willReadFrequently: true });   // na memória comum, o Android não apaga
     c.fillStyle = color;
     const inf = info(cl);
     const put = (rows, off) => rows.forEach((row, y) => {
@@ -169,5 +169,6 @@ const Font = (() => {
     });
     return out;
   };
-  return { draw, width, wrap };
+  const reset = () => Object.keys(cache).forEach(k => delete cache[k]);
+  return { draw, width, wrap, reset };
 })();

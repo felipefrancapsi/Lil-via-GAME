@@ -52,11 +52,12 @@ function arvoreGBA(c, x, y) {
   R(c, x - 3, y - 25, 3, 2, '#c4f090');
 }
 let _townCv = null;
+const esquecerCidade = () => { _townCv = null; };
 function townBackground() {
   if (_townCv) return _townCv;
   const WW = TOWN.w * 16;
   const cv = document.createElement('canvas'); cv.width = WW; cv.height = 160;
-  const c = cv.getContext('2d');
+  const c = cv.getContext('2d', { willReadFrequently: true });
   R(c, 0, 0, WW, 160, '#7ecf9c');
   for (let y = 0; y < 160; y += 8) for (let x = 0; x < WW; x += 8) { const h = (x * 7 + y * 13) % 23; if (h < 4) R(c, x + h, y + 3, 2, 1, '#96dcae'); }
   // caminhos de areia com borda

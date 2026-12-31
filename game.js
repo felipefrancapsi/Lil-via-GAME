@@ -160,7 +160,14 @@ cv.addEventListener('pointerdown', e => {
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * (H + EX) / r.height - EX;
   if (tapHandler) tapHandler(x, y); else press('a');
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+// Ao sair e voltar, o celular pode apagar as imagens prontas (letras, ícones, cidade): refaz tudo
+function refazerImagens() { Font.reset(); REPINTAR.forEach(f => f()); if (typeof esquecerCidade === 'function') esquecerCidade(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else refazerImagens(); });
+addEventListener('pageshow', refazerImagens);
+addEventListener('focus', refazerImagens);
+setInterval(() => {   // garantia: se um ícone ficou em branco sem aviso, refaz
+  if (!document.hidden && !ICON.apple.getContext('2d').getImageData(0, 0, ICON.apple.width, ICON.apple.height).data.some(v => v)) refazerImagens();
+}, 1500);
 setInterval(() => save(), 8000);
 
 // ---------- diálogo e menus ----------
@@ -175,15 +182,19 @@ async function say(text, o = {}) {
   dlg = null;
 }
 async function choose(items, o = {}) {
-  const cols = o.cols || 2, boxW = o.boxW || 240;
-  const m = { items: items.map(i => typeof i === 'string' ? { t: i } : i), cols, boxW, sel: Math.min(o.start || 0, items.length - 1), prompt: o.prompt, live: o.live, scroll: 0 };
-  m.scroll = Math.max(0, ((m.sel / cols) | 0) - 2);
+  const boxW = o.boxW || 240, lista = items.map(i => typeof i === 'string' ? { t: i } : i);
+  let cols = o.cols || 2;
+  // nome que não cabe na coluna: passa para uma coluna só, para nunca sobrepor
+  if (boxW >= W && lista.some(i => Font.width(i.t) > (boxW - 22) / cols - 10)) cols = 1;
+  const rows = o.rows || 3, top = 160 - (rows * 12 + 12);
+  const m = { items: lista, cols, rows, top, boxW, sel: Math.min(o.start || 0, items.length - 1), prompt: o.prompt, live: o.live, scroll: 0 };
+  m.scroll = Math.max(0, ((m.sel / cols) | 0) - rows + 1);
   menuUI = m;
   const cw = (boxW - 22) / cols, bx = W - boxW;
   const hit = (x, y) => {
     for (let i = 0; i < m.items.length; i++) {
-      const col = i % cols, row = ((i / cols) | 0) - m.scroll, ix = bx + 8 + col * cw, iy = 120 + row * 12;
-      if (row < 0 || row > 2) continue;
+      const col = i % cols, row = ((i / cols) | 0) - m.scroll, ix = bx + 8 + col * cw, iy = top + 8 + row * 12;
+      if (row < 0 || row >= rows) continue;
       if (x >= ix && x < ix + cw && y >= iy && y < iy + 12) return i;
     }
     return -1;
@@ -200,7 +211,7 @@ async function choose(items, o = {}) {
     if (k === 'down') s = s + cols < n ? s + cols : s;
     if (k === 'left' && s % cols > 0) s--;
     if (k === 'right' && s % cols < cols - 1 && s + 1 < n) s++;
-    if (s !== m.sel) { m.sel = s; sfx('ok'); const rr = (s / cols) | 0; if (rr < m.scroll) m.scroll = rr; if (rr > m.scroll + 2) m.scroll = rr - 2; }
+    if (s !== m.sel) { m.sel = s; sfx('ok'); const rr = (s / cols) | 0; if (rr < m.scroll) m.scroll = rr; if (rr > m.scroll + rows - 1) m.scroll = rr - rows + 1; }
   }
   menuUI = null; tapHandler = null;
   return res;
@@ -1128,7 +1139,7 @@ async function carPasseio(alvo) {
   const st = curStage();
   const dest = ['voinha', 'vovosil', 'simone', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'piscina', 'musica', 'lago'];
   if (st >= 3) dest.push('ingles');
-  const i = alvo ? dest.indexOf(alvo) : await choose(dest.map(d => PLACE_NAMES[d]).concat(['Voltar']), { cols: 2, prompt: 'Passeio de carro: para onde?' });
+  const i = alvo ? dest.indexOf(alvo) : await choose(dest.map(d => PLACE_NAMES[d]).concat(['Voltar']), { cols: 1, rows: 8, prompt: 'Passeio de carro: para onde?' });
   if (i < 0 || i >= dest.length) return;
   const id = dest[i];
   const carro = async (n, intro) => {
@@ -1409,19 +1420,19 @@ function drawFx(c) {
 }
 function drawMenu(c) {
   const m = menuUI, bx = W - m.boxW;
-  box(c, bx, 112, m.boxW, 48);
-  if (m.boxW >= W && m.prompt) { /* prompt entra no topo do submenu */ }
+  const top = m.top;
+  box(c, bx, top, m.boxW, 160 - top);
   const cw = (m.boxW - 22) / m.cols;
   m.items.forEach((it, i) => {
-    const col = i % m.cols, row = ((i / m.cols) | 0) - m.scroll, x = bx + 16 + col * cw, y = 124 + row * 12;
-    if (row < 0 || row > 2) return;
+    const col = i % m.cols, row = ((i / m.cols) | 0) - m.scroll, x = bx + 16 + col * cw, y = top + 12 + row * 12;
+    if (row < 0 || row >= m.rows) return;
     Font.draw(c, it.t, x, y, it.off ? '#b0b0c0' : '#303040');
     if (i === m.sel) { R(c, x - 8, y, 1, 7, '#303040'); R(c, x - 7, y + 1, 1, 5, '#303040'); R(c, x - 6, y + 2, 1, 3, '#303040'); R(c, x - 5, y + 3, 1, 1, '#303040'); }
   });
   const tot = Math.ceil(m.items.length / m.cols);
-  if (m.scroll > 0) { R(c, bx + m.boxW - 12, 116, 5, 1, '#303040'); R(c, bx + m.boxW - 11, 115, 3, 1, '#303040'); R(c, bx + m.boxW - 10, 114, 1, 1, '#303040'); }
-  if (m.scroll + 3 < tot) { R(c, bx + m.boxW - 12, 155, 5, 1, '#303040'); R(c, bx + m.boxW - 11, 156, 3, 1, '#303040'); R(c, bx + m.boxW - 10, 157, 1, 1, '#303040'); }
-  if (m.boxW >= W && m.prompt) { const t = m.prompt; Font.draw(c, t, 200 - Font.width(t) < 8 ? 8 : 10, 106, '#ffffff', '#383848'); }
+  if (m.scroll > 0) { R(c, bx + m.boxW - 12, top + 4, 5, 1, '#303040'); R(c, bx + m.boxW - 11, top + 3, 3, 1, '#303040'); R(c, bx + m.boxW - 10, top + 2, 1, 1, '#303040'); }
+  if (m.scroll + m.rows < tot) { R(c, bx + m.boxW - 12, 155, 5, 1, '#303040'); R(c, bx + m.boxW - 11, 156, 3, 1, '#303040'); R(c, bx + m.boxW - 10, 157, 1, 1, '#303040'); }
+  if (m.boxW >= W && m.prompt) { const w = Math.min(232, Font.width(m.prompt) + 14); box(c, 4, top - 13, w, 15, { inner: '#f0b0c8' }); Font.draw(c, m.prompt, 11, top - 8, '#303040'); }   // pergunta numa plaquinha, sem cair em cima da caixa
 }
 function drawDialog(c) {
   box(c, 0, 112, W, 48);

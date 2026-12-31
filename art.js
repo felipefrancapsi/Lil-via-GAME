@@ -36,12 +36,14 @@ const box = (c, x, y, w, h, o = {}) => {
 };
 
 // ---------- ícones (mapas de caracteres) ----------
+const REPINTAR = [];   // para redesenhar os ícones se o celular apagar as imagens guardadas
 const mk = (map, pal) => {
   const rows = map.split('/');
   const cv = document.createElement('canvas');
   cv.width = rows[0].length; cv.height = rows.length;
-  const c = cv.getContext('2d');
-  rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const k = pal[r[x]]; if (k) { c.fillStyle = k; c.fillRect(x, y, 1, 1); } } });
+  const c = cv.getContext('2d', { willReadFrequently: true });
+  const pintar = () => { c.clearRect(0, 0, cv.width, cv.height); rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const k = pal[r[x]]; if (k) { c.fillStyle = k; c.fillRect(x, y, 1, 1); } } }); };
+  pintar(); REPINTAR.push(pintar);
   return cv;
 };
 const ICON = {
