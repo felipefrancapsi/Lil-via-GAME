@@ -5,7 +5,7 @@ const FILA = 9;
 const TOWN = {
   w: 302, h: 64, fim: 120, filas: 6,   // até a coluna 'fim' é Alfenas (seis avenidas); depois são as estradas: só de carro
   ruas: [[20, 0, 5], [46, 0, 5], [72, 0, 5], [98, 0, 5], [176, 4, 6]],   // [coluna, da avenida, até a avenida]
-  avenidas: [[0, 298], [0, 242], [0, 120], [0, 120], [0, 262], [0, 120], [176, 300]],   // começo e fim de cada avenida, em quadros
+  avenidas: [[0, 298], [0, 254], [0, 120], [0, 120], [0, 262], [0, 120], [176, 300]],   // começo e fim de cada avenida, em quadros
   blds: [
     { id: 'clube', x: 4, y: 2, label: 'Alfenas Tênis Clube' }, { id: 'piscina', x: 33, y: 2, label: 'Aula de natação' }, { id: 'musica', x: 59, y: 2, label: 'Aula de música' }, { id: 'lago', x: 84, y: 2, label: 'Pesqueiro' }, { id: 'ingles', x: 108, y: 2, label: 'Aula de inglês' },
     { id: 'voinha', x: 3, y: 11, label: 'Casa da Voinha' }, { id: 'bisavo', x: 7, y: 11, label: 'Casa da Bisa' }, { id: 'bar', x: 11, y: 11, label: 'Bar do Zé Soldado' }, { id: 'thamirez', x: 15, y: 11, label: 'Doce Sonho' },   // vizinhos, um colado no outro
@@ -21,7 +21,7 @@ const TOWN = {
     { id: 'binho', x: 293, y: 56, label: 'Casa do Tio Binho e da Tia Carla' }, { id: 'vovosil', x: 290, y: 2, label: 'Casa da Vovó Sil e do Vovô Ivo' },
     // o ponto principal de cada cidade, onde o carro para
     { id: 'tur_paraguacu', x: 150, y: 38, label: 'Passear em Paraguaçu' }, { id: 'tur_pocos', x: 186, y: 38, label: 'Passear em Poços de Caldas' }, { id: 'tur_pouso', x: 197, y: 56, label: 'Passear em Pouso Alegre' },
-    { id: 'tur_sp', x: 254, y: 56, label: 'Passear em São Paulo' }, { id: 'tur_franca', x: 198, y: 11, label: 'Passear em Franca' }, { id: 'tur_uber', x: 232, y: 2, label: 'Passear em Uberlândia' }
+    { id: 'tur_sp', x: 254, y: 56, label: 'Passear em São Paulo' }, { id: 'tur_franca', x: 198, y: 11, label: 'Passear em Franca' }, { id: 'casaro', x: 246, y: 11, label: 'Casa da Tia Rô e do Tio Ju (Franca)' }, { id: 'tur_uber', x: 232, y: 2, label: 'Passear em Uberlândia' }
   ],
   // casas de enfeite, sem placa: [coluna, linha, parede, telhado]
   vizinhas: [[12, 2, '#e8f0e4', '#6a8a9a'], [40, 2, '#f8ecd4', '#7a8a5a'], [66, 2, '#fbe4e4', '#a86a6a'], [115, 2, '#fbeee0', '#5a7a9a'], [25, 11, '#fbeee0', '#a86a6a'], [40, 11, '#e4ecf6', '#5a7a9a'], [52, 11, '#f8ecd4', '#a8683c'], [78, 11, '#fbe4e4', '#6a8a9a'], [104, 11, '#f8ecd4', '#6a8a9a'], [112, 11, '#eef0f6', '#a86a6a'],

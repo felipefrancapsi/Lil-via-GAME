@@ -122,8 +122,16 @@ Object.entries(CIDADES).forEach(([cid, k]) => {
       if (i < 0 || i >= k.lugares.length) break;
       const l = k.lugares[i];
       await fadeTo(1); place.bg = l.id; place.anim = null; await fadeTo(0);
-      await say(l.fala[1], { who: l.fala[0] }); await carimboCidade(k, l);
-      await comQuem([{ t: l.curto, who: '', semExtras: true, a: l.acoes }]);
+      const turma = [{ t: l.curto, who: '', semExtras: true, a: l.acoes }];
+      if (l.id === 'pedrocao') {
+        PEOPLE.pedrao.sz = idadeDoPedrao() < 16 ? 1.02 : 1.07; place.actors = [actor('papaleco', 30), actor('mamaleca', 80), actor('pedrao', 136)];
+        turma.push({ t: 'Pedrão', who: 'PEDRÃO', ach: 'pedrao', semExtras: true, a: [['Fazer cesta', cestaComPedrao], ['Torcer juntos', brinca('Os dois gritaram "Franca!" até o ginásio inteiro olhar.', 'note')], ['Toca aqui', brinca('Ela bateu a mãozinha na mão grande dele. Time fechado!')]] });
+      }
+      await say(l.fala[1], { who: l.fala[0] });
+      if (l.id === 'pedrocao') await say('Este é o meu ginásio! Vem que eu te mostro.', { who: 'PEDRÃO' });
+      await carimboCidade(k, l);
+      await comQuem(turma);
+      place.actors = [actor('papaleco', 30), actor('mamaleca', 84)];
       await fadeTo(1); place.bg = cid; await fadeTo(0);
     }
     place.lx = 190;

@@ -89,7 +89,7 @@ function drawInterior2(c, kind, t) {
   if (typeof PONTOS !== 'undefined' && PONTOS[kind]) return drawTurismo(c, kind, t);
   if (kind === 'pizzaria') return drawPizzaria(c, t);
   if (kind === 'saopedro' || kind === 'missa' || kind === 'praca') return drawIgreja(c, kind, t);
-  if (kind === 'casaamalia' || kind === 'agnaldo' || kind === 'dede' || kind === 'pouso' || kind === 'napoliana') return drawInteriorFamilia(c, kind, t);
+  if (kind === 'casaamalia' || kind === 'agnaldo' || kind === 'dede' || kind === 'pouso' || kind === 'napoliana' || kind === 'casaro') return drawInteriorFamilia(c, kind, t);
   const wave = (Math.sin(t / 20) * 1.5) | 0;
   if (kind === 'serra') {   // as vacas lá na montanha
     R(c, 0, 0, 240, 112, '#a8dcf4'); disc(c, 210, 18, 9, 9, '#ffd84a');

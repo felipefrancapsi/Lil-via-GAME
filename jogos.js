@@ -183,7 +183,7 @@ function drawBoloGrande(c, b) {
   (b.t || []).forEach(([k, x, y]) => { const im = ENFEITES[k][1]; c.drawImage(im, Math.round(x - im.width / 2), Math.round(y - (y <= ANDAR[0].y0 ? im.height - 1 : im.height / 2))); });
 }
 async function enfeitarBolo(who) {
-  const b = { m: null, c: null, t: [] }; let k = 0, foco = 'bolo', mao = { x: 120, y: 50 }, fase = 0; const MAX = 30, ID = who === 'VOINHA EDNA' ? 'voinha' : 'thamirez', st = curStage(), prova = who === 'VOINHA EDNA' ? 'O Voinho' : 'O Tio Bruno';
+  const b = { m: null, c: null, t: [] }; let k = 0, foco = 'bolo', mao = { x: 120, y: 50 }, fase = 0; const MAX = 30, ID = { 'VOINHA EDNA': 'voinha', 'TIA RÔ': 'ro' }[who] || 'thamirez', st = curStage(), prova = { 'VOINHA EDNA': 'O Voinho', 'TIA RÔ': 'O Pedrão' }[who] || 'O Tio Bruno';
   const cena = c => {
     R(c, 0, -EX, W, EX + 112, '#fbe4ee'); for (let i = 0; i < 12; i++) R(c, i * 20, -EX, 10, EX + 84, 'rgba(255,255,255,.35)'); R(c, 0, 84, W, 28, '#d8a878'); R(c, 0, 84, W, 2, '#b98a5c');
     retrato(c, ID, 30, 112, 1.5, { wave: false, prop: null }); const o = { stage: st, t: T, mood: 'happy', bow: S.bow, hair: S.hair, pose: fase === 2 ? 'up' : undefined };
@@ -216,7 +216,7 @@ async function enfeitarBolo(who) {
     }
     fase = 2; const tipos = new Set(b.t.map(x => x[0])).size, vela = b.t.some(x => x[0] === 7);
     S.bolos = (S.bolos || 0) + 1; marcar('bolo'); grant('boloLindo'); passar(20); add({ diversao: 24, carinho: 12 }); burst('heart', 8, 120, 50); sfx('good'); save();
-    await say(!b.t.length ? 'Simples e elegante! Às vezes, menos é mais.' : b.t.length >= MAX ? 'Uau! Não cabe nem mais um confete. É o bolo mais enfeitado do mundo!' : tipos >= 5 ? sortear('bolo2', ['Tem de tudo um pouco! Parece um carnaval de açúcar.', 'Que capricho! Vou pôr na vitrine da Doce Sonho.', 'Esse bolo merece uma festa só para ele!']) : sortear('bolo3', ['Ficou lindo! Dá até dó de cortar. Mas a gente corta!', 'Olha que artista! Eu contrato agora mesmo.', 'Um bolo com a cara da Lilívia: doce e cheio de graça!', 'A Lilívia olhou para o bolo e abriu o maior sorriso.']), { who });
+    await say(!b.t.length ? 'Simples e elegante! Às vezes, menos é mais.' : b.t.length >= MAX ? 'Uau! Não cabe nem mais um confete. É o bolo mais enfeitado do mundo!' : tipos >= 5 ? sortear('bolo2', ['Tem de tudo um pouco! Parece um carnaval de açúcar.', who === 'TIA RÔ' ? 'Que capricho! Esse eu vou querer fotografar.' : 'Que capricho! Vou pôr na vitrine da Doce Sonho.', 'Esse bolo merece uma festa só para ele!']) : sortear('bolo3', ['Ficou lindo! Dá até dó de cortar. Mas a gente corta!', 'Olha que artista! Eu contrato agora mesmo.', 'Um bolo com a cara da Lilívia: doce e cheio de graça!', 'A Lilívia olhou para o bolo e abriu o maior sorriso.']), { who });
     for (; ;) {
       const op = (vela ? ['Soprar a velinha'] : []).concat(['Tirar foto', 'Cortar uma fatia', 'Guardar para depois']), j = await choose(op, { cols: 1, rows: op.length > 3 ? 4 : 3, prompt: 'E agora?' }), o = op[j];
       if (o === 'Tirar foto') { await tirarFoto(true); overlay = cena; continue; }

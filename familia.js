@@ -12,6 +12,9 @@ Object.assign(PEOPLE, {
   leticia: { skin: '#d49a74', hair: '#1e1412', style: 'curly', top: '#d8202c', babado: true, semManga: true, skirt: true, bottom: '#d8202c', wide: true, shoe: '#e0c090', wave: true, nm: 'LETÍCIA', sz: 1.02 },
   larissa: { skin: '#dca680', hair: '#2a1a14', style: 'rabo', top: '#f8f6f0', gola: 'quadrada', semManga: true, bottom: '#eef0f6', listras: '#7a98c4', cheinha: true, shoe: '#e8e8ec', wave: true, nm: 'LARISSA', sz: 0.98 },
   anaalice: { skin: '#f0c8aa', hair: '#8a5c34', style: 'rabo', top: '#6a1c34', babado: true, skirt: true, bottom: '#dcbcb4', tutu: true, shoe: '#d8303a', wave: true, nm: 'ANA ALICE', sz: 0.95 },
+  ro: { skin: '#e8bc9c', hair: '#1e1412', style: 'long', top: '#9fb2c4', gola: 'v', bottom: '#38384a', shoe: '#5a3a3a', glasses: '#4a2a2a', apron: '#f4a6c0', wave: true, nm: 'TIA RÔ', sz: 0.94 },
+  ju: { skin: '#d8a882', hair: '#3a2a22', style: 'short', entradas: true, glasses: '#24242c', top: '#dfe4ee', gola: 'camisa', bottom: '#46506a', shoe: '#3a2a22', alto: true, magro: true, wave: true, nm: 'TIO JU', sz: 1.14 },
+  pedrao: { skin: '#eec4a4', hair: '#241814', style: 'short', top: '#f8f8fc', semManga: true, bottom: '#f8f8fc', bermuda: true, shoe: '#c8202c', estampa: 'basquete', prop: 'bola', magro: true, puxado: true, sobAlta: true, wave: true, nm: 'PEDRÃO', sz: 1.07 },
   regiane: { skin: '#d8a078', hair: '#5a3a28', style: 'rabo', top: '#22262e', stripe: null, bottom: '#22262e', bermuda: true, meiao: '#f4f4f8', shoe: '#b8bcc8', viseira: '#a8e040', medalha: true, wave: true, nm: 'REGIANE' },
   dede: { skin: '#d8a078', hair: '#1c1410', style: 'topete', beard: 'cheia', top: '#3c4a6c', estampa: 'xadrez', gola: 'camisa', bottom: '#2a4a80', shoe: '#6a4428', oculosEscuros: '#22262e', boiadeiro: '#f0dcae', muscle: 1, nm: 'TIO DEDÊ', wave: true, sz: 0.9 },
   agnaldo: { skin: '#e6b08c', hair: '#4a3326', style: 'topete', beard: 'rala', top: '#f6f6fa', gola: 'camisa', bottom: '#232844', short: true, shoe: '#e8e8ec', cordao: true, plug: true, prop: 'copo', broad: true, nm: 'TIO AGNALDO', wave: true, sz: 1.18 }
@@ -30,11 +33,14 @@ const desenhaBicho = id => ({ laika: drawLaika, lessi: drawLessi, luna: drawLuna
 
 // ---------- quem são nas conversas ----------
 const NOVOS_QUEM = {
-  'TIO MATHEUS': ['o', 'Tio Matheus', 'riso'], 'TIA AMÁLIA': ['a', 'Tia Amália', 'carinho'], 'MARY': ['a', 'Mary', 'papo'], 'LUNA': ['a', 'Luna', 'carinho'], 'TIO AGNALDO': ['o', 'Tio Agnaldo', 'riso'], 'TIO DEDÊ': ['o', 'Tio Dedê', 'papo'], 'ANA ALICE': ['a', 'Ana Alice', 'carinho'], 'REGIANE': ['a', 'Regiane', 'papo'], 'TIA NAPOLIANA': ['a', 'Tia Napoliana', 'carinho'], 'TIO MÁRCIO': ['o', 'Tio Márcio', 'riso'], 'LETÍCIA': ['a', 'Letícia', 'carinho'], 'LARISSA': ['a', 'Larissa', 'riso']
+  'TIA RÔ': ['a', 'Tia Rô', 'carinho'], 'TIO JU': ['o', 'Tio Ju', 'papo'], 'PEDRÃO': ['o', 'Pedrão', 'riso'], 'TIO MATHEUS': ['o', 'Tio Matheus', 'riso'], 'TIA AMÁLIA': ['a', 'Tia Amália', 'carinho'], 'MARY': ['a', 'Mary', 'papo'], 'LUNA': ['a', 'Luna', 'carinho'], 'TIO AGNALDO': ['o', 'Tio Agnaldo', 'riso'], 'TIO DEDÊ': ['o', 'Tio Dedê', 'papo'], 'ANA ALICE': ['a', 'Ana Alice', 'carinho'], 'REGIANE': ['a', 'Regiane', 'papo'], 'TIA NAPOLIANA': ['a', 'Tia Napoliana', 'carinho'], 'TIO MÁRCIO': ['o', 'Tio Márcio', 'riso'], 'LETÍCIA': ['a', 'Letícia', 'carinho'], 'LARISSA': ['a', 'Larissa', 'riso']
 };
 Object.assign(QUEM, NOVOS_QUEM); FIGURAS.push(...Object.keys(NOVOS_QUEM));
-LIGAR.push('TIO MATHEUS', 'TIA AMÁLIA', 'MARY', 'TIO AGNALDO', 'TIO DEDÊ', 'ANA ALICE', 'REGIANE', 'TIA NAPOLIANA', 'TIO MÁRCIO', 'LETÍCIA', 'LARISSA');
+LIGAR.push('TIO MATHEUS', 'TIA AMÁLIA', 'MARY', 'TIO AGNALDO', 'TIO DEDÊ', 'ANA ALICE', 'REGIANE', 'TIA NAPOLIANA', 'TIO MÁRCIO', 'LETÍCIA', 'LARISSA', 'TIA RÔ', 'TIO JU', 'PEDRÃO');
 Object.assign(SEGREDOS, {
+  'TIA RÔ': 'Segredo de confeiteira: antes de pôr no forno, eu penso em quem vai comer. Hoje pensei em você.',
+  'TIO JU': 'Um segredo de gente alta: eu vejo tudo o que está em cima da geladeira. Inclusive os docinhos.',
+  'PEDRÃO': 'Vou te contar: antes do arremesso eu respiro fundo e olho só para o aro. Funciona!',
   'TIO MATHEUS': 'Quer saber um segredo? Quando o seu pai me contou que você ia chegar, eu fingi que era um cisco no olho.',
   'TIA AMÁLIA': 'Um segredo de tia: eu guardo uma foto sua bem na frente, onde eu vejo todo dia.',
   'MARY': 'Não conta para ninguém: eu treino dancinha com a Luna de plateia.',
@@ -49,6 +55,59 @@ Object.assign(SEGREDOS, {
   'TIO AGNALDO': 'Vou te contar: a roupa mais bonita da loja eu já separei. É para a sua primeira festa de peão.'
 });
 const NOVAS_FALAS = {
+  'TIA RÔ': `Que alegria ter você aqui! Franca ficou mais bonita.
+Chegou na hora certa: o bolo acabou de sair do forno.
+Fazer bolo é o meu jeito de dar abraço.
+Primeiro a farinha, depois os ovos, e o amor vai o tempo todo.
+Bolo de nozes com chantili: esse é o campeão da casa.
+Quer lamber a colher? Segredo nosso.
+O Pedrão é o meu provador oficial. Nunca reprovou nenhum.
+Vem cá deixar a tia cheirar esse cabelinho.
+O Ju diz que ajuda na cozinha. Ajuda a comer.
+Guardei um pedacinho para o Papaleco. Se o Pedrão não achar primeiro.
+Tem cheiro de baunilha na casa inteira.
+Manda um beijo para a sua mamãe. Com cobertura.
+Cada ano o meu menino fica maior, e eu continuo chamando de menino.
+Na escola eu sou a professora. Aqui eu sou a tia coruja.
+Hoje corrigi uma pilha de provas. Mereço um pedaço de bolo.
+Meus alunos iam adorar te conhecer.
+Quem ensina também aprende. Com você eu aprendo a ir devagar.
+Bolo e história: a melhor aula que existe.
+Deus te abençoe, minha linda.
+24+|Me ajuda a pôr as nozes em cima? Uma para o bolo, uma para a gente.
+n|O forno já desligou. Agora é hora de soninho.`,
+  'TIO JU': `Olha quem veio! Cuidado, que daqui de cima eu vejo tudo.
+Quer ver o mundo do alto? Sobe aqui no meu ombro.
+Aqui em casa lâmpada quem troca sou eu, sem escada.
+Franca é a terra do sapato e do basquete. Os dois a gente leva a sério.
+Fui ver o jogo com o Pedrão e voltei sem voz.
+A Rô faz o bolo e eu faço o café. É uma sociedade justa.
+Sou magro assim, mas como bolo todo dia. Ninguém entende.
+O Pedrão está quase me alcançando. Quase!
+Seu pai precisa vir ver um jogo no Pedrocão.
+Dirigir até Alfenas é longe, mas a saudade encurta.
+Deixa eu ajeitar os óculos para te ver melhor. Ah, cresceu!
+Aqui tem abraço comprido, do tamanho do braço.
+Se a bola for para o telhado, eu pego.
+Volta sempre. A porta é alta, mas está sempre aberta.
+24+|Vamos contar as cestas do Pedrão? Uma, duas, três... muitas!
+n|Silêncio que o jogo acabou. Hora de apagar a luz.`,
+  'PEDRÃO': `Oi, Lilívia! Chegou a minha torcedora preferida!
+Aqui em casa é Franca Basquete, sempre!
+Quer ver o meu arremesso? Olha só. Cesta!
+Quando você nasceu eu tinha quatorze anos. Faz tempo, hein?
+Hoje eu treinei muito. Agora quero bolo.
+A bola é grande, mas você aprende. Eu te ensino.
+Quando o time joga, eu grito o jogo inteiro.
+O meu pai é alto, mas eu chego lá.
+Minha mãe faz o melhor bolo de Franca. Pode confiar.
+Guardei um lugar para você no ginásio.
+Toca aqui! Isso, campeã!
+Vou te dar um abraço de time: apertado.
+Essa camisa dá sorte. Quer uma igual?
+Gostei da visita. Fica mais um pouco.
+24+|Bate palma comigo: Fran-ca! Fran-ca!
+n|Jogador dorme cedo. Amanhã tem treino.`,
   'TIO MATHEUS': `Cadê a sobrinha do tio? Achei! Do tamanho de um saco de ração pequeno!
 O meu irmão está cuidando bem de você? Se não estiver, me avisa que eu puxo a orelha.
 Hoje vendi um tratador tão grande que cabia você e a Luna dentro.
@@ -341,6 +400,16 @@ function drawInteriorFamilia(c, kind, t) {
     for (let i = 0; i < 46; i++) { const x = (i * 37) % 240, y = 70 + (i * 13) % 14; R(c, x, y - 4, 1, 5, '#b8a048'); R(c, x + 2, y - 3, 1, 4, '#8a9a48'); }
     R(c, 12, 30, 3, 40, '#6a4428'); disc(c, 13, 28, 13, 12, '#3f7a48'); disc(c, 224, 34, 12, 14, '#3f7a48'); R(c, 223, 40, 3, 30, '#6a4428');
     drawMotoTrilha(c, 134, 92);
+  } else if (kind === 'casaro') {   // a sala de Franca: tabela na parede, faixa do time, troféus e o bolo de nozes
+    R(c, 0, 0, 240, 112, '#eef0f8'); R(c, 0, 66, 240, 46, '#c89a68'); for (let y = 74; y < 112; y += 9) R(c, 0, y, 240, 1, '#aa7e50'); R(c, 0, 64, 240, 3, '#8a5a38');
+    R(c, 118, 1, 98, 13, '#1c3a8a'); R(c, 119, 2, 96, 11, '#ffffff'); R(c, 119, 2, 96, 1, '#c8202c'); R(c, 119, 12, 96, 1, '#c8202c'); Font.draw(c, 'FRANCA BASQUETE', 167 - (Font.width('FRANCA BASQUETE') >> 1), 4, '#1c3a8a');
+    R(c, 190, 14, 34, 24, '#24243a'); R(c, 192, 16, 30, 20, '#ffffff'); R(c, 201, 22, 12, 10, '#c8202c'); R(c, 203, 24, 8, 6, '#ffffff'); R(c, 196, 36, 18, 3, '#f86020'); for (let i = 0; i < 5; i++) R(c, 198 + i * 4, 39, 1, 10, '#b8b8c8');
+    R(c, 8, 34, 42, 3, '#8a5a38'); [14, 26, 38].forEach((x, i) => { R(c, x, 24, 8, 7, '#f2c230'); R(c, x + 3, 31, 2, 3, '#f2c230'); R(c, x - 2, 25, 2, 3, i ? '#c8a020' : '#f2c230'); });
+    R(c, 14, 42, 34, 22, '#8a5a38'); R(c, 17, 45, 28, 16, '#bfe4f8'); R(c, 30, 45, 2, 16, '#ffffff');
+    R(c, 8, 3, 48, 17, '#8a5a38'); R(c, 10, 5, 44, 13, '#2e6a4a'); Font.draw(c, 'ABC 123', 32 - (Font.width('ABC 123') >> 1), 8, '#ffffff');   // o quadro da professora
+    R(c, 100, 52, 76, 22, '#3a5aa8'); R(c, 94, 58, 10, 22, '#2e4a8c'); R(c, 172, 58, 10, 22, '#2e4a8c'); R(c, 104, 68, 68, 10, '#4a6cc0');
+    R(c, 112, 90, 46, 4, '#8a5a38'); R(c, 116, 94, 3, 16, '#6a4428'); R(c, 151, 94, 3, 16, '#6a4428');
+    R(c, 122, 80, 26, 10, '#fffaf0'); for (let i = 0; i < 6; i++) disc(c, 124 + i * 4, 80, 2, 2, '#ffffff'); R(c, 123, 78, 24, 3, '#d8a860'); [127, 135, 142].forEach(x => disc(c, x, 77, 2, 1, '#9a6a34'));
   } else if (kind === 'casaamalia') {
     R(c, 0, 0, 240, 112, '#e8e4f6'); R(c, 0, 66, 240, 46, '#c8966a'); for (let y = 74; y < 112; y += 9) R(c, 0, y, 240, 1, '#aa7a50'); R(c, 0, 64, 240, 3, '#8a5a38');
     R(c, 14, 12, 44, 34, '#8a5a38'); R(c, 16, 14, 40, 30, '#bfe4f8'); R(c, 35, 14, 2, 30, '#ffffff'); R(c, 16, 28, 40, 2, '#ffffff'); [12, 52].forEach(x => R(c, x, 10, 9, 38, '#a878c0'));
@@ -660,3 +729,57 @@ function drawFregueses(c) {
     drawSized(c, x, 108, 2, cc => { drawPerson(cc, 0, 0, Object.assign({ t: T, ph: i * 2 }, p)); R(cc, 7, -20 - gole * 3, 4, 6, '#fdf3d8'); R(cc, 8, -18 - gole * 3, 2, 3, '#f2b82a'); });
   });
 }
+
+// ---------- Franca: a Tia Rô, o Tio Ju e o Pedrão ----------
+// o Pedrão tinha 14 anos quando a Lilívia nasceu, e cresce junto com o calendário do jogo
+const idadeDoPedrao = () => 14 + Math.floor(ageM() / 12);
+async function cestaComPedrao() {
+  await say('Bola na mão, olho no aro. Vamos juntos: um, dois... já!', { who: 'PEDRÃO' });
+  await jogo({ theme: 'danca', title: 'FRANCA BASQUETE', rounds: 4 }, { diversao: 24, carinho: 10, sono: -4 }, 'CESTA! O Pedrão levantou a Lilívia como se fosse a taça.', 'A bola beliscou o aro e saiu. O Pedrão piscou: "De novo!"', 'PEDRÃO', 'cesta');
+}
+async function boloDaRo() {
+  await say('Hoje tem bolo de nozes. Guarda a receita e me ajuda a separar.', { who: 'TIA RÔ' });
+  const r = await lembrarPedido('TIA RÔ', ['Farinha', 'Ovo', 'Leite', 'Açúcar', 'Nozes', 'Manteiga'], 'O que vai no bolo?');
+  marcar('cozinha'); add({ diversao: 18, carinho: 10, fome: 8 });
+  await say(r.certos === r.n ? 'Receita perfeita! O cheiro já está tomando a casa.' : r.certos ? 'Quase tudo! O resto a tia põe, e ninguém percebe.' : 'Trocamos tudo! Vai sair um bolo de surpresa.', { who: 'TIA RÔ' });
+  await rewardStars('bolo_ro', 1 + r.certos);
+}
+PLACES.casaro = async function () {
+  place.lx = 206; PEOPLE.pedrao.sz = idadeDoPedrao() < 16 ? 1.02 : 1.07;
+  place.actors = [actor('ro', 36), actor('ju', 94), actor('pedrao', 150)];
+  await say(sortear('ro1', ['Que surpresa boa! Entra, que tem bolo saindo do forno.', 'Chegaram de Alfenas! Que saudade dessa menina!', 'Sentem aqui. Hoje ninguém sai sem comer bolo.']), { who: 'TIA RÔ' });
+  await say(sortear('pedrao1', ['Lilívia! Hoje você é do meu time.', 'Chegou a torcida! Bora jogar!', 'Eu estava te esperando com a bola!']), { who: 'PEDRÃO' });
+  await comQuem([
+    { t: 'Pedrão', who: 'PEDRÃO', ach: 'pedrao', semExtras: true, a: [
+      ['Fazer cesta', cestaComPedrao],
+      ['Ver o drible', 'O Pedrão passou a bola por baixo da perna. Ela acompanhou com os olhos e riu.', 'B'],
+      ['Enterrada', 'O Pedrão levantou a Lilívia até a tabela: a primeira enterrada dela!', 'A', 'h'],
+      ['Camisa do time', 'Ele vestiu nela uma camisa do time. Ficou um vestido. Torcedora oficial!', 'B'],
+      ['Gritar Franca!', async () => { await cantar('"Fran-ca! Fran-ca!" O Pedrão puxou e a casa inteira foi atrás.', 'PEDRÃO'); }],
+      ['Abraço', 'O Pedrão deu um abraço apertado. Ela encostou a cabeça e ficou.', 'C']] },
+    { t: 'Tia Rô', who: 'TIA RÔ', ach: 'ro', semExtras: true, a: [
+      ['Fazer bolo', boloDaRo],
+      ['Hora da história', 'A professora Rô abriu um livro e fez uma voz para cada bicho. Ela nem piscou.', 'S'],
+      ['Escolinha', 'A professora fez a chamada: "Lilívia?" Ela respondeu com um sorriso. Presente!', 'S'],
+      ['Enfeitar o bolo', () => enfeitarBolo('TIA RÔ')],
+      ['Lamber a colher', 'Um pouquinho de cobertura na ponta do dedo. Ela fez cara de festa.', 'F', 'f'],
+      ['Colo da tia', 'No colo da Tia Rô, com cheirinho de bolo. Quase dormiu.', 'C'],
+      ['Cantar', async () => { await cantar('A Tia Rô cantou enquanto batia a massa, e a Lilívia marcou o ritmo na mesa.', 'TIA RÔ'); }]] },
+    { t: 'Tio Ju', who: 'TIO JU', ach: 'ro', semExtras: true, a: [
+      ['Voar alto', 'Com o Tio Ju o voo é o mais alto de todos. Quase encostou no teto!', 'A', 'h'],
+      ['No ombro', 'No ombro do Tio Ju ela ficou mais alta que o armário.', 'A', 'h'],
+      ['Ver o álbum', 'Álbum do Pedrão pequeno até hoje. Ela apontou para cada bola que apareceu.', 'S'],
+      ['Ver o jogo', 'No sofá, vendo o jogo. A cada cesta o tio pulava, e ela pulava junto.', 'R']] }]);
+  place.lx = 190;
+};
+Object.assign(CAR_DEST, { casaro: [['PAPALECO', 'Vamos para Franca ver a Tia Rô, o Tio Ju e o Pedrão!'], ['MAMALECA', 'A Rô avisou que vai ter bolo. Eu já estou com fome.'], ['PAPALECO', 'O Pedrão vai querer jogar. Vou alongar no carro.']] });
+Object.assign(CAR_VOLTA, { casaro: [['MAMALECA', 'Voltamos com metade de um bolo. A outra metade veio na barriga.'], ['PAPALECO', 'Perdi no basquete para o Pedrão. Deixei. Mentira, não deixei.'], ['MAMALECA', 'Você saiu de lá torcedora, filha.']] });
+Object.assign(CAR_CHEGADA, { casaro: 'Chegamos em Franca! O Pedrão já está no portão, com a bola na mão.' });
+Object.assign(PLACE_NAMES, { casaro: 'Tia Rô, Tio Ju e Pedrão (Franca)' });
+DESEJOS.push(['v_casaro', 'ver o Pedrão']); JEITOS.esportista.de.v_casaro = 2; JEITOS.carinhosa.de.v_casaro = 1;
+ACH.push(['pedrao', 'Companheira de quadra do Pedrão'], ['ro', 'Ajudante de bolo da Tia Rô']);
+PREDIOS.casaro = function (c, x, y) {
+  casaBase(c, x, y, '#f8f0e0', '#c8202c', '#8a5a38');
+  R(c, x + 40, y + 12, 2, 21, '#8a8a98'); R(c, x + 34, y + 4, 14, 10, '#24243a'); R(c, x + 35, y + 5, 12, 8, '#ffffff'); R(c, x + 38, y + 7, 6, 4, '#c8202c'); R(c, x + 35, y + 14, 8, 1, '#f86020'); disc(c, x + 33, y + 29, 3, 3, '#e8782a'); R(c, x + 30, y + 29, 7, 1, '#8a3a10');
+  florzinhas(c, x + 2, y + 28); placa(c, x, y, 'TIA RÔ\nE TIO JU');
+};
