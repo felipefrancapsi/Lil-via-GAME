@@ -20,7 +20,7 @@ function tempoAgora() {
   if (S.secou === n && t === 'chuva') return 'arcoiris';
   return t === 'sol' && !isNight() && parteDoDia() && tempoDe(n - 1) === 'chuva' ? 'arcoiris' : t;
 }
-const chovendo = () => tempoAgora() === 'chuva', fazFrio = () => tempoAgora() === 'frio' && !(mode === 'place' && ['clube', 'piscina'].includes(place.bg));
+const chovendo = () => tempoAgora() === 'chuva', fazFrio = () => tempoAgora() === 'frio' && !(mode === 'place' && ['clube', 'piscina', 'laranjais'].includes(place.bg));
 const NOME_TEMPO = { sol: 'Sol', nublado: 'Nublado', chuva: 'Chuva', frio: 'Friozinho', arcoiris: 'Arco-íris' };
 
 // ---------- desenho ----------
@@ -73,7 +73,7 @@ const NO_CARRO = {
 };
 function falaDoCarro() { const t = tempoAgora(), dia = !isNight(); return t === 'sol' && !dia ? null : t === 'nublado' && !dia ? null : sortear('ct:' + t, NO_CARRO[t]); }
 // lugares ao ar livre: a chuva para na hora certa
-const AO_AR_LIVRE = ['parque', 'clube', 'lago'];
+const AO_AR_LIVRE = ['parque', 'clube', 'lago', 'laranjais'];
 async function chegouComChuva(id) {
   if (!chovendo()) return;
   if (AO_AR_LIVRE.includes(id)) { S.secou = S.dia * 3 + parteDoDia(); if (_tempoFixo) _tempoFixo = 'arcoiris'; return void await say('A chuva parou bem na hora! E ainda deixou um arco-íris de presente.', { who: 'PAPALECO' }); }

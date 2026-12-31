@@ -105,6 +105,7 @@ function drawInterior2(c, kind, t) {
     if ((t % 150) < 50) Font.draw(c, 'Muuu!', 140, 30, '#ffffff', '#383848');
     return;
   }
+  if (kind === 'laranjais') return drawThermas(c, t);
   if (kind === 'clube') {   // piscina, toboágua, guarda-sol e coqueiro
     R(c, 0, 0, 240, 60, '#bfe6fa'); disc(c, 116, 14, 8, 8, '#ffe066'); [[80, 14], [150, 10]].forEach(([x, y]) => { const xx = x + Math.sin(t / 90 + x) * 5; disc(c, xx, y, 11, 5, '#fff'); disc(c, xx + 9, y + 2, 8, 4, '#fff'); });
     R(c, 0, 40, 240, 72, '#86cf62'); R(c, 138, 34, 66, 19, '#c8683a'); R(c, 140, 36, 62, 1, '#fff'); R(c, 140, 50, 62, 1, '#fff'); R(c, 170, 34, 1, 19, '#fff'); for (let x = 140; x < 202; x += 4) R(c, x, 40, 1, 6, '#e8e8f0'); R(c, 138, 40, 66, 1, '#fff'); R(c, 0, 52, 240, 34, '#f4f0e4'); R(c, 6, 56, 190, 26, '#2a9ad8'); R(c, 9, 59, 184, 20, '#52c4ee');

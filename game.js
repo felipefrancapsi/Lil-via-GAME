@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v78';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v79';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -199,6 +199,7 @@ document.querySelectorAll('[data-k]').forEach(b => {
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); initAudio();
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * (H + EX) / r.height - EX;
+  if (typeof gestoNoMapa === 'function' && gestoNoMapa(e)) return;
   if (tapHandler) tapHandler(x, y); else press('a');
 });
 // Ao sair e voltar, o celular pode apagar as imagens prontas (letras, ícones, cidade): refaz tudo
@@ -591,8 +592,8 @@ function drawPlace(c) {
   if (!place.hideLili) {
     const st = curStage(), hop = place.hop ? -Math.round(Math.abs(Math.sin(T / 3)) * 10) : 0;
     const al = typeof animLili === 'function' ? animLili(st) : null;
-    const po = { stage: st, swim: place.bg === 'clube' ? 'biquini' : null, mood: (al && al.mood) || place.mood || mood(), eating: al ? al.eating : false, bow: S.bow, nails: S.nails, hair: S.hair, job: place.working ? S.job : null, t: T, pose: al ? al.pose : place.hop ? 'up' : (place.pose === 'idle' ? undefined : place.pose) };
-    const esc = place.bg === 'clube' && place.escorrega != null ? Math.min(1, (T - place.escorrega) / 100) : null;
+    const po = { stage: st, swim: ['clube', 'laranjais'].includes(place.bg) ? 'biquini' : null, mood: (al && al.mood) || place.mood || mood(), eating: al ? al.eating : false, bow: S.bow, nails: S.nails, hair: S.hair, job: place.working ? S.job : null, t: T, pose: al ? al.pose : place.hop ? 'up' : (place.pose === 'idle' ? undefined : place.pose) };
+    const esc = ['clube', 'laranjais'].includes(place.bg) && place.escorrega != null ? Math.min(1, (T - place.escorrega) / 100) : null;
     const lx = esc !== null ? 220 - esc * 72 : al ? al.x : place.lx, ly = esc !== null ? 40 + esc * 56 : al ? al.y : 108 + hop;
     const carregada = al && place.anim && ['alto', 'colo', 'ombro', 'aviao', 'album'].includes(place.anim.tipo);
     const pintar = (cc) => { if (st === 0 || (st === 1 && carregada)) drawBaby(cc, 0, 0, po); else if (st === 1) drawCrawler(cc, 0, 0, po); else drawGirl(cc, 0, 0, po); };
@@ -612,7 +613,7 @@ function drawPlace(c) {
     }
     if (place.brinde && place.bg !== 'carro') { const pulo = Math.abs(Math.sin(T / 9)) * 14, bx = al ? al.x : place.lx, by = al ? al.y : 108; drawPresente(c, place.brinde, bx + (bx > 200 ? -16 : 16), by - (place.brinde === 'sapinho' ? 6 + pulo : 4)); }
     if (place.bg === 'carro' && place.novos) place.novos.slice(0, 6).forEach((id, i) => drawPresente(c, id, i % 2 ? 160 + (i >> 1) * 16 : 80 - (i >> 1) * 16, 106));
-    if (place.bg === 'clube' && place.boia) { const dm = DIMS[st] || { leg: 4, torso: 8 }; big(c, 'float', lx - 16, ly - 2 * (dm.leg + 2 + Math.floor(dm.torso * 0.4)) - 12, 4); }
+    if (['clube', 'laranjais'].includes(place.bg) && place.boia) { const dm = DIMS[st] || { leg: 4, torso: 8 }; big(c, 'float', lx - 16, ly - 2 * (dm.leg + 2 + Math.floor(dm.torso * 0.4)) - 12, 4); }
     if (place.curativo && place.bg === 'hospital') { R(c, place.lx + 6, 108 - PSC[st] * 9, 7, 3, '#f2c090'); R(c, place.lx + 8, 108 - PSC[st] * 9, 3, 3, '#fff'); }
     if (place.pans) { c.drawImage(ICON.pan, place.lx - 30, 94 + ((T >> 3) & 1) * 2, 16, 16); c.drawImage(ICON.pan, place.lx + 16, 94 + ((T >> 3) & 1 ? 0 : 2), 16, 16); }
     if (place.bg === 'piscina') { const dm = DIMS[st] || { leg: 4, torso: 8 }; big(c, 'float', (al ? al.x : place.lx) - 16, 108 - 2 * (dm.leg + 2 + Math.floor(dm.torso * 0.4)) - 12, 4); }
@@ -1218,12 +1219,12 @@ const CAR_NIGHT = [
 const CAR_CHEGADA = { casaedson: 'Chegamos na casa do Tio Edson! Dá para ouvir a risada dele lá do portão.', decor: 'Chegamos na Iraídes Decor! A vitrine está uma lindeza.', casapetrous: 'Chegamos na casa do Petrous e da Estela! Já dá para ouvir o liquidificador.', kadu: 'Chegamos na casa da Dudinha! O Tio KaDu abriu o portão e a Tia Carol já está acenando.', academia: 'Chegamos na academia do Tio Petrous! Já dá para ouvir a música animada lá dentro.', clube: 'Chegamos no Alfenas Tênis Clube! A Lilívia já viu a água e começou a bater as perninhas de alegria.', binho: 'Chegamos em São Paulo! O Tio Binho desceu para ajudar com as bolsas e a Tia Carla já veio rindo.', simone: 'Chegamos na Tia Simone! A Laika veio abanando o rabo, e a Maíra e a Maiara logo atrás.', vovosil: 'Chegamos em Uberlândia! A Lessi já veio latindo e a Vovó Sil abriu o portão.', consultorio: 'Chegamos no consultório do Papaleco! Fala baixinho: aqui é lugar de escutar.', jhow: 'Chegamos na casa dos padrinhos! A Marina já abriu a porta e o Jhow acenou da sala.', voinha: 'Chegamos na casa da Voinha! Já dá pra sentir o cheirinho de bolo.', bisavo: 'Chegamos na casa da Bisa. A porta já está aberta, ela nos viu da janela.', bar: 'Olha o Bar do Zé Soldado! A Tia Edilene já acenou da porta.', edilene: 'Chegamos na casa do Miguel e da Rafa, e o cheirinho de coxinha vem lá de dentro.', thamirez: 'Chegamos na casa da Thamirez e do Bruno! Que cheiro bom de brigadeiro.', nany: 'Chegamos na casa da Nany e do Maciel! O açaí está na geladeira, geladinho.', nana: 'Chegamos em Poços de Caldas! A Madrinha Naná, o Tio Silas e as primas já estão no portão.', tia_te: 'Chegamos no cantinho da Tia Tê. Tem muitos livros esperando a Lilívia.', parque: 'Chegamos ao parquinho! Os amiguinhos já estão lá.', hospital: 'Chegamos ao hospital, só para visitar a Lelê e o Leone.', distrib: 'Chegamos na distribuidora do Tio Edson! Ouço a risada dele daqui.', piscina: 'Chegamos na piscina! A professora Débora está esperando.', musica: 'Chegamos na aula de música! A professora Grazy já afinou o violão.', ingles: 'Chegamos na aula de inglês, a Teacher Luh já está na porta.', lago: 'Chegamos ao pesqueiro! O Voinho Wandinho já está com as varas prontas.' };
 function destinosDeCarro() {
   const st = curStage();
-  const dest = ['voinha', 'vovosil', 'simone', 'binho', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'rayssa', 'kadu', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'casaedson', 'praca', 'saopedro', 'pizzaria', 'furnas', 'zoo', 'museu', 'cultura', 'unifenas', 'feira', 'tur_paraguacu', 'tur_pocos', 'tur_pouso', 'tur_sp', 'tur_franca', 'casaro', 'tur_uber', 'casaamalia', 'agnaldo', 'dede', 'pouso', 'napoliana', 'decor', 'academia', 'casapetrous', 'piscina', 'musica', 'lago', 'clube'];
+  const dest = ['voinha', 'vovosil', 'simone', 'binho', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'rayssa', 'kadu', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'casaedson', 'praca', 'saopedro', 'pizzaria', 'furnas', 'zoo', 'museu', 'cultura', 'unifenas', 'feira', 'tur_paraguacu', 'tur_pocos', 'tur_pouso', 'tur_sp', 'tur_franca', 'laranjais', 'casaro', 'tur_uber', 'casaamalia', 'agnaldo', 'dede', 'pouso', 'napoliana', 'decor', 'academia', 'casapetrous', 'piscina', 'musica', 'lago', 'clube'];
   if (st >= 3) dest.push('ingles');
   return dest;
 }
 // minutos de estrada saindo de Alfenas (cada trecho); no carro ela descansa e gasta menos
-const VIAGEM = { casaro: 240, agnaldo: 40, dede: 20, pouso: 150, nana: 90, simone: 90, binho: 270, vovosil: 420 };
+const VIAGEM = { laranjais: 330, casaro: 240, agnaldo: 40, dede: 20, pouso: 150, nana: 90, simone: 90, binho: 270, vovosil: 420 };
 function viajar(id) { const m = VIAGEM[id]; if (!m) { passar(30); return; } S.min = Math.min(1439, S.min + m); decay(m * 0.35, 0); relogio(); }
 async function carPasseio(alvo) {
   place.novos = [];

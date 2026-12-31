@@ -102,13 +102,14 @@ function drawCarrinho(c, x, y, sentido) {
     else { R(c, x - 7, y + 1, 3, 2, '#f2a020'); R(c, x + 5, y + 1, 3, 2, '#f2a020'); }
   }
 }
+let zoomDoMapa = 3;   // o último zoom usado (índice em ZOOMS)
 // PASSEAR > IR PARA O MAPA: escolher o destino na própria cidade (setas ou toque); devolve o id ou null
 async function escolherNoMapa() {
   const lugares = destinosDeCarro().map(id => { const d = TOWN.doors.find(p => p.id === id); return d && { id, x: d.x * 16 + 8, y: d.y * 16 }; }).filter(Boolean);
   const casa = TOWN.doors.find(d => d.id === 'casa');
   const pm = passoAtual(); let sel = lugares.find(l => pm && l.id === pm.em) || lugares.find(l => l.id === 'voinha') || lugares[0];
-  const marcar = l => { sel = l; viagem.x = l.x; viagem.y = l.y; viagem.fim = [l.x, l.y]; viagem.titulo = PLACE_NAMES[l.id]; };
-  viagem = { escolhe: true, carro: [casa.x * 16 + 8, casa.y * 16 + 16], cam: camDoMapa(sel.x), camY: camYDe(sel.y + 16, 112) };
+  const marcar = l => { sel = l; viagem.sel = l; viagem.x = l.x; viagem.y = l.y; viagem.fim = [l.x, l.y]; viagem.titulo = PLACE_NAMES[l.id]; viagem.livre = false; };
+  viagem = { escolhe: true, carro: [casa.x * 16 + 8, casa.y * 16 + 16], z: zoomDoMapa, c: { x: sel.x, y: sel.y + 16 }, lugares, marcar };
   marcar(sel);
   await fadeTo(1); mode = 'mapa'; await fadeTo(0);
   const vizinho = k => {   // o lugar mais próximo naquela direção
@@ -117,24 +118,21 @@ async function escolherNoMapa() {
     lugares.forEach(l => { const ax = (l.x - sel.x) * dx + (l.y - sel.y) * dy, lado = Math.abs((l.x - sel.x) * dy) + Math.abs((l.y - sel.y) * dx); if (ax > 8 && ax + lado * 2 < custo) { custo = ax + lado * 2; melhor = l; } });
     return melhor;
   };
-  tapHandler = (x, y) => {
-    if (y >= 112) { press('a'); return; }
-    if (temMini() && x < MINI.x + MINI.w && y < miniY() + MINI.h && y >= miniY()) {   // tocar no mapinha leva direto para aquele canto
-      const mx = (x - MINI.x - 2) * 32, my = (y - miniY() - 2) * 32; marcar(lugares.slice().sort((a, b) => Math.hypot(a.x - mx, a.y - my) - Math.hypot(b.x - mx, b.y - my))[0]); sfx('ok'); return;
-    }
-    const wx = x + viagem.cam, wy = y + viagem.camY;
-    const perto = lugares.filter(l => Math.abs(l.x - wx) < 34 && wy > l.y - 40 && wy < l.y + 40).sort((a, b) => Math.hypot(a.x - wx, a.y - wy) - Math.hypot(b.x - wx, b.y - wy))[0];
-    if (perto) { if (perto === sel) press('a'); else { marcar(perto); sfx('ok'); } }
-    else { const dx = wx - sel.x, dy = wy - sel.y; press(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'); }
-  };
+  tapHandler = toqueNoMapa;
   let res = null;
   for (; ;) {
     const k = await nextPress();
-    if (k === 'a') { sfx('ok'); res = sel.id; break; }
+    const geral = !ZOOMS[viagem.z];
+    if (k === 'a') { if (geral) { abrirCidade(areaDe(sel)); continue; } sfx('ok'); res = sel.id; break; }
     if (k === 'b') { sfx('back'); break; }
-    if (k === 'left' || k === 'right' || k === 'up' || k === 'down') { const l = vizinho(k); if (l) { marcar(l); sfx('ok'); } }
+    if (k === 'left' || k === 'right' || k === 'up' || k === 'down') {
+      if (geral) {   // na visão geral as setas passam de cidade em cidade
+        const q = caixasGeral(), i = q.findIndex(c => c.i === areaDe(sel)), n = q[(i + (k === 'left' || k === 'up' ? q.length - 1 : 1)) % q.length], la = lugares.filter(l => areaDe(l) === n.i);
+        if (la.length) { marcar(la.find(l => l.id.startsWith('tur_')) || la[0]); sfx('ok'); }
+      } else { const l = vizinho(k); if (l) { marcar(l); sfx('ok'); } }
+    }
   }
-  tapHandler = null;
+  tapHandler = null; zoomDoMapa = viagem.z || 3;
   await fadeTo(1); viagem = null; mode = 'home';
   if (!res) await fadeTo(0);
   return res;
@@ -146,19 +144,20 @@ function setaDestino(c, x, y) {
 }
 function drawViagem(c) {
   const v = viagem; if (!v) return;
-  if (v.escolhe) { v.cam += (camDoMapa(v.x) - v.cam) * 0.16; v.camY += (camYDe(v.y + 16, 112) - v.camY) * 0.16; }   // a tela desliza até o lugar marcado
-  const cam = Math.round(v.escolhe ? v.cam : camDoMapa(v.x)), camY = Math.round(v.escolhe ? v.camY : camYDe(v.y, 112));
-  c.save(); c.translate(-cam, -camY);
-  c.drawImage(townBackground(), 0, 0);
-  const [ax, ay] = v.fim; setaDestino(c, ax, Math.max(camY - EX + 34, ay - 24) - Math.round(Math.abs(Math.sin(T / 12)) * 7) + 7);
-  if (v.escolhe) drawCarrinho(c, v.carro[0], v.carro[1] + 4, 'lado');
-  else drawCarrinho(c, v.x, v.y + 4, v.sentido);
-  c.restore();
-  drawTempoRua(c, 0, -EX, W, EX + 112);
-  drawMapinha(c, v.escolhe ? v.carro : [v.x, v.y], v.fim);
+  const geral = v.escolhe && !ZOOMS[v.z];
+  if (v.escolhe) drawMapaEscolha(c);
+  else {
+    const cam = Math.round(camDoMapa(v.x)), camY = Math.round(camYDe(v.y, 112));
+    c.save(); c.translate(-cam, -camY);
+    c.drawImage(townBackground(), 0, 0);
+    const [ax, ay] = v.fim; setaDestino(c, ax, Math.max(camY - EX + 34, ay - 24) - Math.round(Math.abs(Math.sin(T / 12)) * 7) + 7);
+    drawCarrinho(c, v.x, v.y + 4, v.sentido);
+    c.restore();
+  }
+  if (!geral) { drawTempoRua(c, 0, -EX, W, EX + 112); drawMapinha(c, v.escolhe ? v.carro : [v.x, v.y], v.fim); if (v.escolhe) drawControlesDoMapa(c); }
   box(c, 0, 112, W, 48);
-  Font.draw(c, v.titulo, 10, 124, '#303040');
-  Font.draw(c, v.escolhe ? 'Toque na casa. A: ir   B: voltar' : v.rapido ? 'Vruuum! Toque: devagar' : 'Vrum, vrum...  Toque: acelerar', 10, 138, '#6a6a88');
+  Font.draw(c, geral ? 'Mapa geral: onde vamos?' : v.titulo, 10, 124, '#303040');
+  Font.draw(c, geral ? 'Toque numa cidade. B: voltar' : v.escolhe ? 'A: ir  B: voltar  + e -: zoom' : v.rapido ? 'Vruuum! Toque: devagar' : v.km ? v.km + ' km. Toque: acelerar' : 'Vrum, vrum...  Toque: acelerar', 10, 138, '#6a6a88');
 }
 async function mapaViagem(id, volta) {
   let pts = caminho(id); if (!pts) return;
@@ -168,10 +167,12 @@ async function mapaViagem(id, volta) {
   viagem = { sentido: 'lado', x: pts[0][0], y: pts[0][1], dir: pts[pts.length - 1][0] >= pts[0][0] ? 1 : -1, fim: pts[pts.length - 1], titulo: volta ? 'Voltando para casa' : (PLACE_NAMES[id] || '') };
   await fadeTo(1); mode = 'mapa'; await fadeTo(0);
   const pe = () => { viagem.rapido = !viagem.rapido; sfx('ok'); waiters.push(pe); }; waiters.push(pe);   // tocar acelera; tocar de novo volta ao passeio
+  const cidade = cidadeDe(id), dura = cidade ? 3000 + cidade[7] * 45 : 0;   // quanto mais longe a cidade, mais tempo de estrada
+  if (cidade) viagem.km = cidade[7];
   let t0 = performance.now(), tick = 0, andou = 0;
   for (; ;) {
     const t1 = performance.now(), dt = Math.min(120, t1 - t0); t0 = t1;
-    andou += dt * (viagem.x > TOWN.fim * 16 ? .16 : .11) * (viagem.rapido ? 3 : 1);   // na estrada anda mais ligeiro que na cidade
+    andou += dt * (dura ? total / dura : .11) * (viagem.rapido ? 3 : 1);
     const k = Math.min(1, andou / total); let d = k * total;
     for (const s of trechos) {
       if (d <= s.d || s === trechos[trechos.length - 1]) {
