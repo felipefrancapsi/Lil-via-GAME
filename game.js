@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO='v68';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO='v69';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -34,7 +34,8 @@ const defaults = () => ({
   sac: {}, vez: {}, amigo: {}, amigoDia: {}, gosto: {}, desejo: null, surpresa: null,
   itens: {}, usa: {}, festas: {}, niver: {}, lojaAberta: 0, bkp: 0, bkpDepois: 0, secou: null, diaVisto: '',
   jeito: {}, jeitoVisto: null, ano: { n: {}, l: {}, g: {}, m0: 0 }, livro: {}, missao: null, missoes: {}, missaoDia: 0,
-  fases: {}, col: { fig: {}, receita: {}, concha: {}, ok: {} }, rua: { dia: 0, hoje: {}, vistos: {}, fig: null }
+  fases: {}, col: { fig: {}, receita: {}, concha: {}, ok: {} }, rua: { dia: 0, hoje: {}, vistos: {}, fig: null },
+  bicho: null, bichoVisto: 0, deco: {}, decoDia: 0
 });
 const COPIA = 'lilivia.copia';   // cópia da última noite, para o caso de o save principal se estragar
 function arrumarSave(cru) {   // completa o que falta e conserta números inválidos
@@ -42,8 +43,9 @@ function arrumarSave(cru) {   // completa o que falta e conserta números invál
   o.needs = Object.assign(d.needs, cru.needs);
   for (const k in o.needs) if (!Number.isFinite(o.needs[k])) o.needs[k] = 60;
   for (const k of ['min', 'dia', 'age0', 'stars', 'coins']) if (!Number.isFinite(o[k])) o[k] = d[k];
-  for (const k of ['feito', 'vac', 'ach', 'cool', 'lessons', 'read', 'visited', 'fish', 'sac', 'vez', 'amigo', 'amigoDia', 'gosto', 'itens', 'usa', 'festas', 'niver', 'jeito', 'livro', 'missoes', 'fases']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
+  for (const k of ['feito', 'vac', 'ach', 'cool', 'lessons', 'read', 'visited', 'fish', 'sac', 'vez', 'amigo', 'amigoDia', 'gosto', 'itens', 'usa', 'festas', 'niver', 'jeito', 'livro', 'missoes', 'fases', 'deco']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
   if (!Array.isArray(o.presentes)) o.presentes = [];
+  if (o.bicho && !(ESPECIES[o.bicho.esp] && PELOS[o.bicho.pelo])) o.bicho = null;
   o.col = Object.assign(d.col, o.col); o.rua = Object.assign(d.rua, o.rua);
   if (!o.ano || !o.ano.n) o.ano = { n: {}, l: {}, g: {}, m0: Math.floor(o.age0 || 0) };
   if (!cru.t0) { o.t0 = o.born; o.age0 = 0; }
@@ -296,6 +298,7 @@ function drawHome(c) {
   drawDecor(c, enfeiteDaEpoca()); drawEnfeites(c);
   const tem = S.presentes || [];
   tem.slice(0, 12).forEach((id, i) => { const x = 12 + (i % 4) * 17, y = 68 + (i / 4 | 0) * 19; if (i % 4 === 0) { R(c, 3, y, 70, 3, '#b07848'); R(c, 3, y + 3, 70, 1, '#8a5a34'); } drawPresente(c, id, x, y); });
+  drawBichoCasa(c);
   if (sleeping) {
     c.save(); c.translate(150, 108); c.scale(2, 2); drawSleeper(c, 0, 0, { stage, bow: S.bow }); c.restore(); liliRect = { x: 90, y: 50, w: 120, h: 56 };
     R(c, 0, 0, 240, 112, 'rgba(10,12,50,0.38)');
@@ -1331,10 +1334,10 @@ async function ajustesMenu() {
 }
 async function maisMenu() {
   for (let sel = 0; ;) {
-    const op = [['Lojinha ★', lojinha], ['Datas especiais', datasMenu], ['Missões', missoesMenu], ['Coleções', colecoesMenu], ['Livro da vida', livroDaVida], ['Nossa família', familiaScreen], ['Videochamada', videochamada], ['Tirar foto', tirarFoto], ['Agenda', async () => fazerCompromisso(await agendaScreen())], ['Álbum', albumScreen], ['Metas', metasScreen], ['Status', statusScreen], ['Ajustes', ajustesMenu], ['Como jogar', tutorial], ['Backup', backupMenu], ['Voltar']];
+    const op = [['Lojinha ★', lojinha], ['Datas especiais', datasMenu], ['Missões', missoesMenu], ['Coleções', colecoesMenu], ['Livro da vida', livroDaVida], ['Nossa família', familiaScreen], ['Videochamada', videochamada], ['Tirar foto', tirarFoto], [S.bicho ? S.bicho.nome : 'Bichinho', bichoMenu], ['Decorar o quarto', decorarQuarto], ['Agenda', async () => fazerCompromisso(await agendaScreen())], ['Álbum', albumScreen], ['Metas', metasScreen], ['Status', statusScreen], ['Ajustes', ajustesMenu], ['Como jogar', tutorial], ['Backup', backupMenu], ['Voltar']];
     sel = await choose(op.map(x => x[0]), { cols: 2, rows: 4, start: sel });
     if (sel < 0 || !op[sel][1]) return;
-    const r = await op[sel][1](); await flushAch(); await conferirDesejo(); if (r === 'restart') return 'restart'; if (r === 'restore') return;
+    const r = await op[sel][1](undefined); await flushAch(); await conferirDesejo(); if (r === 'restart') return 'restart'; if (r === 'restore') return;
   }
 }
 
@@ -1361,6 +1364,7 @@ function promptText() {
   if (S.poop && ageM() < 36) return 'Lilívia fez cocô! Hora de trocar a fralda.';
   const w = worst(), m = mood();
   if (w) return { fome: 'Lilívia está com fome!', sono: 'Lilívia está com soninho...', higiene: 'Lilívia precisa de um banho!', diversao: 'Lilívia quer brincar!', carinho: 'Lilívia quer colo!' }[w];
+  if (S.bicho && S.bicho.fome < 30 && (T >> 9) % 3 === 1) return S.bicho.nome + ' está com fome! Cuide em MAIS.';
   const pm = passoAtual(); if (pm && (T >> 9) % 8 === 3) return pm.dica; const fj = (T >> 9) % 8 === 6 && falaDoJeito(); if (fj) return fj;
   const f = festasDeHoje()[0], ft = FALA_TEMPO[tempoAgora()]; if ((T >> 9) % 4 === 0) return f ? f.oi : FALA_SEMANA[hojeDela().getDay()]; if ((T >> 9) % 4 === 2 && !(isNight() && tempoAgora() !== 'chuva' && tempoAgora() !== 'frio')) return ft[S.dia % ft.length];
   const d = desejoDeHoje(); if (!d.ok && (T >> 9) & 1) return 'Desejo de hoje: ' + d.t + '!';
@@ -1368,18 +1372,18 @@ function promptText() {
 }
 function limparTela(e) { console.error(e); dlg = menuUI = overlay = tapHandler = mini = pesca = null; place.anim = place.cena = place.brinde = place.moto = null; place.hideLili = false; A = {}; sleeping = false; tocando = 0; }
 async function homeLoop() {
-  for (; ;) try { await homeVolta(); } catch (e) { limparTela(e); viagem = null; fadeA = 0; save(); }
+  for (; ;) try { await homeVolta(); } catch (e) { limparTela(e); viagem = null; fadeA = 0; save(); await wait(400); }
 }
 async function homeVolta() {
   mode = 'home'; vestir();
   for (; ;) {
     if (S.min >= 23 * 60) await dormirNoite(true);
-    await checkGrowth(); await acordar(); await diaNovo(); await convidarFesta(); await missaoEmCasa(); await jeitoNovo(); await convidarMissao(); await lembrarBackup(); await flushAch(); save();
+    await checkGrowth(); await acordar(); await diaNovo(); await convidarFesta(); await missaoEmCasa(); await jeitoNovo(); await convidarMissao(); await convidarBicho(); await lembrarBackup(); await flushAch(); save();
     const st = curStage();
     const items = ['COMER', 'BRINCAR', 'CUIDAR', 'DORMIR', 'PASSEAR', 'MAIS'];
     const c = await choose(items, {
       cols: 2, boxW: 120, cancel: false, prompt: promptText(), live: true,
-      tap: (x, y) => { const q = relogioCaixa; if (x >= q.x - 4 && x <= q.x + q.w + 4 && y >= q.y - 4 && y <= q.y + q.h + 4) { press('agenda'); return true; } if (x >= liliRect.x && x <= liliRect.x + liliRect.w && y >= liliRect.y && y <= liliRect.y + liliRect.h) { add({ carinho: 2 }); burst('heart', 1, x, y - 8); sfx('heart'); return true; } return false; }
+      tap: (x, y) => { const q = relogioCaixa; if (x >= q.x - 4 && x <= q.x + q.w + 4 && y >= q.y - 4 && y <= q.y + q.h + 4) { press('agenda'); return true; } if (tocarBicho(x, y)) return true; if (x >= liliRect.x && x <= liliRect.x + liliRect.w && y >= liliRect.y && y <= liliRect.y + liliRect.h) { add({ carinho: 2 }); burst('heart', 1, x, y - 8); sfx('heart'); return true; } return false; }
     });
     mode = 'home';
     if (c === -2) await fazerCompromisso(await agendaScreen());

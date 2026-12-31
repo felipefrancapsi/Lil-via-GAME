@@ -6,7 +6,7 @@ const LOJA = [
   ['estampa', 'Vestidos', [['bolinhas', 'De bolinhas', 8], ['listras', 'Listrado', 8], ['florido', 'Florido', 12], ['coracoes', 'De corações', 12], ['estrelas', 'De estrelas', 14], ['arcoiris', 'Arco-íris', 20], ['natal', 'De Natal', 0, 'Natal'], ['caipira', 'Caipira', 0, 'Festa junina'], ['xadrez', 'Xadrez de chef', 0, '#Receitas']]],
   ['parede', 'Paredes', [['rosa', 'Cor-de-rosa', 10], ['listrada', 'Listradinha', 10], ['nuvens', 'Céu com nuvens', 14], ['jardim', 'Jardim', 14], ['noite', 'Noite estrelada', 18]]],
   ['tapete', 'Tapetes', [['azul', 'Azul', 8], ['grama', 'Graminha', 8], ['lua', 'Noite lilás', 10], ['iris', 'Arco-íris', 14]]],
-  ['enfeite', 'Enfeites', [['baloes', 'Balões', 6], ['planta', 'Plantinha', 6], ['retrato', 'Retrato da família', 10], ['luzinhas', 'Luzinhas', 12], ['aquario', 'Aquário', 16], ['urso', 'Urso gigante', 20], ['medalha', 'Medalha da corrida', 0, '!A grande corrida'], ['estrela', 'Estrela do show', 0, '!O show de talentos'], ['album', 'Quadro de figurinhas', 0, '#Figurinhas']]],
+  ['enfeite', 'Enfeites', [['baloes', 'Balões', 6], ['planta', 'Plantinha', 6], ['retrato', 'Retrato da família', 10], ['luzinhas', 'Luzinhas', 12], ['aquario', 'Aquário', 16], ['relogio', 'Relógio cuco', 8], ['quadro', 'Quadro de flores', 8], ['girassol', 'Girassol', 8], ['varal', 'Varal de fotos', 10], ['abajur', 'Abajur', 12], ['vitrola', 'Vitrola', 16], ['urso', 'Urso gigante', 20], ['tenda', 'Cabaninha', 24], ['casinha', 'Casa de boneca', 28], ['medalha', 'Medalha da corrida', 0, '!A grande corrida'], ['estrela', 'Estrela do show', 0, '!O show de talentos'], ['album', 'Quadro de figurinhas', 0, '#Figurinhas']]],
   ['brinquedo', 'Brinquedos', [['piano', 'Pianinho', 18], ['foguete', 'Foguete de papelão', 20], ['cavalo', 'Cavalinho de balanço', 22], ['piscina', 'Piscina de bolinhas', 25]]]
 ];
 const itemDe = id => { for (const [k, , l] of LOJA) { const i = l.find(x => x[0] === id); if (i) return { cat: k, id, nome: i[1], preco: i[2], festa: i[3] }; } return null; };
@@ -83,16 +83,21 @@ function tapeteLili(c) {
   else { const t = TAPETES[id]; disc(c, 150, 99, 66, 11, t[0]); disc(c, 150, 99, 60, 9, t[1]); disc(c, 150, 99, 44, 6, t[2]); if (id === 'lua') [[100, 98], [116, 104], [190, 97], [178, 105]].forEach(([x, y]) => { R(c, x - 1, y, 3, 1, '#ffe88a'); R(c, x, y - 1, 1, 3, '#ffe88a'); }); if (id === 'grama') [[96, 98], [112, 105], [196, 100], [182, 106]].forEach(([x, y], i) => { R(c, x, y, 2, 2, i % 2 ? '#ffffff' : '#f8d040'); }); }
   return true;
 }
+const ENFEITE_DES = {
+  album: c => { { R(c, 4, 22, 30, 24, '#c8921c'); R(c, 6, 24, 26, 20, '#2a6a4a'); [0, 1, 2, 3, 4, 5].forEach(i => { const x = 8 + (i % 3) * 8, y = 26 + (i / 3 | 0) * 9; R(c, x, y, 6, 7, '#ffffff'); R(c, x + 1, y + 1, 4, 4, ['#f06a8a', '#5ab0f0', '#8ac85a', '#f8c840', '#b88ae0', '#f8a04a'][i]); R(c, x + 2, y + 2, 2, 2, '#f0cdb0'); }); } },
+  medalha: c => { { R(c, 158, 4, 3, 9, '#4a86d0'); R(c, 164, 4, 3, 9, '#e8505a'); R(c, 160, 11, 5, 3, '#ffffff'); disc(c, 162, 18, 6, 6, '#c8921c'); disc(c, 162, 18, 5, 5, '#f8d040'); R(c, 161, 15, 2, 6, '#c8921c'); R(c, 160, 16, 1, 1, '#c8921c'); } },
+  estrela: c => { { const b = (T >> 4) & 1; R(c, 198, 2, 1, 8, '#8a8aa8'); [[0, 1], [1, 1], [2, 2], [3, 9], [4, 7], [5, 6], [6, 6], [7, 7], [8, 7]].forEach(([y, w]) => R(c, 198 - w, 9 + y, w * 2 + 1, 1, y < 2 && b ? '#fff6c0' : '#f8c830')); R(c, 195, 13, 2, 2, '#fff6c0'); R(c, 197, 17, 3, 2, 'rgba(200,120,20,.35)'); if (b) { R(c, 186, 8, 2, 2, '#fff6c0'); R(c, 208, 18, 2, 2, '#fff6c0'); } } },
+  luzinhas: c => { for (let i = 0; i < 24; i++) { const x = i * 10 + 4, y = 4 + Math.round(Math.sin(i / 23 * Math.PI * 4) ** 2 * 5), on = ((T >> 5) + i) % 4 !== 0, k = ['#ff6a7a', '#ffd84a', '#5ad08a', '#5ab0ff', '#d88aff'][i % 5]; R(c, x - 5, y - 1, 10, 1, '#5a6a5a'); if (on) disc(c, x, y + 2, 3, 3, 'rgba(255,240,160,.35)'); R(c, x - 1, y, 2, 3, on ? k : tom(k, .6)); } },
+  retrato: c => { { R(c, 116, 3, 34, 15, '#c8923a'); R(c, 118, 5, 30, 11, '#fdf3e0'); [[125, '#1a1210', '#dba784'], [133, '#4a281a', '#e9b894'], [141, '#1a1214', '#f0cdb0']].forEach(([x, h, s], i) => { const y = i === 1 ? 11 : 9; R(c, x - 2, y - 2, 5, 2, h); R(c, x - 2, y, 5, 4, s); R(c, x - 1, y + 1, 1, 1, '#22120c'); R(c, x + 1, y + 1, 1, 1, '#22120c'); }); } },
+  baloes: c => { [[180, 30, '#f06a8a'], [186, 24, '#5ab0f0'], [174, 24, '#f8c840']].forEach(([x, y, k], i) => { const yy = y + Math.round(Math.sin(T / 22 + i * 2) * 1.5); for (let j = 0; j < 9; j++) R(c, x + (180 - x) * j / 9, yy + 8 + j * 3, 1, 3, '#a8a0b0'); disc(c, x, yy, 6, 8, k); R(c, x - 3, yy - 4, 2, 3, 'rgba(255,255,255,.65)'); }); },
+  planta: c => { { R(c, 73, 88, 10, 9, '#d8784a'); R(c, 72, 86, 12, 3, '#e89060'); [[78, 72, 3, 14], [73, 76, 3, 9], [82, 74, 3, 11]].forEach(([x, y, w, h]) => R(c, x - 1, y, 2, h + 1, '#3a8a4a')); disc(c, 78, 70, 4, 5, '#5ab85a'); disc(c, 72, 76, 4, 4, '#4aa850'); disc(c, 84, 74, 4, 4, '#6ac868'); } },
+  aquario: c => { { R(c, 90, 84, 26, 3, '#b07848'); R(c, 92, 87, 3, 12, '#8a5a34'); R(c, 111, 87, 3, 12, '#8a5a34'); R(c, 91, 66, 24, 18, '#e8f6ff'); R(c, 92, 69, 22, 14, '#6ac0ec'); R(c, 92, 81, 22, 2, '#f0d890'); R(c, 109, 75, 2, 6, '#3a9a5a'); const f = Math.sin(T / 50), x = 102 + f * 6, d = Math.cos(T / 50) > 0 ? 1 : -1; R(c, x - 2, 74, 5, 3, '#ff8a3a'); R(c, x - d * 4, 73, 2, 5, '#ff8a3a'); R(c, x + d, 74, 1, 1, '#222'); R(c, 96, 79 - (T >> 3) % 9, 1, 1, '#ffffff'); } },
+  urso: c => { { const m = '#b8804a', cl = '#d8a870'; disc(c, 222, 88, 15, 15, m); disc(c, 222, 90, 9, 9, cl); disc(c, 213, 101, 6, 5, m); disc(c, 231, 101, 6, 5, m); disc(c, 213, 101, 3, 3, cl); disc(c, 231, 101, 3, 3, cl); disc(c, 213, 58, 4, 4, m); disc(c, 231, 58, 4, 4, m); disc(c, 222, 67, 12, 11, m); disc(c, 222, 71, 6, 5, cl); R(c, 217, 65, 2, 3, '#22120c'); R(c, 225, 65, 2, 3, '#22120c'); R(c, 220, 69, 4, 2, '#4a2a1a'); R(c, 216, 78, 5, 4, '#e8506a'); R(c, 223, 78, 5, 4, '#e8506a'); R(c, 221, 79, 2, 2, '#b83048'); } }
+};
+// cada enfeite é desenhado no lugar de fábrica, mais o tanto que foi arrastado (S.deco); quem foi mexido por último fica na frente
 function drawEnfeites(c) {
-  if (enfeitado('album')) { R(c, 4, 22, 30, 24, '#c8921c'); R(c, 6, 24, 26, 20, '#2a6a4a'); [0, 1, 2, 3, 4, 5].forEach(i => { const x = 8 + (i % 3) * 8, y = 26 + (i / 3 | 0) * 9; R(c, x, y, 6, 7, '#ffffff'); R(c, x + 1, y + 1, 4, 4, ['#f06a8a', '#5ab0f0', '#8ac85a', '#f8c840', '#b88ae0', '#f8a04a'][i]); R(c, x + 2, y + 2, 2, 2, '#f0cdb0'); }); }
-  if (enfeitado('medalha')) { R(c, 158, 4, 3, 9, '#4a86d0'); R(c, 164, 4, 3, 9, '#e8505a'); R(c, 160, 11, 5, 3, '#ffffff'); disc(c, 162, 18, 6, 6, '#c8921c'); disc(c, 162, 18, 5, 5, '#f8d040'); R(c, 161, 15, 2, 6, '#c8921c'); R(c, 160, 16, 1, 1, '#c8921c'); }
-  if (enfeitado('estrela')) { const b = (T >> 4) & 1; R(c, 198, 2, 1, 8, '#8a8aa8'); [[0, 1], [1, 1], [2, 2], [3, 9], [4, 7], [5, 6], [6, 6], [7, 7], [8, 7]].forEach(([y, w]) => R(c, 198 - w, 9 + y, w * 2 + 1, 1, y < 2 && b ? '#fff6c0' : '#f8c830')); R(c, 195, 13, 2, 2, '#fff6c0'); R(c, 197, 17, 3, 2, 'rgba(200,120,20,.35)'); if (b) { R(c, 186, 8, 2, 2, '#fff6c0'); R(c, 208, 18, 2, 2, '#fff6c0'); } }
-  if (enfeitado('luzinhas')) for (let i = 0; i < 24; i++) { const x = i * 10 + 4, y = 4 + Math.round(Math.sin(i / 23 * Math.PI * 4) ** 2 * 5), on = ((T >> 5) + i) % 4 !== 0, k = ['#ff6a7a', '#ffd84a', '#5ad08a', '#5ab0ff', '#d88aff'][i % 5]; R(c, x - 5, y - 1, 10, 1, '#5a6a5a'); if (on) disc(c, x, y + 2, 3, 3, 'rgba(255,240,160,.35)'); R(c, x - 1, y, 2, 3, on ? k : tom(k, .6)); }
-  if (enfeitado('retrato')) { R(c, 116, 3, 34, 15, '#c8923a'); R(c, 118, 5, 30, 11, '#fdf3e0'); [[125, '#1a1210', '#dba784'], [133, '#4a281a', '#e9b894'], [141, '#1a1214', '#f0cdb0']].forEach(([x, h, s], i) => { const y = i === 1 ? 11 : 9; R(c, x - 2, y - 2, 5, 2, h); R(c, x - 2, y, 5, 4, s); R(c, x - 1, y + 1, 1, 1, '#22120c'); R(c, x + 1, y + 1, 1, 1, '#22120c'); }); }
-  if (enfeitado('baloes')) [[180, 30, '#f06a8a'], [186, 24, '#5ab0f0'], [174, 24, '#f8c840']].forEach(([x, y, k], i) => { const yy = y + Math.round(Math.sin(T / 22 + i * 2) * 1.5); for (let j = 0; j < 9; j++) R(c, x + (180 - x) * j / 9, yy + 8 + j * 3, 1, 3, '#a8a0b0'); disc(c, x, yy, 6, 8, k); R(c, x - 3, yy - 4, 2, 3, 'rgba(255,255,255,.65)'); });
-  if (enfeitado('planta')) { R(c, 73, 88, 10, 9, '#d8784a'); R(c, 72, 86, 12, 3, '#e89060'); [[78, 72, 3, 14], [73, 76, 3, 9], [82, 74, 3, 11]].forEach(([x, y, w, h]) => R(c, x - 1, y, 2, h + 1, '#3a8a4a')); disc(c, 78, 70, 4, 5, '#5ab85a'); disc(c, 72, 76, 4, 4, '#4aa850'); disc(c, 84, 74, 4, 4, '#6ac868'); }
-  if (enfeitado('aquario')) { R(c, 90, 84, 26, 3, '#b07848'); R(c, 92, 87, 3, 12, '#8a5a34'); R(c, 111, 87, 3, 12, '#8a5a34'); R(c, 91, 66, 24, 18, '#e8f6ff'); R(c, 92, 69, 22, 14, '#6ac0ec'); R(c, 92, 81, 22, 2, '#f0d890'); R(c, 109, 75, 2, 6, '#3a9a5a'); const f = Math.sin(T / 50), x = 102 + f * 6, d = Math.cos(T / 50) > 0 ? 1 : -1; R(c, x - 2, 74, 5, 3, '#ff8a3a'); R(c, x - d * 4, 73, 2, 5, '#ff8a3a'); R(c, x + d, 74, 1, 1, '#222'); R(c, 96, 79 - (T >> 3) % 9, 1, 1, '#ffffff'); }
-  if (enfeitado('urso')) { const m = '#b8804a', cl = '#d8a870'; disc(c, 222, 88, 15, 15, m); disc(c, 222, 90, 9, 9, cl); disc(c, 213, 101, 6, 5, m); disc(c, 231, 101, 6, 5, m); disc(c, 213, 101, 3, 3, cl); disc(c, 231, 101, 3, 3, cl); disc(c, 213, 58, 4, 4, m); disc(c, 231, 58, 4, 4, m); disc(c, 222, 67, 12, 11, m); disc(c, 222, 71, 6, 5, cl); R(c, 217, 65, 2, 3, '#22120c'); R(c, 225, 65, 2, 3, '#22120c'); R(c, 220, 69, 4, 2, '#4a2a1a'); R(c, 216, 78, 5, 4, '#e8506a'); R(c, 223, 78, 5, 4, '#e8506a'); R(c, 221, 79, 2, 2, '#b83048'); }
+  const L = Object.keys((S && S.usa && S.usa.enfeite) || {}); if (_prova && _prova.enfeite && !L.includes(_prova.enfeite)) L.push(_prova.enfeite);
+  L.forEach(id => { const f = ENFEITE_DES[id], d = (S.deco && S.deco[id]) || [0, 0]; if (!f) return; c.save(); c.translate(d[0], d[1]); f(c); c.restore(); });
 }
 function drawBrinquedo(c, id, x, y, t = T) {   // (x, y) = chão, no meio
   if (id === 'piano') { R(c, x - 26, y - 22, 52, 20, '#e8505a'); R(c, x - 26, y - 22, 52, 3, '#ff8a90'); for (let i = 0; i < 8; i++) R(c, x - 23 + i * 6, y - 14, 5, 10, '#ffffff'); [0, 1, 3, 4, 5].forEach(i => R(c, x - 19 + i * 6, y - 14, 3, 6, '#2a2430')); R(c, x - 22, y - 2, 4, 5, '#a83040'); R(c, x + 18, y - 2, 4, 5, '#a83040'); }
@@ -117,7 +122,7 @@ async function lojaCategoria(cat, soMeus) {
     const cena = c => {
       const x = menuUI && lista[menuUI.sel]; _prova = x ? { [cat]: x[0] } : extra.length && menuUI && menuUI.sel === lista.length ? { [cat]: null } : null;
       try { drawProva(c, cat, x && x[0]); } finally { _prova = null; }
-      box(c, 3, 3, 70, 16, { inner: '#f8d95e' }); c.drawImage(ICON.star, 9, 7); Font.draw(c, S.stars + (S.stars === 1 ? ' estrela' : ' estrelas'), 21, 8, '#303040');
+      box(c, 3, 3, 28 + Font.width(S.stars + (S.stars === 1 ? ' estrela' : ' estrelas')), 16, { inner: '#f8d95e' }); c.drawImage(ICON.star, 9, 7); Font.draw(c, S.stars + (S.stars === 1 ? ' estrela' : ' estrelas'), 21, 8, '#303040');
     };
     overlay = cena;
     const i = await choose(rot.concat(extra, 'Voltar'), { cols: 1, start: sel, prompt: titulo });
@@ -136,6 +141,7 @@ async function lojaCategoria(cat, soMeus) {
     _prova = null; const r = await choose(['Comprar', 'Agora não'], { cols: 1, boxW: 120, prompt: nome + ' por ' + preco + ' ★?' }); if (r !== 0) continue;
     S.stars -= preco; darItem(id); grant('loja'); marcar('loja'); sfx('grow'); burst('star', 10, 150, 60); save();
     await say(sortear('comprou', ['Comprado! A Lilívia bateu palmas de felicidade.', 'É seu! Embrulha para presente? Que nada, ela já quer usar!', 'Obrigada pela compra! A Lilívia pagou direitinho, uma estrelinha por vez.', 'Que escolha boa! O Papaleco fingiu que não queria um igual.', 'Plim! Mais uma coisa linda para a Lilívia.', 'A Mamaleca adorou. "Tem do meu tamanho?"', 'Levou! E ainda ganhou um beijinho de troco.']));
+    if (cat === 'enfeite' && await choose(['Escolher o lugar', 'Deixar ali'], { cols: 1, prompt: 'Onde fica?' }) === 0) { overlay = null; await decorarQuarto(id); A = { nopanel: true }; continue; }
     if (cat === 'brinquedo') await say('O brinquedo novo fica em BRINCAR > Meus brinquedos.');
   }
 }
@@ -156,7 +162,7 @@ function drawVitrine(c) {
   R(c, 0, 92, W, 20, '#d8a070'); R(c, 0, 90, W, 3, '#b07848');
   R(c, 14, 66, 66, 3, '#c89060'); disc(c, 30, 58, 5, 8, '#f06a8a'); disc(c, 46, 60, 6, 6, '#c89060'); disc(c, 42, 53, 2, 2, '#c89060'); disc(c, 50, 53, 2, 2, '#c89060'); R(c, 60, 54, 12, 12, '#5ab0f0'); R(c, 60, 54, 12, 3, '#f8d040');
   drawBrinquedo(c, 'cavalo', 206, 92); lili(c, 120, 106, 1.2);
-  box(c, 3, 3, 70, 16, { inner: '#f8d95e' }); c.drawImage(ICON.star, 9, 7); Font.draw(c, S.stars + (S.stars === 1 ? ' estrela' : ' estrelas'), 21, 8, '#303040');
+  box(c, 3, 3, 28 + Font.width(S.stars + (S.stars === 1 ? ' estrela' : ' estrelas')), 16, { inner: '#f8d95e' }); c.drawImage(ICON.star, 9, 7); Font.draw(c, S.stars + (S.stars === 1 ? ' estrela' : ' estrelas'), 21, 8, '#303040');
 }
 const temBrinquedo = () => LOJA[5][2].some(x => tem(x[0]));
 async function meusBrinquedos() {

@@ -31,7 +31,7 @@ const hhmm = min => String(Math.floor(min / 60) % 24).padStart(2, '0') + ':' + S
 const feito = k => S.feito[k] || 0;
 function marcar(k) { S.feito[k] = feito(k) + 1; contarVida(k); }
 // gasta tempo do dia dela (e as barrinhas acompanham)
-function passar(min) { if (!S) return; S.min = Math.min(1439, S.min + min); decay(min, 0); relogio(); }
+function passar(min) { if (!S) return; S.min = Math.min(1439, S.min + min); decay(min, 0); decairBicho(min); relogio(); }
 
 // ---------- a lista de hoje ----------
 const JANELAS = { cafe: [360, 570], almoco: [630, 840], lanche: [840, 1050], jantar: [1050, 1260] };

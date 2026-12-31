@@ -51,6 +51,7 @@ function drawRua(c) {
   (S.rua.fig || []).forEach(([x, y], i) => { const X = x * 16 + 4, Y = y * 16 + 2 - ((T >> 4) + i) % 2; R(c, X - 1, Y - 1, 10, 13, '#7a5a10'); R(c, X, Y, 8, 11, '#ffffff'); R(c, X + 1, Y + 1, 6, 6, ['#f06a8a', '#5ab0f0', '#8ac85a'][i % 3]); disc(c, X + 4, Y + 4, 1, 1, '#ffe0c0'); R(c, X + 1, Y + 8, 6, 2, '#f8d040'); const b = (T >> 3) % 8; if (b < 3) { R(c, X + 9, Y - 3, 1, 5, '#fff6b0'); R(c, X + 7, Y - 1, 5, 1, '#fff6b0'); } });
   rua.ev.forEach(e => { if (Math.abs(e.x - town.tx) < 14) drawEncontro(c, e); });
   if (rua.alvo && rua.segue) { const [x, y] = rua.alvo; if (rua.segue === 'cao') { gentinha(c, x * 16, y * 16 - 2, { h: '#8a4a2a', s: '#f0c8a8', c: '#f8c840', p: '#4a6aa0', longo: true }); } else { R(c, x * 16 - 2, y * 16 - 14, 20, 28, '#7a4a30'); R(c, x * 16, y * 16 - 12, 16, 26, '#b06a48'); R(c, x * 16 + 12, y * 16 + 1, 2, 2, '#f8d040'); } }
+  if (S.bicho) { const p = rua.trilha[Math.max(0, rua.trilha.length - (rua.segue ? 21 : 10))] || { x: town.px - 14, y: town.py, v: false }; drawBicho(c, S.bicho, p.x + 7, p.y + 13, 1, { vira: p.v, anda: town.moving > 0 }); }
   if (rua.segue) { const p = rua.trilha[Math.max(0, rua.trilha.length - 11)] || { x: town.px, y: town.py, v: false }, an = town.moving > 0; if (rua.segue === 'cao') bichinho(c, p.x, p.y + 1, 'cao', 'caramelo', p.v, an); else drawEncontroEm(c, p.x, p.y); }
 }
 const drawEncontroEm = (c, x, y) => gentinha(c, x, y - 2, { h: '#d8d4dc', s: '#e8c0a0', c: '#8a6ab0', p: '#6a5a6a', saia: true, longo: true });
