@@ -13,7 +13,7 @@ const TOWN = {
     { id: 'edilene', x: 8, y: 20, label: 'Coxinha da Rafa e Miguel' }, { id: 'academia', x: 108, y: 20, label: 'Academia do Tio Petrous' },
     { id: 'tia_te', x: 6, y: 29, label: 'Casa da Tia Tê' }, { id: 'distrib', x: 28, y: 29, label: 'Distribuidora do Edson' }, { id: 'casa', x: 51, y: 29, label: 'Nossa Casa' }, { id: 'rayssa', x: 56, y: 29, label: 'Casa do Benício e da Tia Rayssa' },
     { id: 'jhow', x: 11, y: 38, label: 'Casa dos Padrinhos' }, { id: 'casaedson', x: 33, y: 38, label: 'Casa do Tio Edson e da Tia Iraídes' }, { id: 'nany', x: 107, y: 38, label: 'Açaí Doce Sonho' }, { id: 'napoliana', x: 92, y: 29, label: 'Casa da Tia Napoliana' }, { id: 'casaamalia', x: 84, y: 20, label: 'Casa do Tio Matheus e da Tia Amália' },
-    { id: 'decor', x: 9, y: 47, label: 'Iraídes Decor' }, { id: 'casapetrous', x: 32, y: 47, label: 'Casa do Tio Petrous e da Tia Estela' }, { id: 'pizzaria', x: 40, y: 38, label: 'Bacana Pizzaria' }, { id: 'saopedro', x: 101, y: 47, label: 'Igreja São Pedro' }, { id: 'hospital', x: 108, y: 47, label: 'Hospital' },
+    { id: 'decor', x: 9, y: 47, label: 'Iraídes Decor' }, { id: 'casapetrous', x: 32, y: 47, label: 'Casa do Tio Petrous e da Tia Estela' }, { id: 'pizzaria', x: 40, y: 38, label: 'Bacana Pizzaria' }, { id: 'museu', x: 63, y: 11, label: 'Museu da Memória' }, { id: 'cultura', x: 37, y: 20, label: 'Casa de Cultura' }, { id: 'feira', x: 79, y: 20, label: 'Feira Livre' }, { id: 'unifenas', x: 113, y: 29, label: 'Pirâmide da Unifenas' }, { id: 'zoo', x: 88, y: 47, label: 'Parque e Zoológico' }, { id: 'furnas', x: 125, y: 38, label: 'Lago de Furnas' }, { id: 'saopedro', x: 101, y: 47, label: 'Igreja São Pedro' }, { id: 'hospital', x: 108, y: 47, label: 'Hospital' },
     { id: 'agnaldo', x: 139, y: 38, label: 'Loja do Tio Agnaldo (Paraguaçu)' },
     { id: 'dede', x: 146, y: 2, label: 'Trilha do Tio Dedê' },
     { id: 'nana', x: 152, y: 38, label: 'Casa Naná e Silas (Poços de Caldas)' }, { id: 'simone', x: 166, y: 38, label: 'Casa da Tia Simone' },
@@ -21,9 +21,9 @@ const TOWN = {
     { id: 'binho', x: 196, y: 56, label: 'Casa do Tio Binho e da Tia Carla' }, { id: 'vovosil', x: 244, y: 2, label: 'Casa da Vovó Sil e do Vovô Ivo' }
   ],
   // casas de enfeite, sem placa: [coluna, linha, parede, telhado]
-  vizinhas: [[12, 2, '#e8f0e4', '#6a8a9a'], [40, 2, '#f8ecd4', '#7a8a5a'], [66, 2, '#fbe4e4', '#a86a6a'], [115, 2, '#fbeee0', '#5a7a9a'], [25, 11, '#fbeee0', '#a86a6a'], [40, 11, '#e4ecf6', '#5a7a9a'], [52, 11, '#f8ecd4', '#a8683c'], [63, 11, '#e8f0e4', '#7a6a9a'], [78, 11, '#fbe4e4', '#6a8a9a'], [104, 11, '#f8ecd4', '#6a8a9a'], [112, 11, '#eef0f6', '#a86a6a'],
-    [25, 20, '#eef0f6', '#7a8a5a'], [37, 20, '#fbe4e4', '#5a7a9a'], [79, 20, '#f8ecd4', '#a86a6a'], [90, 20, '#e8f0e4', '#a8683c'], [13, 29, '#e4ecf6', '#7a6a9a'], [38, 29, '#fbeee0', '#6a8a9a'], [65, 29, '#e8f0e4', '#a86a6a'], [104, 29, '#fbe4e4', '#7a8a5a'], [113, 29, '#e4ecf6', '#a8683c'],
-    [3, 38, '#fbeee0', '#5a7a9a'], [25, 38, '#e8f0e4', '#a86a6a'], [52, 38, '#eef0f6', '#6a8a9a'], [64, 38, '#f8ecd4', '#7a6a9a'], [78, 38, '#fbeee0', '#7a8a5a'], [90, 38, '#e4ecf6', '#a86a6a'], [40, 47, '#fbe4e4', '#7a8a5a'], [78, 47, '#e8f0e4', '#5a7a9a'], [88, 47, '#f8ecd4', '#a86a6a']],
+  vizinhas: [[12, 2, '#e8f0e4', '#6a8a9a'], [40, 2, '#f8ecd4', '#7a8a5a'], [66, 2, '#fbe4e4', '#a86a6a'], [115, 2, '#fbeee0', '#5a7a9a'], [25, 11, '#fbeee0', '#a86a6a'], [40, 11, '#e4ecf6', '#5a7a9a'], [52, 11, '#f8ecd4', '#a8683c'], [78, 11, '#fbe4e4', '#6a8a9a'], [104, 11, '#f8ecd4', '#6a8a9a'], [112, 11, '#eef0f6', '#a86a6a'],
+    [25, 20, '#eef0f6', '#7a8a5a'], [90, 20, '#e8f0e4', '#a8683c'], [13, 29, '#e4ecf6', '#7a6a9a'], [38, 29, '#fbeee0', '#6a8a9a'], [65, 29, '#e8f0e4', '#a86a6a'], [104, 29, '#fbe4e4', '#7a8a5a'], 
+    [3, 38, '#fbeee0', '#5a7a9a'], [25, 38, '#e8f0e4', '#a86a6a'], [52, 38, '#eef0f6', '#6a8a9a'], [64, 38, '#f8ecd4', '#7a6a9a'], [78, 38, '#fbeee0', '#7a8a5a'], [90, 38, '#e4ecf6', '#a86a6a'], [40, 47, '#fbe4e4', '#7a8a5a'], [78, 47, '#e8f0e4', '#5a7a9a'], ],
   doors: [], arvores: [],
   park: { x: 80, y: 29, w: 9, h: 2, door: { x: 84, y: 30 } },
   praca: { x: 53, y: 19, w: 13, h: 3 },
