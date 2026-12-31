@@ -102,37 +102,33 @@ function drawCarrinho(c, x, y, sentido) {
     else { R(c, x - 7, y + 1, 3, 2, '#f2a020'); R(c, x + 5, y + 1, 3, 2, '#f2a020'); }
   }
 }
-let zoomDoMapa = 3;   // o último zoom usado (índice em ZOOMS)
-// PASSEAR > IR PARA O MAPA: escolher o destino na própria cidade (setas ou toque); devolve o id ou null
+// PASSEAR > IR PARA O MAPA: primeiro as estradas da região, depois a cidade e o lugar; devolve o id ou null
 async function escolherNoMapa() {
   const lugares = destinosDeCarro().map(id => { const d = TOWN.doors.find(p => p.id === id); return d && { id, x: d.x * 16 + 8, y: d.y * 16 }; }).filter(Boolean);
-  const casa = TOWN.doors.find(d => d.id === 'casa');
-  const pm = passoAtual(); let sel = lugares.find(l => pm && l.id === pm.em) || lugares.find(l => l.id === 'voinha') || lugares[0];
-  const marcar = l => { sel = l; viagem.sel = l; viagem.x = l.x; viagem.y = l.y; viagem.fim = [l.x, l.y]; viagem.titulo = PLACE_NAMES[l.id]; viagem.livre = false; };
-  viagem = { escolhe: true, carro: [casa.x * 16 + 8, casa.y * 16 + 16], z: zoomDoMapa, c: { x: sel.x, y: sel.y + 16 }, lugares, marcar };
-  marcar(sel);
+  const pm = passoAtual(), cv0 = S.convite && S.convite.dia === S.dia && !S.convite.feito ? S.convite : null;
+  const convite = (pm && pm.em) || (cv0 && cv0.id) || null;
+  let sel = lugares.find(l => l.id === convite) || lugares.find(l => l.id === 'voinha') || lugares[0];
+  const marcar = l => { sel = l; viagem.sel = l; viagem.titulo = PLACE_NAMES[l.id]; mostrarNaTela(l); };
+  viagem = { escolhe: true, tela: 'regiao', lugares, marcar, convite, t0: T, cidade: -1, rola: 0, perto: false };
+  marcar(sel); viagem.cidade = areaDe(sel);
   await fadeTo(1); mode = 'mapa'; await fadeTo(0);
-  const vizinho = k => {   // o lugar mais próximo naquela direção
+  const vizinho = (k, L) => {   // o lugar mais próximo naquela direção
     const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[k];
     let melhor = null, custo = 1e9;
-    lugares.forEach(l => { const ax = (l.x - sel.x) * dx + (l.y - sel.y) * dy, lado = Math.abs((l.x - sel.x) * dy) + Math.abs((l.y - sel.y) * dx); if (ax > 8 && ax + lado * 2 < custo) { custo = ax + lado * 2; melhor = l; } });
+    L.forEach(([l, x, y, a, b]) => { const ax = (x - a) * dx + (y - b) * dy, lado = Math.abs((x - a) * dy) + Math.abs((y - b) * dx); if (ax > 8 && ax + lado * 2 < custo) { custo = ax + lado * 2; melhor = l; } });
     return melhor;
   };
   tapHandler = toqueNoMapa;
   let res = null;
   for (; ;) {
-    const k = await nextPress();
-    const geral = !ZOOMS[viagem.z];
-    if (k === 'a') { if (geral) { abrirCidade(areaDe(sel)); continue; } sfx('ok'); res = sel.id; break; }
-    if (k === 'b') { sfx('back'); break; }
-    if (k === 'left' || k === 'right' || k === 'up' || k === 'down') {
-      if (geral) {   // na visão geral as setas passam de cidade em cidade
-        const q = caixasGeral(), i = q.findIndex(c => c.i === areaDe(sel)), n = q[(i + (k === 'left' || k === 'up' ? q.length - 1 : 1)) % q.length], la = lugares.filter(l => areaDe(l) === n.i);
-        if (la.length) { marcar(la.find(l => l.id.startsWith('tur_')) || la[0]); sfx('ok'); }
-      } else { const l = vizinho(k); if (l) { marcar(l); sfx('ok'); } }
-    }
+    const k = await nextPress(), v = viagem, seta = k === 'left' || k === 'right' || k === 'up' || k === 'down';
+    if (k === 'a') { if (v.tela === 'regiao') { abrirCidade(v.cidade); continue; } sfx('ok'); res = sel.id; break; }
+    if (k === 'b') { if (v.tela !== 'regiao') { voltarAsEstradas(); continue; } sfx('back'); break; }
+    if (!seta) continue;
+    if (v.tela === 'regiao') { const n = cidadeNaDirecao(v.cidade, k); if (n !== null) { v.cidade = n; v.t0 = T; sfx('ok'); } }
+    else { const L = cartoes().L, eu = L.find(q => q.l === sel) || L[0], meio = q => [q.r[0] + q.r[2] / 2, q.r[1] + q.r[3] / 2]; const n = vizinho(k, L.map(q => [q.l, ...meio(q), ...meio(eu)])); if (n) { marcar(n); sfx('ok'); } }
   }
-  tapHandler = null; zoomDoMapa = viagem.z || 3;
+  tapHandler = null;
   await fadeTo(1); viagem = null; mode = 'home';
   if (!res) await fadeTo(0);
   return res;
@@ -144,49 +140,12 @@ function setaDestino(c, x, y) {
 }
 function drawViagem(c) {
   const v = viagem; if (!v) return;
-  const geral = v.escolhe && !ZOOMS[v.z];
-  if (v.escolhe) drawMapaEscolha(c);
-  else {
-    const cam = Math.round(camDoMapa(v.x)), camY = Math.round(camYDe(v.y, 112));
-    c.save(); c.translate(-cam, -camY);
-    c.drawImage(townBackground(), 0, 0);
-    const [ax, ay] = v.fim; setaDestino(c, ax, Math.max(camY - EX + 34, ay - 24) - Math.round(Math.abs(Math.sin(T / 12)) * 7) + 7);
-    drawCarrinho(c, v.x, v.y + 4, v.sentido);
-    c.restore();
-  }
-  if (!geral) { drawTempoRua(c, 0, -EX, W, EX + 112); drawMapinha(c, v.escolhe ? v.carro : [v.x, v.y], v.fim); if (v.escolhe) drawControlesDoMapa(c); }
+  if (v.estrada) { drawEstrada(c); return; }
+  drawMapaEscolha(c);
   box(c, 0, 112, W, 48);
-  Font.draw(c, geral ? 'Mapa geral: onde vamos?' : v.titulo, 10, 124, '#303040');
-  Font.draw(c, geral ? 'Toque numa cidade. B: voltar' : v.escolhe ? 'A: ir  B: voltar  + e -: zoom' : v.rapido ? 'Vruuum! Toque: devagar' : v.km ? v.km + ' km. Toque: acelerar' : 'Vrum, vrum...  Toque: acelerar', 10, 138, '#6a6a88');
+  if (v.tela === 'regiao') { const [t, l] = textoRegiao(); Font.draw(c, t, 10, 121, '#303040'); Font.wrap(l, 222).slice(0, 1).forEach(q => Font.draw(c, q, 10, 134, '#6a6a88')); Font.draw(c, 'Toque numa cidade. B: sair', 10, 146, '#b0306a'); return; }
+  Font.draw(c, v.titulo, 10, 122, '#303040');
+  Font.draw(c, v.cidade < 0 ? 'Arraste para cima e para baixo.' : 'Toque num lugar para ir.', 10, 136, '#6a6a88');
+  Font.draw(c, v.cidade < 0 ? 'Toque na casa para ir. B: voltar' : 'B: voltar ao mapa', 10, 147, '#b0306a');
 }
-async function mapaViagem(id, volta) {
-  let pts = caminho(id); if (!pts) return;
-  if (volta) pts = pts.slice().reverse();
-  const trechos = pts.slice(1).map((p, i) => ({ a: pts[i], b: p, d: Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]) })).filter(s => s.d > 0);
-  const total = trechos.reduce((m, s) => m + s.d, 0);
-  viagem = { sentido: 'lado', x: pts[0][0], y: pts[0][1], dir: pts[pts.length - 1][0] >= pts[0][0] ? 1 : -1, fim: pts[pts.length - 1], titulo: volta ? 'Voltando para casa' : (PLACE_NAMES[id] || '') };
-  await fadeTo(1); mode = 'mapa'; await fadeTo(0);
-  const pe = () => { viagem.rapido = !viagem.rapido; sfx('ok'); waiters.push(pe); }; waiters.push(pe);   // tocar acelera; tocar de novo volta ao passeio
-  const cidade = cidadeDe(id), dura = cidade ? 3000 + cidade[7] * 45 : 0;   // quanto mais longe a cidade, mais tempo de estrada
-  if (cidade) viagem.km = cidade[7];
-  let t0 = performance.now(), tick = 0, andou = 0;
-  for (; ;) {
-    const t1 = performance.now(), dt = Math.min(120, t1 - t0); t0 = t1;
-    andou += dt * (dura ? total / dura : .11) * (viagem.rapido ? 3 : 1);
-    const k = Math.min(1, andou / total); let d = k * total;
-    for (const s of trechos) {
-      if (d <= s.d || s === trechos[trechos.length - 1]) {
-        const f = Math.min(1, d / s.d);
-        viagem.x = s.a[0] + (s.b[0] - s.a[0]) * f; viagem.y = s.a[1] + (s.b[1] - s.a[1]) * f;
-        viagem.sentido = s.b[0] > s.a[0] ? 'lado' : s.b[0] < s.a[0] ? 'volta' : s.b[1] > s.a[1] ? 'baixo' : 'cima';
-        break;
-      }
-      d -= s.d;
-    }
-    if (++tick % 9 === 0) tone(150 + (tick % 18), 0.12, 'triangle', 0.02);
-    if (k >= 1) break;
-    await wait(30);
-  }
-  { const i = waiters.indexOf(pe); if (i >= 0) waiters.splice(i, 1); }
-  sfx('good'); await wait(700);
-}
+async function mapaViagem(id, volta) { await viagemNaEstrada(id, volta); }   // toda ida de carro é pela estrada

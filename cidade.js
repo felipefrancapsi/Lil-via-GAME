@@ -200,31 +200,5 @@ function townBackground() {
   _townCv = cv; _townDe = de; return cv;
 }
 
-// ---------- caminhos do carro ----------
-// da porta desce até a avenida, segue pelas ruas de menor distância e sobe até a porta do destino
-function caminho(id) {
-  const casa = TOWN.doors.find(d => d.id === 'casa'), alvo = TOWN.doors.find(d => d.id === id); if (!casa || !alvo) return null;
-  const px = d => d.x * 16 + 8, a0 = filaDe(casa), a1 = filaDe(alvo), nos = [[px(casa), a0], [px(alvo), a1]];
-  TOWN.ruas.forEach(([t, a, b]) => { for (let r = a; r <= b; r++) nos.push([t * 16 + 16, r]); });
-  const dist = nos.map(() => 1e9), de = [], feitos = new Set(); dist[0] = 0;
-  while (feitos.size < nos.length) {
-    let u = -1; nos.forEach((_, i) => { if (!feitos.has(i) && (u < 0 || dist[i] < dist[u])) u = i; }); if (u === 1 || dist[u] >= 1e9) break; feitos.add(u);
-    nos.forEach(([x, r], i) => { const [x0, r0] = nos[u]; let w = 1e9; const av = TOWN.avenidas[r]; if (r === r0 && Math.min(x, x0) >= av[0] * 16 && Math.max(x, x0) <= av[1] * 16) w = Math.abs(x - x0) * (r !== 3 && Math.max(x, x0) > TOWN.fim * 16 ? 1.05 : 1); else if (x === x0 && TOWN.ruas.some(([t, a, b]) => t * 16 + 16 === x && r >= a && r <= b && r0 >= a && r0 <= b)) w = Math.abs(r - r0) * FILA * 16; if (w < 1e9 && dist[u] + w < dist[i]) { dist[i] = dist[u] + w; de[i] = u; } });
-  }
-  const volta = []; for (let i = 1; i !== undefined; i = de[i]) volta.push(nos[i]);
-  const porta = d => d.y * 16 + 16;
-  return [[px(casa), porta(casa)]].concat(volta.reverse().map(([x, r]) => [x, meioAv(r)]), [[px(alvo), porta(alvo)]]);
-}
-// mapinha: a região inteira num quadro pequeno (um ponto a cada dois quadros da cidade)
-const MINI = { x: 4, w: (TOWN.w >> 1) + 4, h: 36 }, miniY = () => -EX + 4, temMini = () => EX >= 44;
-function drawMapinha(c, aqui, alvo) {
-  if (!temMini()) return; const X = MINI.x + 2, Y = miniY() + 2, m = v => Math.round(v / 32);
-  R(c, MINI.x, miniY(), MINI.w, MINI.h, '#24243a'); R(c, X - 1, Y - 1, MINI.w - 2, MINI.h - 2, '#ffffff'); R(c, X, Y, TOWN.w >> 1, 32, '#8ed49c'); R(c, X, Y, TOWN.fim >> 1, TOWN.filas * FILA >> 1, '#b4e4b4'); TOWN.areas.forEach(([, a, b, r0, r1]) => R(c, X + (a >> 1), Y + (r0 * FILA >> 1), (b - a) >> 1, (r1 - r0 + 1) * FILA >> 1, '#b4e4b4')); R(c, X + (TOWN.rio >> 1), Y, 2, 32, '#4aa8dc');
-  TOWN.avenidas.forEach(([a, b], r) => R(c, X + (a >> 1), Y + m(meioAv(r)), (b - a) >> 1, 1, '#5a5e6a')); TOWN.ruas.forEach(([t, a, b]) => R(c, X + (t >> 1), Y + m(meioAv(a)), 1, m(meioAv(b)) - m(meioAv(a)) + 1, '#5a5e6a'));
-  TOWN.doors.forEach(d => R(c, X + (d.x >> 1) - 1, Y + (d.y >> 1) - 1, 2, 2, d.id === 'casa' ? '#e8303a' : '#3a4a9a'));
-  if (alvo && (T >> 4) & 1) { R(c, X + m(alvo[0]) - 2, Y + m(alvo[1]) - 2, 5, 5, '#ffffff'); R(c, X + m(alvo[0]) - 1, Y + m(alvo[1]) - 1, 3, 3, '#ff2a5a'); }
-  if (aqui) { R(c, X + m(aqui[0]) - 2, Y + m(aqui[1]) - 1, 5, 3, '#24243a'); R(c, X + m(aqui[0]) - 1, Y + m(aqui[1]), 3, 1, '#f8d95e'); }
-}
-const camDoMapa = x => Math.max(0, Math.min(TOWN.w * 16 - W, x - 120));
 // altura da câmera: 'fundo' é onde acaba a parte visível (160 a pé, 112 com a caixa de texto do carro)
 const camYDe = (y, fundo) => Math.round(clamp(y - (fundo - EX) / 2, EX, TOWN.h * 16 - fundo));
