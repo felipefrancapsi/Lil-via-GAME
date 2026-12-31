@@ -312,7 +312,7 @@ function drawPerson(c, cx, fy, o) {
   else if (!o.skirt && !o.swim) { R(c, cx - 4, legTop, 3, d.leg - 1, bottom); R(c, cx + 1, legTop, 3, d.leg - 1, bottom); }
   R(c, cx - 5, fy - 2, 4, 2, o.shoe || '#5a4a40'); R(c, cx + 1, fy - 2, 4, 2, o.shoe || '#5a4a40');
   // corpo
-  const hw = (kid ? 6 : 7) + (o.wide ? 3 : 0) + (o.muscle ? 2 : 0), aw = o.muscle ? 4 : 2;
+  const hw = (kid ? 6 : 7) + (o.wide ? 3 : 0) + (o.muscle || o.broad ? 2 : 0), aw = o.muscle ? 4 : o.broad ? 3 : 2;
   R(c, cx - hw, torsoTop, hw * 2, d.torso, top);
   if (o.swim) {
     R(c, cx - hw, torsoTop, 3, 3, skin); R(c, cx + hw - 3, torsoTop, 3, 3, skin);   // ombros de fora

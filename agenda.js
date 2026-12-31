@@ -37,8 +37,8 @@ function passar(min) { if (!S) return; S.min = Math.min(1439, S.min + min); deca
 const JANELAS = { cafe: [360, 570], almoco: [630, 840], lanche: [840, 1050], jantar: [1050, 1260] };
 function tarefas() {
   const m = mesAtual(), L = [];
-  const conta = (nome, k, meta, hora) => L.push({ nome, n: Math.min(feito(k), meta), meta, hora: hora || '', ok: feito(k) >= meta });
-  const ref = (nome, k) => { const ok = !!(S.comeu && S.comeu.dia === diaDe() && S.comeu[k]), j = JANELAS[k]; L.push({ nome, n: ok ? 1 : 0, meta: 1, ok, hora: hhmm(j[0]) + '-' + hhmm(j[1]), perdido: !ok && S.min > j[1] }); };
+  const conta = (nome, k, meta, hora) => L.push({ k, nome, n: Math.min(feito(k), meta), meta, hora: hora || '', ok: feito(k) >= meta });
+  const ref = (nome, k) => { const ok = !!(S.comeu && S.comeu.dia === diaDe() && S.comeu[k]), j = JANELAS[k]; L.push({ k, nome, n: ok ? 1 : 0, meta: 1, ok, hora: hhmm(j[0]) + '-' + hhmm(j[1]), perdido: !ok && S.min > j[1] }); };
   if (m < 6) conta('Mamada efetiva', 'mamada', 5, 'a cada 2-3h');
   else if (m < 12) conta('Mamada efetiva', 'mamada', 3);
   else if (m < 24) conta('Mamada efetiva', 'mamada', 2);
@@ -49,16 +49,26 @@ function tarefas() {
   conta('Passear', 'passeio', 1);
   if (m >= 6) conta('Escovar os dentes', 'dentes', 1);
   conta('Banho da noite', 'banhoNoite', 1, 'após 17:00');
-  L.push({ nome: 'Dormir cedo', n: 0, meta: 1, ok: false, hora: 'até 20:30', perdido: S.min > 1230 });
+  L.push({ k: 'dormir', nome: 'Dormir cedo', n: 0, meta: 1, ok: false, hora: 'até 20:30', perdido: S.min > 1230 });
   return L;
 }
 const resumoAgenda = () => { const t = tarefas().filter(x => x.nome !== 'Dormir cedo'); return t.filter(x => x.ok).length + '/' + t.length; };
 
 // ---------- o calendário na tela ----------
+// como cumprir cada compromisso (aparece embaixo do que está marcado)
+const COMO_FAZER = {
+  mamada: 'A: dar de mamar. Conta se a pega for boa. Depois, espere a FOME baixar.',
+  cafe: 'Aperte A e escolha a comida, dentro do horário.', almoco: 'Aperte A e escolha a comida, dentro do horário.',
+  lanche: 'Aperte A e escolha a comida, dentro do horário.', jantar: 'Aperte A e escolha a comida, dentro do horário.',
+  tummy: 'A: de bruços. Espere 30 min após mamar e 1h entre um e outro.',
+  contraste: 'Aperte A e mostre os 4 cartões.', leitura: 'Aperte A para ler um livrinho.', passeio: 'Aperte A e escolha um lugar.',
+  dentes: 'Aperte A para escovar.', banhoNoite: 'A: dar banho. Só conta depois das 17:00.', dormir: 'A: pôr no berço. Antes das 20:30 ganha mais.'
+};
+// devolve a chave do compromisso escolhido (para fazer na hora) ou null
 async function agendaScreen() {
-  const paginas = [];
-  const t = tarefas();
-  for (let i = 0; i < t.length; i += 8) paginas.push({ titulo: 'HOJE', itens: t.slice(i, i + 8) });
+  const t = tarefas(), POR = 7, paginas = [];
+  for (let i = 0; i < t.length; i += POR) paginas.push({ titulo: 'HOJE', ini: i, itens: t.slice(i, i + POR) });
+  const nHoje = paginas.length;
   const pend = vacinasPendentes(), prox = VACINAS.filter(v => v[0] > mesAtual());
   const med = [];
   if (consultaPendente()) med.push(['Consulta com a Lelê', 'este mês']);
@@ -73,25 +83,66 @@ async function agendaScreen() {
   if (m >= 6) dicas.push('Doce ou beliscada perto da refeição tira a fome.');
   dicas.push('Vacina e consulta: PASSEAR até o Hospital, das 8h às 17h.');
   paginas.push({ titulo: 'ORIENTAÇÕES', texto: dicas });
-  tapHandler = () => press('a');
-  await pageScreen((c, pg) => {
+  let pg = 0, sel = Math.max(0, t.findIndex(x => !x.ok && !x.perdido));
+  pg = Math.floor(sel / POR);
+  const irPara = i => { sel = Math.max(0, Math.min(t.length - 1, i)); pg = Math.floor(sel / POR); };
+  tapHandler = (x, y) => {
+    const p = paginas[pg];
+    if (y >= 140) { press(x < 70 ? 'b' : 'right'); return; }
+    if (p.itens) { const i = Math.floor((y - 23) / 13); if (i >= 0 && i < p.itens.length) { if (sel === p.ini + i) press('a'); else { sel = p.ini + i; sfx('ok'); } return; } if (y >= 116) press('a'); return; }
+    press('right');
+  };
+  overlay = c => {
     const p = paginas[pg];
     R(c, 0, -EX, W, H + EX, '#f6ecdc'); box(c, 2, 2, 236, 156, { fill: '#fffaf0' });
     Font.draw(c, p.titulo + ' - DIA ' + S.dia, 10, 9, '#303040');
     const dir = ageLong(); Font.draw(c, dir, 230 - Font.width(dir), 9, '#8a5a9a'); R(c, 8, 20, 224, 1, '#c8b8a0');
-    if (p.itens) p.itens.forEach((x, i) => {
-      const y = 25 + i * 14;
-      R(c, 10, y, 9, 9, '#383848'); R(c, 11, y + 1, 7, 7, x.ok ? '#7ad06a' : x.perdido ? '#e8a0a0' : '#ffffff');
-      if (x.ok) { R(c, 13, y + 4, 2, 2, '#1a5a2a'); R(c, 15, y + 2, 2, 3, '#1a5a2a'); }
-      Font.draw(c, x.nome + (x.meta > 1 ? ' ' + x.n + '/' + x.meta : ''), 23, y + 1, x.ok ? '#2a8a3a' : x.perdido ? '#c83a3a' : '#303040');
-      const h = x.perdido ? 'perdeu' : x.hora; if (h) Font.draw(c, h, 230 - Font.width(h), y + 1, x.perdido ? '#c83a3a' : '#8a8aa0');
-    });
+    if (p.itens) {
+      p.itens.forEach((x, i) => {
+        const y = 24 + i * 13;
+        if (p.ini + i === sel) R(c, 6, y - 2, 228, 13, '#ffe8a0');
+        R(c, 10, y, 9, 9, '#383848'); R(c, 11, y + 1, 7, 7, x.ok ? '#7ad06a' : x.perdido ? '#e8a0a0' : '#ffffff');
+        if (x.ok) { R(c, 13, y + 4, 2, 2, '#1a5a2a'); R(c, 15, y + 2, 2, 3, '#1a5a2a'); }
+        Font.draw(c, x.nome + (x.meta > 1 ? ' ' + x.n + '/' + x.meta : ''), 23, y + 1, x.ok ? '#2a8a3a' : x.perdido ? '#c83a3a' : '#303040');
+        const h = x.perdido ? 'perdeu' : x.hora; if (h) Font.draw(c, h, 230 - Font.width(h), y + 1, x.perdido ? '#c83a3a' : '#8a8aa0');
+      });
+      R(c, 8, 116, 224, 1, '#c8b8a0');
+      const s = t[sel], como = s.ok ? 'Feito! Vira estrelinha quando ela dormir.' : COMO_FAZER[s.k];
+      Font.wrap(como, 220).slice(0, 2).forEach((l, i) => Font.draw(c, l, 10, 120 + i * 10, '#6a4a9a'));
+    }
     if (p.linhas) p.linhas.forEach(([a, b], i) => { const y = 26 + i * 14; Font.draw(c, a, 12, y, '#303040'); Font.draw(c, b, 228 - Font.width(b), y, b === 'ATRASADA' ? '#c83a3a' : b === 'este mês' ? '#c87020' : b === 'feita' || b === 'em dia' ? '#2a8a3a' : '#8a8aa0'); });
     if (p.texto) { let y = 25; p.texto.forEach(tx => { Font.wrap(tx, 216).forEach(l => { Font.draw(c, l, 12, y, '#303040'); y += 11; }); y += 5; }); }
-    const pe = (pg + 1) + '/' + paginas.length + '  A: ' + (pg < paginas.length - 1 ? 'mais' : 'fechar'); Font.draw(c, pe, 230 - Font.width(pe), 147, '#8a8aa0');
-    if (p.titulo === 'SAÚDE') Font.draw(c, 'Calendário do SUS 2026', 10, 147, '#8a8aa0');
-  }, paginas.length);
-  tapHandler = null;
+    Font.draw(c, 'B: fechar', 10, 147, '#8a8aa0');
+    const pe = p.itens ? 'A: fazer  >: saúde' : (pg + 1) + '/' + paginas.length + '  >: mais'; Font.draw(c, pe, 230 - Font.width(pe), 147, '#8a8aa0');
+  };
+  let res = null;
+  for (; ;) {
+    const k = await nextPress();
+    if (k === 'b') break;
+    const hoje = !!paginas[pg].itens;
+    if (k === 'a') { if (hoje) { res = t[sel].ok && t[sel].meta === 1 ? null : t[sel].k; if (res) break; sfx('miss'); } else if (pg < paginas.length - 1) pg++; else break; }
+    if (k === 'down') { if (hoje && sel < t.length - 1) irPara(sel + 1); else if (!hoje) pg = Math.min(paginas.length - 1, pg + 1); }
+    if (k === 'up') { if (hoje) irPara(sel - 1); else { pg--; if (pg < nHoje) irPara(t.length - 1); } }
+    if (k === 'right') { pg = pg >= paginas.length - 1 ? 0 : pg < nHoje ? nHoje : pg + 1; if (pg < nHoje) irPara(pg * POR); }
+    if (k === 'left') { pg = Math.max(0, pg < nHoje ? pg - 1 : pg - 1); if (pg < nHoje) irPara(pg * POR); }
+    sfx('ok');
+  }
+  overlay = null; tapHandler = null; sfx(res ? 'ok' : 'back');
+  return res;
+}
+// faz o compromisso escolhido na agenda
+async function fazerCompromisso(k) {
+  if (!k) return;
+  if (k === 'mamada') await mamar(true);
+  else if (['cafe', 'almoco', 'lanche', 'jantar'].includes(k)) await comerMenu();
+  else if (k === 'tummy') await tummyTime();
+  else if (k === 'contraste') await contraste();
+  else if (k === 'leitura') await brincar('livro');
+  else if (k === 'passeio') await passear();
+  else if (k === 'dentes') await cuidar('dentes');
+  else if (k === 'banhoNoite') { if (S.min < 17 * 60) await say('O banho da noite só conta depois das 17:00.', { who: 'AGENDA' }); else await cuidar('banho'); }
+  else if (k === 'dormir') await dormir();
+  save();
 }
 
 // ---------- mamada, tummy time e cartões ----------

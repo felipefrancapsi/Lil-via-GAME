@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v57';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v59';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -418,8 +418,8 @@ async function askHome() {
 // ---------- visitas ----------
 const place = { bg: 'voinha', actors: [], hideLili: false, pose: 'idle', lx: 182, hop: false, pans: false, reading: false, working: false };
 const PEOPLE = {
-  papaleco: { skin: '#e0b090', hair: '#1a1210', style: 'short', top: '#a8c49a', bottom: '#5a5a70', glasses: true, beard: true, nm: 'PAPALECO', wave: true },
-  mamaleca: { skin: '#f0cdb0', hair: '#1a1214', style: 'long', top: '#a8c49a', skirt: true, bottom: '#a8c49a', nm: 'MAMALECA', wave: true },
+  papaleco: { skin: '#e0b090', hair: '#1a1210', style: 'short', top: '#a8c49a', bottom: '#5a5a70', glasses: true, beard: true, nm: 'PAPALECO', wave: true, sz: 1.1, broad: true },
+  mamaleca: { skin: '#f0cdb0', hair: '#1a1214', style: 'long', top: '#a8c49a', skirt: true, bottom: '#a8c49a', nm: 'MAMALECA', wave: true, sz: 0.95 },
   voinha: { skin: '#f0c4a4', hair: '#5a3a2a', style: 'bob', top: '#fafafa', coat: true, chefhat: true, wide: true, bottom: '#7a6aa0', prop: 'whisk', wave: true, nm: 'VOINHA EDNA' },
   wandinho: { skin: '#e8b494', hair: '#8a8a94', style: 'short', hat: '#2a3060', shades: true, top: '#d8e6f6', stripe: '#3a6ad0', bottom: '#2a4a9a', nm: 'VOINHO WANDINHO', wave: true },
   bisavo: { skin: '#ecc8a8', hair: '#f4f4f4', style: 'short', top: '#8a2a3a', bottom: '#5a5a70', glasses: true, wave: true, nm: 'BISA' },
@@ -481,7 +481,29 @@ function withLook(pal, fn) {
 }
 const actor = (id, x) => Object.assign({ x, id }, PEOPLE[id]);
 const _fundo = document.createElement('canvas'); _fundo.width = 240; _fundo.height = 1;
+// ninguém na frente de ninguém: separa quem está encavalado e, se a sala lotar, encolhe um pouco todos
+function larguraDe(a) {
+  if (a.custom) return 34;
+  if (a.peer) return 36;
+  return (a.skirt && !a.kid ? 42 : 36 + (a.wide ? 10 : 0) + (a.broad || a.muscle ? 6 : 0) + (a.cosplay ? 4 : 0)) * (a.sz || 1);
+}
+function espacar(lista) {
+  lista._ok = true;
+  const ordem = lista.slice().sort((a, b) => a.x - b.x), min = 4, max = place.lx >= 150 ? place.lx - 20 : 236;
+  let larg = ordem.map(larguraDe), total = larg.reduce((s, w) => s + w, 0);
+  if (total > max - min) {
+    const k = Math.max(0.8, (max - min) / total);
+    ordem.forEach(a => { if (!a.custom && !a.peer) a.sz = (a.sz || 1) * k; });
+    larg = ordem.map(larguraDe); total = larg.reduce((s, w) => s + w, 0);
+  }
+  const folga = Math.min(0, (max - min - total) / Math.max(1, ordem.length - 1));   // se ainda não couber, encosta por igual
+  let borda = min;
+  ordem.forEach((a, i) => { a.x = Math.max(a.x, borda + larg[i] / 2); borda = a.x + larg[i] / 2 + folga; });
+  borda = max;
+  for (let i = ordem.length - 1; i >= 0; i--) { const a = ordem[i]; a.x = Math.round(Math.min(a.x, borda - larg[i] / 2)); borda = a.x - larg[i] / 2 - folga; }
+}
 function drawPlace(c) {
+  if (place.actors.length && !place.actors._ok) espacar(place.actors);
   drawInterior(c, place.bg, T);
   if (place.moto && place.bg === 'quintal') drawMoto(c, place.moto.x, 108);
   _fundo.getContext('2d').drawImage(cv, 0, EX, W, 1, 0, 0, W, 1);
@@ -1322,7 +1344,7 @@ async function ajustesMenu() {
 async function maisMenu() {
   for (; ;) {
     const i = await choose(['Agenda', 'Álbum', 'Status', 'Metas', 'Ajustes', 'Como jogar', 'Backup'], { cols: 2 }) - 1;
-    if (i === -1) await agendaScreen();
+    if (i === -1) await fazerCompromisso(await agendaScreen());
     else if (i === 0) await albumScreen();
     else if (i === 1) await statusScreen();
     else if (i === 2) await metasScreen();
@@ -1370,7 +1392,7 @@ async function homeLoop() {
       tap: (x, y) => { const q = relogioCaixa; if (x >= q.x - 4 && x <= q.x + q.w + 4 && y >= q.y - 4 && y <= q.y + q.h + 4) { press('agenda'); return true; } if (x >= liliRect.x && x <= liliRect.x + liliRect.w && y >= liliRect.y && y <= liliRect.y + liliRect.h) { add({ carinho: 2 }); burst('heart', 1, x, y - 8); sfx('heart'); return true; } return false; }
     });
     mode = 'home';
-    if (c === -2) await agendaScreen();
+    if (c === -2) await fazerCompromisso(await agendaScreen());
     else if (c === 0) await comerMenu();
     else if (c === 1) await brincarMenu();
     else if (c === 2) await cuidarMenu();
