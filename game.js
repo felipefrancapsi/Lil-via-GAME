@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v82';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v83';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -199,6 +199,7 @@ document.querySelectorAll('[data-k]').forEach(b => {
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); initAudio();
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * (H + EX) / r.height - EX;
+  if (toqueNoSom(x, y)) return;
   if (typeof gestoNoMapa === 'function' && gestoNoMapa(e)) return;
   if (tapHandler) tapHandler(x, y); else press('a');
 });
@@ -220,13 +221,14 @@ async function say(text, o = {}) {
   if (S && typeof variar === 'function') text = variar(text);
   if (typeof porIdade === 'function' && S) text = porIdade(text);
   let tecla = null;
-  const lines = Font.wrap(text, 216), pages = [];
+  const big = !!(S && S.letra), lines = Font.wrap(text, big ? 108 : 216), pages = [], fala = nomeDeQuem(o.who) + text;
+  falar(fala);
   for (let i = 0; i < lines.length; i += 3) pages.push(lines.slice(i, i + 3));
   for (const pg of pages) {
-    dlg = { lines: pg, n: 0, total: pg.join('\n').length, who: o.who };
-    for (; ;) { tecla = await nextPress(); if (!dlg) return tecla; if (dlg.n < dlg.total) { dlg.n = dlg.total; continue; } break; }
+    dlg = { lines: pg, n: 0, total: pg.join('\n').length, who: o.who, fala, big };
+    for (; ;) { tecla = await nextPress(); if (!dlg) { calar(); return tecla; } if (dlg.n < dlg.total) { dlg.n = dlg.total; continue; } break; }
   }
-  dlg = null;
+  dlg = null; calar();
   return tecla;
 }
 async function choose(items, o = {}) {
@@ -236,18 +238,20 @@ async function choose(items, o = {}) {
   if (boxW >= W && lista.some(i => Font.width(i.t) > (boxW - 22) / cols - 10)) cols = 1;
   const rows = o.rows || 3, top = 160 - (rows * 12 + 12);
   const m = { items: lista, cols, rows, top, boxW, sel: Math.min(o.start || 0, items.length - 1), prompt: o.prompt, live: o.live, scroll: 0 };
-  m.scroll = Math.max(0, ((m.sel / cols) | 0) - rows + 1);
+  if (S && S.letra) menuGrande(m);
+  m.scroll = Math.max(0, ((m.sel / m.cols) | 0) - m.rows + 1);
   menuUI = m;
-  const cw = (boxW - 22) / cols, bx = W - boxW;
+  if (o.prompt && (!o.live || o.prompt !== choose.dito)) { falar(o.prompt); if (o.live) choose.dito = o.prompt; }
+  const lh = m.lh || 12, alto = m.grande ? 5 : 8, cw = (m.boxW - 22) / m.cols, bx = W - m.boxW;
   const hit = (x, y) => {
     for (let i = 0; i < m.items.length; i++) {
-      const col = i % cols, row = ((i / cols) | 0) - m.scroll, ix = bx + 8 + col * cw, iy = top + 8 + row * 12;
-      if (row < 0 || row >= rows) continue;
-      if (x >= ix && x < ix + cw && y >= iy && y < iy + 12) return i;
+      const col = i % m.cols, row = ((i / m.cols) | 0) - m.scroll, ix = bx + 8 + col * cw, iy = m.top + alto + row * lh;
+      if (row < 0 || row >= m.rows) continue;
+      if (x >= ix && x < ix + cw && y >= iy && y < iy + lh) return i;
     }
     return -1;
   };
-  tapHandler = (x, y) => { const i = hit(x, y); if (i >= 0) { m.sel = i; press('a'); } else if (o.tap) { const r = o.tap(x, y); if (typeof r === 'number') { m.sel = r; press('a'); } } };
+  tapHandler = (x, y) => { if (m.grande && Math.ceil(m.items.length / m.cols) > m.rows && x > 214 && y >= m.top && (y < m.top + 16 || y > 144)) { press(y > 144 ? 'down' : 'up'); return; } const i = hit(x, y); if (i >= 0) { m.sel = i; press('a'); } else if (o.tap) { const r = o.tap(x, y); if (typeof r === 'number') { m.sel = r; press('a'); } } };
   let res = -1;
   for (; ;) {
     const k = await nextPress(), n = m.items.length;
@@ -255,12 +259,14 @@ async function choose(items, o = {}) {
     if (k === 'b' && o.cancel !== false) { sfx('back'); res = -1; break; }
     if (k === 'agenda') { sfx('ok'); res = -2; break; }
     if (k === 'convite') { sfx('ok'); res = -3; break; }
+    if (k === 'ajuda') { sfx('ok'); res = -4; break; }
     let s = m.sel;
-    if (k === 'up') s = s - cols >= 0 ? s - cols : s;
-    if (k === 'down') s = s + cols < n ? s + cols : s;
-    if (k === 'left' && s % cols > 0) s--;
-    if (k === 'right' && s % cols < cols - 1 && s + 1 < n) s++;
-    if (s !== m.sel) { m.sel = s; sfx('ok'); const rr = (s / cols) | 0; if (rr < m.scroll) m.scroll = rr; if (rr > m.scroll + rows - 1) m.scroll = rr - rows + 1; }
+    const C = m.cols;
+    if (k === 'up') s = s - C >= 0 ? s - C : s;
+    if (k === 'down') s = s + C < n ? s + C : s;
+    if (k === 'left' && s % C > 0) s--;
+    if (k === 'right' && s % C < C - 1 && s + 1 < n) s++;
+    if (s !== m.sel) { m.sel = s; sfx('ok'); falar(m.items[s].t); const rr = (s / C) | 0; if (rr < m.scroll) m.scroll = rr; if (rr > m.scroll + m.rows - 1) m.scroll = rr - m.rows + 1; }
   }
   menuUI = null; tapHandler = null;
   return res;
@@ -359,7 +365,7 @@ function drawHome(c) {
   // painel de status
   if (!A.nopanel && EX < 70) drawPanel(c);
   box(c, 0, 112, W, 48);
-  if (menuUI && menuUI.prompt) Font.wrap(menuUI.live ? promptText() : menuUI.prompt, 240 - menuUI.boxW - 24).forEach((l, i) => Font.draw(c, l, 10, 124 + i * 12, '#303040'));
+  if (menuUI && menuUI.prompt && !menuUI.grande) Font.wrap(menuUI.live ? promptText() : menuUI.prompt, 240 - menuUI.boxW - 24).forEach((l, i) => Font.draw(c, l, 10, 124 + i * 12, '#303040'));
 }
 function drawPanel(c) {
   box(c, 3, 3, 116, 58);
@@ -828,8 +834,8 @@ function markerPos(now) { const x = ((now - mini.t0) * mini.speed) % 2; return x
 async function timing({ theme, rounds = 4, title, ings }) {
   if (ings) rounds = ings.length;
   const st = curStage();
-  const zw = [0.24, 0.22, 0.2, 0.17, 0.15, 0.14, 0.13, 0.13][st];
-  mini = { theme, title, ings, rounds, round: 0, hits: 0, zone: 0.5, zw, speed: 0.0008 + Math.min(st, 5) * 0.0001, t0: performance.now(), res: null, done: false, color: theme === 'unhas' ? NAILS[S._nailPick] : null };
+  const calma = !S.desafio, zw = [0.24, 0.22, 0.2, 0.17, 0.15, 0.14, 0.13, 0.13][st] * (calma ? 1.4 : 1);
+  mini = { theme, title, ings, rounds, round: 0, hits: 0, zone: 0.5, zw, speed: (0.0008 + Math.min(st, 5) * 0.0001) * (calma ? 0.65 : 1), t0: performance.now(), res: null, done: false, color: theme === 'unhas' ? NAILS[S._nailPick] : null };
   overlay = drawMini;
   for (let r = 0; r < rounds; r++) {
     mini.round = r; mini.res = null; mini.zone = 0.22 + Math.random() * 0.56; mini.t0 = performance.now();
@@ -1069,7 +1075,7 @@ async function pescaria() {
     const early = await pressWithin(1500 + Math.random() * 2400);
     if (early) { pesca.state = 'early'; pesca.log[r] = 0; pesca.msg = 'Puxou cedo demais! O peixe se assustou.'; sfx('miss'); await wait(1400); continue; }
     pesca.state = 'bite'; pesca.msg = 'BELISCOU! Aperte A agora!'; sfx('splash');
-    const got = await pressWithin(1150);
+    const got = await pressWithin(S.desafio ? 1150 : 2800);
     if (got) {
       pesca.state = 'caught'; pesca.t0 = performance.now(); pesca.log[r] = 1; caught.push(pesca.fish);
       S.fish = S.fish || {}; S.fish[pesca.fish.id] = (S.fish[pesca.fish.id] || 0) + 1;
@@ -1348,24 +1354,20 @@ async function metasScreen() {
 function applyContrast() { try { cv.style.filter = S && S.contrast ? 'contrast(1.2) saturate(1.2)' : ''; } catch (e) { } }
 function exportCode() { return btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }
 async function ajustesMenu() {
-  for (; ;) {
-    const it = ['Música: ' + (S.music ? 'sim' : 'não'), 'Sons: ' + (S.sfx ? 'sim' : 'não'), 'Relógio: ' + ({ 0.5: 'devagar', 1: 'normal', 2: 'rápido' }[S.rate || 1]), 'Texto: ' + (S.fast ? 'rápido' : 'normal'), 'Contraste: ' + (S.contrast ? 'alto' : 'normal'), 'Voltar'];
-    const i = await choose(it, { cols: 2, prompt: 'Ajustes' });
-    if (i === 0) S.music = !S.music;
-    else if (i === 1) S.sfx = !S.sfx;
-    else if (i === 2) S.rate = S.rate === 1 ? 2 : S.rate === 2 ? 0.5 : 1;
-    else if (i === 3) S.fast = S.fast ? 0 : 1;
-    else if (i === 4) { S.contrast = S.contrast ? 0 : 1; applyContrast(); }
+  for (let i = 0; ;) {
+    const it = ['Letra: ' + (S.letra ? 'grande' : 'normal'), 'Ler em voz alta: ' + (S.voz ? 'sim' : 'não'), 'Jogos: ' + (S.desafio ? 'com desafio' : 'sem pressa'), 'Modo criança', 'Música: ' + (S.music ? 'sim' : 'não'), 'Sons: ' + (S.sfx ? 'sim' : 'não'), 'Relógio: ' + ({ 0.5: 'devagar', 1: 'normal', 2: 'rápido' }[S.rate || 1]), 'Texto: ' + (S.fast ? 'rápido' : 'normal'), 'Contraste: ' + (S.contrast ? 'alto' : 'normal'), 'Voltar'];
+    i = await choose(it, { cols: 1, rows: 5, start: Math.max(0, i), prompt: 'Ajustes' });
+    if (i === 0) S.letra = S.letra ? 0 : 1;
+    else if (i === 1) { if (!temVoz()) { await say('Este aparelho não tem voz para ler.'); continue; } S.voz = S.voz ? 0 : 1; if (S.voz) falar('Agora eu leio para você.'); else calar(); }
+    else if (i === 2) S.desafio = S.desafio ? 0 : 1;
+    else if (i === 3) { await entrarModoCrianca(); return; }
+    else if (i === 4) S.music = !S.music;
+    else if (i === 5) S.sfx = !S.sfx;
+    else if (i === 6) S.rate = S.rate === 1 ? 2 : S.rate === 2 ? 0.5 : 1;
+    else if (i === 7) S.fast = S.fast ? 0 : 1;
+    else if (i === 8) { S.contrast = S.contrast ? 0 : 1; applyContrast(); }
     else return;
     save();
-  }
-}
-async function maisMenu() {
-  for (let sel = 0; ;) {
-    const op = [['Convite de hoje', abrirConvite], ['Lojinha ★', lojinha], ['Datas especiais', datasMenu], ['Missões', missoesMenu], ['Coleções', colecoesMenu], ['Livro da vida', livroDaVida], ['Nossa família', familiaScreen], ['Videochamada', videochamada], ['Tirar foto', tirarFoto], [S.bicho ? S.bicho.nome : 'Bichinho', bichoMenu], ['Decorar o quarto', decorarQuarto], ['Agenda', async () => fazerCompromisso(await agendaScreen())], ['Álbum', albumScreen], ['Metas', metasScreen], ['Status', statusScreen], ['Ajustes', ajustesMenu], ['Como jogar', tutorial], ['Backup', backupMenu], ['Voltar']];
-    sel = await choose(op.map(x => x[0]), { cols: 2, rows: 4, start: sel });
-    if (sel < 0 || !op[sel][1]) return;
-    const r = await op[sel][1](undefined); await flushAch(); await conferirDesejo(); if (r === 'restart') return 'restart'; if (r === 'restore') return;
   }
 }
 
@@ -1404,6 +1406,7 @@ async function homeLoop() {
 async function homeVolta() {
   mode = 'home'; vestir();
   for (; ;) {
+    if (S.crianca) { await turnoDaCrianca(); continue; }
     if (S.min >= 23 * 60) await dormirNoite(true);
     await checkGrowth(); await acordar(); await diaNovo(); await convidarFesta(); await jeitoNovo(); await convidarBicho(); await lembrarBackup(); await flushAch(); save();
     const st = curStage();
@@ -1411,10 +1414,11 @@ async function homeVolta() {
     naCasa = true;
     const c = await choose(items, {
       cols: 2, boxW: 120, cancel: false, prompt: promptText(), live: true,
-      tap: (x, y) => { if (tocouNoConvite(x, y)) { press('convite'); return true; } const q = relogioCaixa; if (x >= q.x - 4 && x <= q.x + q.w + 4 && y >= q.y - 4 && y <= q.y + q.h + 4) { press('agenda'); return true; } if (tocarBicho(x, y)) return true; if (x >= liliRect.x && x <= liliRect.x + liliRect.w && y >= liliRect.y && y <= liliRect.y + liliRect.h) { add({ carinho: 2 }); burst('heart', 1, x, y - 8); sfx('heart'); return true; } return false; }
+      tap: (x, y) => { if (tocouNaAjuda(x, y)) { press('ajuda'); return true; } if (tocouNoConvite(x, y)) { press('convite'); return true; } const q = relogioCaixa; if (x >= q.x - 4 && x <= q.x + q.w + 4 && y >= q.y - 4 && y <= q.y + q.h + 4) { press('agenda'); return true; } if (tocarBicho(x, y)) return true; if (x >= liliRect.x && x <= liliRect.x + liliRect.w && y >= liliRect.y && y <= liliRect.y + liliRect.h) { add({ carinho: 2 }); burst('heart', 1, x, y - 8); sfx('heart'); return true; } return false; }
     });
     naCasa = false; mode = 'home';
-    if (c === -3) await abrirConvite();
+    if (c === -4) await oQueFaco();
+    else if (c === -3) await abrirConvite();
     else if (c === -2) await fazerCompromisso(await agendaScreen());
     else if (c === 0) await comerMenu();
     else if (c === 1) await brincarMenu();
@@ -1513,6 +1517,7 @@ function drawFx(c) {
   });
 }
 function drawMenu(c) {
+  if (menuUI.grande) { drawMenuGrande(c); return; }
   const m = menuUI, bx = W - m.boxW;
   const top = m.top;
   box(c, bx, top, m.boxW, 160 - top);
@@ -1529,10 +1534,12 @@ function drawMenu(c) {
   if (m.boxW >= W && m.prompt) { const w = Math.min(232, Font.width(m.prompt) + 14); box(c, 4, top - 13, w, 15, { inner: '#f0b0c8' }); Font.draw(c, m.prompt, 11, top - 8, '#303040'); }   // pergunta numa plaquinha, sem cair em cima da caixa
 }
 function drawDialog(c) {
-  box(c, 0, 112, W, 48);
-  if (dlg.who) { const w = Font.width(dlg.who) + 14; box(c, 6, 99, w, 15, { inner: '#f0b0c8' }); Font.draw(c, dlg.who, 13, 104, '#303040'); }
+  const top = dlg.big ? 88 : 112;
+  box(c, 0, top, W, 160 - top);
+  if (dlg.who) { const w = Font.width(dlg.who) + 14; box(c, 6, top - 13, w, 15, { inner: '#f0b0c8' }); Font.draw(c, dlg.who, 13, top - 8, '#303040'); }
   let left = Math.floor(dlg.n);
-  dlg.lines.forEach((l, i) => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; if (s) Font.draw(c, s, 10, 124 + i * 12, '#303040'); });
+  dlg.lines.forEach((l, i) => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; if (!s) return; if (dlg.big) grande(c, s, 10, 96 + i * 20); else Font.draw(c, s, 10, 124 + i * 12, '#303040'); });
+  drawSom(c);
   if (dlg.n >= dlg.total && ((T >> 4) & 1)) { R(c, 226, 148, 7, 1, '#303040'); R(c, 227, 149, 5, 1, '#303040'); R(c, 228, 150, 3, 1, '#303040'); R(c, 229, 151, 1, 1, '#303040'); }
 }
 function render() {
@@ -1554,6 +1561,7 @@ function render() {
   if (!semRelogio && mode === 'home') drawConvite(c);
   if (!semRelogio && S && ((mode === 'home' && !A.nopanel) || (mode === 'place' && EX >= 70))) drawRelogio(c, EX >= 70 ? -65 : 3);
   if (menuUI) drawMenu(c);
+  if (mode === 'home' && naCasa && !sleeping && !A.nopanel && !dlg && !S.crianca) drawAjuda(c);
   if (dlg) drawDialog(c);
   if (fadeA > 0) R(c, 0, -EX, W, H + EX, 'rgba(14,10,30,' + fadeA.toFixed(3) + ')');
   c.setTransform(1, 0, 0, 1, 0, 0);

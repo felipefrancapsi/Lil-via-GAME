@@ -50,6 +50,7 @@ async function jogoEsconde(who, turnos = 3) {
 }
 // ---------- 2. Bolhas de sabão: estourar o máximo que der ----------
 async function jogoBolhas(meta = 10, seg = 14, vel = 1) {
+  if (!S.desafio) { seg = Math.round(seg * 1.5); vel *= 0.7; }
   const bs = []; let n = 0; const fim = performance.now() + seg * 1000;
   const nova = () => ({ x: 24 + Math.random() * 192, y: 118 + Math.random() * 30, r: 7 + Math.random() * 6, v: (0.45 + Math.random() * 0.4) * vel, f: Math.random() * 6, cor: pick(['rgba(140,210,250,.75)', 'rgba(250,180,220,.75)', 'rgba(190,240,190,.75)', 'rgba(250,230,150,.75)']) });
   for (let i = 0; i < 7; i++) { const b = nova(); b.y -= i * 16; bs.push(b); }
@@ -73,6 +74,7 @@ async function jogoBolhas(meta = 10, seg = 14, vel = 1) {
 }
 // ---------- 3. Cosquinha: quanto mais rápido, mais risada ----------
 async function jogoCosquinha(seg = 7) {
+  if (!S.desafio) seg += 4;
   let g = 0, n = 0, ganhou = false; const fim = performance.now() + seg * 1000, HA = ['ha!', 'hi hi!', 'hahaha!', 'ai, ai!', 'hihihi!', 'HAHAHA!']; const soltas = [];
   return rodada(c => {
     R(c, 0, 0, W, 112, '#ffeef4'); const st = curStage(), t = g > 0 ? Math.round(Math.sin(T / 2) * Math.min(3, g / 25)) : 0;
@@ -96,6 +98,7 @@ async function jogoCosquinha(seg = 7) {
 // ---------- 4. Siga o ritmo: olhar a sequência e repetir ----------
 const RITMO = [{ k: 'up', x: 120, y: 30, cor: '#f8d95e', f: 659, t: 'Palma' }, { k: 'left', x: 72, y: 60, cor: '#f06a9a', f: 392, t: 'Pé' }, { k: 'right', x: 168, y: 60, cor: '#5aa8e0', f: 523, t: 'Giro' }, { k: 'down', x: 120, y: 90, cor: '#5ac07a', f: 330, t: 'Pulo' }];
 async function jogoRitmo(quantos, ms = 380) {
+  if (!S.desafio) ms = Math.round(ms * 1.35);
   const seq = []; let aceso = -1, vez = false, certo = 0, msg = 'Olhe a sequência...';
   const meta = quantos || (curStage() < 2 ? 3 : curStage() < 4 ? 4 : 5);
   const toca = async (i, ms) => { aceso = i; tone(RITMO[i].f, .22, 'triangle', .07); await wait(ms); aceso = -1; await wait(90); };
@@ -125,8 +128,9 @@ async function jogoRitmo(quantos, ms = 380) {
 }
 // ---------- 5. Pega-pega: apertar na hora em que ela passa ----------
 async function jogoPega(turnos = 3, vel = 0, raio = 36) {
+  const calma = S.desafio ? 1 : 0.65; if (!S.desafio) raio += 8;
   let r = 0, n = 0, pego = null, msg = 'Aperte quando ela passar no círculo!';
-  const xis = () => { const p = (T * (vel ? vel + r * .2 : 1.5 + r * 0.45)) % 480; return p < 240 ? p : 480 - p; };
+  const xis = () => { const p = (T * calma * (vel ? vel + r * .2 : 1.5 + r * 0.45)) % 480; return p < 240 ? p : 480 - p; };
   let x = 0;
   return rodada(c => {
     R(c, 0, 0, W, 112, '#cfeec0'); R(c, 0, 84, W, 28, '#8ed070'); for (let i = 0; i < 9; i++) { R(c, 10 + i * 28, 90 + (i % 3) * 6, 2, 4, '#5aa84a'); }

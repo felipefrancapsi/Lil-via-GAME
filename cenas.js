@@ -143,6 +143,7 @@ function drawViagem(c) {
   if (v.estrada) { drawEstrada(c); return; }
   drawMapaEscolha(c);
   box(c, 0, 112, W, 48);
+  if (S.letra) { legendaGrande(c, v.tela === 'regiao' ? textoRegiao()[0] : v.titulo, 'B: voltar'); return; }
   if (v.tela === 'regiao') { const [t, l] = textoRegiao(); Font.draw(c, t, 10, 121, '#303040'); Font.wrap(l, 222).slice(0, 1).forEach(q => Font.draw(c, q, 10, 134, '#6a6a88')); Font.draw(c, 'Toque numa cidade. B: sair', 10, 146, '#b0306a'); return; }
   Font.draw(c, v.titulo, 10, 122, '#303040');
   Font.draw(c, v.cidade < 0 ? 'Arraste para cima e para baixo.' : 'Toque num lugar para ir.', 10, 136, '#6a6a88');

@@ -262,6 +262,7 @@ function drawEstrada(c) {
   drawFaixaDaViagem(c);
   box(c, 0, 112, W, 48);
   const fala = T < v.ditoAte ? v.dito : v.titulo;
+  if (S.letra) { legendaGrande(c, fala, 'B: chegar'); return; }
   Font.wrap(fala, 222).slice(0, 2).forEach((t, i) => Font.draw(c, t, 10, 121 + i * 10, T < v.ditoAte ? '#8a1a48' : '#303040'));
   Font.draw(c, 'Toque no que aparecer na estrada!', 10, 141, '#6a6a88');
   Font.draw(c, v.rapido ? 'Toque aqui: devagar.  B: chegar' : 'Toque aqui: correr.  B: chegar', 10, 150, '#b0306a');

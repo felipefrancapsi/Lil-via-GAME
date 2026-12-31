@@ -30,7 +30,7 @@ const longe = id => (VIAGEM[id] || 0) > 90;   // viagem longa: só no fim de sem
 const fimDeSemana = () => [0, 6].includes(hojeDela().getDay());
 let naCasa = false;   // o cartão só aparece com o menu da casa na tela
 // em cima do quarto quando há espaço; com o celular deitado, logo abaixo das barras (sem tampar nada importante)
-const caixaConvite = () => EX >= 102 ? [3, -102, 234, 31] : EX >= 70 ? [3, 3, 169, 31] : [3, 63, 100, 45];
+const caixaConvite = () => EX >= 102 ? [3, -102, 234, 31] : EX >= 70 ? [3, 3, 169, 31] : [3, 62, 100, S && S.letra ? 33 : 45];
 
 function novoConvite() {
   const base = { dia: S.dia, feito: false };
@@ -53,7 +53,7 @@ function conviteDeHoje() {
 }
 // quando o cartão aparece: de dia, com ela bem, e enquanto o convite não foi aceito nem cumprido
 function conviteNaTela() {
-  if (!naCasa || sleeping || !S || S.sick || S.min < 7 * 60 || S.min >= 19 * 60 || A.nopanel || dlg) return false;
+  if (!naCasa || sleeping || !S || S.crianca || S.sick || S.min < 7 * 60 || S.min >= 19 * 60 || A.nopanel || dlg) return false;
   const v = conviteDeHoje(); return !v.feito && !desejoDeHoje().ok;
 }
 function drawConvite(c) {

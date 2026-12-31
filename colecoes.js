@@ -4,6 +4,7 @@
 // ---------- 1. fases: cinco por jogo, com bronze, prata e ouro ----------
 // caixinhas: o sapinho entra numa caixa e elas trocam de lugar
 async function jogoCaixinhas(turnos, trocas, ms) {
+  if (!S.desafio) ms = Math.round(ms * 1.4);
   const XS = [48, 120, 192], pos = [0, 1, 2]; let certo = 0, alvo = 0, sel = 1, msg = '', aberta = -1, anda = null, vez = false;
   const xDe = i => { if (!anda || (i !== anda.a && i !== anda.b)) return [XS[pos[i]], 0]; const k = clamp((performance.now() - anda.t0) / ms, 0, 1), de = XS[i === anda.a ? anda.pa : anda.pb], para = XS[i === anda.a ? anda.pb : anda.pa]; return [de + (para - de) * k, Math.sin(k * Math.PI) * (i === anda.a ? 16 : -12)]; };
   return rodada(c => {
