@@ -374,6 +374,7 @@ function drawPerson(c, cx, fy, o) {
   const pontos = (lst, f) => lst.forEach(([x, y, k]) => f(cx + x, torsoTop + y, k));
   if (!o.swim) {
     if (o.estampa === 'floral') pontos([[-5, 3, 0], [1, 2, 1], [4, 6, 0], [-3, 8, 1], [2, 11, 0], [-6, 13, 0], [4, 15, 1], [-2, 16, 0]], (x, y, k) => { R(c, x, y, 2, 2, k ? '#3a78c8' : '#5aa8e0'); R(c, x + 1, y + 2, 1, 1, '#4a9a5a'); });
+    if (o.estampa === 'colorida') { [[-6, 2, 3, 2, '#e8643a'], [-3, 5, 4, 1, '#f4f0ea'], [3, 3, 3, 2, '#6a7ac0'], [-6, 7, 2, 3, '#24303a'], [1, 7, 4, 2, '#e8643a'], [-3, 10, 3, 2, '#6a7ac0'], [3, 11, 3, 2, '#f4f0ea'], [-6, 13, 4, 1, '#24303a']].forEach(([x, y, w, h, k]) => R(c, cx + x, torsoTop + y, w, h, k)); }
     if (o.estampa === 'folhas') { pontos([[-5, 1, 0], [1, 1, 0], [-2, 5, 0], [3, 6, 0], [-5, 9, 0], [0, 10, 0], [-3, 13, 0], [3, 13, 0]], (x, y) => { R(c, x, y, 3, 1, '#8ac83a'); R(c, x + 1, y - 1, 1, 3, '#5a9a2c'); }); pontos([[-2, 2, 0], [4, 4, 0], [-4, 6, 0], [1, 8, 0], [-2, 11, 0], [2, 15, 0]], (x, y) => { R(c, x, y, 1, 1, '#d89a30'); R(c, x + 1, y + 1, 1, 1, '#d89a30'); }); }
     if (o.casula) { for (let i = 0; i < d.torso + 6; i++) { const m = (o.gordo ? 11 : 8) + (i >> 2); R(c, cx - m, torsoTop + i, m * 2, 1, o.casula); R(c, cx - m, torsoTop + i, 2, 1, tom(o.casula, .84)); R(c, cx + m - 2, torsoTop + i, 2, 1, tom(o.casula, .84)); } R(c, cx - 2, torsoTop + 1, 4, d.torso + 4, o.estola); for (let i = 3; i < d.torso + 3; i += 4) R(c, cx - 1, torsoTop + i, 2, 2, '#f8ecc0'); }
     if (o.estampa === 'piedepoule') for (let i = 0; i < d.torso; i += 2) for (let x = -meia(i); x < meia(i) - 1; x += 4) { const q = (i >> 1) & 1 ? 2 : 0; if (x + q < meia(i) - 1) { R(c, cx + x + q, torsoTop + i, 2, 1, '#24242c'); R(c, cx + x + q + 1, torsoTop + i + 1, 1, 1, '#24242c'); } }
@@ -412,6 +413,7 @@ function drawPerson(c, cx, fy, o) {
   // golas
   if (!o.swim && !o.coat && !o.hp && !o.regata) {
     if (o.gola === 'polo') { R(c, cx - 4, torsoTop, 3, 2, toL); R(c, cx + 1, torsoTop, 3, 2, toL); R(c, cx - 1, torsoTop, 2, 2, skin); R(c, cx, torsoTop + 2, 1, 4, toS); R(c, cx, torsoTop + 4, 1, 1, '#ffffff'); }
+    else if (o.gola === 'sueter') { /* a gola de outra cor vem depois do rosto */ }
     else if (o.gola === 'camisa') { R(c, cx - 4, torsoTop, 3, 2, toL); R(c, cx + 1, torsoTop, 3, 2, toL); R(c, cx - 1, torsoTop, 2, 3, skin); R(c, cx, torsoTop + 3, 1, d.torso - 3, toS); [5, 8, 11].forEach(y => R(c, cx, torsoTop + y, 1, 1, tom(top, top[1] > 'a' ? .6 : 1.5))); }
     else if (o.gola === 'v') { R(c, cx - 3, torsoTop, 6, 1, skin); R(c, cx - 2, torsoTop + 1, 4, 1, skin); R(c, cx - 1, torsoTop + 2, 2, 2, skin); }
     else if (o.gola === 'ombro') { for (let i = 0; i < 5; i++) R(c, cx + 1 - i, torsoTop + i, 6 + (i > 2 ? -2 : 0) - (i > 3 ? 2 : 0), 1, i < 4 ? skin : top); }
@@ -493,6 +495,8 @@ function drawPerson(c, cx, fy, o) {
     R(c, cx - 3, ey + 5, 6, 1, bc); if (!rala) R(c, cx - 3, ey + 6, 6, 1, bc); R(c, cx - 3, ey + 2, 6, 1, bc); R(c, cx - 4, ey + 3, 1, 2, bc); R(c, cx + 3, ey + 3, 1, 2, bc); R(c, cx - 3, ey + 4, 1, 1, bc); R(c, cx + 2, ey + 4, 1, 1, bc);
     R(c, cx - 3, ey + 3, 6, 1, boca); R(c, cx - 2, ey + 3, 4, 1, '#ffffff'); R(c, cx - 2, ey + 4, 4, 1, boca);
   } else sorriso();
+  if (o.bigode) { R(c, cx - 3, ey + 3, 6, 1, o.bigode); R(c, cx - 4, ey + 4, 3, 1, o.bigode); R(c, cx + 1, ey + 4, 3, 1, o.bigode); R(c, cx - 1, ey + 4, 2, 1, '#ffffff'); R(c, cx - 1, ey + 5, 2, 1, boca); }
+  if (o.brinco) [hl - 1, hr].forEach(x => R(c, x, ey + 3, 2, 2, o.brinco));
   if (o.nose) R(c, cx - 1, ey + 2, 3, 3, o.nose);
   if (o.glasses) { const g = typeof o.glasses === 'string' ? o.glasses : '#383848'; [cx - 6, cx + 1].forEach(x => { R(c, x, ey - 2, 5, 1, g); R(c, x + 1, ey + 2, 3, 1, g); R(c, x, ey - 1, 1, 3, g); R(c, x + 4, ey - 1, 1, 3, g); }); R(c, cx - 1, ey - 1, 2, 1, g); }
   if (o.oculosEscuros) { [cx - 6, cx + 1].forEach(x => { R(c, x, ey - 2, 5, 1, '#15151c'); R(c, x, ey - 1, 5, 2, o.oculosEscuros); R(c, x + 1, ey + 1, 3, 1, o.oculosEscuros); R(c, x + 1, ey - 1, 2, 1, 'rgba(255,255,255,.35)'); }); R(c, cx - 1, ey - 2, 2, 1, '#15151c'); }
@@ -517,6 +521,8 @@ function drawPerson(c, cx, fy, o) {
   else if (o.face === 'feliz') { R(c, cx - 2, ey + 3, 4, 1, '#ffffff'); R(c, cx - 2, ey + 4, 4, 1, P.mouth); }
   if (o.arms === 'hold') { linha(5, 3, manga); R(c, cx - 3, torsoTop + 5, 6, 3, skin); R(c, cx - 3, torsoTop + 7, 6, 1, skS); }
   if (o.arms === 'esfrega') { const k = (t >> 2) & 1; linha(5, 3, manga); R(c, cx - 4 + k, torsoTop + 4, 4, 4, skin); R(c, cx - k, torsoTop + 5, 4, 4, skin); R(c, cx - k, torsoTop + 5, 1, 4, skS); if (k) { R(c, cx - 7, torsoTop + 3, 2, 1, '#ffffff'); R(c, cx + 5, torsoTop + 3, 2, 1, '#ffffff'); } }
+  if (o.golaCor) { R(c, cx - 5, torsoTop + 3, 4, 2, o.golaCor); R(c, cx + 1, torsoTop + 3, 4, 2, o.golaCor); R(c, cx - 1, torsoTop + 3, 2, 2, skin); }
+  if (o.corrente) { R(c, cx - 3, torsoTop + 3, 1, 1, o.corrente); R(c, cx + 2, torsoTop + 3, 1, 1, o.corrente); R(c, cx - 2, torsoTop + 4, 1, 1, o.corrente); R(c, cx + 1, torsoTop + 4, 1, 1, o.corrente); R(c, cx - 1, torsoTop + 5, 2, 1, o.corrente); }
   if (o.cordao) { R(c, cx - 3, torsoTop, 1, 3, '#24202a'); R(c, cx + 2, torsoTop, 1, 3, '#24202a'); R(c, cx - 2, torsoTop + 3, 4, 1, '#24202a'); R(c, cx - 1, torsoTop + 4, 2, 2, '#c8ccd8'); }
   if (o.boiadeiro) { const h = o.boiadeiro; R(c, hl - 6, hy + 2, 26, 2, h); R(c, hl - 7, hy + 1, 3, 2, h); R(c, hr + 4, hy + 1, 3, 2, h); R(c, hl + 1, hy - 5, 12, 7, h); R(c, hl + 3, hy - 6, 3, 1, h); R(c, hl + 8, hy - 6, 3, 1, h); R(c, cx - 1, hy - 5, 2, 2, tom(h, .8)); R(c, hl + 1, hy, 12, 2, '#6a4428'); R(c, hl - 6, hy + 4, 26, 1, tom(h, .72)); }
   if (o.tutu) for (let k = 0; k < 4; k++) { const y = legTop - 4 + k * 3, m = 7 + k; R(c, cx - m, y, m * 2, 1, '#fff6f2'); for (let x = -m + 1; x < m; x += 3) R(c, cx + x, y + 1, 1, 1, '#d8a8a0'); }

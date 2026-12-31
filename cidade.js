@@ -12,7 +12,7 @@ const TOWN = {
   // chão que já tem desenho próprio (prédios altos, parque, laranjais): ali não entra casa
   ocupado: [[290, 34, 299, 40], [309, 34, 320, 40], [356, 34, 365, 40], [321, 7, 338, 14], [303, 1, 317, 5], [341, 19, 351, 23]],
   blds: [
-    { id: 'clube', x: 4, y: 2, label: 'Alfenas Tênis Clube' }, { id: 'piscina', x: 33, y: 2, label: 'Aula de natação' }, { id: 'musica', x: 59, y: 2, label: 'Aula de música' }, { id: 'lago', x: 84, y: 2, label: 'Pesqueiro' }, { id: 'ingles', x: 108, y: 2, label: 'Aula de inglês' },
+    { id: 'clube', x: 4, y: 2, label: 'Alfenas Tênis Clube' }, { id: 'piscina', x: 33, y: 2, label: 'Aula de natação' }, { id: 'cemiterio', x: 52, y: 2, label: 'Cemitério de Alfenas' }, { id: 'musica', x: 59, y: 2, label: 'Aula de música' }, { id: 'lago', x: 84, y: 2, label: 'Pesqueiro' }, { id: 'ingles', x: 108, y: 2, label: 'Aula de inglês' },
     { id: 'voinha', x: 3, y: 11, label: 'Casa da Voinha' }, { id: 'bisavo', x: 7, y: 11, label: 'Casa da Bisa' }, { id: 'bar', x: 11, y: 11, label: 'Bar do Zé Soldado' }, { id: 'thamirez', x: 15, y: 11, label: 'Doce Sonho' },   // vizinhos, um colado no outro
     { id: 'consultorio', x: 31, y: 11, label: 'Consultório do Papaleco' }, { id: 'kadu', x: 85, y: 11, label: 'Casa da Dudinha' },
     { id: 'edilene', x: 8, y: 20, label: 'Coxinha da Rafa e Miguel' }, { id: 'academia', x: 108, y: 20, label: 'Academia do Tio Petrous' },
@@ -26,7 +26,7 @@ const TOWN = {
     { id: 'binho', x: 294, y: 56, label: 'Casa do Tio Binho e da Tia Carla' }, { id: 'vovosil', x: 377, y: 56, label: 'Casa da Vovó Sil e do Vovô Ivo' },
     // o ponto principal de cada cidade, onde o carro para
     { id: 'tur_paraguacu', x: 166, y: 47, label: 'Passear em Paraguaçu' }, { id: 'tur_pocos', x: 198, y: 11, label: 'Passear em Poços de Caldas' }, { id: 'tur_pouso', x: 230, y: 47, label: 'Passear em Pouso Alegre' },
-    { id: 'tur_sp', x: 294, y: 47, label: 'Passear em São Paulo' }, { id: 'tur_franca', x: 262, y: 11, label: 'Passear em Franca' }, { id: 'laranjais', x: 326, y: 11, label: 'Thermas dos Laranjais (Olímpia)' }, { id: 'casaro', x: 281, y: 20, label: 'Casa da Tia Rô e do Tio Ju (Franca)' }, { id: 'pedrocao', x: 281, y: 2, label: 'Ginásio Pedrocão (Franca)' }, { id: 'tur_uber', x: 358, y: 47, label: 'Passear em Uberlândia' }
+    { id: 'tur_sp', x: 294, y: 47, label: 'Passear em São Paulo' }, { id: 'tur_franca', x: 262, y: 11, label: 'Passear em Franca' }, { id: 'laranjais', x: 326, y: 11, label: 'Thermas dos Laranjais (Olímpia)' }, { id: 'cemiterio_fr', x: 262, y: 20, label: 'Cemitério de Franca' }, { id: 'casaro', x: 281, y: 20, label: 'Casa da Tia Rô e do Tio Ju (Franca)' }, { id: 'pedrocao', x: 281, y: 2, label: 'Ginásio Pedrocão (Franca)' }, { id: 'tur_uber', x: 358, y: 47, label: 'Passear em Uberlândia' }
   ],
   // casas de enfeite, sem placa: [coluna, linha, parede, telhado]
   vizinhas: [[12, 2, '#e8f0e4', '#6a8a9a'], [40, 2, '#f8ecd4', '#7a8a5a'], [66, 2, '#fbe4e4', '#a86a6a'], [115, 2, '#fbeee0', '#5a7a9a'], [25, 11, '#fbeee0', '#a86a6a'], [40, 11, '#e4ecf6', '#5a7a9a'], [52, 11, '#f8ecd4', '#a8683c'], [78, 11, '#fbe4e4', '#6a8a9a'], [104, 11, '#f8ecd4', '#6a8a9a'], [112, 11, '#eef0f6', '#a86a6a'],
@@ -166,7 +166,7 @@ function drawPaisagem(c) {
   TOWN.vacas.forEach(([tx, ty]) => { const x = tx * 16, y = ty * 16; R(c, x, y, 18, 8, '#fff'); R(c, x + 4, y + 2, 5, 4, '#24242c'); R(c, x + 15, y - 4, 8, 7, '#fff'); R(c, x + 21, y - 2, 3, 3, '#f8b0b8'); [1, 6, 11, 15].forEach(a => R(c, x + a, y + 8, 2, 3, '#24242c')); });
 }
 function townBackground() {
-  const de = (typeof estacao === 'function' ? estacao() : '') + (S && typeof enfeiteDaEpoca === 'function' ? enfeiteDaEpoca() : '');
+  const de = (typeof estacao === 'function' ? estacao() : '') + (S && typeof enfeiteDaEpoca === 'function' ? enfeiteDaEpoca() : '') + (S && ehSabado() ? 'sab' : '');
   if (_townCv && _townDe === de) return _townCv;
   const WW = TOWN.w * 16, HH = TOWN.h * 16, cv = document.createElement('canvas'); cv.width = WW; cv.height = HH;
   const c = cv.getContext('2d', { willReadFrequently: true }), inv = de.startsWith('inverno'), out = de.startsWith('outono');
@@ -195,7 +195,7 @@ function townBackground() {
   TOWN.vizinhas.forEach(([x, y, p, t]) => { casaBase(c, x * 16, y * 16, p, t); florzinhas(c, x * 16 + 34, y * 16 + 28); });
   TOWN.arvores.forEach(([x, y, n]) => arvoreGBA(c, x * 16 + 8, y * 16 + 14, n));
   TOWN.blds.forEach(b => PREDIOS[b.id](c, b.x * 16, b.y * 16));
-  drawParque(c);
+  drawEstacionados(c); drawParque(c);
   if (typeof drawCidades === 'function') drawCidades(c);
   placaEstrada(c, TOWN.fim * 16 + 16, 40, 'ALFENAS');
   TOWN.areas.forEach(([nome, x0, , r0]) => placaEstrada(c, (x0 - 6) * 16 + (nome.length > 12 ? -8 : 8), ((r0 + 1) * 9 + 2) * 16 + 8, nome));   // a placa na entrada de cada cidade
