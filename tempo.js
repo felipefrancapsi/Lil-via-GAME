@@ -1,0 +1,122 @@
+'use strict';
+// ===== Clima e estações: sol, nuvens, chuva, frio e arco-íris. A estação é a do calendário; o tempo muda de manhã, de tarde e de noite =====
+const hojeReal = () => QS.has('data') ? new Date(QS.get('data') + 'T12:00:00') : new Date();
+function estacao(d = hojeReal()) { const k = (d.getMonth() + 1) * 100 + d.getDate(); return k >= 1221 || k < 320 ? 'verao' : k < 621 ? 'outono' : k < 922 ? 'inverno' : 'primavera'; }
+const CHANCES = { verao: [['sol', 50], ['nublado', 14], ['chuva', 36]], outono: [['sol', 50], ['nublado', 20], ['chuva', 14], ['frio', 16]], inverno: [['sol', 42], ['nublado', 14], ['chuva', 4], ['frio', 40]], primavera: [['sol', 52], ['nublado', 18], ['chuva', 30]] };
+const parteDoDia = () => S.min < 720 ? 0 : S.min < 1080 ? 1 : 2;
+let _tempoFixo = null;   // usado nos testes
+function tempoDe(n) {
+  let h = ((S.born || 1) % 99991) * 31 + n * 7919; h = Math.imul(h ^ (h >>> 13), 1274126177); h = ((h ^ (h >>> 16)) >>> 0) % 100;
+  for (const [t, p] of CHANCES[estacao()]) { if (h < p) return t; h -= p; } return 'sol';
+}
+function tempoAgora() {
+  if (!S) return 'sol'; if (_tempoFixo) return _tempoFixo; const n = S.dia * 3 + parteDoDia(), t = tempoDe(n);
+  if (S.secou === n && t === 'chuva') return 'arcoiris';
+  return t === 'sol' && !isNight() && parteDoDia() && tempoDe(n - 1) === 'chuva' ? 'arcoiris' : t;
+}
+const chovendo = () => tempoAgora() === 'chuva', fazFrio = () => tempoAgora() === 'frio' && !(mode === 'place' && ['clube', 'piscina'].includes(place.bg));
+const NOME_TEMPO = { sol: 'Sol', nublado: 'Nublado', chuva: 'Chuva', frio: 'Friozinho', arcoiris: 'Arco-íris' };
+
+// ---------- desenho ----------
+function drawArcoIris(c, x, y, r, g = 2) { ['#f0606a', '#f8a04a', '#f8e05a', '#6ac86a', '#5aa8e8', '#a87ae0'].forEach((k, i) => { const q = r - i * g; for (let a = 0; a <= 180; a += 90 / q) R(c, Math.round(x + Math.cos(a * Math.PI / 180) * q), Math.round(y - Math.sin(a * Math.PI / 180) * q), g, g, k); }); }
+function drawChuva(c, x, y, w, h, n = 70, forca = 1) {
+  for (let i = 0; i < n; i++) { const v = 3 + i % 3, py = (i * 53 + T * v) % (h + 8) - 8, px = ((i * 37 - T * .8 * (1 + i % 2)) % w + w) % w, a = Math.max(0, py), b = Math.min(h, py + 3 + i % 3); if (b > a) R(c, x + px, y + a, 1, b - a, 'rgba(210,232,255,' + (.75 * forca) + ')'); }
+}
+// o que se vê pela janela do quarto (vidro em 197,12, 32x32)
+function janelaTempo(c, night) {
+  const t = tempoAgora(); if (t === 'sol') { if (estacao() === 'inverno' && !night) { R(c, 197, 39, 32, 5, '#7ab86a'); disc(c, 224, 34, 5, 4, '#f8d040'); R(c, 223, 38, 2, 5, '#7a4a30'); } return; }
+  if (t === 'arcoiris') { c.save(); c.beginPath(); c.rect(197, 12, 32, 32); c.clip(); drawArcoIris(c, 211, 44, 17, 1); c.restore(); return; }
+  if (t === 'frio') { R(c, 197, 12, 32, 32, night ? '#28325e' : '#dce8f0'); disc(c, 204, 18, 6, 3, night ? '#3a4676' : '#f4f8fc'); disc(c, 222, 24, 6, 3, night ? '#3a4676' : '#f4f8fc'); [[198, 41, 7], [221, 41, 8], [198, 38, 3], [226, 37, 3]].forEach(([x, y, w]) => R(c, x, y, w, 3, 'rgba(255,255,255,.75)')); return; }
+  R(c, 197, 12, 32, 32, night ? '#1a2044' : t === 'chuva' ? '#8a9cb0' : '#b4c4d2'); [[203, 17], [214, 15], [224, 18]].forEach(([x, y]) => { c.save(); c.beginPath(); c.rect(197, 12, 32, 32); c.clip(); disc(c, x + Math.sin(T / 90) * 2, y, 8, 4, night ? '#343c62' : t === 'chuva' ? '#66788c' : '#e4ecf2'); c.restore(); });
+  if (t === 'chuva') drawChuva(c, 197, 20, 32, 24, 16);
+}
+// por cima da cidade e do mapa
+function drawTempoRua(c, x, y, w, h) {
+  const t = tempoAgora();
+  if (t === 'chuva') { R(c, x, y, w, h, 'rgba(40,60,100,.26)'); drawChuva(c, x, y, w, h, Math.round(w * h / 420)); }
+  else if (t === 'nublado') R(c, x, y, w, h, 'rgba(70,84,110,.15)');
+  else if (t === 'frio') { R(c, x, y, w, h, 'rgba(226,238,250,.2)'); for (let i = 0; i < 4; i++) { const px = ((i * 97 + T * .25) % (w + 120)) - 60; disc(c, x + px, y + (i * 71) % h, 46, 5, 'rgba(255,255,255,.2)'); } }
+}
+function drawGuardaChuva(c, x, y) { R(c, x + 8, y - 6, 1, 14, '#6a4a3a'); for (let i = 0; i < 7; i++) { const w = 6 + i * 2.6; R(c, x + 8 - w / 2, y - 12 + i, w, 1, i === 6 ? '#c8306a' : '#f0609a'); } R(c, x + 4, y - 9, 2, 2, '#ffffff'); R(c, x + 11, y - 8, 2, 2, '#ffffff'); R(c, x + 8, y - 14, 1, 2, '#6a4a3a'); }
+const pocas = (c, x, y, n) => { for (let i = 0; i < n; i++) disc(c, x + i * 34, y + (i % 2) * 5, 8, 2, '#8ab4dc'); };
+
+// ---------- som de chuva, bem baixinho ----------
+let _chuvaSom = null;
+setInterval(() => {
+  const quer = AC && S && S.sfx && !document.hidden && mode !== 'title' && mode !== 'nasceu' && !sleeping && chovendo();
+  if (quer && !_chuvaSom) try {
+    const b = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = b.getChannelData(0); let u = 0; for (let i = 0; i < d.length; i++) { u = u * .86 + (Math.random() * 2 - 1) * .14; d[i] = u; }
+    const f = AC.createBufferSource(), g = AC.createGain(); f.buffer = b; f.loop = true; g.gain.value = .05; f.connect(g); g.connect(AC.destination); f.start(); _chuvaSom = f;
+  } catch (e) { } else if (!quer && _chuvaSom) { try { _chuvaSom.stop(); } catch (e) { } _chuvaSom = null; }
+}, 700);
+
+// ---------- frases do tempo ----------
+const FALA_TEMPO = {
+  chuva: ['Olha a chuva na janela! Ploc, ploc, ploc...', 'Dia de chuva: ótimo para bolinho e cobertor.', 'A chuva veio regar as plantinhas.'],
+  frio: ['Que friozinho! Cachecol no pescoço da Lilívia.', 'Friozinho bom para um colo quentinho.', 'Hoje o nariz da Lilívia está geladinho.'],
+  arcoiris: ['Olha na janela: um arco-íris!', 'A chuva parou e deixou um arco-íris!'],
+  nublado: ['Céu de algodão hoje. Que formas têm as nuvens?'],
+  sol: ['Que sol bonito lá fora!']
+};
+const NO_CARRO = {
+  chuva: [['PAPALECO', 'Limpador ligado: vlap, vlop. A chuva quis vir junto!'], ['MAMALECA', 'Olha as gotinhas apostando corrida no vidro. Qual vai ganhar?'], ['PAPALECO', 'Com chuva a gente vai devagarinho. Pressa para quê?'], ['MAMALECA', 'O guarda-chuva cor-de-rosa veio, né? Então está tudo certo.']],
+  frio: [['MAMALECA', 'Cachecol, casaquinho e mãozinha quente. Pode ir!'], ['PAPALECO', 'Está tão frio que o vidro embaçou. Lilívia, desenha um coração!']],
+  arcoiris: [['PAPALECO', 'Olha lá, Lilívia: o arco-íris está mostrando o caminho!'], ['MAMALECA', 'Vermelho, laranja, amarelo... conta as cores comigo?']],
+  nublado: [['MAMALECA', 'Aquela nuvem não parece um coelhinho?'], ['PAPALECO', 'Nem sol, nem chuva: tempo perfeito para passear.']],
+  sol: [['PAPALECO', 'Que dia de sol! O carro prata está brilhando.'], ['MAMALECA', 'Protetor passado, chapéu na bolsa: hoje o sol caprichou.']]
+};
+function falaDoCarro() { const t = tempoAgora(), dia = !isNight(); return t === 'sol' && !dia ? null : t === 'nublado' && !dia ? null : sortear('ct:' + t, NO_CARRO[t]); }
+// lugares ao ar livre: a chuva para na hora certa
+const AO_AR_LIVRE = ['parque', 'clube', 'lago'];
+async function chegouComChuva(id) {
+  if (!chovendo()) return;
+  if (AO_AR_LIVRE.includes(id)) { S.secou = S.dia * 3 + parteDoDia(); if (_tempoFixo) _tempoFixo = 'arcoiris'; return void await say('A chuva parou bem na hora! E ainda deixou um arco-íris de presente.', { who: 'PAPALECO' }); }
+  if (id === 'bar') { sfx('splash'); await say('"A CHUVA!", gritou o Magal da porta, de braços abertos. O bar inteiro riu: era a frase do Biso!', { who: 'MAGAL' }); grant('achuva'); }
+}
+
+// ---------- BRINCAR > lá fora ----------
+function foraItem() { const t = tempoAgora(), m = ageM(); if (isNight()) return t === 'chuva' ? 'Ouvir a chuva' : 'Ver as estrelas'; return t === 'chuva' ? (m < 12 ? 'Ouvir a chuva' : 'Pular na poça') : t === 'frio' ? 'Cobertinha' : t === 'nublado' ? 'Ver as nuvens' : t === 'arcoiris' ? 'Ver o arco-íris' : m < 24 ? 'Banho de sol' : 'Empinar pipa'; }
+async function brincarFora() {
+  const n = foraItem(); passar(20); marcar('fora');
+  if (n === 'Pular na poça') await jogoPoca(); else if (n === 'Empinar pipa') await jogoPipa(); else if (n === 'Ver as nuvens') await jogoNuvens();
+  else {
+    A = { pose: n === 'Cobertinha' ? 'hug' : 'up' }; const L = {
+      'Ouvir a chuva': ['Ploc, ploc... A família ficou quietinha ouvindo a chuva no telhado.', 'A chuva cantou uma canção de ninar só para ela.', 'Uma gotinha escorreu no vidro, e a Lilívia seguiu com o dedinho.'],
+      'Ver as estrelas': ['O Papaleco apontou: "Aquela que pisca é a sua."', 'Três estrelinhas, um desejo e um bocejo.', 'A Mamaleca contou uma história de estrela que tinha medo do escuro.'],
+      'Cobertinha': [ageM() < 24 ? 'Enroladinha na manta, virou um pãozinho quente.' : 'Cobertor, chocolate quentinho e bigode de espuma!', 'Três embaixo da mesma coberta. Quem roubou o pé gelado?', 'Cabaninha de cobertor montada: só entra quem der beijo.'],
+      'Ver o arco-íris': ['Vermelho, laranja, amarelo, verde, azul, lilás! Ela contou todas.', 'Será que tem um pote de brigadeiro no fim do arco-íris?', 'A Lilívia acenou para o arco-íris. Ele demorou para ir embora.'],
+      'Banho de sol': ['Solzinho da manhã no rostinho. Que delícia!', 'O sol fez carinho nos pezinhos dela.', 'A sombra da Lilívia veio brincar também!']
+    }[n]; burst(n === 'Ver as estrelas' ? 'star' : 'heart', 5, 150, 60); sfx('heart'); await say(sortear('fora:' + n, L)); A = {}; add({ diversao: 14, carinho: 18, sono: 3 });
+  }
+  grant('t_' + tempoAgora()); save();
+}
+async function jogoPoca() {
+  let n = 0, onde = 1, muda = T, pulo = 0, sel = 1; const XS = [46, 120, 194];
+  await partida(16, (c, k) => {
+    R(c, 0, 0, W, 112, '#8fa4b8'); for (let i = 0; i < 6; i++) disc(c, 20 + i * 42, 10, 28, 11, '#a8bacb'); R(c, 0, 0, W, 10, '#a8bacb'); R(c, 0, 70, W, 42, '#8a8e9a'); R(c, 0, 68, W, 3, '#d8d8d0'); for (let i = 0; i < 12; i++) R(c, i * 22, 88, 11, 1, '#7a7e8a');
+    if (T - muda > 95) { muda = T; onde = (onde + 1 + (T % 2)) % 3; } XS.forEach((x, i) => { const g = i === onde; disc(c, x, 101, g ? 27 : 15, g ? 7 : 4, '#5a86b4'); disc(c, x, 100, g ? 24 : 12, g ? 5 : 3, '#a4cdf0'); if (g && (T >> 3) & 1) R(c, x - 8, 97, 5, 1, '#ffffff'); });
+    pulo *= .88; lili(c, XS[sel], 102 - Math.sin(Math.min(1, pulo) * Math.PI) * 26, 1.35, { pose: pulo > .05 ? 'up' : undefined }); drawChuva(c, 0, 0, W, 112, 70); R(c, 0, 0, W, 2, '#a8bacb'); Font.draw(c, 'SPLASH: ' + n, 8, 6, '#ffffff', '#383848'); faixa(c, 'Pule na poça maior!'); barraTempo(c, k);
+  }, e => { let i = e.x !== undefined ? XS.reduce((m, x, j) => Math.abs(x - e.x) < Math.abs(XS[m] - e.x) ? j : m, 0) : e.k === 'left' ? Math.max(0, sel - 1) : e.k === 'right' ? Math.min(2, sel + 1) : sel; if (e.k === 'left' || e.k === 'right') { sel = i; if (i !== onde) return; } sel = i; pulo = 1; if (i === onde) { n++; sfx('splash'); burst('bubble', 6, XS[i], 88); muda = T; onde = (onde + 1 + Math.floor(Math.random() * 2)) % 3; } else sfx('step'); });
+  add({ diversao: 14 + Math.min(18, n), carinho: 6, higiene: -14 });
+  await say(n >= 10 ? n + ' splashes! Molhou até o Papaleco, que estava dentro de casa.' : sortear('poca', ['Splash, splash! Bota cheia de água e barriga cheia de risada.', 'A poça perdeu, a Lilívia ganhou. Agora: toalha e abraço!', 'Quem pulou mais? Empate entre ela e o Papaleco.']));
+}
+async function jogoPipa() {
+  let x = 120, v = .4, bom = 0, tot = 0;
+  await partida(16, (c, k) => {
+    R(c, 0, 0, W, 112, '#8ed0f6'); disc(c, 212, 18, 9, 9, '#ffe066'); [[30, 20], [150, 30]].forEach(([a, b]) => { const q = (a + T * .3) % 280 - 20; disc(c, q, b, 15, 6, '#fff'); disc(c, q + 11, b + 2, 12, 5, '#fff'); }); R(c, 0, 90, W, 22, '#78c868'); R(c, 74, 12, 92, 46, 'rgba(255,255,255,.22)');
+    v += (Math.sin(T / 47) + Math.sin(T / 19)) * .035; v = clamp(v, -1.5, 1.5); if (held.left) v -= .09; if (held.right) v += .09; x += v; if (x < 16 || x > 224) { x = clamp(x, 16, 224); v *= -.6; } tot++; if (x > 74 && x < 166) bom++;
+    const y = 34 + Math.sin(T / 16) * 5; for (let i = 0; i < 26; i++) R(c, 126 + (x - 126) * i / 26, 80 + (y + 8 - 80) * i / 26, 1, 1, '#ffffff'); for (let i = 0; i < 10; i++) R(c, x - 10 + i, y - i, 20 - i * 2 + 1, 1, i % 4 < 2 ? '#f0508a' : '#f8d040'); for (let i = 0; i < 10; i++) R(c, x - 10 + i, y + i, 20 - i * 2 + 1, 1, i % 4 < 2 ? '#5a8af0' : '#50c080'); for (let i = 0; i < 5; i++) R(c, x + Math.sin(T / 8 + i) * 3, y + 12 + i * 4, 3, 3, ['#f0508a', '#f8d040'][i % 2]);
+    lili(c, 116, 106, 1.3, { pose: 'up' }); faixa(c, 'Toque do lado para onde puxar a pipa!'); barraTempo(c, k);
+  }, e => { const l = e.k === 'left' ? -1 : e.k === 'right' ? 1 : e.x !== undefined ? (e.x < 120 ? -1 : 1) : 0; if (l) { v += l * .75; tone(l < 0 ? 440 : 520, .06, 'triangle', .04); } });
+  const q = bom / Math.max(1, tot); add({ diversao: 14 + Math.round(q * 18), carinho: 6 }); await say(q > .7 ? 'Que mão firme! A pipa dançou no meio do céu o tempo todo.' : sortear('pipa', ['A pipa deu cambalhota, e a Lilívia também.', 'Lá no alto, ela virou um pontinho colorido.', 'Quase enroscou na árvore. Quase!']));
+}
+const NUVENS = [['Coração', c => { disc(c, 105, 44, 18, 16, '#fff'); disc(c, 135, 44, 18, 16, '#fff'); for (let i = 0; i < 26; i++) R(c, 90 + i * 1.15, 54 + i, 60 - i * 2.3, 1, '#fff'); }], ['Coelho', c => { disc(c, 120, 62, 24, 17, '#fff'); disc(c, 110, 30, 6, 18, '#fff'); disc(c, 130, 30, 6, 18, '#fff'); }], ['Peixe', c => { disc(c, 112, 50, 30, 16, '#fff'); for (let i = 0; i < 20; i++) R(c, 138 + i, 50 - i * .8, 1, i * 1.6 + 1, '#fff'); }], ['Barco', c => { for (let i = 0; i < 16; i++) R(c, 84 + i, 60 + i, 72 - i * 2, 1, '#fff'); for (let i = 0; i < 34; i++) R(c, 121, 24 + i, i * .8, 1, '#fff'); R(c, 118, 22, 2, 38, '#fff'); }], ['Tartaruga', c => { disc(c, 116, 54, 28, 17, '#fff'); disc(c, 150, 54, 10, 8, '#fff'); disc(c, 100, 72, 6, 5, '#fff'); disc(c, 130, 72, 6, 5, '#fff'); }]];
+async function jogoNuvens() {
+  let certo = 0; const ordem = NUVENS.slice().sort(() => Math.random() - .5).slice(0, 3);
+  try { for (const n of ordem) {
+    overlay = c => { R(c, 0, 0, W, 112, '#9ac8ec'); R(c, 0, 96, W, 16, '#78c868'); c.save(); c.translate(Math.sin(T / 40) * 4, 0); n[1](c); c.restore(); lili(c, 34, 108, 1, { pose: 'up' }); };
+    const op = [n].concat(NUVENS.filter(x => x !== n).sort(() => Math.random() - .5).slice(0, 2)).sort(() => Math.random() - .5), i = await choose(op.map(x => x[0]), { cols: 1, prompt: 'Que forma tem a nuvem?' }); if (i < 0) break;
+    if (op[i] === n) { certo++; sfx('good'); burst('star', 5, 120, 50); await say(n[0] + '! Isso mesmo!'); } else { sfx('miss'); await say('Hum... olhando bem, parece mais ' + (n[0] === 'Tartaruga' ? 'uma ' : 'um ') + n[0].toLowerCase() + '!'); }
+  } } finally { overlay = null; }
+  add({ diversao: 10 + certo * 5, carinho: 10 }); await say('As nuvens foram embora devagarinho, cada uma com seu nome.');
+}

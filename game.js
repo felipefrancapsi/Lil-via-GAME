@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO='v63';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO='v64';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -31,7 +31,8 @@ const defaults = () => ({
   needs: { fome: 78, sono: 90, higiene: 85, diversao: 70, carinho: 75 },
   stars: 0, bow: 'verde', bows: ['verde'], nails: null, sweets: [], ach: {}, seenStage: 0, seenYear: 0, seenMonth: 0, sick: false, wakeDay: null, dormiu: null, comeu: null, vacina: null,
   music: true, sfx: true, cool: {}, age0: 0, t0: Date.now(), rate: 1, hair: 'pig', dress: 'verde', job: null, coins: 0, dia: 1, min: 420, feito: {}, vac: {}, consulta: null, ultMamada: null, beliscou: null, lessons: {}, read: {}, fast: 0, contrast: 0, visited: {}, poop: false, fish: {}, presentes: [],
-  sac: {}, vez: {}, amigo: {}, amigoDia: {}, gosto: {}, desejo: null, surpresa: null
+  sac: {}, vez: {}, amigo: {}, amigoDia: {}, gosto: {}, desejo: null, surpresa: null,
+  itens: {}, usa: {}, festas: {}, niver: {}, lojaAberta: 0, bkp: 0, bkpDepois: 0, secou: null
 });
 const COPIA = 'lilivia.copia';   // cópia da última noite, para o caso de o save principal se estragar
 function arrumarSave(cru) {   // completa o que falta e conserta números inválidos
@@ -39,7 +40,7 @@ function arrumarSave(cru) {   // completa o que falta e conserta números invál
   o.needs = Object.assign(d.needs, cru.needs);
   for (const k in o.needs) if (!Number.isFinite(o.needs[k])) o.needs[k] = 60;
   for (const k of ['min', 'dia', 'age0', 'stars', 'coins']) if (!Number.isFinite(o[k])) o[k] = d[k];
-  for (const k of ['feito', 'vac', 'ach', 'cool', 'lessons', 'read', 'visited', 'fish', 'sac', 'vez', 'amigo', 'amigoDia', 'gosto']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
+  for (const k of ['feito', 'vac', 'ach', 'cool', 'lessons', 'read', 'visited', 'fish', 'sac', 'vez', 'amigo', 'amigoDia', 'gosto', 'itens', 'usa', 'festas', 'niver']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
   if (!Array.isArray(o.presentes)) o.presentes = [];
   if (!cru.t0) { o.t0 = o.born; o.age0 = 0; }
   if (cru.dia === undefined) { o.age0 = Math.floor((o.age0 || 0) + (Date.now() - (o.t0 || o.born)) / MONTH_MS * (o.rate || 1)); o.min = 480; o.wakeDay = 'd1'; o.migrar = true; }
@@ -56,7 +57,7 @@ function load() {
 function guardarCopia() { try { localStorage.setItem(COPIA, JSON.stringify(S)); } catch (e) { } }
 // outra aba salvou depois de mim? então esta está atrasada e não pode gravar por cima
 function abaAtrasada() { try { const d = JSON.parse(localStorage.getItem(KEY)); return !!d && d.aba !== ABA && d.last > meuSave; } catch (e) { return false; } }
-function save() { if (!S || abaAtrasada()) return; try { S.aba = ABA; S.last = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); meuSave = S.last; } catch (e) { } }
+function save() { if (!S || abaAtrasada()) return; try { S.aba = ABA; S.last = Date.now(); const j = JSON.stringify(S); salvarCofre(j); localStorage.setItem(KEY, j); meuSave = S.last; } catch (e) { } }
 const ageM = () => S.age0 || 0;   // cresce um mês a cada noite de sono
 function setAgeM(m) { S.age0 = m; }
 const stageOf = m => m < 6 ? 0 : m < 12 ? 1 : m < 24 ? 2 : m < 48 ? 3 : m < 84 ? 4 : m < 156 ? 5 : m < 216 ? 6 : 7;
@@ -197,7 +198,7 @@ cv.addEventListener('pointerdown', e => {
 function refazerImagens() { Font.reset(); REPINTAR.forEach(f => f()); if (typeof esquecerCidade === 'function') esquecerCidade(); }
 // ao voltar para uma aba antiga, recarrega com o progresso mais novo
 function retomar() { if (S && abaAtrasada()) { location.reload(); return; } refazerImagens(); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else retomar(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (S && !abaAtrasada()) salvarCofre(JSON.stringify(S), true); } else retomar(); });
 addEventListener('pageshow', retomar);
 addEventListener('focus', retomar);
 setInterval(() => {   // garantia: se um ícone ficou em branco sem aviso, refaz
@@ -288,6 +289,7 @@ function drawTele(c, x, y, i, t) {
 function drawHome(c) {
   const stage = curStage();
   drawRoom(c, { stage, night: isNight(), dusk: isDusk(), t: T });
+  drawDecor(c, enfeiteDaEpoca()); drawEnfeites(c);
   const tem = S.presentes || [];
   tem.slice(0, 12).forEach((id, i) => { const x = 12 + (i % 4) * 17, y = 68 + (i / 4 | 0) * 19; if (i % 4 === 0) { R(c, 3, y, 70, 3, '#b07848'); R(c, 3, y + 3, 70, 1, '#8a5a34'); } drawPresente(c, id, x, y); });
   if (sleeping) {
@@ -392,12 +394,12 @@ function drawPapaleco(c) {
 
 // ---------- cidade ----------
 const DX = { left: -1, right: 1, up: 0, down: 0 }, DY = { left: 0, right: 0, up: -1, down: 1 };
-const town = { px: 304, py: 112, tx: 19, ty: 7, dir: 'up', moving: 0, step: 0, busy: false, res: null, miguel: { x: 150, dir: 1, cool: 0 } };
+const town = { px: 352, py: 352, tx: 22, ty: 22, dir: 'up', moving: 0, step: 0, busy: false, res: null, miguel: { x: 150, av: 2, dir: 1, cool: 0 } };
 function updateTown() {
   const p = town, mg = p.miguel;
   if (!p.busy && !dlg && !menuUI) {
-    mg.x += mg.dir * 0.6; if (mg.x > TOWN.fim * 16 - 40) mg.dir = -1; if (mg.x < 30) mg.dir = 1;
-    if (Date.now() > mg.cool && Math.abs(p.px + 8 - (mg.x + 10)) < 20 && Math.abs(p.py + 8 - 56) < 22) { miguelMeet(); return; }
+    mg.x += mg.dir * 0.6; if (mg.x > TOWN.fim * 16 - 40 || mg.x < 30) { mg.dir = mg.x < 30 ? 1 : -1; mg.x += mg.dir * 2; if (Math.abs(mg.x - p.px) > 170) mg.av = (mg.av + 1) % 4; }   // dá a volta por outra avenida
+    if (Date.now() > mg.cool && Math.abs(p.px + 8 - (mg.x + 10)) < 20 && Math.abs(p.py + 8 - meioAv(mg.av)) < 22) { miguelMeet(); return; }
   }
   if (p.busy || dlg || menuUI) return;
   if (p.moving > 0) {
@@ -419,21 +421,25 @@ async function miguelMeet() {
 }
 function camX() { return clamp(Math.round(town.px + 8 - 120), 0, TOWN.w * 16 - 240); }
 function drawTownScene(c) {
-  const p = town, cam = camX();
-  c.save(); c.translate(-cam, 0);
+  const p = town, cam = camX(), camY = camYDe(p.py, 160), chove = chovendo();
+  c.save(); c.translate(-cam, -camY);
   c.drawImage(townBackground(), 0, 0);
-  drawMotoboy(c, Math.round(p.miguel.x), 49, p.miguel.dir > 0 ? 'right' : 'left', T);
+  if (chove) for (let r = 0; r < 4; r++) for (let x = 60; x < TOWN.fim * 16; x += 190) pocas(c, x, meioAv(r) + 5, 2);
+  drawMotoboy(c, Math.round(p.miguel.x), meioAv(p.miguel.av) - 8, p.miguel.dir > 0 ? 'right' : 'left', T);
   drawKidSmall(c, Math.round(p.px), Math.round(p.py) - 4, p.dir, p.moving ? p.step : 0, { bow: S.bow });
+  if (chove) drawGuardaChuva(c, Math.round(p.px), Math.round(p.py));
+  TOWN.arvores.forEach(([x, y, n]) => { if (y > p.ty && y <= p.ty + 2 && Math.abs(x - p.tx) < 3) arvoreGBA(c, x * 16 + 8, y * 16 + 14, n); });   // passa por trás da árvore
   c.restore();
+  drawTempoRua(c, 0, -EX, W, EX + 160);
   let near = null;
   TOWN.doors.forEach(d => { if (Math.abs(d.x - p.tx) + Math.abs(d.y - p.ty) <= 1) near = d; });
-  if (near && !dlg && !menuUI && !town.busy) { const w = Font.width(near.label) + 14; box(c, (W - w) >> 1, 2, w, 15); Font.draw(c, near.label, ((W - w) >> 1) + 7, 7, '#303040'); }
+  if (near && !dlg && !menuUI && !town.busy) { const w = Font.width(near.label) + 14; const ny = 6 - EX; box(c, (W - w) >> 1, ny, w, 15); Font.draw(c, near.label, ((W - w) >> 1) + 7, ny + 5, '#303040'); }
   if (!dlg && !menuUI && !town.busy) { const t = 'Setas: andar - B: voltar'; Font.draw(c, t, (W - Font.width(t)) >> 1, 150, '#ffffff', '#383848'); }
 }
 function walkTown() {
   return new Promise(res => {
     town.res = res; town.busy = false;
-    mode = 'town'; town.tx = 19; town.ty = 7; town.px = 304; town.py = 112; town.dir = 'up'; town.moving = 0;
+    const q = TOWN.doors.find(d => d.id === 'casa'); mode = 'town'; town.tx = q.x; town.ty = q.y + 1; town.px = town.tx * 16; town.py = town.ty * 16; town.dir = 'down'; town.moving = 0;
     fadeTo(0);
   });
 }
@@ -509,7 +515,7 @@ const PEER_MODEL = {
 };
 function withLook(pal, fn) {
   const keep = {}; Object.keys(pal).forEach(k => { keep[k] = P[k]; P[k] = pal[k]; });
-  try { fn(); } finally { Object.keys(keep).forEach(k => { P[k] = keep[k]; }); }
+  _amigo++; try { fn(); } finally { _amigo--; Object.keys(keep).forEach(k => { P[k] = keep[k]; }); }
 }
 const actor = (id, x) => Object.assign({ x, id }, PEOPLE[id]);
 const _fundo = document.createElement('canvas'); _fundo.width = 240; _fundo.height = 1;
@@ -536,7 +542,7 @@ function espacar(lista) {
 }
 function drawPlace(c) {
   if (place.actors.length && !place.actors._ok) espacar(place.actors);
-  drawInterior(c, place.bg, T);
+  drawInterior(c, place.bg, T); if (place.decor) drawDecor(c, place.decor);
   if (place.moto && place.bg === 'quintal') drawMoto(c, place.moto.x, 108);
   _fundo.getContext('2d').drawImage(cv, 0, EX, W, 1, 0, 0, W, 1);
   place.actors.forEach((a, ai) => {
@@ -633,7 +639,7 @@ async function enterPlace(d) {
   await fadeTo(1);
   place.bg = d.id; place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false;
   mode = 'place';
-  await fadeTo(0);
+  await fadeTo(0); await chegouComChuva(d.id);
   try { await PLACES[d.id](); } catch (e) { limparTela(e); }
   await flushAch();
   save();
@@ -917,6 +923,8 @@ async function comerMenu() {
 }
 async function brincar(k) {
   const st = curStage();
+  if (k === 'fora') { await brincarFora(); return; }
+  if (k === 'meus') { await meusBrinquedos(); return; }
   if (k === 'tummy') { await tummyTime(); return; }
   if (k === 'contraste') { await contraste(); return; }
   if (k === 'j') { const op = [['Cadê? Achou!', 'esconde'], ['Estourar bolhas', 'bolhas'], ['Cosquinha', 'cosquinha'], ['No ritmo', 'ritmo']].concat(ageM() >= 12 ? [['Pega-pega', 'pega']] : []), i = await choose(op.map(x => x[0]).concat(['Voltar']), { cols: 2, prompt: 'Jogar o quê?' }); if (i < 0 || i >= op.length) return; passar(20); const n = await jogarTipo(op[i][1]); burst('heart', 5, 150, 70); await say(sortear('fimjogo', ['Que farra! A Lilívia não parava de rir.', 'Mais uma? Ela topa todas!', 'Ufa! Hora de respirar... e brincar de novo.', 'A casa ficou cheia de risada.', 'Foi o melhor pedaço da tarde!', 'Ela pediu bis com o olhar.']) + (n ? '  (' + n + (n === 1 ? ' ponto)' : ' pontos)') : '')); return; }
@@ -968,7 +976,7 @@ async function brincar(k) {
 }
 async function brincarMenu() {
   const st = curStage();
-  const it = [['Minijogos', 'j'], ...(mesAtual() < 6 ? [['Tummy time', 'tummy']] : []), ...(mesAtual() < 4 ? [['Contraste', 'contraste']] : []), ['Ler livro', 'livro'], ['Dançar', 'danca'], ['Papaleco violão', 'violao'], ['Ouvir música', 'radio'], st >= 1 ? ['Bola', 'bola'] : ['Bola', 'x'], st >= 1 ? ['Blocos', 'blocos'] : ['Blocos', 'x'], st >= 2 ? ['Boneca', 'boneca'] : ['Boneca', 'x'], st >= 1 ? ['Teletubbies', 'tele'] : ['Teletubbies', 'x'], st >= 1 ? ['Minnie e Mickey', 'mm'] : ['Minnie e Mickey', 'x'], ['Bolhas de sabão', 'bolhas']].filter(x => x[1] !== 'x');
+  const it = [['Minijogos', 'j'], [foraItem(), 'fora'], ...(temBrinquedo() ? [['Meus brinquedos', 'meus']] : []), ...(mesAtual() < 6 ? [['Tummy time', 'tummy']] : []), ...(mesAtual() < 4 ? [['Contraste', 'contraste']] : []), ['Ler livro', 'livro'], ['Dançar', 'danca'], ['Papaleco violão', 'violao'], ['Ouvir música', 'radio'], st >= 1 ? ['Bola', 'bola'] : ['Bola', 'x'], st >= 1 ? ['Blocos', 'blocos'] : ['Blocos', 'x'], st >= 2 ? ['Boneca', 'boneca'] : ['Boneca', 'x'], st >= 1 ? ['Teletubbies', 'tele'] : ['Teletubbies', 'x'], st >= 1 ? ['Minnie e Mickey', 'mm'] : ['Minnie e Mickey', 'x'], ['Bolhas de sabão', 'bolhas']].filter(x => x[1] !== 'x');
   const i = await choose(it.map(x => x[0]), { cols: 2, rows: 4 });
   if (i >= 0) await brincar(it[i][1]);
 }
@@ -1089,8 +1097,8 @@ async function cuidar(k) {
 }
 const HAIRS = [['pig', 'Maria-chiquinha'], ['tail', 'Rabo de cavalo'], ['long', 'Solto'], ['bun', 'Coque']];
 async function visual() {
-  const st = curStage(), op = (st >= 5 ? HAIRS.map(h => [h[1], 'h', h[0]]) : []).concat([['Cor do laço', 'l'], ['Cor do vestido', 'v'], ['Voltar', '']]);
-  const i = await choose(op.map(x => x[0]), { cols: 2, prompt: 'Visual da Lilívia' }), o = op[i]; if (!o || !o[1]) return;
+  const st = curStage(), op = (st >= 5 ? HAIRS.map(h => [h[1], 'h', h[0]]) : []).concat([['Cor do laço', 'l'], ['Cor do vestido', 'v'], ['Guarda-roupa', 'g'], ['Voltar', '']]);
+  const i = await choose(op.map(x => x[0]), { cols: 2, prompt: 'Visual da Lilívia' }), o = op[i]; if (!o || !o[1]) return; if (o[1] === 'g') { await guardaRoupa(); return; }
   if (o[1] === 'h') { S.hair = o[2]; add({ diversao: 8, carinho: 6 }); grant('cabelo'); burst('heart', 3, 150, 70); await say('Penteado novo! Lilívia se olhou no espelho toda orgulhosa.'); return; }
   const laco = o[1] === 'l', k = Object.keys(laco ? BOWS : VESTIDOS), nome = x => laco ? x[0].toUpperCase() + x.slice(1) : VESTIDOS[x][0];
   const c = await choose(k.map(nome), { cols: 2, prompt: laco ? 'Cor do laço' : 'Cor do vestido' }); if (c < 0) return;
@@ -1206,7 +1214,7 @@ async function carPasseio(alvo) {
   add({ carinho: 10, diversao: 8, sono: 4 }); if (!vizinho) grant('carro'); S.visited = S.visited || {}; S.visited[id] = 1; marcar('v_' + id);
   await fadeTo(1);
   place.bg = id; place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false; mode = 'place';
-  await fadeTo(0);
+  await fadeTo(0); await chegouComChuva(id);
   try { await PLACES[id](); } catch (e) { limparTela(e); }
   await flushAch(); save();
   if (vizinho) { const f = sortear('cv:' + id, CAR_VOLTA[id]); await fadeTo(1); mode = 'home'; place.novos = []; await fadeTo(0); await say(f[1], { who: f[0] }); await conferirDesejo(); return; }
@@ -1299,24 +1307,6 @@ async function metasScreen() {
 }
 function applyContrast() { try { cv.style.filter = S && S.contrast ? 'contrast(1.2) saturate(1.2)' : ''; } catch (e) { } }
 function exportCode() { return btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }
-async function backupMenu() {
-  for (; ;) {
-    const i = await choose(['Copiar backup', 'Colar backup', 'Recomeçar', 'Voltar'], { cols: 2, prompt: 'Backup do progresso' });
-    if (i === 0) {
-      const code = exportCode();
-      try { await navigator.clipboard.writeText(code); await say('Código copiado! Guarde numa conversa ou nota. Para recuperar, use COLAR BACKUP em outro aparelho.'); }
-      catch (e) { try { prompt('Copie este código e guarde:', code); } catch (e2) { } }
-    } else if (i === 1) {
-      let code = null; try { code = prompt('Cole aqui o código do backup:'); } catch (e) { }
-      if (!code) continue;
-      try { const o = JSON.parse(decodeURIComponent(escape(atob(code.trim())))); if (!o || !o.needs || !o.born) throw 0; S = arrumarSave(o); if (S.migrar) { delete S.migrar; vacinasEmDia(mesAtual()); S.seenMonth = mesAtual(); } save(); guardarCopia(); applyContrast(); await say('Backup restaurado! A Lilívia voltou.'); return 'restore'; }
-      catch (e) { await say('Esse código não parece certo. Copie de novo e tente outra vez.'); }
-    } else if (i === 2) {
-      const r = await choose(['NÃO', 'SIM'], { cols: 2, boxW: 120, prompt: 'Começar uma nova Lilívia do zero? O progresso atual será apagado.' });
-      if (r === 1) { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_ANTIGA); localStorage.removeItem(COPIA); } catch (e) { } S = null; await newGame(); return 'restart'; }
-    } else return;
-  }
-}
 async function ajustesMenu() {
   for (; ;) {
     const it = ['Música: ' + (S.music ? 'sim' : 'não'), 'Sons: ' + (S.sfx ? 'sim' : 'não'), 'Relógio: ' + ({ 0.5: 'devagar', 1: 'normal', 2: 'rápido' }[S.rate || 1]), 'Texto: ' + (S.fast ? 'rápido' : 'normal'), 'Contraste: ' + (S.contrast ? 'alto' : 'normal'), 'Voltar'];
@@ -1332,10 +1322,10 @@ async function ajustesMenu() {
 }
 async function maisMenu() {
   for (let sel = 0; ;) {
-    const op = [['Nossa família', familiaScreen], ['Videochamada', videochamada], ['Tirar foto', tirarFoto], ['Agenda', async () => fazerCompromisso(await agendaScreen())], ['Álbum', albumScreen], ['Metas', metasScreen], ['Status', statusScreen], ['Ajustes', ajustesMenu], ['Como jogar', tutorial], ['Backup', backupMenu], ['Voltar']];
+    const op = [['Lojinha ★', lojinha], ['Datas especiais', datasMenu], ['Nossa família', familiaScreen], ['Videochamada', videochamada], ['Tirar foto', tirarFoto], ['Agenda', async () => fazerCompromisso(await agendaScreen())], ['Álbum', albumScreen], ['Metas', metasScreen], ['Status', statusScreen], ['Ajustes', ajustesMenu], ['Como jogar', tutorial], ['Backup', backupMenu], ['Voltar']];
     sel = await choose(op.map(x => x[0]), { cols: 2, rows: 4, start: sel });
     if (sel < 0 || !op[sel][1]) return;
-    const r = await op[sel][1](); await flushAch(); await conferirDesejo(); if (r === 'restart') return 'restart';
+    const r = await op[sel][1](); await flushAch(); await conferirDesejo(); if (r === 'restart') return 'restart'; if (r === 'restore') return;
   }
 }
 
@@ -1362,6 +1352,7 @@ function promptText() {
   if (S.poop && ageM() < 36) return 'Lilívia fez cocô! Hora de trocar a fralda.';
   const w = worst(), m = mood();
   if (w) return { fome: 'Lilívia está com fome!', sono: 'Lilívia está com soninho...', higiene: 'Lilívia precisa de um banho!', diversao: 'Lilívia quer brincar!', carinho: 'Lilívia quer colo!' }[w];
+  const f = festasDeHoje()[0], ft = FALA_TEMPO[tempoAgora()]; if (f && (T >> 9) % 4 === 0) return f.oi; if ((T >> 9) % 4 === 2 && !(isNight() && tempoAgora() !== 'chuva' && tempoAgora() !== 'frio')) return ft[S.dia % ft.length];
   const d = desejoDeHoje(); if (!d.ok && (T >> 9) & 1) return 'Desejo de hoje: ' + d.t + '!';
   return m === 'happy' ? 'Lilívia está radiante!' : 'O que a Lilívia vai fazer?';
 }
@@ -1373,7 +1364,7 @@ async function homeVolta() {
   mode = 'home'; vestir();
   for (; ;) {
     if (S.min >= 23 * 60) await dormirNoite(true);
-    await checkGrowth(); await acordar(); await flushAch(); save();
+    await checkGrowth(); await acordar(); await convidarFesta(); await lembrarBackup(); await flushAch(); save();
     const st = curStage();
     const items = ['COMER', 'BRINCAR', 'CUIDAR', 'DORMIR', 'PASSEAR', 'MAIS'];
     const c = await choose(items, {
@@ -1417,7 +1408,7 @@ async function tutorial() {
   await say('PASSEAR leva a família: de carro quando é bebê e, depois que anda, pela cidade, com visitas, aulas e histórias. Não existe perder: ela só fica com saudade!');
 }
 async function newGame() {
-  S = defaults();
+  S = defaults(); if (_niver) S.niver = _niver;
   if (QS.has('meses')) setAgeM(parseFloat(QS.get('meses')));
   S.seenStage = curStage(); S.seenYear = Math.floor(ageM() / 12); S.seenMonth = Math.floor(ageM()); S.wakeDay = diaDe(); vacinasEmDia(mesAtual());
   mode = 'title'; save();   // já fica salvo, mesmo se sair no meio da abertura
@@ -1430,14 +1421,15 @@ async function newGame() {
   await fadeTo(1); mode = 'home'; await fadeTo(0);
 }
 async function boot() {
-  S = load(); applyContrast(); vestir();
+  S = load(); const c2 = QS.has('meses') ? null : await doCofre(S); if (c2) { S = c2; S.last = Date.now(); meuSave = S.last; save(); }
+  applyContrast(); vestir(); pedirPersistencia();
   mode = 'title';
   tapHandler = null;
   for (; ;) {
     await nextPress();
     if (S) {
       const i = await choose(['CONTINUAR', 'NOVO JOGO'], { cols: 1, boxW: 120, cancel: false, prompt: 'Bem-vinda de volta!' });
-      if (i === 1) { const r = await choose(['NÃO', 'SIM'], { cols: 2, boxW: 120, prompt: 'Apagar tudo e começar do zero?' }); if (r !== 1) continue; S = null; await newGame(); }
+      if (i === 1) { const r = await choose(['NÃO', 'SIM'], { cols: 2, boxW: 120, prompt: 'Começar outra Lilívia? A de agora fica guardada.' }); if (r !== 1) continue; await arquivarLili(); S = null; await newGame(); }
       else {
         S = load() || S;   // pega o que estiver salvo de mais novo
         if (QS.has('meses')) { setAgeM(parseFloat(QS.get('meses'))); S.seenStage = curStage(); S.seenYear = Math.floor(ageM() / 12); S.seenMonth = Math.floor(ageM()); S.wakeDay = diaDe(); S.vac = {}; vacinasEmDia(mesAtual()); }
@@ -1513,8 +1505,8 @@ function render() {
   else if (mode === 'place') drawPlace(c);
   if (overlay) overlay(c);
   drawFx(c);
-  if (mode !== 'title' && mode !== 'nasceu') { const h = horaAgora(), a = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) R(c, 0, 0, W, 112, 'rgba(24,20,70,' + a + ')'); }
-  if (EX) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') { c.save(); c.beginPath(); c.rect(0, -EX, W, EX); c.clip(); drawMata(c, -EX, 0, camX()); c.restore(); } else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
+  if (mode !== 'title' && mode !== 'nasceu') { const h = horaAgora(), a = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) { const rua = mode === 'mapa' || mode === 'town'; R(c, 0, rua ? -EX : 0, W, rua ? EX + (mode === 'town' ? 160 : 112) : 112, 'rgba(24,20,70,' + a + ')'); } }
+  if (EX) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') { /* a cidade também */ } else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
   if (mode === 'home' && !A.nopanel && EX >= 70) { c.save(); c.translate(0, -68); drawPanel(c); c.restore(); }
   if (!semRelogio && S && ((mode === 'home' && !A.nopanel) || (mode === 'place' && EX >= 70))) drawRelogio(c, EX >= 70 ? -65 : 3);
   if (menuUI) drawMenu(c);

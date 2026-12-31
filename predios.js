@@ -2,7 +2,7 @@
 // ===== Cada lugar da cidade desenhado como ele é =====
 // (x, y) = canto do lote (48x32); a porta fica no meio, embaixo
 // o nome fica embaixo da casa, sem esconder o desenho
-const TOWN_LEGENDA = y => (y < 64 ? 16 : 80) + 34;
+const TOWN_LEGENDA = y => Math.round((y - 32) / 144) * 144 + 32 + 34;
 function placa(c, x, y, texto) {   // '\n' faz a placa de duas linhas
   const ls = texto.split('\n'), w = Math.max(...ls.map(l => Font.width(l))) + 4, px = x + 24 - (w >> 1), y0 = TOWN_LEGENDA(y), h = ls.length * 10 - 1;
   R(c, px - 1, y0 - 1, w + 2, h + 2, '#24243a'); R(c, px, y0, w, h, '#fffaf0');
@@ -171,7 +171,7 @@ const PREDIOS = {
 };
 // parque: gramado cercado, balanço, escorregador, gira-gira, areia, banco e árvores
 function drawParque(c) {
-  const px = TOWN.park.x * 16, w = TOWN.park.w * 16, py = 80;
+  const px = TOWN.park.x * 16, w = TOWN.park.w * 16, py = TOWN.park.y * 16;
   R(c, px - 1, py - 1, w + 2, 34, '#24243a'); R(c, px, py, w, 32, '#8ed878');
   for (let a = 2; a < w - 4; a += 8) { R(c, px + a, py - 2, 2, 6, '#c89060'); if (Math.abs(a - 72) > 14) R(c, px + a, py + 27, 2, 6, '#c89060'); }
   R(c, px, py, w, 1, '#a86a38'); R(c, px, py + 29, 58, 1, '#a86a38'); R(c, px + 88, py + 29, w - 88, 1, '#a86a38');
@@ -210,33 +210,3 @@ function drawLaika(c, x, y, t) {
   R(c, x + 3, y - 11, 8, 1, '#8ab8c8');                                                             // coleira
 }
 
-// estradas: Uberlândia na rua de cima, Poços de Caldas na de baixo
-function estrada(c, x0, y, WW) {
-  R(c, x0, y, WW - x0, 26, '#6a6e7a'); R(c, x0, y, WW - x0, 2, '#f4f4f0'); R(c, x0, y + 24, WW - x0, 2, '#f4f4f0');
-  for (let x = x0 + 6; x < WW; x += 22) R(c, x, y + 12, 11, 2, '#f8d95e');
-}
-function placaEstrada(c, x, y, t) {
-  const w = Font.width(t) + 8;
-  R(c, x + 8, y + 10, 3, 18, '#8a8a98'); R(c, x + w - 11, y + 10, 3, 18, '#8a8a98'); R(c, x - 1, y - 1, w + 2, 15, '#24243a'); R(c, x, y, w, 13, '#2a7a4a'); Font.draw(c, t, x + 4, y + 3, '#ffffff');
-}
-function drawEstrada(c, WW) {
-  const x0 = TOWN.fim * 16, xp = 72 * 16, xs = 98 * 16, xu = 114 * 16;   // Poços fica perto, São Paulo longe e Uberlândia mais longe ainda
-  R(c, x0, 16, WW - x0, 128, '#7ecf9c');
-  for (let x = x0 + 8; x < WW; x += 23) { R(c, x, 90 + (x % 13), 2, 5, '#3f9c6c'); R(c, x + 3, 88 + (x % 13), 2, 7, '#3f9c6c'); R(c, x + 6, 91 + (x % 13), 2, 4, '#3f9c6c'); }
-  // serra de Poços de Caldas, com o bondinho
-  for (const [mx, w, h, cor] of [[xp - 8, 46, 26, '#5a9a7a'], [xp + 26, 40, 34, '#4a8a6a'], [xp + 90, 40, 30, '#5a9a7a']]) for (let i = 0; i < h; i++) { const l = Math.round(w * (i + 3) / (h + 3)); R(c, mx - (l >> 1) + 20, 112 - h + i, l, 1, i < 4 ? '#8ac0a0' : cor); }
-  R(c, xp - 4, 90, 66, 1, '#383848'); R(c, xp + 8, 91, 1, 4, '#383848'); R(c, xp + 4, 95, 10, 8, '#e84a4a'); R(c, xp + 6, 97, 6, 3, '#bfe4f8');
-  estrada(c, x0, 52, WW); estrada(c, x0, 112, WW);   // passa pela serra de Poços e segue até São Paulo   // a estrada de Poços acaba na serra
-  for (let x = x0 + 20; x < xu - 20; x += 62) { arvoreGBA(c, x, 42); arvoreGBA(c, x + 30, 156); }
-  // chegando em São Paulo: muitos prédios e a placa
-  [[xp + 372, 30, '#8a96b0'], [xp + 390, 44, '#77849e'], [xs + 66, 36, '#8a96b0'], [xs + 84, 48, '#6a7690'], [xs + 112, 32, '#a0aac0']].forEach(([x, h, cor]) => { R(c, x, 110 - h, 16, h, '#24243a'); R(c, x + 1, 111 - h, 14, h - 1, cor); for (let j = 114 - h; j < 106; j += 6) [3, 9].forEach(i => R(c, x + i, j, 3, 3, '#ffe890')); });
-  for (let x = xp + 280; x < WW; x += 34) arvoreGBA(c, x, 142 + (x % 3) * 6);
-  placaEstrada(c, xp + 290, 84, 'SÃO PAULO');
-  [[x0 + 150, 96], [x0 + 186, 100]].forEach(([x, y]) => { R(c, x, y, 18, 8, '#fff'); R(c, x + 4, y + 2, 5, 4, '#24242c'); R(c, x + 15, y - 4, 8, 7, '#fff'); R(c, x + 21, y - 2, 3, 3, '#f8b0b8'); [1, 6, 11, 15].forEach(a => R(c, x + a, y + 8, 2, 3, '#24242c')); });
-  // prédios de Uberlândia
-  [[xu + 6, 34, '#c8d4e0'], [xu + 26, 26, '#e8c8a8'], [WW - 34, 30, '#b8d8d0']].forEach(([x, h, cor]) => { R(c, x, 48 - h, 18, h, '#24243a'); R(c, x + 1, 49 - h, 16, h - 1, cor); for (let j = 52 - h; j < 44; j += 6) [3, 10].forEach(i => R(c, x + i, j, 4, 3, '#5a86b0')); });
-  placaEstrada(c, x0 + 74, 20, 'UBERLÂNDIA');
-  placaEstrada(c, x0 + 40, 84, 'POÇOS DE CALDAS');
-  // pracinha no antigo lugar da Naná
-  const px = 48 * 16; R(c, px, 30, 48, 18, '#ecdc9c'); R(c, px + 10, 36, 28, 3, '#a87a50'); R(c, px + 10, 31, 28, 3, '#c8955a'); [12, 34].forEach(a => R(c, px + a, 39, 2, 5, '#5a3a2a')); florzinhas(c, px + 2, 42); florzinhas(c, px + 35, 42);
-}

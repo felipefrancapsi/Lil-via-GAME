@@ -232,6 +232,7 @@ function carFalas(n, id, volta) {
   const night = isNight(), m = ageM(), out = [], esp = volta ? CAR_VOLTA[id] : CAR_DEST[id];
   if (esp) { out.push(sortear((volta ? 'cv:' : 'cd:') + id, esp)); if (!volta && esp.length > 1) out.push(sortear('cd:' + id, esp)); }
   if (night) out.push(sortear('cn', CAR_NIGHT));
+  const ft = falaDoCarro(), fd = festasDeHoje()[0]; if (fd && !volta) out.push(['MAMALECA', fd.oi + ' Hoje o passeio é de festa!']); else if (ft && out.length < n) out.push(ft);
   const vale = f => !(night && CAR_DAY_ONLY.test(f[1])) && !(m >= 60 && CAR_SO_PEQUENA.test(f[1])) && !(m < 6 && CAR_NAO_BEBE.test(f[1]));
   while (out.length < n) out.push(sortear('cf', CAR_FALAS, vale));
   return out;
@@ -266,4 +267,4 @@ async function trabalhar() {
   place.working = false; await say('Fim do turno! ' + ok + ' de 3 boas decisões. Ganhou ' + pay + ' moedas (total ' + S.coins + ').');
   await fadeTo(1); mode = 'home'; await fadeTo(0);
 }
-ACH.push(['rayssa', 'Estrela da Tia Rayssa'], ['phelipe', 'Gol com o Tio Phelipe'], ['boloLindo', 'Confeiteira de bolos'], ['conversa', 'Primeira conversa'], ['melhor', 'Amizade completa'], ['desejo', 'Desejo realizado'], ['foto', 'Primeira foto'], ['video', 'Videochamada em família']);
+ACH.push(['loja', 'Primeira compra na Lojinha'], ['b_piano', 'Pianista'], ['b_foguete', 'Astronauta'], ['b_cavalo', 'Pocotó até o castelo'], ['b_piscina', 'Mergulho nas bolinhas'], ['t_chuva', 'Dia de chuva'], ['t_frio', 'Dia de cobertinha'], ['t_arcoiris', 'Viu o arco-íris'], ['achuva', 'A CHUVA! do Biso'], ['festa', 'Primeira data especial'], ['f_natal', 'Natal em família'], ['f_anonovo', 'Virada de ano'], ['f_junina', 'Arraiá da Lilívia'], ['f_niver', 'Aniversário de quem ama'], ['backup', 'Progresso bem guardado'], ['rayssa', 'Estrela da Tia Rayssa'], ['phelipe', 'Gol com o Tio Phelipe'], ['boloLindo', 'Confeiteira de bolos'], ['conversa', 'Primeira conversa'], ['melhor', 'Amizade completa'], ['desejo', 'Desejo realizado'], ['foto', 'Primeira foto'], ['video', 'Videochamada em família']);

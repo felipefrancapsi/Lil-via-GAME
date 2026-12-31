@@ -89,6 +89,7 @@ const NEEDS = [
 ];
 const big = (c, ic, x, y, s = 2) => { c.drawImage(ICON[ic], Math.round(x), Math.round(y), ICON[ic].width * s, ICON[ic].height * s); };
 
+let _amigo = 0;   // maior que zero enquanto desenha um amiguinho: ele não usa as coisas da Lilívia
 // ---------- cabeça ----------
 function drawHead(c, cx, top, o) {
   const w = o.w, h = o.h, L = cx - (w >> 1), Rr = L + w;
@@ -153,6 +154,7 @@ function drawHead(c, cx, top, o) {
   else if (mood === 'sleepy') { R(c, cx - 1, my, 3, 2, P.mouthIn); }
   else { R(c, cx - 1, my, 3, 1, P.mouth); }
   R(c, L, top + h - 4, 1, 1, P.gold); R(c, Rr - 1, top + h - 4, 1, 1, P.gold);
+  if (!_amigo && !o.swim && !o.job && typeof adornoLili === 'function') adornoLili(c, cx, top, { w, h, eyeY: o.eyeY, eyeDx: o.eyeDx, closed: o.closed });
 }
 
 // ---------- corpo de pé (2 anos pra cima) ----------
@@ -198,6 +200,7 @@ function drawGirl(c, cx, fy, o) {
     const hw = f < 0.4 ? 5 : f < 0.7 ? 6 : f < 0.9 ? 7 : 8;
     R(c, cx - hw, torsoTop + i, hw * 2, 1, i === d.torso - 1 ? P.dressD : (i % 2 ? P.dress : P.dressL)); R(c, cx + hw - 1, torsoTop + i, 1, 1, P.dressD); if (f > .55) { R(c, cx - 3, torsoTop + i, 1, 1, P.dressD); R(c, cx + 2, torsoTop + i, 1, 1, P.dressD); }
   }
+  if (!_amigo && !o.job && typeof estampaLili === 'function') estampaLili(c, cx, torsoTop, d.torso, i => { const f = i / d.torso; return f < 0.4 ? 5 : f < 0.7 ? 6 : f < 0.9 ? 7 : 8; });
   R(c, cx - 3, torsoTop, 6, 2, P.skin);
   [-4, 3].forEach(x => R(c, cx + x, torsoTop + 1, 1, 1, P.pearl));
   R(c, cx - 4, torsoTop + 2, 1, 1, P.pearl); R(c, cx + 3, torsoTop + 2, 1, 1, P.pearl);
@@ -214,7 +217,7 @@ function drawGirl(c, cx, fy, o) {
   // cabeça
   R(c, cx - 2, torsoTop - 2, 4, 3, P.skinSh);
   drawHead(c, cx, torsoTop - d.hh + 3, {
-    w: d.hw, h: d.hh, style: (o.stage >= 5 && o.hair) ? o.hair : 'pig', pw: d.pw, ph: d.ph, mood: o.mood, bow: o.bow, closed: o.closed, eating: o.eating, eyeY: d.eyeY, t
+    w: d.hw, h: d.hh, style: (o.stage >= 5 && o.hair) ? o.hair : 'pig', pw: d.pw, ph: d.ph, mood: o.mood, bow: o.bow, closed: o.closed, eating: o.eating, eyeY: d.eyeY, t, swim: o.swim, job: o.job
   });
   if (o.job && typeof jobDeco === 'function') jobDeco(c, cx, torsoTop, torsoTop - d.hh + 3, d, o.job, t);
   const htop = torsoTop - d.hh + 3;
@@ -242,6 +245,7 @@ function drawBaby(c, cx, fy, o) {
   else {
   // body onesie
   R(c, cx - 6, fy - 18, 12, 1, o.suit || '#f2f6ee'); R(c, cx - 7, fy - 17, 14, 11, o.suit || '#f2f6ee'); R(c, cx - 8, fy - 15, 16, 7, o.suit || '#f2f6ee'); R(c, cx - 6, fy - 6, 12, 1, o.suit || '#f2f6ee'); R(c, cx + 6, fy - 15, 2, 7, 'rgba(120,140,110,.18)');
+  if (!_amigo && typeof estampaLili === 'function') estampaLili(c, cx, fy - 17, 11, i => i < 2 || i > 8 ? 7 : 8);
   R(c, cx - 7, fy - 8, 14, 1, '#cfe0c8'); R(c, cx - 5, fy - 14, 2, 1, '#cfe0c8'); R(c, cx + 3, fy - 12, 2, 1, '#cfe0c8');
   }
   // bracinhos
@@ -250,7 +254,7 @@ function drawBaby(c, cx, fy, o) {
   if (pose === 'dance' || pose === 'up') { limb(c, cx - 8, fy - 15, cx - 12, fy - 22 + f * 2, P.skin, 3); limb(c, cx + 7, fy - 15, cx + 11, fy - 22 + (1 - f) * 2, P.skin, 3); }
   else if (pose === 'front' || pose === 'hug') { limb(c, cx - 8, fy - 15, cx - 4, fy - 10, P.skin, 3); limb(c, cx + 7, fy - 15, cx + 3, fy - 10, P.skin, 3); }
   else { limb(c, cx - 8, fy - 15, cx - 11, fy - 9 + f, P.skin, 3); limb(c, cx + 7, fy - 15, cx + 10, fy - 9 + (1 - f), P.skin, 3); }
-  drawHead(c, cx, fy - 37, { w: 20, h: 19, style: 'tuft', mood: o.mood, bow: o.bow, closed: o.closed, eating: o.eating, eyeDx: 6, eyeY: 11, t });
+  drawHead(c, cx, fy - 37, { w: 20, h: 19, style: 'tuft', mood: o.mood, bow: o.bow, closed: o.closed, eating: o.eating, eyeDx: 6, eyeY: 11, t, swim: o.swim });
   return { top: fy - 41, h: 41, mx: 0, my: -21 };
 }
 
@@ -268,7 +272,7 @@ function drawCrawler(c, cx, fy, o) {
   });
   // costas e bumbum com a fralda
   if (o.swim) { R(c, cx - 8, fy - 22, 16, 3, P.skin); R(c, cx - 10, fy - 19, 20, 10, P.skin); R(c, cx - 11, fy - 16, 22, 6, o.swim === 'sunga' ? '#2a6ad8' : '#f04a8a'); R(c, cx - 8, fy - 10, 16, 3, o.swim === 'sunga' ? '#1c4a9a' : '#c82a6a'); }
-  else { R(c, cx - 8, fy - 22, 16, 3, P.dressL); R(c, cx - 10, fy - 19, 20, 10, P.dress); R(c, cx - 11, fy - 16, 22, 6, P.dress); R(c, cx - 8, fy - 10, 16, 3, suit); }
+  else { R(c, cx - 8, fy - 22, 16, 3, P.dressL); R(c, cx - 10, fy - 19, 20, 10, P.dress); R(c, cx - 11, fy - 16, 22, 6, P.dress); R(c, cx - 8, fy - 10, 16, 3, suit); if (!_amigo && typeof estampaLili === 'function') estampaLili(c, cx, fy - 19, 9, () => 10); }
   // bracinhos na frente, um de cada vez
   [[-1, st], [1, 1 - st]].forEach(([d, s]) => {
     const x = cx + d * 5 - 2;
@@ -276,7 +280,7 @@ function drawCrawler(c, cx, fy, o) {
     R(c, x - 1, fy - 2 - s, 6, 2, P.skin); R(c, x + (d < 0 ? 0 : 3), fy - 1 - s, 1, 1, P.skinSh);
   });
   // cabeça de frente, levantada
-  drawHead(c, cx, fy - 32, { w: 18, h: 18, style: 'tuft', mood: o.mood, bow: o.bow, closed: o.closed, eating: o.eating, eyeDx: 5, eyeY: 10, t });
+  drawHead(c, cx, fy - 32, { w: 18, h: 18, style: 'tuft', mood: o.mood, bow: o.bow, closed: o.closed, eating: o.eating, eyeDx: 5, eyeY: 10, t, swim: o.swim });
   return { top: fy - 37, h: 37, mx: 0, my: -18 };
 }
 
@@ -498,6 +502,7 @@ function drawPerson(c, cx, fy, o) {
 function drawRoom(c, o) {
   const stage = o.stage, night = o.night, t = o.t || 0;
   R(c, 0, 0, 240, 112, '#f7e8dc');
+  if (typeof paredeLili === 'function' && S) paredeLili(c);
   R(c, 0, 40, 240, 22, '#d3e4cc'); R(c, 0, 40, 240, 2, '#ffffff'); R(c, 0, 61, 240, 1, '#a9c9a0');
   for (let x = 6; x < 240; x += 20) R(c, x, 44, 2, 16, '#c3d8bb');
   R(c, 0, 62, 240, 50, '#dba978');
@@ -508,6 +513,7 @@ function drawRoom(c, o) {
   R(c, 194, 9, 38, 38, '#ffffff'); R(c, 197, 12, 32, 32, sky);
   if (night) { [[201, 16], [219, 20], [208, 30], [224, 36], [200, 38]].forEach(([x, y], i) => R(c, x, y, 1 + (i & 1), 1, '#fff8c0')); disc(c, 217, 19, 4, 4, '#f6e8a0'); disc(c, 219, 18, 3, 3, sky); }
   else { disc(c, 218, 20, 5, 5, '#fff2a0'); R(c, 200, 30, 12, 3, '#fff'); R(c, 203, 28, 8, 3, '#fff'); }
+  if (typeof janelaTempo === 'function' && S) janelaTempo(c, night);
   R(c, 212, 12, 2, 32, '#ffffff'); R(c, 197, 27, 32, 2, '#ffffff');
   R(c, 190, 8, 8, 40, '#f6b9c8'); R(c, 230, 8, 8, 40, '#f6b9c8'); R(c, 191, 8, 2, 40, '#ec9fb4'); R(c, 231, 8, 2, 40, '#ec9fb4');
   R(c, 188, 6, 52, 3, '#b27a4c');
@@ -530,7 +536,7 @@ function drawRoom(c, o) {
     R(c, 6, 96, 60, 4, '#9a6a44'); R(c, 8, 100, 3, 4, '#9a6a44'); R(c, 61, 100, 3, 4, '#9a6a44');
   }
   // tapete
-  disc(c, 150, 99, 66, 11, '#e6a6b8'); disc(c, 150, 99, 60, 9, '#f6c6d2'); disc(c, 150, 99, 44, 6, '#fbe0e6');
+  if (!(typeof tapeteLili === 'function' && S && tapeteLili(c))) { disc(c, 150, 99, 66, 11, '#e6a6b8'); disc(c, 150, 99, 60, 9, '#f6c6d2'); disc(c, 150, 99, 44, 6, '#fbe0e6'); }
   // brinquedos pelo chão por idade
   if (stage >= 1) { R(c, 82, 104, 6, 6, '#e86a6a'); R(c, 88, 104, 6, 6, '#4a86d0'); R(c, 85, 98, 6, 6, '#f2c230'); }
   if (stage >= 2) { c.drawImage(ICON.ball, 214, 98); }

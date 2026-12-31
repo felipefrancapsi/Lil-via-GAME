@@ -1,0 +1,149 @@
+'use strict';
+// ===== Datas especiais: seguem o calendário de verdade do celular. Aniversários da família são cadastrados dentro do jogo e ficam só neste celular =====
+const DIA = 864e5, dt = (y, m, d) => new Date(y, m - 1, d, 12), mais = (d, n) => dt(d.getFullYear(), d.getMonth() + 1, d.getDate() + n);
+function pascoa(y) { const a = y % 19, b = y / 100 | 0, c = y % 100, d = b >> 2, e = b % 4, g = ((8 * b + 13) / 25) | 0, h = (19 * a + b - d - g + 15) % 30, i = c >> 2, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = ((a + 11 * h + 19 * l) / 433) | 0, n = ((h + l - 7 * m + 90) / 25) | 0; return dt(y, n, (h + l - 7 * m + 33 * n + 19) % 32); }
+const domingo = (y, m, n) => { const d = dt(y, m, 1); return dt(y, m, 1 + (7 - d.getDay()) % 7 + 7 * (n - 1)); };
+// [id, nome, começo da festa, dias de festa, dias de enfeite antes, dias de enfeite depois, saudação]
+const DATAS = [
+  ['anonovo', 'Ano-Novo', y => dt(y, 12, 31), 2, 0, 0, 'Feliz Ano-Novo!'], ['carnaval', 'Carnaval', y => mais(pascoa(y), -50), 4, 3, 0, 'É Carnaval!'],
+  ['pascoa', 'Páscoa', y => mais(pascoa(y), -1), 2, 7, 0, 'Feliz Páscoa!'], ['maes', 'Dia das Mães', y => domingo(y, 5, 2), 1, 0, 0, 'Feliz Dia das Mães, Mamaleca!'],
+  ['junina', 'Festa junina', y => dt(y, 6, 12), 19, 11, 0, 'Viva São João!'], ['avos', 'Dia dos Avós', y => dt(y, 7, 26), 1, 0, 0, 'Feliz Dia dos Avós!'],
+  ['pais', 'Dia dos Pais', y => domingo(y, 8, 2), 1, 0, 0, 'Feliz Dia dos Pais, Papaleco!'], ['advogada', 'Dia da Advogada', y => dt(y, 8, 11), 1, 0, 0, 'Parabéns, doutora Mamaleca!'],
+  ['psicologo', 'Dia do Psicólogo', y => dt(y, 8, 27), 1, 0, 0, 'Parabéns, psicólogo Papaleco!'], ['criancas', 'Dia das Crianças', y => dt(y, 10, 12), 1, 2, 0, 'Feliz Dia das Crianças!'],
+  ['natal', 'Natal', y => dt(y, 12, 24), 2, 23, 12, 'Feliz Natal!']
+];
+const nomeProprio = n => n.toLowerCase().replace(/(^|\s)(\S)/g, (_, a, b) => a + b.toUpperCase());
+const nomeDe = id => id === 'lilivia' ? 'Lilívia' : nomeProprio(PEOPLE[id].nm);
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+// todas as datas, com o próximo dia, se está valendo hoje e se é tempo de enfeite
+function calendario(d = hojeReal()) {
+  const h = dt(d.getFullYear(), d.getMonth() + 1, d.getDate()), Y = h.getFullYear(), out = [];
+  const por = (id, nome, ini, dias, antes, depois, oi) => {
+    for (const y of [Y - 1, Y, Y + 1]) { const a = ini(y), n = Math.round((h - a) / DIA); if (n < dias + depois) { out.push({ id, nome, oi, quando: a, falta: -n, chave: id + y, vale: n >= 0 && n < dias, enfeita: n >= -antes && n < dias + depois }); return; } }
+  };
+  DATAS.forEach(x => por(...x));
+  Object.entries((S && S.niver) || {}).forEach(([p, [m, dia]]) => { if (p === 'lilivia' || PEOPLE[p]) por('niver:' + p, 'Aniversário: ' + nomeDe(p), y => dt(y, m, Math.min(dia, new Date(y, m, 0).getDate())), 1, 0, 0, 'Hoje é aniversário: ' + nomeDe(p) + '!'); });
+  // passou a festa mas o enfeite continua: mostra quando será a próxima
+  return out.sort((a, b) => a.quando - b.quando);
+}
+let _cal = null, _calDia = '';
+function calHoje() { const k = diaReal(hojeReal()) + JSON.stringify((S && S.niver) || 0); if (k !== _calDia) { _calDia = k; _cal = calendario(); } return _cal; }
+const festasDeHoje = () => calHoje().filter(x => x.vale);
+const enfeiteDaEpoca = () => { if (_decorTeste !== undefined) return _decorTeste; const v = calHoje().filter(x => x.enfeita && (x.vale || !/^niver/.test(x.id))), n = v.find(x => /^niver/.test(x.id)); return n ? 'niver' : v.length ? v[0].id : null; };
+let _decorTeste;
+
+// ---------- enfeites da casa ----------
+function drawPinheiro(c, x, y, k = 1) {
+  R(c, x - 3 * k, y - 6 * k, 6 * k, 6 * k, '#7a4a2a'); [[17, 14], [14, 13], [10, 12]].forEach(([w, h], j) => { for (let i = 0; i < h * k; i++) { const l = w * k * (i + 2) / (h * k + 2); R(c, x - l, y - (6 + j * 10) * k - h * k + i, l * 2, 1, i > h * k - 3 ? '#1f6a3a' : '#2f8a4a'); } });
+  [[-9, -9], [6, -8], [-2, -14], [9, -12], [-7, -20], [4, -22], [-3, -28], [5, -31], [0, -36]].forEach(([a, b], i) => { const on = ((T >> 4) + i) % 3; R(c, x + a * k - 1, y + b * k, 2 * k, 2 * k, on ? ['#ff5a6a', '#ffd84a', '#5ac8ff', '#ff9ad0'][i % 4] : '#fff6c0'); });
+  const e = Math.round(y - 38 * k); R(c, x - 1, e - 6, 3, 7, '#ffe04a'); R(c, x - 3, e - 4, 7, 3, '#ffe04a');
+}
+const presenteBox = (c, x, y, a, b, s = 10) => { R(c, x, y - s, s + 2, s, a); R(c, x + (s >> 1), y - s, 2, s, b); R(c, x, y - (s >> 1) - 1, s + 2, 2, b); R(c, x + (s >> 1) - 2, y - s - 2, 3, 2, b); R(c, x + (s >> 1) + 1, y - s - 2, 3, 2, b); };
+const bandeirinhas = (c, y0) => { for (let i = 0; i < 20; i++) { const x = i * 12 + 2, y = y0 + Math.round(Math.sin(i / 19 * Math.PI * 3) ** 2 * 5), k = ['#e84a5a', '#f8c830', '#3a8ae0', '#3ab070', '#f07ab0'][i % 5]; R(c, x - 2, y - 1, 12, 1, '#f4f0e0'); R(c, x, y, 8, 5, k); R(c, x, y + 5, 3, 2, k); R(c, x + 5, y + 5, 3, 2, k); } };
+const ovo = (c, x, y, a, b) => { disc(c, x, y, 4, 5, a); R(c, x - 3, y - 1, 7, 1, b); R(c, x - 3, y + 2, 7, 1, b); };
+function drawDecor(c, id) {
+  if (!id) return;
+  if (id === 'natal' || id === 'anonovo') {
+    for (let i = 0; i < 30; i++) { const x = i * 8, y = 2 + Math.round(Math.sin(i / 29 * Math.PI * 4) ** 2 * 6); disc(c, x + 4, y, 5, 2, '#2f8a4a'); if (i % 3 === 1) disc(c, x + 4, y + 3, 2, 2, ['#e83a4a', '#f8d048', '#e8f0f8'][(i / 3 | 0) % 3]); }
+    const px = mode === 'place' ? 164 : 92, k = mode === 'place' ? 1.5 : 1; drawPinheiro(c, px, 92, k); presenteBox(c, px - 20, 98, '#e84a5a', '#ffe04a'); presenteBox(c, px + 8, 99, '#4a8ae0', '#ffffff', 9);
+    if (id === 'anonovo') for (let i = 0; i < 16; i++) { const b = (i * 37 + T * .5) % 100; R(c, (i * 61) % 238, b, 2, 2, ['#f8d048', '#ffffff', '#c8d0e0'][i % 3]); }
+  }
+  if (id === 'junina') { bandeirinhas(c, 3); [[88, 30], [178, 18]].forEach(([x, y], i) => { const yy = y + Math.round(Math.sin(T / 24 + i) * 2); for (let j = 0; j < 7; j++) R(c, x - j, yy + j, j * 2 + 1, 1, '#f8c830'); for (let j = 0; j < 7; j++) R(c, x - 6 + j, yy + 7 + j, 13 - j * 2, 1, '#e84a5a'); R(c, x - 1, yy + 13, 3, 3, '#ffb040'); }); R(c, 74, 90, 18, 9, '#d8a058'); R(c, 74, 90, 18, 2, '#f0c888'); for (let i = 0; i < 6; i++) disc(c, 76 + i * 3, 89, 2, 2, '#fffaf0'); }
+  if (id === 'pascoa') { R(c, 72, 92, 26, 9, '#c89050'); R(c, 72, 92, 26, 2, '#e8b878'); ovo(c, 78, 89, '#f48ab4', '#fff'); ovo(c, 86, 88, '#7ac0f0', '#f8e05a'); ovo(c, 93, 89, '#b48ae4', '#fff'); for (let i = 0; i < 9; i++) { ovo(c, 12 + i * 27, 9 + (i % 2) * 3, ['#f8b0c8', '#a8d8f8', '#f8e08a'][i % 3], '#fff'); R(c, 12 + i * 27, 0, 1, 5 + (i % 2) * 3, '#c8b8a8'); } }
+  if (id === 'carnaval') { for (let i = 0; i < 6; i++) for (let j = 0; j < 22; j++) R(c, 10 + i * 44 + Math.sin(j / 2 + T / 30 + i) * 4, j, 2, 1, ['#f0508a', '#f8d040', '#3ab070', '#3a8ae0', '#a05ad8', '#f08a3a'][i]); for (let i = 0; i < 26; i++) R(c, (i * 47) % 238, 64 + (i * 31) % 46, 2, 2, ['#f0508a', '#f8d040', '#3ab070', '#3a8ae0'][i % 4]); }
+  if (id === 'niver' || id === 'criancas') { bandeirinhas(c, 3); [[84, 44, '#f06a8a'], [92, 38, '#5ab0f0'], [100, 45, '#f8c840']].forEach(([x, y, k], i) => { const yy = y + Math.round(Math.sin(T / 20 + i * 2) * 2); R(c, x, yy + 7, 1, 38, '#b8b0c0'); disc(c, x, yy, 6, 8, k); R(c, x - 3, yy - 4, 2, 3, 'rgba(255,255,255,.6)'); }); }
+  if (['maes', 'pais', 'avos', 'advogada', 'psicologo'].includes(id)) for (let i = 0; i < 12; i++) c.drawImage(ICON.heart, 6 + i * 20, 3 + (i % 2) * 4 + Math.round(Math.sin(T / 20 + i)));
+}
+
+// ---------- as festas ----------
+const SALA = () => [actor('mamaleca', 40), actor('papaleco', 92)];
+async function escolherPresente(ops, who) { const i = await choose(ops.map(x => x[0]), { cols: 1, cancel: false, prompt: 'O que a Lilívia vai dar?' }); sfx('heart'); burst('heart', 8, 110, 60); await say(ops[i][1], { who }); }
+async function abrirPresentes(tema) {
+  const cor = [['#e84a5a', '#ffe04a'], ['#4a8ae0', '#ffffff'], ['#3aa860', '#f8d040']], dentro = [['um abraço de urso', 'heart'], ['uma chuva de estrelas', 'star'], ['uma musiquinha', 'note']].sort(() => Math.random() - .5), aberto = [0, 0, 0]; let sel = 0;
+  await rodada(c => {
+    R(c, 0, 0, W, 112, '#7a2a3a'); R(c, 0, 92, W, 20, '#a86a40'); drawPinheiro(c, 120, 92, 1.7); [44, 120, 196].forEach((x, i) => { const m = aberto[i] ? 0 : Math.round(Math.sin(T / 5 + i * 2)); if (aberto[i]) { R(c, x - 15, 84, 30, 20, cor[i][0]); big(c, dentro[i][1], x - 12, 54, 3); } else presenteBox(c, x - 14 + m, 104, cor[i][0], cor[i][1], 28); if (i === sel && !aberto[i]) R(c, x - 8, 108, 16, 2, '#ffffff'); }); faixa(c, 'Toque nos presentes para abrir!', ' ');
+  }, async () => { while (aberto.includes(0)) { const e = await entrada(); if (e.k === 'left') { sel = Math.max(0, sel - 1); continue; } if (e.k === 'right') { sel = Math.min(2, sel + 1); continue; } if (e.k === 'b') return; if (e.x !== undefined) sel = e.x < 82 ? 0 : e.x < 158 ? 1 : 2; if (aberto[sel]) { sel = aberto.indexOf(0); continue; } aberto[sel] = 1; sfx('good'); burst(dentro[sel][1], 8, 44 + sel * 76, 70); await wait(500); } await wait(900); });
+}
+async function fogos() {
+  const fs = []; let n = 0; const solta = (x, y) => { n++; fs.push({ x, y, t: T, k: ['#ff6a7a', '#ffe04a', '#6ad8ff', '#a8ff8a', '#e09aff'][n % 5] }); tone(200 + Math.random() * 500, .25, 'triangle', .05); tone(90, .2, 'square', .03, .05); };
+  await partida(16, (c, k) => {
+    R(c, 0, 0, W, 112, '#12123a'); for (let i = 0; i < 30; i++) R(c, (i * 59) % W, (i * 31) % 80, 1, 1, '#c8d0ff'); if (T % 70 === 0) fs.push({ x: 20 + (T * 7) % 200, y: 20 + (T * 3) % 40, t: T, k: '#ffb0d0' });
+    for (let i = fs.length - 1; i >= 0; i--) { const f = fs[i], a = T - f.t; if (a > 55) { fs.splice(i, 1); continue; } for (let j = 0; j < 16; j++) { const g = j * Math.PI / 8, r = Math.min(26, a * 1.1) * (j % 2 ? 1 : .62); if (a < 40 || j % 3 === T % 3) R(c, f.x + Math.cos(g) * r, f.y + Math.sin(g) * r + a * a / 260, 2, 2, j % 4 ? f.k : '#ffffff'); } }
+    [['#2a2a5a', 0, 26], ['#24244e', 40, 36], ['#2a2a5a', 84, 20], ['#24244e', 176, 32], ['#2a2a5a', 210, 22]].forEach(([k2, x, h]) => { R(c, x, 112 - h, 34, h, k2); for (let j = 0; j < 3; j++) R(c, x + 6 + j * 9, 116 - h, 3, 4, '#ffe08a'); }); lili(c, 140, 110, 1.2, { pose: 'up' }); R(c, 0, 0, W, 1, '#12123a'); faixa(c, 'Toque no céu para soltar os fogos!'); barraTempo(c, k);
+  }, e => { if (e.x !== undefined) solta(e.x, Math.min(e.y, 80)); else solta(20 + Math.random() * 200, 14 + Math.random() * 50); }); return n;
+}
+async function cacaOvos() {
+  const pos = [[22, 98], [66, 60], [104, 100], [150, 74], [188, 101], [222, 58]].map((p, i) => ({ x: p[0], y: p[1], ok: 0, k: ['#f48ab4', '#7ac0f0', '#f8d040', '#b48ae4', '#7ad08a', '#f8a05a'][i] })); let n = 0, sel = 0;
+  await rodada(c => {
+    R(c, 0, 0, W, 112, '#c4e8fa'); disc(c, 40, 74, 70, 22, '#a4dc8a'); disc(c, 190, 74, 80, 26, '#94d07c'); R(c, 0, 72, W, 40, '#84c86c'); [[66, 66], [222, 64], [150, 80]].forEach(([x, y]) => { disc(c, x, y, 17, 11, '#3f9c5c'); disc(c, x - 4, y - 3, 9, 6, '#5ab872'); }); lili(c, 122, 92, 1);
+    pos.forEach((o, i) => { if (o.ok) return; ovo(c, o.x + (T % 120 < 12 && i === (T / 120 | 0) % 6 ? Math.sin(T) * 2 : 0), o.y, o.k, '#fff'); if (i === sel) R(c, o.x - 5, o.y + 7, 11, 1, '#ffffff'); }); [[22, 100], [104, 102], [188, 103]].forEach(([x, y]) => { for (let i = 0; i < 8; i++) R(c, x - 9 + i * 2.4, y - (i * 5) % 6, 2, 9, i % 2 ? '#4aa05a' : '#62bc6c'); });
+    for (let i = 0; i < 6; i++) if (i < n) ovo(c, 12 + i * 13, 10, pos[i].k, '#fff'); faixa(c, 'Ache os ovinhos escondidos: ' + n + '/6');
+  }, async () => { while (n < 6) { const e = await entrada(); if (e.k === 'b') return; if (e.k === 'left' || e.k === 'right') { const d = e.k === 'left' ? 5 : 1; do sel = (sel + d) % 6; while (pos[sel].ok); continue; } if (e.x !== undefined) { const i = pos.findIndex(o => !o.ok && Math.hypot(o.x - e.x, o.y - e.y) < 15); if (i < 0) { sfx('step'); continue; } sel = i; } else if (e.k !== 'a') continue; pos[sel].ok = 1; n++; sfx('good'); burst('star', 4, pos[sel].x, pos[sel].y - 8); if (n < 6) while (pos[sel].ok) sel = (sel + 1) % 6; } await wait(500); });
+}
+async function quadrilha() {
+  const G = [['Olha a chuva!', 'Já passou!', 'Vou tomar banho!'], ['Olha a cobra!', 'É mentira!', 'Dá um beijo nela!'], ['A ponte quebrou!', 'Já consertaram!', 'Vamos nadando!'], ['Caminho da roça!', 'Todo mundo em fila!', 'Eu vou de avião!'], ['Balancê!', 'Dançar juntinho!', 'Balançar a rede!']]; let ok = 0;
+  for (const g of G.sort(() => Math.random() - .5).slice(0, 4)) {
+    place.hop = true; await say(g[0], { who: 'PAPALECO' }); const o = Math.random() < .5 ? [1, 2] : [2, 1], i = await choose(o.map(k => g[k]), { cols: 1, cancel: false, prompt: g[0] });
+    if (o[i] === 1) { ok++; sfx('good'); burst('star', 6, 130, 60); await playMelody([523, 659, 784, 659], .14); } else { sfx('miss'); await say('"' + g[2] + '" Todo mundo caiu na risada e a dança continuou.'); }
+  } place.hop = false; return ok;
+}
+const FESTAS = {
+  natal: { bg: 'casa', gente: () => [actor('voinha', 22), actor('wandinho', 58), actor('mamaleca', 96), actor('papaleco', 134)], lx: 200, itens: ['gorro', 'natal'], async f() {
+    await say('Noite de Natal! A Voinha trouxe a rabanada, e o Voinho já "provou" três.', { who: 'VOINHA EDNA' }); await say('Psiu! Ouvi um barulhinho perto da árvore. Tem três presentes com o nome da Lilívia!', { who: 'PAPALECO' }); await abrirPresentes(); await playMelody([330, 330, 330, 0, 330, 330, 330, 0, 330, 392, 262, 294, 330], .2); await say('O melhor presente deste Natal tem laço na cabeça e se chama Lilívia.', { who: 'MAMALECA' }); } },
+  anonovo: { bg: 'casa', gente: SALA, lx: 180, itens: ['cartola'], async f() {
+    await say('Faltam dez segundos para o ano novo! Conta com a gente?', { who: 'PAPALECO' }); let n = 10; overlay = c => { const t = n ? String(n) : 'FELIZ ANO NOVO!'; c.save(); const k = n ? 6 : 2; c.scale(k, k); Font.draw(c, t, Math.round((W / k - Font.width(t)) / 2), Math.round(30 / k), '#ffffff', '#a04a7a'); c.restore(); };
+    try { for (; n > 0; n--) { tone(n < 4 ? 784 : 523, .12, 'triangle', .07); await wait(620); } sfx('grow'); burst('star', 14, 120, 50); await wait(1200); } finally { overlay = null; } await fogos(); await say('Que este ano seja cheinho de risada, saúde e colo. Feliz ano novo, Lilívia!', { who: 'MAMALECA' }); } },
+  carnaval: { bg: 'casa', gente: () => [actor('thamirez', 30), actor('bruno', 76), actor('mamaleca', 122)], lx: 184, itens: ['penas'], async f() { await say('O bloquinho da Lilívia vai sair! Confete na mão e pé no ritmo!', { who: 'TIO BRUNO' }); await jogoRitmo(); place.hop = true; await playMelody([523, 659, 523, 784, 659, 523, 659, 784], .16); place.hop = false; await say('O bloco deu a volta na sala inteira. Tem confete até na geladeira!', { who: 'TITIA THAMIREZ' }); } },
+  pascoa: { bg: 'casa', gente: SALA, lx: 180, itens: ['coelho'], async f() { await say('Tem pegadas de coelho no quintal! Quem será que passou por aqui?', { who: 'MAMALECA' }); await cacaOvos(); await say(ageM() < 24 ? 'Os ovinhos são de brinquedo: chocolate, só depois dos 2 aninhos.' : 'Um ovinho agora, o resto depois do almoço. O Papaleco também, viu?', { who: 'MAMALECA' }); } },
+  junina: { bg: 'casa', gente: () => [actor('bisavo', 24), actor('voinha', 60), actor('papaleco', 100), actor('mamaleca', 138)], lx: 194, itens: ['palha', 'caipira'], async f() { await say('Arraiá da Lilívia! Tem milho, canjica e bandeirinha até no banheiro, sô!', { who: 'BISA' }); const n = await quadrilha(); await say(n >= 3 ? 'Eita quadrilha animada! A Lilívia dançou melhor que o Papaleco.' : 'Ninguém acertou o passo, e foi a melhor quadrilha do mundo!', { who: 'VOINHA EDNA' }); } },
+  maes: { bg: 'casa', gente: SALA, lx: 180, async f() { await say('Shhh! A Mamaleca ainda não sabe. Vamos preparar a surpresa?', { who: 'PAPALECO' }); await escolherPresente([['Uma flor do quintal', 'Uma flor! Vou guardar no meu livro mais bonito.'], ['Um desenho', 'Sou eu nesse desenho? Que cabelo maravilhoso você me deu!'], ['Um abraço demorado', 'Esse abraço vale mais que qualquer presente do mundo.']], 'MAMALECA'); await say('Ser sua mamãe é a melhor causa que eu já defendi.', { who: 'MAMALECA' }); } },
+  pais: { bg: 'casa', gente: SALA, lx: 180, async f() { await say('O Papaleco está fingindo que dorme. Vamos acordar ele com surpresa?', { who: 'MAMALECA' }); await escolherPresente([['Um desenho dos dois', 'Olha a minha barba! Ficou melhor que a de verdade.'], ['Um café de mentirinha', 'Hummm! O melhor café invisível que eu já tomei.'], ['Um abraço demorado', 'Pode apertar mais. O Papaleco aguenta!']], 'PAPALECO'); await say('De todos os nomes que eu tenho, o que eu mais gosto é Papaleco.', { who: 'PAPALECO' }); } },
+  avos: { bg: 'casa', gente: () => [actor('voinha', 22), actor('wandinho', 58), actor('vovo_sil', 98), actor('vovo_ivo', 136)], lx: 194, async f() { await say('Os quatro avós na mesma sala! Quem ganha o primeiro abraço?', { who: 'MAMALECA' }); await escolherPresente([['Abraço em grupo', 'Cabe todo mundo! Aperta que o amor é grande.'], ['Quatro beijinhos', 'Um para cada um, para ninguém ficar com ciúme!'], ['Uma foto juntos', 'Sorriam! Essa vai para a parede da sala.']], 'VOVÓ SIL'); } },
+  advogada: { bg: 'casa', gente: SALA, lx: 180, async f() { await say('Silêncio no tribunal da sala! A juíza Lilívia vai dar a sentença.', { who: 'PAPALECO' }); await escolherPresente([['Condenada a cosquinha', 'Eu recorro! Ha, ha, ha, eu recorro!'], ['Condenada a cafuné', 'Aceito a sentença sem recurso nenhum.'], ['Condenada a sobremesa', 'A justiça foi feita. E com cobertura!']], 'MAMALECA'); } },
+  psicologo: { bg: 'consultorio', gente: () => [actor('papaleco', 60)], lx: 170, async f() { await say('Hoje quem atende é a doutora Lilívia. Pode se deitar, Papaleco.', { who: 'LILÍVIA' }); await escolherPresente([['E como se sente?', 'Sinto que sou o pai mais sortudo do mundo, doutora.'], ['Quer um abraço?', 'Era exatamente isso que eu precisava. A senhora é ótima!'], ['Hora do soninho', 'Zzz... Melhor sessão da minha vida.']], 'PAPALECO'); } },
+  criancas: { bg: 'casa', gente: () => [par('perola', 34), par('livia', 72), par('benicio', 110)], lx: 180, async f() { await say('Hoje a bagunça está liberada! A sala virou piscina de bolinhas!', { who: 'PAPALECO' }); await jogoBolinhas(); await say('Dia das Crianças devia ser todo dia. Aqui em casa, quase é!', { who: 'MAMALECA' }); } }
+};
+async function festaDeNiver(p) {
+  const dela = p === 'lilivia', a = dela ? [actor('voinha', 22), actor('wandinho', 58), actor('mamaleca', 96), actor('papaleco', 134)] : [Object.assign(PEER_MODEL[p] ? par(p, 90) : actor(p, 90)), p === 'mamaleca' ? null : actor('mamaleca', 34), p === 'papaleco' ? null : actor('papaleco', 138)].filter(Boolean), n = nomeDe(p);
+  await cena('casa', a, 192, async () => {
+    place.decor = 'niver'; sfx('grow'); await say(dela ? 'Hoje é o aniversário de verdade da Lilívia! Vamos fazer o bolo?' : 'Surpresa! Hoje é aniversário: ' + n + '! A Lilívia faz questão de enfeitar o bolo.', { who: p === 'mamaleca' ? 'PAPALECO' : 'MAMALECA' });
+    await enfeitarBolo('TITIA THAMIREZ'); place.hop = true; await playMelody(PARABENS, .26); place.hop = false; burst('heart', 10, 110, 60); burst('star', 8, 150, 60);
+    if (dela) await say('Parabéns, Lilívia! O mundo ficou mais bonito no dia em que você chegou.', { who: 'PAPALECO' }); else await say(PEOPLE[p].custom === 'laika' || PEOPLE[p].custom === 'lessi' ? 'Au, au! (Isso quer dizer: "obrigada, Lilívia!")' : 'O melhor presente é ter você na minha festa, Lilívia!', { who: PEOPLE[p].nm });
+  });
+}
+async function fazerFesta(x, valendo) {
+  const p = x.id.startsWith('niver:') ? x.id.slice(6) : null, F = FESTAS[x.id];
+  try {
+    if (p) await festaDeNiver(p); else await cena(F.bg, F.gente(), F.lx, async () => { place.decor = x.id; sfx('good'); await F.f(); });
+  } finally { place.decor = null; }
+  add({ diversao: 40, carinho: 40 });
+  if (valendo && !S.festas[x.chave]) {
+    S.festas[x.chave] = 1; S.stars += 8; const g = ((F && F.itens) || []).filter(i => darItem(i)); grant('festa'); grant('f_' + (p ? 'niver' : x.id)); save(); sfx('grow'); burst('star', 10, 150, 60);
+    await say(x.oi + ' A Lilívia ganhou 8 estrelinhas' + (g.length ? ' e um presente: ' + g.map(i => itemDe(i).nome.toLowerCase()).join(' e ') + '!' : '!')); if (g.length) await say('Já está vestida! Para trocar: CUIDAR > Visual > Guarda-roupa.');
+  }
+}
+let _convidou = '';
+async function convidarFesta() {
+  if (QS.has('meses') && !QS.has('data')) return;
+  for (const x of festasDeHoje()) { if (S.festas[x.chave] || _convidou.includes(x.chave)) continue; _convidou += x.chave + ' '; sfx('grow'); await say(x.oi); const i = await choose(['Fazer a festa!', 'Mais tarde'], { cols: 1, boxW: 120, prompt: x.nome + ' chegou! Vamos comemorar?' }); if (i === 0) await fazerFesta(x, true); else await say('Quando quiser: MAIS > Datas especiais.'); }
+}
+const dataCurta = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+async function datasMenu() {
+  for (let s = 0; ;) {
+    const l = calHoje(), op = l.map(x => (x.vale ? 'HOJE: ' : dataCurta(x.falta < 0 ? DATAS.find(q => q[0] === x.id)[2](x.quando.getFullYear() + 1) : x.quando) + ' ') + x.nome.replace('Aniversário: ', 'Aniv. ') + (x.vale && S.festas[x.chave] ? ' (feita)' : ''));
+    s = await choose(['Cadastrar aniversário'].concat(op, 'Voltar'), { cols: 1, rows: 5, start: s, prompt: 'Datas especiais' }); if (s < 0 || s > l.length) return;
+    if (s === 0) { await cadastrarNiver(); continue; } const x = l[s - 1];
+    if (x.vale) { await fazerFesta(x, true); return; }
+    const jaFoi = Object.keys(S.festas).some(k => k.startsWith(x.id)), falta = x.falta < 0 ? null : x.falta;
+    if (/^niver/.test(x.id)) { const r = await choose(['Mudar ou apagar', 'Voltar'], { cols: 1, prompt: x.nome + (falta === 1 ? ': é amanhã!' : ': faltam ' + falta + ' dias.') }); if (r === 0) await cadastrarNiver(x.id.slice(6)); continue; }
+    if (jaFoi) { const r = await choose(['Reviver a festa', 'Voltar'], { cols: 1, prompt: x.nome + (falta === null ? '' : ': faltam ' + falta + ' dias.') }); if (r === 0) { await fazerFesta(x, false); return; } }
+    else await say(falta === null ? 'Essa festa já passou neste ano. No próximo tem mais!' : x.nome + ': ' + (falta === 1 ? 'é amanhã!' : 'faltam ' + falta + ' dias.') + ' A festa abre sozinha no dia, com presente.');
+  }
+}
+async function cadastrarNiver(p) {
+  if (!p) { await say('As datas ficam só neste celular. No dia, tem festa surpresa com bolo!'); const ids = ['lilivia', 'papaleco', 'mamaleca'].concat(Object.keys(PEOPLE).filter(i => !['papaleco', 'mamaleca', 'biso', 'magal'].includes(i)).sort((a, b) => nomeDe(a).localeCompare(nomeDe(b)))), i = await choose(ids.map(k => nomeDe(k) + (S.niver[k] ? ' ' + String(S.niver[k][1]).padStart(2, '0') + '/' + String(S.niver[k][0]).padStart(2, '0') : '')).concat('Voltar'), { cols: 1, rows: 6, prompt: 'De quem?' }); if (i < 0 || !ids[i]) return; p = ids[i]; }
+  const m = await choose(MESES.concat(S.niver[p] ? ['Apagar'] : [], 'Voltar'), { cols: 2, rows: 6, start: S.niver[p] ? S.niver[p][0] - 1 : 0, prompt: 'Mês' }); if (m < 0 || (m >= 12 && !(m === 12 && S.niver[p]))) return;
+  if (m === 12) { delete S.niver[p]; save(); await say('Data apagada.'); return; }
+  const n = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m], d = await choose(Array.from({ length: n }, (_, i) => String(i + 1)), { cols: 6, rows: 6, start: S.niver[p] && S.niver[p][0] === m + 1 ? S.niver[p][1] - 1 : 0, prompt: 'Dia' }); if (d < 0) return;
+  S.niver[p] = [m + 1, d + 1]; save(); sfx('good'); await say('Anotado! ' + nomeDe(p) + ': ' + (d + 1) + ' de ' + MESES[m].toLowerCase() + '.');
+}
