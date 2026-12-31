@@ -85,6 +85,8 @@ function jobDeco(c, cx, torsoTop, htop, d, job, t) {
 
 // ---------- interiores novos ----------
 function drawInterior2(c, kind, t) {
+  if (kind === 'pizzaria') return drawPizzaria(c, t);
+  if (kind === 'saopedro' || kind === 'missa' || kind === 'praca') return drawIgreja(c, kind, t);
   if (kind === 'casaamalia' || kind === 'agnaldo' || kind === 'dede' || kind === 'pouso' || kind === 'napoliana') return drawInteriorFamilia(c, kind, t);
   const wave = (Math.sin(t / 20) * 1.5) | 0;
   if (kind === 'serra') {   // as vacas lá na montanha

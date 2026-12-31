@@ -13,7 +13,7 @@ const TOWN = {
     { id: 'edilene', x: 8, y: 20, label: 'Coxinha da Rafa e Miguel' }, { id: 'academia', x: 108, y: 20, label: 'Academia do Tio Petrous' },
     { id: 'tia_te', x: 6, y: 29, label: 'Casa da Tia Tê' }, { id: 'distrib', x: 28, y: 29, label: 'Distribuidora do Edson' }, { id: 'casa', x: 51, y: 29, label: 'Nossa Casa' }, { id: 'rayssa', x: 56, y: 29, label: 'Casa do Benício e da Tia Rayssa' },
     { id: 'jhow', x: 11, y: 38, label: 'Casa dos Padrinhos' }, { id: 'casaedson', x: 33, y: 38, label: 'Casa do Tio Edson e da Tia Iraídes' }, { id: 'nany', x: 107, y: 38, label: 'Açaí Doce Sonho' }, { id: 'napoliana', x: 92, y: 29, label: 'Casa da Tia Napoliana' }, { id: 'casaamalia', x: 84, y: 20, label: 'Casa do Tio Matheus e da Tia Amália' },
-    { id: 'decor', x: 9, y: 47, label: 'Iraídes Decor' }, { id: 'casapetrous', x: 32, y: 47, label: 'Casa do Tio Petrous e da Tia Estela' }, { id: 'hospital', x: 108, y: 47, label: 'Hospital' },
+    { id: 'decor', x: 9, y: 47, label: 'Iraídes Decor' }, { id: 'casapetrous', x: 32, y: 47, label: 'Casa do Tio Petrous e da Tia Estela' }, { id: 'pizzaria', x: 40, y: 38, label: 'Bacana Pizzaria' }, { id: 'saopedro', x: 101, y: 47, label: 'Igreja São Pedro' }, { id: 'hospital', x: 108, y: 47, label: 'Hospital' },
     { id: 'agnaldo', x: 139, y: 38, label: 'Loja do Tio Agnaldo (Paraguaçu)' },
     { id: 'dede', x: 146, y: 2, label: 'Trilha do Tio Dedê' },
     { id: 'nana', x: 152, y: 38, label: 'Casa Naná e Silas (Poços de Caldas)' }, { id: 'simone', x: 166, y: 38, label: 'Casa da Tia Simone' },
@@ -90,15 +90,17 @@ function drawCampo(c) {
 function drawPraca(c) {
   const x = TOWN.praca.x * 16, y = TOWN.praca.y * 16 - 14, w = TOWN.praca.w * 16, h = 62;
   R(c, x - 2, y - 2, w + 4, h + 4, '#b8ac90'); R(c, x, y, w, h, '#e8dcc0'); for (let j = 0; j < h; j += 8) for (let i = (j / 8 & 1) * 8; i < w; i += 16) R(c, x + i, y + j, 8, 8, '#dccdac');
-  // igreja matriz, com torre, relógio e sino
-  const ix = x + 16, iy = y + 48; R(c, ix, iy - 28, 46, 29, '#24243a'); R(c, ix + 1, iy - 27, 44, 27, '#fff6e4'); R(c, ix + 15, iy - 48, 16, 48, '#24243a'); R(c, ix + 16, iy - 47, 14, 47, '#fffaf0'); for (let i = 0; i < 10; i++) R(c, ix + 23 - i * .9, iy - 58 + i, i * 1.8 + 1, 1, '#c86a4a'); R(c, ix + 22, iy - 66, 2, 9, '#c8a030'); R(c, ix + 20, iy - 64, 6, 2, '#c8a030'); disc(c, ix + 23, iy - 34, 4, 4, '#24243a'); disc(c, ix + 23, iy - 34, 3, 3, '#ffffff'); R(c, ix + 23, iy - 36, 1, 3, '#24243a'); R(c, ix + 20, iy - 45, 6, 6, '#6a4a3a'); disc(c, ix + 23, iy - 42, 2, 2, '#f2c230'); R(c, ix + 19, iy - 13, 8, 13, '#8a5a38'); [5, 37].forEach(a => { R(c, ix + a, iy - 20, 5, 9, '#24243a'); R(c, ix + a + 1, iy - 19, 3, 7, '#7ab8e0'); });
+  // a Matriz de Alfenas: amarela com detalhes vermelhos, duas torres com cúpula, relógio e cruz
+  const ix = x + 16, iy = y + 48; R(c, ix + 10, iy - 34, 28, 35, '#24243a'); R(c, ix + 11, iy - 33, 26, 33, '#f2d488'); R(c, ix + 15, iy - 38, 18, 5, '#f2d488'); R(c, ix + 19, iy - 41, 10, 3, '#b8503a'); R(c, ix + 23, iy - 48, 2, 8, '#8a6a30'); R(c, ix + 21, iy - 46, 6, 2, '#8a6a30');
+  [0, 34].forEach(a => { R(c, ix + a, iy - 46, 14, 47, '#24243a'); R(c, ix + a + 1, iy - 45, 12, 45, '#f6dc94'); R(c, ix + a + 1, iy - 45, 12, 2, '#b8503a'); R(c, ix + a + 1, iy - 27, 12, 2, '#b8503a'); R(c, ix + a + 4, iy - 40, 6, 9, '#b8503a'); R(c, ix + a + 4, iy - 17, 6, 9, '#b8503a'); disc(c, ix + a + 7, iy - 49, 6, 4, '#7a9a8a'); R(c, ix + a + 6, iy - 57, 2, 5, '#7a9a8a'); R(c, ix + a + 1, iy - 48, 12, 3, '#b8503a'); });
+  disc(c, ix + 24, iy - 27, 4, 4, '#b8503a'); disc(c, ix + 24, iy - 27, 3, 3, '#ffffff'); R(c, ix + 24, iy - 29, 1, 3, '#24243a'); R(c, ix + 19, iy - 15, 10, 15, '#b8503a'); R(c, ix + 20, iy - 13, 8, 13, '#6a3a22');
   // fonte, bancos e canteiros
-  const fx_ = x + 120, fy = y + 38; disc(c, fx_, fy, 24, 10, '#8a94a4'); disc(c, fx_, fy - 1, 22, 8, '#c8d0da'); disc(c, fx_, fy - 1, 19, 6, '#5ab4e8'); R(c, fx_ - 2, fy - 16, 5, 15, '#c8d0da'); disc(c, fx_, fy - 16, 8, 3, '#8a94a4'); disc(c, fx_, fy - 17, 7, 2, '#7ac8f0'); [[-7, -12], [7, -12], [-9, -6], [9, -6]].forEach(([a, b]) => R(c, fx_ + a, fy + b, 1, 5, '#e8f8ff'));
+  const fx_ = x + 120, fy = y + 38; disc(c, fx_, fy, 24, 10, '#8a94a4'); disc(c, fx_, fy - 1, 22, 8, '#c8d0da'); disc(c, fx_, fy - 1, 19, 6, '#5ab4e8'); R(c, fx_ - 3, fy - 16, 7, 15, '#e8e4c8'); disc(c, fx_, fy - 10, 14, 4, '#4a9a6a'); disc(c, fx_, fy - 19, 9, 4, '#4a9a6a'); [['#e8c030', -7], ['#d8403a', -2], ['#3a6ac0', 3]].forEach(([k, a]) => R(c, fx_ + a, fy - 20, 5, 3, k)); [[-7, -12], [7, -12], [-9, -6], [9, -6]].forEach(([a, b]) => R(c, fx_ + a, fy + b, 1, 5, '#e8f8ff'));
   [[74, 52], [146, 52], [176, 22]].forEach(([a, b]) => { R(c, x + a, y + b - 5, 22, 2, '#c8955a'); R(c, x + a, y + b, 22, 3, '#a87a50'); [2, 18].forEach(k => R(c, x + a + k, y + b + 3, 2, 4, '#5a3a2a')); }); [[72, 6], [176, 44], [152, 8]].forEach(([a, b]) => { disc(c, x + a + 6, y + b + 3, 10, 5, '#4a9a5a'); florzinhas(c, x + a, y + b); });
   const ef = typeof enfeiteDaEpoca === 'function' && S ? enfeiteDaEpoca() : null;
   if (ef === 'natal' || ef === 'anonovo') drawPinheiro(c, x + 190, y + 58, 1.2);
   if (ef === 'junina' || ef === 'carnaval') for (let i = 0; i < 16; i++) { const px = x + 70 + i * 8, py = y + 4 + Math.round(Math.sin(i / 15 * Math.PI) * 6), k = ['#e84a5a', '#f8c830', '#3a8ae0', '#3ab070'][i % 4]; R(c, px, py, 8, 1, '#8a7a6a'); R(c, px + 1, py + 1, 5, 4, k); }
-  const t = 'PRAÇA DA MATRIZ', tw = Font.width(t) + 4; R(c, x + 104 - (tw >> 1) - 1, y + h + 1, tw + 2, 11, '#24243a'); R(c, x + 104 - (tw >> 1), y + h + 2, tw, 9, '#fffaf0'); Font.draw(c, t, x + 106 - (tw >> 1), y + h + 3, '#303040');
+  const t = 'PRAÇA DE ALFENAS', tw = Font.width(t) + 4; R(c, x + 104 - (tw >> 1) - 1, y + h + 1, tw + 2, 11, '#24243a'); R(c, x + 104 - (tw >> 1), y + h + 2, tw, 9, '#fffaf0'); Font.draw(c, t, x + 106 - (tw >> 1), y + h + 3, '#303040');
 }
 function drawPaisagem(c) {
   // cafezal ao sul de Alfenas e na beira da estrada, terra do café

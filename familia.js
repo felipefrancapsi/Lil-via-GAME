@@ -469,6 +469,7 @@ PLACES.casaamalia = async function () {
   place.lx = 206; place.actors = [actor('matheus', 34), actor('amalia', 88), actor('mary', 136), actor('luna', 174)];
   await say(sortear('amalia1', ['Olha quem chegou! Entra, que a casa do tio é sua também!', 'É a sobrinha do tio! Abre o portão e segura a Luna!', 'Chegou a visita mais esperada da semana!']), { who: 'TIO MATHEUS' });
   await say(sortear('amalia2', ['Ai, que fofura! Vem cá, meu amor, deixa a tia apertar!', 'Que saudade dessa bochecha! Senta aqui com a tia.', 'Já pus água para o café. Hoje ninguém tem pressa.']), { who: 'TIA AMÁLIA' });
+  place.ganhouTios = false; await presenteDosTios();
   await comQuem([
     { t: 'Tio Matheus', who: 'TIO MATHEUS', ach: 'matheus', semExtras: true, a: [
       ['Brincar de loja', async () => { await say('Um cliente da fazenda quer fazer um pedido. Me ajuda, sócia?', { who: 'TIO MATHEUS' }); const r = await lembrarPedido('TIO MATHEUS', ['Tratador', 'Ração', 'Balde', 'Corda', 'Botina', 'Chapéu'], 'O que ele pediu?'); marcar('brinquedo'); add({ diversao: 18, carinho: 8 }); await say(r.certos === r.n ? 'Venda fechada! Você é melhor vendedora que o tio.' : 'O cliente levou outra coisa e gostou do mesmo jeito. Coisas do comércio!', { who: 'TIO MATHEUS' }); await rewardStars('loja_matheus', 1 + r.certos); }],

@@ -278,6 +278,7 @@ async function ganhar(id) {
 }
 function drawPresente(c, id, x, y) {   // (x, y) é o pé do brinquedo
   x = Math.round(x); y = Math.round(y);
+  if (typeof PRESENTE_EXTRA !== 'undefined' && PRESENTE_EXTRA[id]) return PRESENTE_EXTRA[id](c, x, y);
   if (id === 'fantasia') { R(c, x - 4, y - 9, 8, 9, '#f8d030'); disc(c, x, y - 4, 2, 2, '#b8f060'); disc(c, x - 7, y - 7, 3, 4, '#cfefff'); disc(c, x + 7, y - 7, 3, 4, '#cfefff'); R(c, x - 3, y - 14, 1, 5, '#3a3a48'); R(c, x + 2, y - 14, 1, 5, '#3a3a48'); disc(c, x - 3, y - 14, 1, 1, '#b8f060'); disc(c, x + 3, y - 14, 1, 1, '#b8f060'); }
   if (id === 'sapinho') { disc(c, x, y - 5, 7, 5, '#8acc3a'); disc(c, x - 4, y - 10, 2, 2, '#8acc3a'); disc(c, x + 4, y - 10, 2, 2, '#8acc3a'); R(c, x - 4, y - 11, 1, 1, '#201008'); R(c, x + 4, y - 11, 1, 1, '#201008'); R(c, x - 3, y - 4, 7, 1, '#3a6a20'); }
   if (id === 'orelhas') { R(c, x - 7, y - 3, 14, 2, '#c83a3a'); R(c, x - 7, y - 10, 4, 7, '#e8782a'); R(c, x + 3, y - 10, 4, 7, '#e8782a'); R(c, x - 6, y - 8, 2, 4, '#fff0e0'); R(c, x + 4, y - 8, 2, 4, '#fff0e0'); }
@@ -314,7 +315,7 @@ function socorro() {
 }
 const avisoSocorro = L => !L.length ? null : L[0][0] === 'Trocar fralda' ? 'Ela fez cocô!' : 'Ela está com fome!';
 // estas já têm cena própria (outro cenário, minijogo ou animação específica)
-const CENA_PROPRIA = /jogar tênis|ver a moto|toboágua|de boia|regar plantas|plantar flor|ver as vacas|ferramentas|mengo|ir pescar|pescar!|cozinhar|fazer doces|usar o chapéu|álbum|ver fotos|provar o bolo|cheirar o bolo|enfeitar bolo|enfeitar o bolo|conversar|contar do biso|no quintal|regar a horta/i;
+const CENA_PROPRIA = /jogar tênis|ver a moto|toboágua|de boia|regar plantas|plantar flor|ver as vacas|ferramentas|mengo|ir pescar|pescar!|cozinhar|fazer doces|usar o chapéu|álbum|ver fotos|provar o bolo|cheirar o bolo|enfeitar bolo|enfeitar o bolo|ir à missa|tocar o sino|conversar|contar do biso|no quintal|regar a horta/i;
 // ações de uma pessoa: fica no menu dela até escolher Voltar
 async function comPessoa(p) {
   let sel = 0;
