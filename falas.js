@@ -14,7 +14,7 @@ const QUEM = {
   'TIO EDSON': ['o', 'Tio Edson', 'riso'], 'EDINHO': ['o', 'Edinho', 'papo'], 'GUILHERME': ['o', 'Guilherme', 'riso'], 'NATHALIA': ['a', 'Nathalia', 'carinho'],
   'VOVÓ SIL': ['a', 'Vovó Sil', 'carinho'], 'VOVÔ IVO': ['o', 'Vovô Ivo', 'riso'], 'TIA SIMONE': ['a', 'Tia Simone', 'carinho'], 'MAÍRA': ['a', 'Maíra', 'papo'], 'MAIARA': ['a', 'Maiara', 'riso'],
   'TIO BINHO': ['o', 'Tio Binho', 'carinho'], 'TIA CARLA': ['a', 'Tia Carla', 'riso'], 'LELÊ': ['a', 'Lelê', 'papo'], 'LEONE': ['o', 'Leone', 'riso'],
-  'TIA RAYSSA': ['a', 'Tia Rayssa', 'papo'], 'LÍVIA': ['a', 'Lívia', 'carinho'], 'BENÍCIO': ['o', 'Benício', 'riso'], 'HENRY': ['o', 'Henry', 'papo'], 'LESSI': ['a', 'Lessi', 'carinho'], 'LAIKA': ['a', 'Laika', 'riso']
+  'TIA RAYSSA': ['a', 'Tia Rayssa', 'papo'], 'TIO PHELIPE': ['o', 'Tio Phelipe', 'riso'], 'LÍVIA': ['a', 'Lívia', 'carinho'], 'BENÍCIO': ['o', 'Benício', 'riso'], 'HENRY': ['o', 'Henry', 'papo'], 'LESSI': ['a', 'Lessi', 'carinho'], 'LAIKA': ['a', 'Laika', 'riso']
 };
 const SEGREDOS = {
   'PAPALECO': 'Guarda um segredo? No dia em que você nasceu, eu ensaiei um monte de coisa bonita para dizer. Na hora, só consegui chorar de alegria.',
@@ -57,6 +57,7 @@ const SEGREDOS = {
   'LELÊ': 'Médica também tem coração mole. O meu bate mais rápido quando você vem.',
   'LEONE': 'Eu ganhei um curativo seu uma vez. Guardei na carteira.',
   'LÍVIA': 'A gente é amiga desde bebezinha. Isso é mais tempo que tudo!',
+  'TIO PHELIPE': 'Eu entendo de carro, mas o meu passeio preferido é a pé: do portão da sua casa até o da nossa.',
   'TIA RAYSSA': 'Quando a sua mãe contou que você vinha, eu chorei de alegria. O Benício já ia ter uma amiga para a vida toda.',
   'BENÍCIO': 'Quando eu fizer um gol de verdade, ele vai ser para você.',
   'HENRY': 'Essa pedrinha é a mais bonita da minha coleção. Agora é sua.',
@@ -843,6 +844,31 @@ Tem dia que eu só quero silêncio. Dura cinco minutos, e eu já sinto falta da 
 36+|Vocês brigam, fazem as pazes e pedem lanche. Tudo em dois minutos.
 132+|Eu piscava e vocês cresciam. Agora eu nem pisco mais.
 n|Já é de noite e vocês ligados no 220. De onde vem essa pilha?`,
+'TIO PHELIPE': `Fala, vizinha! Veio visitar ou veio bagunçar?
+Ouviu esse motor? Pelo barulho eu já sei qual é o carro!
+Aqui em casa a bola é de espuma. Aprendi depois do segundo vaso.
+O seu pai e eu combinamos um churrasco. Falta só escolher o dia!
+Quer ver uma mágica? Cadê o meu dedo? Achei! Funciona sempre.
+Eu montei aquele brinquedo sem ler o manual. Sobraram três peças.
+Pai que é pai sabe imitar pelo menos cinco bichos. Pode pedir!
+O tapete da sala já foi mar, já foi lava e já foi campo de futebol.
+Vizinha boa é assim: chega sem avisar e já ganha um abraço.
+Eu ia assistir ao jogo, mas o controle sumiu. Alguém aí sabe dele?
+Já contei a piada do pintinho? Ele não tinha piada, só pio!
+Se a sua risada sair pela janela, a rua inteira fica feliz.
+Hoje eu sou o cavalo, o avião e o garçom. Trabalho não falta!
+A Rayssa pediu silêncio. A gente vai brincar baixinho... mais ou menos.
+Tem uma peça de montar escondida no tapete. Meu pé sempre acha.
+Carro bom é aquele que cabe cadeirinha, bola e a turma inteira.
+O carro prateado do seu pai é bonito, hein? Vou ali dar uma olhada.
+Mala pronta, música alta e pé na estrada: viajar é bom demais!
+Põe uma música aí, que eu já começo a dançar.
+Pode deixar que o portão fica aberto para você.
+6+|O Benício aprendeu a bater palma e agora aplaude até o liquidificador!
+12+|Vocês dois andando pela casa parecem uma escola de samba.
+36+|Quem chegar por último no sofá lava a louça! Ih, fui eu.
+132+|Outro dia eu carregava vocês dois no colo. Agora é a minha coluna que pede colo.
+n|Já está tarde! Quem dormir primeiro ganha. Eu vou ganhar.`,
 'BENÍCIO': `Lili! Vem ver o meu chute! Pum! Foi longe!
 Eu sou o goleiro e o atacante também!
 Meu carrinho tem turbo. É só empurrar mais forte.

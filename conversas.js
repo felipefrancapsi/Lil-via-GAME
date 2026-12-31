@@ -147,7 +147,7 @@ async function familiaScreen() {
 }
 
 // ---------- videochamada ----------
-const LIGAR = ['VOINHA EDNA', 'VOINHO WANDINHO', 'BISA', 'VOVÓ SIL', 'VOVÔ IVO', 'MADRINHA NANÁ', 'TIO SILAS', 'PADRINHO JHOW', 'MADRINHA MARINA', 'TIA RAYSSA', 'TITIA THAMIREZ', 'TIO BRUNO', 'TIA NANY', 'TIO MACIEL', 'TIA TÊ', 'TIO FÁBIO', 'TIA SIMONE', 'MAÍRA', 'MAIARA', 'TIO BINHO', 'TIA CARLA', 'TIO EDSON', 'EDINHO', 'NATHALIA', 'GUILHERME', 'TIA EDILENE', 'MIGUEL', 'RAFA', 'LELÊ'];
+const LIGAR = ['VOINHA EDNA', 'VOINHO WANDINHO', 'BISA', 'VOVÓ SIL', 'VOVÔ IVO', 'MADRINHA NANÁ', 'TIO SILAS', 'PADRINHO JHOW', 'MADRINHA MARINA', 'TIA RAYSSA', 'TIO PHELIPE', 'TITIA THAMIREZ', 'TIO BRUNO', 'TIA NANY', 'TIO MACIEL', 'TIA TÊ', 'TIO FÁBIO', 'TIA SIMONE', 'MAÍRA', 'MAIARA', 'TIO BINHO', 'TIA CARLA', 'TIO EDSON', 'EDINHO', 'NATHALIA', 'GUILHERME', 'TIA EDILENE', 'MIGUEL', 'RAFA', 'LELÊ'];
 async function videochamada(who) {
   if (typeof who !== 'string') {
     const i = await choose(['Surpresa!'].concat(LIGAR.map(w => QUEM[w][1]), ['Voltar']), { cols: 2, rows: 5, prompt: 'Ligar para quem?' });
@@ -266,4 +266,4 @@ async function trabalhar() {
   place.working = false; await say('Fim do turno! ' + ok + ' de 3 boas decisões. Ganhou ' + pay + ' moedas (total ' + S.coins + ').');
   await fadeTo(1); mode = 'home'; await fadeTo(0);
 }
-ACH.push(['rayssa', 'Estrela da Tia Rayssa'], ['boloLindo', 'Confeiteira de bolos'], ['conversa', 'Primeira conversa'], ['melhor', 'Amizade completa'], ['desejo', 'Desejo realizado'], ['foto', 'Primeira foto'], ['video', 'Videochamada em família']);
+ACH.push(['rayssa', 'Estrela da Tia Rayssa'], ['phelipe', 'Gol com o Tio Phelipe'], ['boloLindo', 'Confeiteira de bolos'], ['conversa', 'Primeira conversa'], ['melhor', 'Amizade completa'], ['desejo', 'Desejo realizado'], ['foto', 'Primeira foto'], ['video', 'Videochamada em família']);

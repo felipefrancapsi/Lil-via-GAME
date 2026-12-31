@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO='v62';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO='v63';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -478,6 +478,7 @@ const PEOPLE = {
   luh: { skin: '#c98e68', hair: '#4a2e20', mecha: '#c08a4c', style: 'curly', top: '#2f7a5a', gola: 'ombro', semManga: true, bottom: '#4a4a78', wave: true, nm: 'TEACHER LUH' },
   henry: { skin: '#f2d2b8', hair: '#5a3c2a', style: 'short', top: '#f8f5ee', gola: 'polo', bottom: '#d8d4cc', short: true, kid: true, wave: true, nm: 'HENRY' },
   rayssa: { skin: '#f0c8aa', hair: '#b48a5e', style: 'ondas', top: '#1e2440', babado: true, bottom: '#6a9ad0', shoe: '#e8ddc8', colar: true, wave: true, nm: 'TIA RAYSSA' },
+  phelipe: { skin: '#eebf9e', hair: '#2e1e18', style: 'topete', beard: 'rala', top: '#26304e', bottom: '#5a5e6e', wave: true, nm: 'TIO PHELIPE', sz: 1.1, broad: true },
   biso: { skin: '#d8b090', hair: '#b8b4b0', style: 'bald', clown: true, glasses: '#2a2228', top: '#22304a', ml: true, gola: 'camisa', bottom: '#4a4a54', nm: 'BISO' },   // aparece no quadro e nas lembranças
   benicio: { skin: '#f0cfb4', hair: '#5a4030', style: 'topete', top: '#f0803c', estampa: 'xadrez', gola: 'camisa', bottom: '#eeeae2', short: true, shoe: '#2a2228', kid: true, wave: true, nm: 'BENÍCIO' },
   perola: { skin: '#f0cdb0', hair: '#6a4630', style: 'bun', top: '#b8a8e8', estampa: 'escama', skirt: true, bottom: '#8ec6e8', bow: '#f6a6c4', kid: true, nm: 'PÉROLA' },

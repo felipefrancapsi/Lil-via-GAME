@@ -210,6 +210,14 @@ const MAIS_ACOES = {
     ['Tiara de pérolas', 'A tiara escorregou até o nariz, mas ela não tirou nem para o lanche.', 'S', ''],
     ['Soprar bolhas', 'A Tia Rayssa soprou bem devagar, e a bolha saiu gigante.', 'B', ''],
   ],
+  'TIO PHELIPE': [
+    ['Aviãozinho', 'Decolou! A Lilívia sobrevoou o sofá e pousou na almofada.', 'B', ''],
+    ['Cabaninha', 'Um lençol, duas cadeiras e uma lanterna. Virou a casa mais legal da rua!', 'B', ''],
+    ['Encher balão', 'O balão escapou e saiu fazendo barulho de pum. A Lilívia riu até soluçar.', 'B', ''],
+    ['Fazer careta', 'O Tio Phelipe fez a careta mais feia da vizinhança. Ganhou o campeonato!', 'B', ''],
+    ['Tocar tambor', 'Uma caixa de papelão e duas colheres de pau: nasceu uma banda!', 'S', ''],
+    ['Regar plantas', 'A Lilívia regou a planta, o chão e o pé do Tio Phelipe.', 'S', '', 1],
+  ],
   'TIA CARLA': [
     ['Carinho do astral', '"Essa menina tem uma luz!" A Tia Carla encheu de beijo.', 'C', ''],
     ['Dançar na sala', 'A Tia Carla botou música e dançaram sem regra nenhuma.', 'A', 'm'],
@@ -453,15 +461,22 @@ PLACES.edilene = async function () {
 // casa do Benício: a Tia Rayssa é a mãe dele
 PLACES.rayssa = async function () {
   const tem = ageM() >= PEER_MODEL.benicio.from;
-  place.actors = [actor('rayssa', 50)].concat(tem ? [Object.assign(actor('benicio', 112), { peer: true })] : []);
-  await say(tem ? sortear('rayssa1', ['Oi, princesa! O Benício ouviu o carro e já ficou todo agitado!', 'Entra, Lilívia! A casa está uma bagunça, mas é bagunça de criança feliz.', 'Olha quem chegou, filho! A sua amiga preferida!']) : sortear('rayssa0', ['Oi, princesa! O Benício está no soninho dele. Vem cá, que o colo é todo seu.', 'Shhh! O Benício acabou de dormir. Vamos conversar baixinho?']), { who: 'TIA RAYSSA' });
+  place.actors = [actor('rayssa', 32), actor('phelipe', 78)].concat(tem ? [Object.assign(actor('benicio', 124), { peer: true })] : []);
+  await say(tem ? sortear('rayssa1', ['Oi, princesa! O Benício ouviu o portão e já ficou todo agitado!', 'Entra, Lilívia! A casa está uma bagunça, mas é bagunça de criança feliz.', 'Olha quem chegou, filho! A sua amiga preferida!']) : sortear('rayssa0', ['Oi, princesa! O Benício está no soninho dele. Vem cá, que o colo é todo seu.', 'Shhh! O Benício acabou de dormir. Vamos conversar baixinho?']), { who: 'TIA RAYSSA' });
   await comQuem([{ t: 'Tia Rayssa', who: 'TIA RAYSSA', ach: 'rayssa', a: [
     ['Gravar vídeo', async () => { await jogo({ theme: 'danca', rounds: 4, title: 'LUZ, CÂMERA, AÇÃO!' }, { diversao: 22, carinho: 10, sono: -4 }, 'Corta! Ficou perfeito de primeira. A Lilívia nasceu para brilhar!', 'Saiu tremido e cheio de risada. O melhor vídeo do mundo!', 'TIA RAYSSA', 'rayssa'); }],
     ['Colo', 'No colo da Tia Rayssa tem cafuné, perfume bom e conversa mansa.', 'C'],
     ['Provar óculos', 'A Tia Rayssa pôs os óculos escuros na Lilívia. Que estilo!', 'B'],
     ['Espelho', 'As duas fizeram careta no espelho grande. O espelho fez igualzinho!', 'B'],
     ['Frutinha', 'A Tia Rayssa picou a fruta em formato de estrelinha.', 'F', 'f'],
-    ['Cantar', async () => { await cantar('A Tia Rayssa puxou a música da festa do Benício.', 'TIA RAYSSA'); }]] }].concat(tem ? [{ t: 'Benício', who: 'BENÍCIO', ach: 'amigos', a: AMIGOS.benicio }] : []));
+    ['Cantar', async () => { await cantar('A Tia Rayssa puxou a música da festa do Benício.', 'TIA RAYSSA'); }]] },
+  { t: 'Tio Phelipe', who: 'TIO PHELIPE', ach: 'phelipe', a: [
+    ['Jogar bola', async () => { await jogo({ theme: 'danca', rounds: 4, title: 'CHUTE A GOL!' }, { diversao: 22, carinho: 8, sono: -6 }, 'Goooool! O Tio Phelipe saiu correndo de braços abertos pela sala!', 'A bola foi parar embaixo do sofá, e todo mundo caiu na risada.', 'TIO PHELIPE', 'phelipe'); }],
+    ['Cavalinho', 'Pocotó, pocotó! O Tio Phelipe deu três voltas no tapete.', 'B'],
+    ['Carrinhos', 'Vrum! O Tio Phelipe fez uma pista no tapete, com ponte, curva e posto de gasolina.', 'B'],
+    ['Colo', 'No colo do Tio Phelipe dá para ver a sala inteira lá de cima.', 'C'],
+    ['Lanchinho', 'O Tio Phelipe trouxe banana amassadinha com carinho.', 'F', 'f'],
+    ['Montar bloquinhos', 'A torre ficou enorme! A Lilívia derrubou com um dedinho só.', 'S']] }].concat(tem ? [{ t: 'Benício', who: 'BENÍCIO', ach: 'amigos', a: AMIGOS.benicio }] : []));
 };
 // lembranças do Biso: a cena fica em tom de foto antiga
 async function lembrarBiso(who) {
