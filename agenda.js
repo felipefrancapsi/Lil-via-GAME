@@ -1,6 +1,6 @@
 'use strict';
 // ===== O tempo dela: relógio próprio, compromissos por idade, calendário e noites =====
-// Um dia do jogo vai de quando ela acorda até dormir à noite; cada noite é um mês de vida.
+// Um dia do jogo vai de quando ela acorda até dormir à noite; cada noite é uma semana de vida.
 
 // Calendário Nacional de Vacinação da criança, Ministério da Saúde, IN 2026 (4ª ed., 08/10/2026).
 // [mês de vida, id, nome curto]
@@ -201,7 +201,7 @@ async function dormirNoite(apagou) {
   let acorda = 420 + Math.max(0, Math.min(240, deitou_ - 1230));
   if (fomeDeNoite) acorda += 60;
   S.stars += estrelas;
-  S.dia++; setAgeM(m + 1); S.min = acorda; S.feito = {}; S.ultMamada = null; S.beliscou = null; S.poop = m + 1 < 36 && Math.random() < 0.5;
+  S.dia++; semanaPassou(); S.min = acorda; S.feito = {}; S.ultMamada = null; S.beliscou = null; S.poop = ageM() < 36 && Math.random() < 0.5;
   S.needs.sono = Math.max(30, 100 - Math.max(0, deitou_ - 1230) / 3 - (fomeDeNoite ? 30 : 0));
   S.needs.fome = fomeDeNoite ? 15 : 45; S.needs.higiene = Math.max(45, S.needs.higiene - 10); S.needs.carinho = Math.max(55, S.needs.carinho); S.needs.diversao = Math.max(55, S.needs.diversao);
   save(); guardarCopia(); await fadeTo(0); sfx('good');

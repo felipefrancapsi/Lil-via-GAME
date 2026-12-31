@@ -1,5 +1,5 @@
 'use strict';
-// ===== Datas especiais: seguem o calendário da Lilívia. Cada dia de jogo é um mês, então a festa vale no dia de jogo que cai no mês dela.
+// ===== Datas especiais: seguem o calendário da Lilívia. Cada dia de jogo é uma semana, então a festa vale na semana em que cai o dia dela.
 // Aniversários da família são cadastrados dentro do jogo e ficam só neste celular =====
 const dt = (y, m, d) => new Date(y, m - 1, d, 12), mais = (d, n) => dt(d.getFullYear(), d.getMonth() + 1, d.getDate() + n);
 function pascoa(y) { const a = y % 19, b = y / 100 | 0, c = y % 100, d = b >> 2, e = b % 4, g = ((8 * b + 13) / 25) | 0, h = (19 * a + b - d - g + 15) % 30, i = c >> 2, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = ((a + 11 * h + 19 * l) / 433) | 0, n = ((h + l - 7 * m + 90) / 25) | 0; return dt(y, n, (h + l - 7 * m + 33 * n + 19) % 32); }
@@ -16,10 +16,10 @@ const DATAS = [
 const nomeProprio = n => n.toLowerCase().replace(/(^|\s)(\S)/g, (_, a, b) => a + b.toUpperCase());
 const nomeDe = id => nomeProprio(PEOPLE[id].nm);
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-// todas as datas, com a próxima vez de cada uma. falta = quantas noites de sono (meses) até lá
+// todas as datas, com a próxima vez de cada uma. falta = quantas noites de sono (semanas) até lá
 function calendario(d = hojeDela()) {
-  const h = d.getFullYear() * 12 + d.getMonth(), Y = d.getFullYear(), out = [];
-  const por = (id, nome, ini, viva, chega) => { for (const y of [Y, Y + 1]) { const a = ini(y), n = a.getFullYear() * 12 + a.getMonth() - h; if (n >= 0) { out.push({ id, nome, viva, oi: n === 0 && d.getDate() < a.getDate() ? chega || 'Vem aí: ' + nome + '!' : viva, quando: a, falta: n, chave: id + a.getFullYear(), vale: n === 0 }); return; } } };
+  const h = dt(d.getFullYear(), d.getMonth() + 1, d.getDate()), Y = d.getFullYear(), out = [];
+  const por = (id, nome, ini, viva, chega) => { for (const y of [Y, Y + 1]) { const a = ini(y), n = Math.round((a - h) / 864e5); if (n >= 0) { out.push({ id, nome, viva, oi: n > 0 && n < 7 ? chega || 'Vem aí: ' + nome + '!' : viva, quando: a, falta: Math.floor(n / 7), chave: id + a.getFullYear(), vale: n < 7 }); return; } } };
   DATAS.forEach(x => por(...x));
   // o aniversário da Lilívia tem a festa própria dela, quando completa cada ano
   Object.entries((S && S.niver) || {}).forEach(([p, [m, dia]]) => { if (PEOPLE[p]) por('niver:' + p, 'Aniversário: ' + nomeDe(p), y => dt(y, m, Math.min(dia, new Date(y, m, 0).getDate())), 'Tem aniversário: ' + nomeDe(p) + '!'); });
@@ -28,7 +28,7 @@ function calendario(d = hojeDela()) {
 let _cal = null, _calDia = '';
 function calHoje() { const k = diaReal(hojeDela()) + JSON.stringify((S && S.niver) || 0); if (k !== _calDia) { _calDia = k; _cal = calendario(); } return _cal; }
 const festasDeHoje = () => calHoje().filter(x => x.vale);
-const enfeiteDaEpoca = () => { if (_decorTeste !== undefined) return _decorTeste; const v = festasDeHoje(), n = v.find(x => !/^niver/.test(x.id)); return n ? n.id : v.length ? 'niver' : null; };
+const enfeiteDaEpoca = () => { if (_decorTeste !== undefined) return _decorTeste; const v = festasDeHoje(), n = v.find(x => !/^niver/.test(x.id)); return n ? n.id : v.length ? 'niver' : ehNatal() ? 'natal' : null; };   // os enfeites de Natal ficam o mês todo
 let _decorTeste;
 
 // ---------- enfeites da casa ----------
@@ -90,7 +90,7 @@ const FESTAS = {
   natal: { bg: 'casa', gente: () => [actor('voinha', 22), actor('wandinho', 58), actor('mamaleca', 96), actor('papaleco', 134)], lx: 200, itens: ['gorro', 'natal'], async f() {
     await say(hojeDela().getDate() < 24 ? 'A família adiantou a festa de Natal! A Voinha trouxe a rabanada, e o Voinho já "provou" três.' : 'Noite de Natal! A Voinha trouxe a rabanada, e o Voinho já "provou" três.', { who: 'VOINHA EDNA' }); await say('Psiu! Ouvi um barulhinho perto da árvore. Tem três presentes com o nome da Lilívia!', { who: 'PAPALECO' }); await abrirPresentes(); await playMelody([330, 330, 330, 0, 330, 330, 330, 0, 330, 392, 262, 294, 330], .2); await say('O melhor presente deste Natal tem laço na cabeça e se chama Lilívia.', { who: 'MAMALECA' }); } },
   anonovo: { bg: 'casa', gente: SALA, lx: 180, itens: ['cartola'], async f() {
-    const ano = hojeDela().getFullYear();
+    const h = hojeDela(), ano = h.getFullYear() + (h.getMonth() === 11 ? 1 : 0);   // a semana do Ano-Novo pode começar em dezembro
     await say('Vamos comemorar a chegada de ' + ano + ', com contagem e tudo?', { who: 'PAPALECO' }); let n = 10; overlay = c => { const t = n ? String(n) : 'FELIZ ' + ano + '!'; c.save(); const k = n ? 6 : 2; c.scale(k, k); Font.draw(c, t, Math.round((W / k - Font.width(t)) / 2), Math.round(30 / k), '#ffffff', '#a04a7a'); c.restore(); };
     try { for (; n > 0; n--) { tone(n < 4 ? 784 : 523, .12, 'triangle', .07); await wait(620); } sfx('grow'); burst('star', 14, 120, 50); await wait(1200); } finally { overlay = null; } await fogos(); await say('Que ' + ano + ' seja cheinho de risada, saúde e colo. Feliz ano novo, Lilívia!', { who: 'MAMALECA' }); } },
   carnaval: { bg: 'casa', gente: () => [actor('thamirez', 30), actor('bruno', 76), actor('mamaleca', 122)], lx: 184, itens: ['penas'], async f() { await say('O bloquinho da Lilívia vai sair! Confete na mão e pé no ritmo!', { who: 'TIO BRUNO' }); await jogoRitmo(); place.hop = true; await playMelody([523, 659, 523, 784, 659, 523, 659, 784], .16); place.hop = false; await say('O bloco deu a volta na sala inteira. Tem confete até na geladeira!', { who: 'TITIA THAMIREZ' }); } },
@@ -128,19 +128,19 @@ async function convidarFesta() {
   const mes = diaReal(hojeDela()); if (_convidou === mes) return; _convidou = mes;
   for (let l; (l = festasDeHoje().filter(x => !S.festas[x.chave])).length;) {
     sfx('grow'); if (l.length === 1) await say(l[0].oi);
-    const i = await choose(l.length === 1 ? ['Fazer a festa!', 'Mais tarde'] : l.map(x => x.nome).concat('Mais tarde'), { cols: 1, rows: Math.min(5, Math.max(3, l.length + 1)), prompt: l.length === 1 ? 'Vamos comemorar?' : 'Mês de festas! Qual primeiro?' });
+    const i = await choose(l.length === 1 ? ['Fazer a festa!', 'Mais tarde'] : l.map(x => x.nome).concat('Mais tarde'), { cols: 1, rows: Math.min(5, Math.max(3, l.length + 1)), prompt: l.length === 1 ? 'Vamos comemorar?' : 'Semana de festas! Qual primeiro?' });
     if (i < 0 || i >= l.length) { await say('Quando quiser: MAIS > Datas especiais.'); return; } await fazerFesta(l[i], true);
   }
 }
 const dataCurta = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
-const SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'], SEM3 = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
-const hojeCurto = () => { const d = hojeDela(); return SEM3[d.getDay()] + ' ' + dataCurta(d); };
-const hojePorExtenso = () => { const d = hojeDela(); return SEMANA[d.getDay()] + ', ' + (d.getDate() === 1 ? '1º' : d.getDate()) + ' de ' + MESES[d.getMonth()].toLowerCase() + ' de ' + d.getFullYear(); };
-const FALA_SEMANA = ['Domingo: dia de família e almoço demorado!', 'Segunda-feira: semana nova, risada nova!', 'Terça-feira com gostinho de aventura.', 'Quarta-feira: metade da semana já foi!', 'Quinta-feira: a sexta já está chegando!', 'Sexta-feira! O fim de semana vem aí.', 'Sábado: dia de passear bastante!'];
-// de manhã, em cada dia do jogo: conta que dia é no calendário dela
+const hojeCurto = () => { const d = hojeDela(); return dataCurta(d) + '/' + String(d.getFullYear()).slice(2); };
+const hojePorExtenso = () => { const d = hojeDela(); return (d.getDate() === 1 ? '1º' : d.getDate()) + ' de ' + MESES[d.getMonth()].toLowerCase() + ' de ' + d.getFullYear(); };
+// o que se diz em casa, conforme o dia do jogo (0 e 6 são o fim de semana)
+const FALA_SEMANA = ['Dia de família e almoço demorado!', 'Semana nova, risada nova!', 'Hoje tem gostinho de aventura.', 'Que tal fazer uma visita?', 'Dia bom para ouvir uma música.', 'O fim de semana vem aí!', 'Fim de semana: dia de passear bastante!'];
+// de manhã, em cada dia do jogo: conta que semana é no calendário dela
 async function diaNovo() {
   if (QS.has('meses') && !QS.has('data')) return; if (S.diaVisto === diaReal(hojeDela())) return;
-  S.diaVisto = diaReal(hojeDela()); save(); await say('Hoje é ' + hojePorExtenso() + '.', { who: 'PAPALECO' });
+  S.diaVisto = diaReal(hojeDela()); save(); await say('Começa a semana de ' + hojePorExtenso() + '.', { who: 'PAPALECO' });
 }
 const faltam = n => n === 1 ? 'falta 1 noite de sono' : 'faltam ' + n + ' noites de sono';
 async function datasMenu() {
@@ -151,11 +151,11 @@ async function datasMenu() {
     if (x.vale) { await fazerFesta(x, true); return; }
     if (/^niver/.test(x.id)) { const r = await choose(['Mudar ou apagar', 'Voltar'], { cols: 1, prompt: faltam(x.falta).replace(/^f/, 'F') }); if (r === 0) await cadastrarNiver(x.id.slice(6)); continue; }
     if (Object.keys(S.festas).some(k => k.startsWith(x.id))) { const r = await choose(['Reviver a festa', 'Voltar'], { cols: 1, prompt: faltam(x.falta).replace(/^f/, 'F') }); if (r === 0) { await fazerFesta(x, false); return; } }
-    else await say(x.nome + ': ' + faltam(x.falta) + '. A festa abre sozinha quando chegar o mês, com presente.');
+    else await say(x.nome + ': ' + faltam(x.falta) + '. A festa abre sozinha quando chegar a semana, com presente.');
   }
 }
 async function cadastrarNiver(p) {
-  if (!p) { await say('As datas ficam só neste celular. Quando chegar o mês, tem festa surpresa com bolo!'); const ids = ['papaleco', 'mamaleca'].concat(Object.keys(PEOPLE).filter(i => !['papaleco', 'mamaleca', 'biso', 'magal'].includes(i)).sort((a, b) => nomeDe(a).localeCompare(nomeDe(b)))), i = await choose(ids.map(k => nomeDe(k) + (S.niver[k] ? ' ' + String(S.niver[k][1]).padStart(2, '0') + '/' + String(S.niver[k][0]).padStart(2, '0') : '')).concat('Voltar'), { cols: 1, rows: 6, prompt: 'De quem?' }); if (i < 0 || !ids[i]) return; p = ids[i]; }
+  if (!p) { await say('As datas ficam só neste celular. Quando chegar a semana, tem festa surpresa com bolo!'); const ids = ['papaleco', 'mamaleca'].concat(Object.keys(PEOPLE).filter(i => !['papaleco', 'mamaleca', 'biso', 'magal'].includes(i)).sort((a, b) => nomeDe(a).localeCompare(nomeDe(b)))), i = await choose(ids.map(k => nomeDe(k) + (S.niver[k] ? ' ' + String(S.niver[k][1]).padStart(2, '0') + '/' + String(S.niver[k][0]).padStart(2, '0') : '')).concat('Voltar'), { cols: 1, rows: 6, prompt: 'De quem?' }); if (i < 0 || !ids[i]) return; p = ids[i]; }
   const m = await choose(MESES.concat(S.niver[p] ? ['Apagar'] : [], 'Voltar'), { cols: 2, rows: 6, start: S.niver[p] ? S.niver[p][0] - 1 : 0, prompt: 'Mês' }); if (m < 0 || (m >= 12 && !(m === 12 && S.niver[p]))) return;
   if (m === 12) { delete S.niver[p]; save(); await say('Data apagada.'); return; }
   const n = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m], d = await choose(Array.from({ length: n }, (_, i) => String(i + 1)), { cols: 6, rows: 6, start: S.niver[p] && S.niver[p][0] === m + 1 ? S.niver[p][1] - 1 : 0, prompt: 'Dia' }); if (d < 0) return;

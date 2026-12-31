@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v84';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v85';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -65,8 +65,8 @@ function guardarCopia() { try { localStorage.setItem(COPIA, JSON.stringify(S)); 
 // outra aba salvou depois de mim? então esta está atrasada e não pode gravar por cima
 function abaAtrasada() { try { const d = JSON.parse(localStorage.getItem(KEY)); return !!d && d.aba !== ABA && d.last > meuSave; } catch (e) { return false; } }
 function save() { if (!S || abaAtrasada()) return; try { S.aba = ABA; S.last = Date.now(); const j = JSON.stringify(S); salvarCofre(j); localStorage.setItem(KEY, j); meuSave = S.last; } catch (e) { } }
-const ageM = () => S.age0 || 0;   // cresce um mês a cada noite de sono
-function setAgeM(m) { S.age0 = m; }
+const ageM = () => S.age0 || 0;   // idade em meses; cada noite de sono é uma semana
+function setAgeM(m) { S.age0 = m; delete S.dias; }
 const stageOf = m => m < 6 ? 0 : m < 12 ? 1 : m < 24 ? 2 : m < 48 ? 3 : m < 84 ? 4 : m < 156 ? 5 : m < 216 ? 6 : 7;
 const curStage = () => stageOf(ageM());
 const STAGES = ['Bebê', 'Engatinhando', 'Primeiros passinhos', 'Lilívia de hoje', 'Menina grande', 'Mocinha', 'Adolescente', 'Adulta'];
@@ -75,6 +75,11 @@ function ageLong() {
   const m = Math.floor(ageM()), y = Math.floor(m / 12), mo = m % 12;
   if (!y) return mo === 1 ? '1 mês' : mo + ' meses';
   return y + (y === 1 ? ' ano' : ' anos') + (mo ? ' e ' + mo + (mo === 1 ? ' mês' : ' meses') : '');
+}
+// na ficha, o primeiro ano conta também as semanas
+function idadeComSemanas() {
+  const m = Math.floor(ageM()), s = m < 12 ? Math.floor((diasDela() - diasDe(m)) / 7) : 0, sem = s ? s + (s === 1 ? ' semana' : ' semanas') : '';
+  return !sem ? ageLong() : m ? ageLong() + ' e ' + sem : sem;
 }
 function ageShort() { const m = Math.floor(ageM()), y = Math.floor(m / 12), mo = m % 12; return y ? y + 'a ' + mo + 'm' : mo + 'm'; }
 const horaDoJogo = () => typeof horaAgora === 'function' ? horaAgora() : 8;   // rotina.js pode não ter carregado ainda
@@ -91,7 +96,7 @@ function decay(min, floor) {
 }
 function maybePoop(min) {
   if (!S || S.poop || sleeping || ageM() >= 36) return;
-  if ((S.dia || 1) * 1440 + S.min - (S.trocou || 0) < 240) return;   // trocou há pouco: 4 horas de folga
+  if ((S.dia || 1) * 1440 + S.min - (S.trocou || 0) < 480) return;   // trocou há pouco: 8 horas de folga
   if (Math.random() < Math.min(0.9, min / 45)) { S.poop = true; sfx('miss'); if (menuUI && menuUI.prompt !== undefined && mode === 'home') menuUI.prompt = promptText(); }
 }
 let beliscando = false;
@@ -1330,10 +1335,10 @@ async function statusScreen() {
     R(c, 0, 0, W, H, '#f6ecdc'); box(c, 4, 4, 232, 152, { fill: '#fffaf0' }); if (pg) { drawJeito(c); return; }
     const m = ageM(), st = curStage(), next = STAGE_AT[st + 1];
     Font.draw(c, 'LILÍVIA', 12, 12, '#303040');
-    [['Idade', ageLong()], ['Fase', STAGES[st]], ['Hoje', hojeCurto() + ' (dia ' + S.dia + ' no jogo)'], ['Estrelinhas', S.stars + ' ★'], ['Marcos', Object.keys(S.ach).length + ' de ' + ACH.length]].forEach((r, i) => {
+    [['Idade', idadeComSemanas()], ['Fase', STAGES[st]], ['Hoje', hojeCurto() + ' (dia ' + S.dia + ' no jogo)'], ['Estrelinhas', S.stars + ' ★'], ['Marcos', Object.keys(S.ach).length + ' de ' + ACH.length]].forEach((r, i) => {
       Font.draw(c, r[0] + ':', 12, 28 + i * 13, '#6a6a88'); Font.draw(c, r[1], 12 + Font.width(r[0] + ': ') + 4, 28 + i * 13, '#303040');
     });
-    if (next) { const n = Math.max(1, Math.ceil(next - m)); Font.draw(c, 'Próxima fase em ' + n + (n > 1 ? ' noites' : ' noite') + ' de sono', 12, 96, '#6a6a88'); }
+    if (next) { const n = Math.max(1, Math.ceil((diasDe(next) - diasDela()) / 7)); Font.draw(c, 'Próxima fase em ' + n + (n > 1 ? ' noites' : ' noite') + ' de sono', 12, 96, '#6a6a88'); }
     Font.wrap('Ela gosta de: o Alfenas Tênis Clube, música, natação, livros, Teletubbies, Minnie, Mickey, docinhos, açaí, bolo da Voinha e de brincar com Benício e Pérola.', 214).forEach((l, i) => Font.draw(c, l, 12, 112 + i * 11, '#8a5a6a'));
     c.drawImage(ICON.heart, 218, 12);
   }, 2);
@@ -1399,7 +1404,7 @@ function promptText() {
   if (w) return { fome: 'Lilívia está com fome!', sono: 'Lilívia está com soninho...', higiene: 'Lilívia precisa de um banho!', diversao: 'Lilívia quer brincar!', carinho: 'Lilívia quer colo!' }[w];
   if (S.bicho && S.bicho.fome < 30 && (T >> 9) % 3 === 1) return S.bicho.nome + ' está com fome! Cuide em MAIS.';
   const fj = (T >> 9) % 8 === 6 && falaDoJeito(); if (fj) return fj;
-  const f = festasDeHoje()[0], ft = FALA_TEMPO[tempoAgora()]; if ((T >> 9) % 4 === 0) return f ? f.oi : FALA_SEMANA[hojeDela().getDay()]; if ((T >> 9) % 4 === 2 && !(isNight() && tempoAgora() !== 'chuva' && tempoAgora() !== 'frio')) return ft[S.dia % ft.length];
+  const f = festasDeHoje()[0], ft = FALA_TEMPO[tempoAgora()]; if ((T >> 9) % 4 === 0) return f ? f.oi : FALA_SEMANA[S.dia % 7]; if ((T >> 9) % 4 === 2 && !(isNight() && tempoAgora() !== 'chuva' && tempoAgora() !== 'frio')) return ft[S.dia % ft.length];
   return m === 'happy' ? 'Lilívia está radiante!' : 'O que a Lilívia vai fazer?';
 }
 function limparTela(e) { console.error(e); dlg = menuUI = overlay = tapHandler = mini = pesca = null; place.anim = place.cena = place.brinde = place.moto = null; place.hideLili = false; A = {}; sleeping = false; tocando = 0; }
@@ -1463,7 +1468,7 @@ async function newGame() {
   S.ano = anoNovo(); S.seenStage = curStage(); S.seenYear = Math.floor(ageM() / 12); S.seenMonth = Math.floor(ageM()); S.wakeDay = diaDe(); vacinasEmDia(mesAtual());
   mode = 'title'; save();   // já fica salvo, mesmo se sair no meio da abertura
   if (!QS.has('meses')) { await cenaNascimento(); mode = 'title'; fadeA = 0; }
-  await say('O relógio é o dela. Cada noite de sono é um mês de vida: o que vocês fazem de dia muda a noite e a manhã.');
+  await say('O relógio é o dela. Cada noite de sono é uma semana de vida: o que vocês fazem de dia muda a noite e a manhã.');
   await say('Toque no relógio para ver a AGENDA: mamadas, refeições, vacinas, consulta e rotina do sono.');
   await say('Cuide dela com muito amor: mamadeira, banho, colo e muita brincadeira. Toque nela para dar carinho!');
   await tutorial();
@@ -1503,9 +1508,9 @@ function update() {
   if (S && mode !== 'title') {
     const dt = (now - lastTick) / 60000; lastTick = now;
     if (typeof relogio === 'function') relogio();
-    // 1 segundo parado = meio minuto do dia dela; o tempo espera enquanto há conversa ou jogo na tela
+    // 1 segundo parado = pouco mais de 1 minuto do dia dela (um dia leva uns 12 minutos); o tempo espera enquanto há conversa ou jogo na tela
     if (!sleeping && !dlg && !overlay && dt > 0 && dt < 0.05 /* fora do jogo o relógio não anda */ && (mode === 'home' || mode === 'town' || mode === 'place')) {
-      const min = dt * 30 * (S.rate || 1); S.min = Math.min(1439, S.min + min); decay(min, 0); if (mode === 'home') maybePoop(min / 2);
+      const min = dt * 72 * (S.rate || 1); S.min = Math.min(1439, S.min + min); decay(min * 0.45, 0); if (mode === 'home') maybePoop(min / 4);
     }
   } else lastTick = now;
   if (dlg && dlg.n < dlg.total) dlg.n = Math.min(dlg.total, dlg.n + (S && S.fast ? 2.4 : 0.9));

@@ -27,7 +27,7 @@ const CONVITES = [
   ['vovosil', 'VOVÓ SIL', 'A Lessi e eu estamos esperando no portão. Venham!', 'Vovó Sil, em Uberlândia']
 ];
 const longe = id => (VIAGEM[id] || 0) > 90;   // viagem longa: só no fim de semana e saindo cedo
-const fimDeSemana = () => [0, 6].includes(hojeDela().getDay());
+const fimDeSemana = () => [0, 6].includes(((S && S.dia) || 1) % 7);   // conta pelos dias jogados
 let naCasa = false;   // o cartão só aparece com o menu da casa na tela
 // em cima do quarto quando há espaço; com o celular deitado, logo abaixo das barras (sem tampar nada importante)
 const caixaConvite = () => EX >= 102 ? [3, -102, 234, 31] : EX >= 70 ? [3, 3, 169, 31] : [3, 62, 100, S && S.letra ? 33 : 45];

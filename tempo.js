@@ -1,11 +1,22 @@
 'use strict';
 // ===== Clima e estações: sol, nuvens, chuva, frio e arco-íris. A estação é a do calendário da Lilívia; o tempo muda de manhã, de tarde e de noite =====
-// o calendário do jogo acompanha a idade dela: cada noite de sono é um mês, contado a partir do dia em que nasceu.
+// o calendário do jogo acompanha a idade dela: cada noite de sono é uma semana, contada a partir do dia em que nasceu.
 // é o mesmo dia da cena do nascimento (cenas.js)
 const NASCEU = new Date(2024, 10, 6, 12);
+// idade em meses <-> dias de vida (o mês vira no dia do mês em que ela nasceu)
+const mesDela = n => new Date(NASCEU.getFullYear(), NASCEU.getMonth() + n, NASCEU.getDate(), 12);
+const diasDe = m => { const i = Math.floor(m), a = mesDela(i); return Math.round((a - NASCEU + (mesDela(i + 1) - a) * (m - i)) / 864e5); };
+function mesesDe(dias) {
+  const d = new Date(NASCEU.getFullYear(), NASCEU.getMonth(), NASCEU.getDate() + dias, 12);
+  let m = (d.getFullYear() - NASCEU.getFullYear()) * 12 + d.getMonth() - NASCEU.getMonth(); if (d < mesDela(m)) m--;
+  return m + (d - mesDela(m)) / (mesDela(m + 1) - mesDela(m));
+}
+// quantos dias ela já viveu (jogos salvos antes da semana por noite só têm os meses)
+function diasDela() { if (!S) return 0; const m = ageM(); return S.dias !== undefined && Math.floor(mesesDe(S.dias)) === Math.floor(m) ? S.dias : diasDe(m); }
+function semanaPassou() { const d = diasDela() + 7; S.dias = d; S.age0 = mesesDe(d); }
 function hojeDela() {
   if (QS.has('data')) return new Date(QS.get('data') + 'T12:00:00');
-  const b = NASCEU, m = b.getMonth() + (S ? Math.floor(ageM()) : 0), y = b.getFullYear(); return new Date(y, m, Math.min(b.getDate(), new Date(y, m + 1, 0).getDate()), 12);
+  return new Date(NASCEU.getFullYear(), NASCEU.getMonth(), NASCEU.getDate() + diasDela(), 12);
 }
 function estacao(d = hojeDela()) { const k = (d.getMonth() + 1) * 100 + d.getDate(); return k >= 1221 || k < 320 ? 'verao' : k < 621 ? 'outono' : k < 922 ? 'inverno' : 'primavera'; }
 const CHANCES = { verao: [['sol', 50], ['nublado', 14], ['chuva', 36]], outono: [['sol', 50], ['nublado', 20], ['chuva', 14], ['frio', 16]], inverno: [['sol', 42], ['nublado', 14], ['chuva', 4], ['frio', 40]], primavera: [['sol', 52], ['nublado', 18], ['chuva', 30]] };
