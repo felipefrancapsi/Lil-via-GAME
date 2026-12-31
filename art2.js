@@ -20,6 +20,7 @@ const TOWN = {
     { id: 'ingles', x: 8, y: 5, roof: '#d03a4a', wall: '#eef0fa', sign: 'ENGLISH', label: 'Aula de inglês' },
     { id: 'casa', x: 12, y: 5, roof: '#d05a4a', wall: '#fff0d8', sign: 'CASA', label: 'Minha casa' },
     { id: 'hospital', x: 16, y: 5, roof: '#f2f2f2', wall: '#f6fafc', sign: 'HOSP.', label: 'Hospital' },
+    { id: 'consultorio', x: 36, y: 5, roof: '#4a7a6a', wall: '#f0ead8', sign: 'PSICO', label: 'Consultório do Papaleco' },
     { id: 'lago', x: 32, y: 5, roof: '#3a9ac8', wall: '#e0f2fa', sign: 'LAGO', label: 'Pesqueiro do Wandinho' }
   ],
   doors: [],
@@ -192,6 +193,27 @@ function drawInterior2(c, kind, t) {
     R(c, 120, 70, 110, 8, '#b88858'); R(c, 124, 78, 6, 28, '#8a6038'); R(c, 220, 78, 6, 28, '#8a6038');
     [['#6a2a8a', 140], ['#8a4ab0', 170], ['#6a2a8a', 200]].forEach(([cl, x]) => { disc(c, x, 66, 9, 5, cl); R(c, x - 9, 64, 18, 4, '#f4f4f4'); });
     disc(c, 60, 98, 52, 7, '#c8a0e0'); disc(c, 60, 98, 42, 5, '#e0c8f0');
+    return;
+  }
+  if (kind === 'consultorio') {
+    R(c, 0, 0, 240, 112, '#e6dcc8'); R(c, 0, 62, 240, 50, '#b98a5e'); R(c, 0, 62, 240, 3, '#8a5a38');
+    for (let y = 72; y < 112; y += 10) R(c, 0, y, 240, 1, '#a87a50');
+    // estantes cheias de livros dos dois lados
+    const cores = ['#a83a3a', '#3a5a8a', '#4a7a4a', '#c89030', '#6a4a8a', '#2a6a6a', '#8a4a2a', '#d8c8a0'];
+    [[2, 70], [168, 70]].forEach(([x, w], e) => {
+      R(c, x, 2, w, 62, '#6a4428'); R(c, x + 2, 4, w - 4, 58, '#4a2e1a');
+      for (let p = 0; p < 4; p++) { const base = 17 + p * 15; for (let bx = x + 3, i = p + e * 3; bx < x + w - 6; i++) { const lw = 3 + (i % 3), h = 9 + ((i * 7) % 4); R(c, bx, base - h, lw, h, cores[(i * 3 + p) % 8]); R(c, bx, base - h + 2, lw, 1, '#f4e8c0'); bx += lw + 1; } R(c, x + 2, base, w - 4, 2, '#8a5a38'); }
+    });
+    // diploma, relógio e janela
+    R(c, 82, 8, 30, 22, '#8a5a38'); R(c, 84, 10, 26, 18, '#fff8e8'); R(c, 88, 14, 18, 1, '#6a6a88'); R(c, 90, 18, 14, 1, '#6a6a88'); disc(c, 101, 23, 2, 2, '#c89030');
+    R(c, 122, 6, 38, 30, '#8a5a38'); R(c, 124, 8, 34, 26, '#bfe2f4'); R(c, 140, 8, 2, 26, '#fff'); disc(c, 132, 28, 7, 5, '#5aa86a'); disc(c, 150, 29, 6, 4, '#4a9a5a');
+    // duas poltronas, uma de frente para a outra
+    [[92, '#3a6a5a', '#4a8270'], [148, '#8a4a3a', '#a86050']].forEach(([x, escuro, claro]) => {
+      R(c, x - 18, 50, 36, 30, escuro); R(c, x - 15, 52, 30, 24, claro); R(c, x - 23, 68, 8, 30, escuro); R(c, x + 15, 68, 8, 30, escuro); R(c, x - 23, 66, 8, 3, claro); R(c, x + 15, 66, 8, 3, claro);
+      R(c, x - 15, 80, 30, 14, claro); R(c, x - 15, 92, 30, 4, escuro); R(c, x - 20, 98, 3, 8, '#4a2e1a'); R(c, x + 17, 98, 3, 8, '#4a2e1a');
+    });
+    // mesinha com lenços e tapete
+    disc(c, 120, 104, 66, 6, '#d8b8a0'); R(c, 113, 90, 14, 3, '#8a5a38'); R(c, 118, 93, 4, 11, '#6a4428'); R(c, 116, 84, 8, 6, '#cfe0f0'); R(c, 118, 81, 4, 3, '#ffffff');
     return;
   }
   if (kind === 'jhow') {

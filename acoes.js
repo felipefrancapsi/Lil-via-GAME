@@ -16,13 +16,14 @@ async function fazer(a, who) {
     await say('A Lilívia ainda é bebezinha: cheirou, fez carinha de curiosa e ganhou a mamadeira.', { who });
     return;
   }
-  if (flags.includes('h')) { place.hop = true; sfx('good'); }
+  comecarAnim(tipoAnim(a[0], tipo, flags), who);
+  if (flags.includes('h')) sfx('good');
   if (flags.includes('f')) sfx('eat');
   if (flags.includes('m')) { sfx('good'); burst('note', 4, place.lx, 70); }
   add(FX[tipo]);
   if (tipo === 'C' || tipo === 'R') burst('heart', 5, place.lx, 70); else if (!flags.includes('m')) burst('star', 3, place.lx, 70);
   await say(pick(fala.split('|')), { who });
-  place.hop = false;
+  place.anim = null;
 }
 
 // ações de uma pessoa: fica no menu dela até escolher Voltar
@@ -37,7 +38,7 @@ async function comPessoa(p) {
   }
 }
 async function comQuem(pessoas) {
-  let sel = 0;
+  let sel = 0; place.anim = null;
   for (; ;) {
     const i = await choose(pessoas.map(p => p.t).concat(['Ir embora']), { cols: 2, start: sel, prompt: 'Com quem?' });
     if (i < 0 || i >= pessoas.length) return;
@@ -54,7 +55,9 @@ const jogo = async (cfg, fx, bom, ruim, who, id) => {
   if (id) await rewardStars(id, 1 + hits);
 };
 const cantar = async (fala, who) => {
+  comecarAnim('musica', who);
   await say(fala, { who }); await playMelody(MELODIA.slice(0, 16), 0.26);
+  place.anim = null;
   add({ diversao: 18, carinho: 12 }); burst('note', 5, place.lx, 70);
 };
 const doces = async () => {
@@ -90,6 +93,22 @@ PLACES.casa = async function () {
       ['Cadê? Achou!', 'A Mamaleca se escondeu atrás da almofada... "Cadê? Achou!" A Lilívia gargalhou toda vez.', 'B'],
       ['Lanchinho', 'A Mamaleca preparou uma frutinha amassada com todo carinho.', 'F', 'f']] }
   ]);
+};
+
+// ---------- consultório do Papaleco ----------
+PLACES.consultorio = async function () {
+  place.actors = [actor('papaleco', 92)]; place.lx = 148;
+  await say('Bem-vinda ao meu consultório, filha! Duas poltronas: uma é minha e hoje a outra é sua.', { who: 'PAPALECO' });
+  await comPessoa({ who: 'PAPALECO', ach: 'papaleco', a: [
+    ['Sentimentos', 'O Papaleco perguntou: "Como você está se sentindo hoje?" A Lilívia apontou o coração e sorriu.|"Todo sentimento é bem-vindo: alegria, raiva, sono, saudade. A gente conversa sobre todos."', 'C'],
+    ['Ser psicóloga', 'A Lilívia sentou na poltrona, cruzou as perninhas e perguntou: "Cuma cê tá?" O Papaleco respondeu bem sério.', 'S'],
+    ['Ler um livro', async () => { await contarHistoria(pick(pick(STORY_SETS).list)); }],
+    ['Arrumar livros', 'Ela tirou um livro da estante. E outro. E mais doze. "Arrumado!", disse, orgulhosa.', 'S'],
+    ['Desenhar', 'Desenharam uma carinha feliz, uma brava e uma com sono. A Lilívia escolheu a feliz.', 'S'],
+    ['Os bonecos', 'Com os bonecos, fizeram a família toda: Papaleco, Mamaleca e uma Lilívia mandando em todos.', 'B'],
+    ['Respirar', '"Cheira a florzinha... assopra a velinha." Os dois respiraram bem devagar.', 'R'],
+    ['Abraço', 'O Papaleco deu um abraço demorado. O melhor atendimento do dia.', 'C']] });
+  place.lx = 190;
 };
 
 // ---------- Voinha e Voinho ----------
@@ -434,8 +453,15 @@ PLACES.distrib = async function () {
 PLACES.hospital = async function () {
   place.actors = [actor('lele', 50), actor('leone', 112)];
   await say('Lilívia! A Lelê estava com saudade! Quer brincar de médica comigo? O Leone também veio ajudar.', { who: 'LELÊ' });
+  if (S.sick) {
+    place.mood = 'sad';
+    await say('Deixa eu ver... termômetro: 38 e meio. É uma febrinha. Uma injeção vai resolver!', { who: 'LELÊ' });
+    if (await choose(['Aplicar injeção', 'Ainda não'], { cols: 1 }) === 0) await injecao();
+    place.mood = null;
+  }
   await comQuem([
     { t: 'Lelê', who: 'LELÊ', ach: 'lele', a: [
+      ['Injeção', injecao],
       ['Brincar médica', async () => { await jogo({ theme: 'danca', rounds: 4, title: 'CONSULTA DO URSINHO' }, { diversao: 22, carinho: 12 }, 'Estetoscópio, termômetro e curativo: o ursinho ficou ótimo! A Lelê chamou a Lilívia de doutora.', 'O ursinho fez manha, mas no fim ficou curadinho.', 'LELÊ', 'hospital'); }],
       ['Cuidar ursinho', 'A Lilívia fez cafuné no ursinho e cobriu com uma mantinha. "Pronto, dodói passou."', 'C'],
       ['Ganhar adesivo', 'A Lelê colou um adesivo de estrelinha na camiseta da Lilívia.', 'B'],

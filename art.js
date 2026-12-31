@@ -239,19 +239,27 @@ function drawBaby(c, cx, fy, o) {
 
 // ---------- engatinhando (6 a 12 meses) ----------
 function drawCrawler(c, cx, fy, o) {
+  // engatinhando de frente, vindo na direção de quem olha: mãozinhas no chão e bumbum atrás
   const t = o.t || 0, hop = o.hop || 0, st = o.crawl ? (Math.floor(t / 14) & 1) : 0;
   fy += hop;
-  // pernas/braços
-  R(c, cx - 15 + st, fy - 9, 3, 8, P.skin); R(c, cx - 15 + st, fy - 2, 4, 2, P.skin);
-  R(c, cx - 10 - st, fy - 9, 3, 8, P.skin); R(c, cx - 10 - st, fy - 2, 4, 2, P.skin);
-  R(c, cx + 6 - st, fy - 9, 3, 8, P.skin); R(c, cx + 6 - st, fy - 2, 4, 2, P.skin);
-  // corpo
-  R(c, cx - 15, fy - 18, 25, 10, P.dress); R(c, cx - 16, fy - 16, 27, 6, P.dress); R(c, cx - 14, fy - 10, 23, 1, P.dressD);
-  for (let x = -12; x < 8; x += 4) R(c, cx + x, fy - 16, 2, 1, P.dressL);
-  R(c, cx - 14, fy - 11, 6, 3, o.suit || '#f2f6ee');
-  // cabeça
-  drawHead(c, cx + 10, fy - 30, { w: 16, h: 17, style: 'pig', pw: 4, ph: 6, mood: o.mood, bow: o.bow, closed: o.closed, eating: o.eating, t });
-  return { top: fy - 38, h: 38, mx: 10, my: -16 };
+  const suit = o.suit || '#f2f6ee';
+  // joelhos e pezinhos atrás, dos lados
+  [[-1, st], [1, 1 - st]].forEach(([d, s]) => {
+    const x = cx + d * 10;
+    R(c, x - 3, fy - 9 - s, 6, 6, P.skin); R(c, x - 2, fy - 4 - s, 5, 2, P.skinSh);
+    R(c, x + d * 3 - 2, fy - 12 - s, 4, 4, P.skin); R(c, x + d * 3 - 2, fy - 12 - s, 4, 1, P.skinSh);
+  });
+  // costas e bumbum com a fralda
+  R(c, cx - 8, fy - 22, 16, 3, P.dressL); R(c, cx - 10, fy - 19, 20, 10, P.dress); R(c, cx - 11, fy - 16, 22, 6, P.dress); R(c, cx - 8, fy - 10, 16, 3, suit);
+  // bracinhos na frente, um de cada vez
+  [[-1, st], [1, 1 - st]].forEach(([d, s]) => {
+    const x = cx + d * 5 - 2;
+    R(c, x, fy - 14 - s, 4, 13, P.skin); R(c, x, fy - 14 - s, 4, 4, P.dress);
+    R(c, x - 1, fy - 2 - s, 6, 2, P.skin); R(c, x + (d < 0 ? 0 : 3), fy - 1 - s, 1, 1, P.skinSh);
+  });
+  // cabeça de frente, levantada
+  drawHead(c, cx, fy - 32, { w: 18, h: 18, style: 'tuft', mood: o.mood, bow: o.bow, closed: o.closed, eating: o.eating, eyeDx: 5, eyeY: 10, t });
+  return { top: fy - 37, h: 37, mx: 0, my: -18 };
 }
 
 // ---------- dormindo (qualquer idade) ----------
@@ -290,8 +298,11 @@ function drawPerson(c, cx, fy, o) {
   if (o.stripe) for (let i = 1; i < d.torso; i += 3) R(c, cx - hw, torsoTop + i, hw * 2, 1, o.stripe);
   // braços
   const f = ((t >> 4) & 1) && o.wave ? 1 : 0;
-  R(c, cx - hw - aw, torsoTop + 1, aw, d.torso - 3, o.muscle ? skin : top); R(c, cx - hw - aw, torsoTop + d.torso - 3, aw, 2, skin);
-  if (f) { R(c, cx + hw, torsoTop - 3, aw, 7, o.muscle ? skin : top); R(c, cx + hw, torsoTop - 5, aw, 2, skin); }
+  const manga = o.muscle ? skin : top;
+  if (o.arms === 'up') [cx - hw - aw, cx + hw].forEach(ax => { R(c, ax, torsoTop - 9, aw, 11, manga); R(c, ax, torsoTop - 11, aw, 2, skin); });
+  else if (o.arms === 'hold' || o.arms === 'face') [cx - hw - aw, cx + hw].forEach(ax => R(c, ax, torsoTop + 1, aw, 5, manga));
+  else { R(c, cx - hw - aw, torsoTop + 1, aw, d.torso - 3, manga); R(c, cx - hw - aw, torsoTop + d.torso - 3, aw, 2, skin); }
+  if (o.arms) { /* braços da animação já desenhados */ } else if (f) { R(c, cx + hw, torsoTop - 3, aw, 7, o.muscle ? skin : top); R(c, cx + hw, torsoTop - 5, aw, 2, skin); }
   else { R(c, cx + hw, torsoTop + 1, aw, d.torso - 3, o.muscle ? skin : top); R(c, cx + hw, torsoTop + d.torso - 3, aw, 2, skin); }
   if (o.belly) disc(c, cx, torsoTop + d.torso - 3, 5, 4, o.top || '#1a1a24');
   if (o.coat) { R(c, cx - hw, torsoTop, hw * 2, d.torso + (o.skirt ? 0 : 3), '#ffffff'); R(c, cx - 1, torsoTop, 2, d.torso, top); R(c, cx - hw, torsoTop + 5, 3, 3, '#e8e8f0'); R(c, cx + 2, torsoTop + 1, 1, 7, '#383848'); }
@@ -336,6 +347,14 @@ function drawPerson(c, cx, fy, o) {
     for (let i = 0; i < 11; i++) R(c, cx + hw + 1 + (i >> 1), torsoTop + d.torso - 3 - i, 1, 2, i > 8 ? '#f6e8c0' : '#6a4a2a'); if ((t >> 3) & 1) { R(c, cx + hw + 6, torsoTop + d.torso - 15, 1, 1, '#fff6a0'); R(c, cx + hw + 5, torsoTop + d.torso - 14, 3, 1, '#fff6a0'); R(c, cx + hw + 6, torsoTop + d.torso - 13, 1, 1, '#fff6a0'); }
     R(c, hl - 1, hy - 3, d.hw + 2, 5, '#a01c2c'); R(c, hl - 1, hy, d.hw + 2, 2, '#f2c230'); R(c, hl + 2, hy - 4, d.hw - 4, 2, '#a01c2c'); disc(c, cx, hy - 5, 2, 2, '#f2c230');
   }
+  // caretas e braços por cima, durante as brincadeiras
+  if (o.face === 'careta') {
+    R(c, cx - 5, ey - 1, 4, 4, '#fff'); R(c, cx + 1, ey - 1, 4, 4, '#fff'); R(c, cx - 3, ey, 2, 2, P.eye); R(c, cx + 1, ey, 2, 2, P.eye);
+    R(c, cx - 3, ey + 4, 7, 2, P.mouth); R(c, cx - 1, ey + 5, 3, 4, '#e86a8a'); R(c, cx - 7, ey + 3, 3, 2, P.blush); R(c, cx + 5, ey + 3, 3, 2, P.blush);
+  } else if (o.face === 'uau') { R(c, cx - 2, ey + 3, 5, 4, P.mouth); R(c, cx - 1, ey + 5, 3, 1, '#e86a8a'); }
+  else if (o.face === 'feliz') { R(c, cx - 2, ey + 3, 5, 1, P.mouth); R(c, cx - 1, ey + 4, 3, 2, P.mouth); }
+  if (o.arms === 'hold') { R(c, cx - hw, torsoTop + 5, hw * 2, 3, o.muscle ? skin : top); R(c, cx - 3, torsoTop + 5, 6, 3, skin); }
+  if (o.arms === 'face') [cx - 7, cx + 1].forEach(ax => { R(c, ax, ey - 2, 6, 6, skin); R(c, ax, ey - 2, 6, 1, P.skinSh); });
   return { top: headTop - 4 };
 }
 

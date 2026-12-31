@@ -1,0 +1,148 @@
+'use strict';
+// ===== Rotina: relógio, horários de fome e sono, acordar doente, injeção, mesversário e aniversário =====
+const horaAgora = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+const diaDe = (horasAntes = 0) => new Date(Date.now() - horasAntes * 3600000).toDateString();
+const noiteDe = () => diaDe(12);   // a noite vai do fim da tarde até a manhã seguinte
+
+// horários de comer
+const REFEICOES = [['cafe', 7.5], ['almoco', 12], ['lanche', 15.5], ['jantar', 19]];
+const refeicaoDaHora = (h = horaAgora()) => REFEICOES.find(([, t]) => h >= t - 1.5 && h < t + 2);
+function marcarRefeicao(d) {
+  if (!S || !d || !(d.fome >= 10)) return;
+  const r = refeicaoDaHora(); if (!r) return;
+  if (!S.comeu || S.comeu.dia !== diaDe()) S.comeu = { dia: diaDe() };
+  S.comeu[r[0]] = 1;
+}
+// quanto mais perto da hora, menor o máximo que a barrinha alcança
+function tetoFome(h) {
+  const r = refeicaoDaHora(h);
+  if (!r || (S.comeu && S.comeu.dia === diaDe() && S.comeu[r[0]])) return 100;
+  return Math.max(22, 100 - 52 * (h - (r[1] - 1.5)));
+}
+function tetoSono(h) {
+  if (S.dormiu === noiteDe()) return 100;
+  if (h >= 20 || h < 6) return 15;
+  if (h <= 16) return 100;
+  return 100 - (h - 16) * 21.25;
+}
+function relogio() {
+  if (!S || sleeping) return;
+  const h = horaAgora();
+  S.needs.fome = Math.min(S.needs.fome, tetoFome(h));
+  S.needs.sono = Math.min(S.needs.sono, tetoSono(h));
+}
+function deitou() { const h = horaAgora(); if (h >= 18 || h < 6) S.dormiu = noiteDe(); }
+
+// relógio no alto da tela
+function momentoDoDia(h) {
+  if (h >= 20 || h < 6) return 'NANAR';
+  if (h < 9) return 'CAFÉ';
+  if (h >= 11 && h < 13.5) return 'ALMOÇO';
+  if (h >= 15 && h < 16.5) return 'LANCHE';
+  if (h >= 18) return 'JANTAR';
+  return 'BRINCAR';
+}
+function drawRelogio(c, y) {
+  const d = new Date(), h = horaAgora(), x = 176;
+  const t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  box(c, x, y, 61, 27);
+  if (h >= 18 || h < 6) { disc(c, x + 12, y + 9, 5, 5, '#8878d8'); disc(c, x + 15, y + 7, 4, 4, '#f8f8f4'); }
+  else { disc(c, x + 12, y + 9, 3, 3, '#f2b020'); [[0, -6], [0, 6], [-6, 0], [6, 0]].forEach(([a, b]) => R(c, x + 12 + a, y + 9 + b, 1, 1, '#f2b020')); }
+  Font.draw(c, t, x + 23, y + 6, '#303040');
+  const m = momentoDoDia(h); Font.draw(c, m, x + ((61 - Font.width(m)) >> 1), y + 17, '#6a6a88');
+}
+
+// ---------- acordar ----------
+async function acordar(depoisDaSoneca) {
+  if (!S) return;
+  const hoje = diaDe(5);
+  if (!depoisDaSoneca) { if (S.wakeDay === hoje) return; S.wakeDay = hoje; }
+  if (S.sick) { if (!depoisDaSoneca) await oferecerMedico('Lilívia continua dodói. Vamos levar na Dra. Lelê?'); return; }
+  const r = Math.random(), h = horaAgora(), manha = h >= 5 && h < 11;
+  if (r < (depoisDaSoneca ? 0.1 : 0.22)) {
+    S.sick = true; add({ diversao: -30, carinho: -20 }); sfx('miss');
+    await say('Lilívia acordou dodói... Está quentinha, com febre e sem vontade de brincar.', { who: 'MAMALECA' });
+    await oferecerMedico('Vamos levar a Lilívia na Dra. Lelê?');
+  } else if (r < 0.48) {
+    S.needs.fome = Math.min(S.needs.fome, 20); sfx('miss');
+    await say('Lilívia acordou com uma fome de leão! Hora de COMER.', { who: 'PAPALECO' });
+  } else if (manha && r < 0.68) {
+    S.needs.sono = Math.min(S.needs.sono, 28);
+    await say('Lilívia acordou ainda com soninho, esfregando os olhinhos...', { who: 'MAMALECA' });
+  } else if (depoisDaSoneca) await say('Lilívia acordou toda sorridente depois da sonequinha!');
+  else if (manha) await say('Bom dia! Lilívia acordou toda sorridente.', { who: 'PAPALECO' });
+  save();
+}
+async function oferecerMedico(pergunta) {
+  await say(pergunta);
+  const i = await choose(['Ir à Dra. Lelê', 'Agora não'], { cols: 1 });
+  if (i !== 0) return false;
+  await carPasseio('hospital');
+  return true;
+}
+
+// ---------- injeção na Dra. Lelê ----------
+async function injecao() {
+  if (!S.sick) {
+    const mes = Math.floor(ageM());
+    if (S.vacina === mes) { await say('A vacina deste mês já está em dia! Nada de injeção hoje.', { who: 'LELÊ' }); return; }
+    await say('Hora da vacina! É uma picadinha rápida, e você me ajuda a aplicar.', { who: 'LELÊ' });
+  } else await say('Vamos aplicar o remedinho. Aperte A quando a barrinha estiver no verde, bem devagar.', { who: 'LELÊ' });
+  let tentativas = 0;
+  while (!(await timing({ theme: 'injecao', rounds: 1, title: 'APLICANDO A INJEÇÃO' })) && ++tentativas < 3) await say('Ops! Calma, mãozinha firme. Vamos de novo.', { who: 'LELÊ' });
+  place.mood = 'cry'; sfx('miss');
+  await say('Ai! Buááá... Foi só uma picadinha!', { who: 'LILÍVIA' });
+  place.mood = 'happy'; place.curativo = true; burst('heart', 7, place.lx, 70); sfx('good');
+  const estava = S.sick; S.sick = false; S.vacina = Math.floor(ageM());
+  add({ carinho: 24, diversao: estava ? 30 : 8 }); grant('injecao');
+  await say(estava ? 'Curativo, adesivo de coragem e um beijo da Lelê. A febre passou: a Lilívia sarou!' : 'Curativo e adesivo de coragem! Vacina em dia.', { who: 'LELÊ' });
+  place.mood = null; save();
+}
+
+// ---------- festas ----------
+async function cena(bg, actors, lx, roteiro) {
+  const antes = mode;
+  await fadeTo(1); Object.assign(place, { bg, actors, lx, hideLili: false, pose: 'idle', hop: false, pans: false, reading: false, working: false, mood: 'happy', curativo: false }); mode = 'place'; A = {}; await fadeTo(0);
+  await roteiro();
+  await fadeTo(1); place.festa = null; place.mood = null; place.hop = false; mode = antes === 'place' ? 'home' : antes; await fadeTo(0);
+}
+const par = (id, x) => Object.assign(actor(id, x), { peer: true });
+function drawFesta(c) {
+  const f = place.festa; if (!f) return;
+  const cores = ['#e86a8a', '#f2c230', '#4a86d0', '#5aa86a', '#c07ad8'];
+  for (let i = 0; i < 24; i++) { const x = i * 10 + 2, y = 4 + Math.round(Math.sin(i / 23 * Math.PI * 3) ** 2 * 6); R(c, x, y, 7, 2, cores[i % 5]); R(c, x + 2, y + 2, 3, 2, cores[i % 5]); }
+  if (f.baloes) [[14, 24], [40, 18], [200, 20], [224, 28]].forEach(([x, y], i) => { const yy = y + Math.round(Math.sin(T / 18 + i * 2) * 2); R(c, x, yy + 7, 1, 14, '#8a8aa8'); disc(c, x, yy, 6, 8, cores[i]); R(c, x - 3, yy - 4, 2, 3, 'rgba(255,255,255,.6)'); });
+  // mesa
+  const mx = 100; R(c, mx - 26, 100, 52, 3, '#f6c8d8'); R(c, mx - 24, 103, 48, 6, '#fbe3ee'); R(c, mx - 22, 109, 3, 3, '#8a5a38'); R(c, mx + 19, 109, 3, 3, '#8a5a38');
+  if (f.frutas) { R(c, mx - 12, 95, 24, 5, '#e8e0d0');['#e84a4a', '#f2c230', '#8a4ac0', '#5aa86a', '#e88a30', '#e84a4a'].forEach((cl, i) => R(c, mx - 11 + i * 4, 91 + (i % 2) * 2, 3, 3, cl)); }
+  else {
+    const alto = f.baloes ? 2 : 1;
+    for (let a = 0; a < alto; a++) { const w = 32 - a * 10, y = 92 - a * 8; R(c, mx - w / 2, y, w, 8, a ? '#f6a6c4' : '#c89060'); R(c, mx - w / 2, y, w, 2, '#fff8e8'); }
+    const topo = 92 - (alto - 1) * 8, n = Math.max(1, Math.min(5, f.velas));
+    for (let i = 0; i < n; i++) { const x = mx - (n - 1) * 2 + i * 4; R(c, x, topo - 5, 1, 5, '#4a86d0'); R(c, x, topo - 7 - ((T >> 3) & 1), 1, 2, '#f2a020'); }
+    if (!f.baloes) [-22, -18, 19, 23].forEach(d => disc(c, mx + d, 98, 2, 2, '#6a3a1a'));
+  }
+}
+const PARABENS = [392, 392, 440, 392, 523, 494, 0, 392, 392, 440, 392, 587, 523, 0, 392, 392, 784, 659, 523, 494, 440, 0, 698, 698, 659, 523, 587, 523];
+async function festaAniversario(anos) {
+  const gente = [actor('voinha', 16), actor('wandinho', 46), actor('mamaleca', 74), actor('papaleco', 130), actor('thamirez', 160), par('perola', 188)];
+  await cena('voinha', gente, 218, async () => {
+    place.festa = { baloes: true, velas: anos }; sfx('grow');
+    await say('FESTA! A Voinha preparou um festão de ' + anos + (anos === 1 ? ' aninho' : ' aninhos') + ': balões, bandeirinhas e um bolo de dois andares!', { who: 'VOINHA EDNA' });
+    await say('A família inteira veio. Todo mundo junto, no três...', { who: 'VOINHO WANDINHO' });
+    place.hop = true; await playMelody(PARABENS, 0.28); burst('star', 8, 100, 60); burst('heart', 8, place.lx, 60); place.hop = false;
+    await say('Parabéns pra você, Lilívia! Assopra a velinha... fuuu!', { who: 'TODO MUNDO' });
+    add({ diversao: 60, carinho: 60, fome: ageM() >= 6 ? 30 : 0 });
+    await say('Que festa! A Lilívia ganhou 3 estrelinhas de presente.', { who: 'MAMALECA' });
+  });
+}
+async function festaMesversario(meses) {
+  const doce = meses >= 24, idade = meses < 24 ? meses + (meses === 1 ? ' mês' : ' meses') : ageLong();
+  await cena('thamirez', [actor('thamirez', 26), actor('bruno', 52), actor('mamaleca', 148), actor('papaleco', 176)], 212, async () => {
+    place.festa = { frutas: !doce, velas: 1 }; sfx('good'); burst('heart', 6, 100, 60);
+    await say('Feliz mesversário, Lilívia! ' + idade + ' hoje! ' + (doce ? 'A titia fez bolo e docinhos pra você.' : 'A titia preparou frutinhas picadas, uma mais colorida que a outra.'), { who: 'TITIA THAMIREZ' });
+    await playMelody(PARABENS.slice(0, 13), 0.26);
+    if (curStage() === 0) { add({ carinho: 30, diversao: 24, fome: 12 }); await say('A Lilívia ainda é bebezinha: olhou as frutinhas, achou lindo e ganhou a mamadeira.', { who: 'MAMALECA' }); }
+    else { sfx('eat'); add({ carinho: 30, diversao: 30, fome: doce ? 16 : 30, higiene: -6 }); await say(doce ? 'Bolo, brigadeiro e muita risada. O Tio Bruno provou tudo primeiro!' : 'Banana, mamão e melão em pedacinhos. A Lilívia comeu com as duas mãos!', { who: 'TIO BRUNO' }); }
+  });
+}
