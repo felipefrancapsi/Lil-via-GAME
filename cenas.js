@@ -96,7 +96,7 @@ function drawMata(c, y0, y1, cam) {
 // carrinho visto de cima, com contorno, no estilo dos jogos de aventura
 function drawCarrinho(c, x, y, sentido) {
   x = Math.round(x); y = Math.round(y);
-  const O = '#24243a', V = '#e84a50', E = '#b02c40', L = '#ff8a84', J = '#bfe8fa';
+  const O = '#24243a', V = '#c6ccd6', E = '#9098a8', L = '#eef2f8', J = '#5a86b0';   // prata, como o carro da abertura
   disc(c, x, y + 3, 13, 4, 'rgba(0,0,0,.22)');
   if (sentido === 'lado' || sentido === 'volta') {
     c.save(); c.translate(x, y); if (sentido === 'volta') c.scale(-1, 1);
@@ -167,6 +167,11 @@ async function escolherNoMapa() {
   if (!res) await fadeTo(0);
   return res;
 }
+// seta grande, com contorno, pulando sobre o lugar escolhido (a ponta fica em x, y)
+function setaDestino(c, x, y) {
+  const forma = (cor, g) => { R(c, x - 5 - g, y - 24 - g, 11 + g * 2, 12 + g * 2, cor); for (let i = 0; i < 12; i++) R(c, x - 11 + i - g, y - 13 + i, 23 - i * 2 + g * 2, 1 + g, cor); };
+  forma('#24243a', 2); forma('#ffffff', 1); forma('#ff2a5a', 0); R(c, x - 3, y - 22, 3, 9, '#ff9ab0');
+}
 function drawViagem(c) {
   const v = viagem; if (!v) return;
   if (v.escolhe) v.cam += (camDoMapa(v.x) - v.cam) * 0.2;   // a tela desliza até o lugar marcado
@@ -175,7 +180,7 @@ function drawViagem(c) {
   drawMata(c, -EX, 112, cam);
   c.save(); c.translate(-cam, desce - camY);
   c.drawImage(townBackground(), 0, 0);
-  const [ax, ay] = v.fim; R(c, ax - 1, ay - 30 + ((T >> 3) & 1) * 2, 3, 8, '#e8306a'); R(c, ax - 3, ay - 22 + ((T >> 3) & 1) * 2, 7, 2, '#e8306a'); R(c, ax - 1, ay - 20 + ((T >> 3) & 1) * 2, 3, 2, '#e8306a');
+  const [ax, ay] = v.fim; setaDestino(c, ax, Math.max(26 - EX - desce + camY, ay - 24) - Math.round(Math.abs(Math.sin(T / 12)) * 7) + 7);
   if (v.escolhe) drawCarrinho(c, v.carro[0], v.carro[1] + 4, 'lado');
   else drawCarrinho(c, v.x, v.y + 4, v.sentido);
   c.restore();

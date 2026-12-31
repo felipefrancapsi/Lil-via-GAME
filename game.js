@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v55';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v57';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -30,7 +30,7 @@ const defaults = () => ({
   v: 1, born: Date.now(), last: Date.now(),
   needs: { fome: 78, sono: 90, higiene: 85, diversao: 70, carinho: 75 },
   stars: 0, bow: 'verde', bows: ['verde'], nails: null, sweets: [], ach: {}, seenStage: 0, seenYear: 0, seenMonth: 0, sick: false, wakeDay: null, dormiu: null, comeu: null, vacina: null,
-  music: true, sfx: true, cool: {}, age0: 0, t0: Date.now(), rate: 1, hair: 'pig', dress: 'verde', job: null, coins: 0, dia: 1, min: 420, feito: {}, vac: {}, consulta: null, ultMamada: null, beliscou: null, lessons: {}, read: {}, fast: 0, contrast: 0, visited: {}, poop: false, fish: {}
+  music: true, sfx: true, cool: {}, age0: 0, t0: Date.now(), rate: 1, hair: 'pig', dress: 'verde', job: null, coins: 0, dia: 1, min: 420, feito: {}, vac: {}, consulta: null, ultMamada: null, beliscou: null, lessons: {}, read: {}, fast: 0, contrast: 0, visited: {}, poop: false, fish: {}, presentes: []
 });
 function load() { try { const j = localStorage.getItem(KEY) || localStorage.getItem(KEY_ANTIGA); if (j) { const o = Object.assign(defaults(), JSON.parse(j)); const cru = JSON.parse(j); if (!cru.t0) { o.t0 = o.born; o.age0 = 0; } if (cru.dia === undefined) { o.age0 = Math.floor((o.age0 || 0) + (Date.now() - (o.t0 || o.born)) / MONTH_MS * (o.rate || 1)); o.min = 480; o.wakeDay = 'd1'; o.migrar = true; } meuSave = o.last || 0; return o; } } catch (e) { } return null; }
 // outra aba salvou depois de mim? então esta está atrasada e não pode gravar por cima
@@ -258,6 +258,8 @@ function drawTele(c, x, y, i, t) {
 function drawHome(c) {
   const stage = curStage();
   drawRoom(c, { stage, night: isNight(), dusk: isDusk(), t: T });
+  const tem = S.presentes || [];
+  tem.slice(0, 12).forEach((id, i) => { const x = 12 + (i % 4) * 17, y = 68 + (i / 4 | 0) * 19; if (i % 4 === 0) { R(c, 3, y, 70, 3, '#b07848'); R(c, 3, y + 3, 70, 1, '#8a5a34'); } drawPresente(c, id, x, y); });
   if (sleeping) {
     c.save(); c.translate(150, 108); c.scale(2, 2); drawSleeper(c, 0, 0, { stage, bow: S.bow }); c.restore(); liliRect = { x: 90, y: 50, w: 120, h: 56 };
     R(c, 0, 0, 240, 112, 'rgba(10,12,50,0.38)');
@@ -274,6 +276,7 @@ function drawHome(c) {
     c.save(); c.translate(cx, fy); c.scale(SC, SC);
     if (stage === 0) r = drawBaby(c, 0, 0, o); else if (stage === 1) r = drawCrawler(c, 0, 0, o); else r = drawGirl(c, 0, 0, o);
     c.restore();
+    if (stage === 0 && tem.length) drawPresente(c, tem[tem.length - 1], cx + 28, fy - 10);   // o último presente vai para o berço
     if (stage === 0) cribPart(c, cx, fy, true);
     const hh = r.h * SC;
     liliRect = { x: cx - 40, y: fy - hh, w: 80, h: hh };
@@ -480,6 +483,7 @@ const actor = (id, x) => Object.assign({ x, id }, PEOPLE[id]);
 const _fundo = document.createElement('canvas'); _fundo.width = 240; _fundo.height = 1;
 function drawPlace(c) {
   drawInterior(c, place.bg, T);
+  if (place.moto && place.bg === 'quintal') drawMoto(c, place.moto.x, 108);
   _fundo.getContext('2d').drawImage(cv, 0, EX, W, 1, 0, 0, W, 1);
   place.actors.forEach((a, ai) => {
     const an = typeof animAtor === 'function' ? animAtor(a, ai) : null;
@@ -491,8 +495,8 @@ function drawPlace(c) {
       if (a.custom === 'magal') drawMagal(cc, 0, 0, T);
       else if (a.custom === 'lessi') drawLessi(cc, 0, 0, T);
       else if (a.custom === 'laika') drawLaika(cc, 0, 0, T);
-      else if (pm && pst === 0) withLook(pm.pal, () => drawBaby(cc, 0, 0, { stage: 0, mood: 'happy', bow: pm.bow, suit: pm.suit, t: T + a.x }));
-      else if (pm && pst === 1) withLook(pm.pal, () => drawCrawler(cc, 0, 0, { stage: 1, mood: 'happy', bow: pm.bow, suit: pm.suit, t: T + a.x, crawl: true }));
+      else if (pm && pst === 0) withLook(pm.pal, () => drawBaby(cc, 0, 0, { stage: 0, mood: 'happy', bow: pm.bow, suit: pm.suit, swim: a.swim && (a.swim === 'regata' ? 'sunga' : 'biquini'), t: T + a.x }));
+      else if (pm && pst === 1) withLook(pm.pal, () => drawCrawler(cc, 0, 0, { stage: 1, mood: 'happy', bow: pm.bow, suit: pm.suit, swim: a.swim && (a.swim === 'regata' ? 'sunga' : 'biquini'), t: T + a.x, crawl: true }));
       else if (pm) drawPerson(cc, 0, 0, Object.assign({ t: T, ph: a.x }, a, pst >= 6 ? { kid: false, teen: false } : pst >= 4 ? { kid: false, teen: true } : { kid: true }));
       else drawPerson(cc, 0, 0, Object.assign({ t: T, ph: a.x }, a));
     });
@@ -502,8 +506,9 @@ function drawPlace(c) {
   if (!place.hideLili) {
     const st = curStage(), hop = place.hop ? -Math.round(Math.abs(Math.sin(T / 3)) * 10) : 0;
     const al = typeof animLili === 'function' ? animLili(st) : null;
-    const po = { stage: st, mood: (al && al.mood) || place.mood || mood(), eating: al ? al.eating : false, bow: S.bow, nails: S.nails, hair: S.hair, job: place.working ? S.job : null, t: T, pose: al ? al.pose : place.hop ? 'up' : (place.pose === 'idle' ? undefined : place.pose) };
-    const lx = al ? al.x : place.lx, ly = al ? al.y : 108 + hop;
+    const po = { stage: st, swim: place.bg === 'clube' ? 'biquini' : null, mood: (al && al.mood) || place.mood || mood(), eating: al ? al.eating : false, bow: S.bow, nails: S.nails, hair: S.hair, job: place.working ? S.job : null, t: T, pose: al ? al.pose : place.hop ? 'up' : (place.pose === 'idle' ? undefined : place.pose) };
+    const esc = place.bg === 'clube' && place.escorrega != null ? Math.min(1, (T - place.escorrega) / 100) : null;
+    const lx = esc !== null ? 220 - esc * 72 : al ? al.x : place.lx, ly = esc !== null ? 40 + esc * 56 : al ? al.y : 108 + hop;
     const carregada = al && place.anim && ['alto', 'colo', 'ombro', 'aviao', 'album'].includes(place.anim.tipo);
     const pintar = (cc) => { if (st === 0 || (st === 1 && carregada)) drawBaby(cc, 0, 0, po); else if (st === 1) drawCrawler(cc, 0, 0, po); else drawGirl(cc, 0, 0, po); };
     if (al && al.rot) { const meio = alturaLili(st) / 2; c.save(); c.translate(lx, ly - meio); c.rotate(al.rot); drawSized(c, 0, meio, PSC[st], pintar); c.restore(); }
@@ -513,6 +518,16 @@ function drawPlace(c) {
       const w = (S.poop && ageM() < 36) ? 'poop' : worst();
       if (w && (T % 90) < 64) { const ic = w === 'poop' ? 'poop' : NEEDS.find(n => n.k === w).ic, bx = Math.round(Math.min(220, place.lx + 10)), by = Math.round(108 - alturaLili(st) - 16); box(c, bx, by, 16, 15, { inner: '#c8d4f0' }); if (ICON[ic]) c.drawImage(ICON[ic], bx + 4, by + 3); }
     }
+    const v = place.vestida;
+    if (v && v.bg === place.bg && v.dia === S.dia && S.min <= v.ate && !(place.cena && place.cena.roupa)) drawRoupa(c, 'vagalume', al || { x: place.lx, y: 108 }, alturaLili(st), T);
+    if (place.cena && !overlay && place.bg !== 'carro') {   // o objeto e a roupa da ação
+      const l = al || { x: place.lx, y: 108 }, alt = alturaLili(st), o = place.cena.obj, p = place.anim && place.actors[place.anim.i];
+      if (place.cena.roupa) drawRoupa(c, place.cena.roupa, l, alt, T - place.cena.t0);
+      if (o && o !== 'nada') drawObjeto(c, o, p ? (Math.abs(l.x - p.x) > 26 ? (l.x + p.x) / 2 : l.x + (l.x > p.x ? 30 : -30)) : l.x - 28, T - place.cena.t0, l, alt);
+    }
+    if (place.brinde && place.bg !== 'carro') { const pulo = Math.abs(Math.sin(T / 9)) * 14, bx = al ? al.x : place.lx, by = al ? al.y : 108; drawPresente(c, place.brinde, bx + (bx > 200 ? -16 : 16), by - (place.brinde === 'sapinho' ? 6 + pulo : 4)); }
+    if (place.bg === 'carro' && place.novos) place.novos.slice(0, 6).forEach((id, i) => drawPresente(c, id, i % 2 ? 160 + (i >> 1) * 16 : 80 - (i >> 1) * 16, 106));
+    if (place.bg === 'clube' && place.boia) { const dm = DIMS[st] || { leg: 4, torso: 8 }; big(c, 'float', lx - 16, ly - 2 * (dm.leg + 2 + Math.floor(dm.torso * 0.4)) - 12, 4); }
     if (place.curativo && place.bg === 'hospital') { R(c, place.lx + 6, 108 - PSC[st] * 9, 7, 3, '#f2c090'); R(c, place.lx + 8, 108 - PSC[st] * 9, 3, 3, '#fff'); }
     if (place.pans) { c.drawImage(ICON.pan, place.lx - 30, 94 + ((T >> 3) & 1) * 2, 16, 16); c.drawImage(ICON.pan, place.lx + 16, 94 + ((T >> 3) & 1 ? 0 : 2), 16, 16); }
     if (place.bg === 'piscina') { const dm = DIMS[st] || { leg: 4, torso: 8 }; big(c, 'float', (al ? al.x : place.lx) - 16, 108 - 2 * (dm.leg + 2 + Math.floor(dm.torso * 0.4)) - 12, 4); }
@@ -694,7 +709,7 @@ const PLACES = {
     for (; ;) {
       const i = await choose(['Panelinhas', 'Pular na sala', 'Rezar com a Bisa', 'Quadro do Biso', 'Colo da Bisa', 'Lanchinho', 'Ir embora'], { cols: 2 });
       if (i === 0) {
-        place.pans = true; await say('A Bisa abriu o armário e deu duas panelas e uma colher de pau. Bum, tchaca, bum!', { who: 'BISA' });
+        place.pans = true; if (!(S.presentes || []).includes('panela')) S.presentes = (S.presentes || []).concat('panela'); await say('A Bisa abriu o armário e deu duas panelas e uma colher de pau. Bum, tchaca, bum!', { who: 'BISA' });
         const hits = await timing({ theme: 'danca', rounds: 5, title: 'BATUCANDO NAS PANELAS' }); place.pans = false;
         add({ diversao: 14 + hits * 5, carinho: 8, sono: -3 }); grant('panelas'); burst('star', 4, place.lx, 70);
         await say(hits >= 4 ? 'Que batuqueira! A Bisa quase dançou junto.' : 'Barulho, risada e uma panela rolando pela sala!', { who: 'BISA' });
@@ -1127,6 +1142,7 @@ const CAR_DEST = {
   parque: [['PAPALECO', 'Vamos ao parque brincar com os amiguinhos!'], ['MAMALECA', 'Levei o paninho e a garrafinha. Tudo pronto pro parque.']],
   hospital: [['PAPALECO', 'Hoje é consulta com a Tia Lelê. Ela é médica e cuida da Lilívia.'], ['MAMALECA', 'Vai ser rapidinho, e a gente volta pra casa.']],
   distrib: [['PAPALECO', 'Vamos passar no distribuidor da família.'], ['MAMALECA', 'Lilívia, olha quantas caixas e paletes!']],
+  clube: [['PAPALECO', 'Hoje é dia de CLUBE! Piscina, toboágua e picolé.'], ['MAMALECA', 'Protetor solar, chapéu e boia na bolsa. Ela ama!']],
   piscina: [['PAPALECO', 'Hoje tem natação com a Tia Débora! Ploc, ploc na água.'], ['MAMALECA', 'Toalhinha e fraldinha de água na bolsa. Tudo certo!']],
   musica: [['PAPALECO', 'Vamos para a aula de música! Vai ter chocalho e tambor.'], ['MAMALECA', 'A Lilívia gosta tanto de bater palminhas no ritmo.']],
   ingles: [['PAPALECO', 'Hora do English class com a Teacher Luh! Hello, Lilívia!'], ['MAMALECA', 'Vamos aprender a dizer "car", "bye bye" e "thank you".']],
@@ -1138,7 +1154,7 @@ const CAR_NIGHT = [
   ['MAMALECA', 'Os postes acendem, um por um, para a gente passar.'], ['PAPALECO', 'A rua está bem quietinha, só o nosso carro passeando.'], ['MAMALECA', 'Quem está com soninho? A noite chegou e a mamãe cuida.'],
   ['PAPALECO', 'Olha as luzinhas das janelas das casas. Cada uma é uma família jantando.'], ['MAMALECA', 'Shh, vamos de mansinho: a noite é de ninar.']
 ];
-const CAR_CHEGADA = { binho: 'Chegamos em São Paulo! O Tio Binho desceu para ajudar com as bolsas e a Tia Carla já veio rindo.', simone: 'Chegamos na Tia Simone! A Laika veio abanando o rabo, e a Maíra e a Maiara logo atrás.', vovosil: 'Chegamos em Uberlândia! A Lessi já veio latindo e a Vovó Sil abriu o portão.', consultorio: 'Chegamos no consultório do Papaleco! Fala baixinho: aqui é lugar de escutar.', jhow: 'Chegamos na casa dos padrinhos! A Marina já abriu a porta e o Jhow acenou da sala.', voinha: 'Chegamos na casa da Voinha! Já dá pra sentir o cheirinho de bolo.', bisavo: 'Chegamos na casa da Bisa. A porta já está aberta, ela nos viu da janela.', bar: 'Olha o Bar do Zé Soldado! A Tia Edilene já acenou da porta.', edilene: 'Chegamos na casa do Miguel e da Rafa, e o cheirinho de coxinha vem lá de dentro.', thamirez: 'Chegamos na casa da Thamirez e do Bruno! Que cheiro bom de brigadeiro.', nany: 'Chegamos na casa da Nany e do Maciel! O açaí está na geladeira, geladinho.', nana: 'Chegamos em Poços de Caldas! A Madrinha Naná, o Tio Silas e as primas já estão no portão.', tia_te: 'Chegamos no cantinho da Tia Tê. Tem muitos livros esperando a Lilívia.', parque: 'Chegamos ao parquinho! Os amiguinhos já estão lá.', hospital: 'Chegamos ao hospital, só para visitar a Lelê e o Leone.', distrib: 'Chegamos na distribuidora do Tio Edson! Ouço a risada dele daqui.', piscina: 'Chegamos na piscina! A professora Débora está esperando.', musica: 'Chegamos na aula de música! A professora Grazy já afinou o violão.', ingles: 'Chegamos na aula de inglês, a Teacher Luh já está na porta.', lago: 'Chegamos ao pesqueiro! O Voinho Wandinho já está com as varas prontas.' };
+const CAR_CHEGADA = { clube: 'Chegamos no Clube! A Lilívia já viu a água e começou a bater as perninhas de alegria.', binho: 'Chegamos em São Paulo! O Tio Binho desceu para ajudar com as bolsas e a Tia Carla já veio rindo.', simone: 'Chegamos na Tia Simone! A Laika veio abanando o rabo, e a Maíra e a Maiara logo atrás.', vovosil: 'Chegamos em Uberlândia! A Lessi já veio latindo e a Vovó Sil abriu o portão.', consultorio: 'Chegamos no consultório do Papaleco! Fala baixinho: aqui é lugar de escutar.', jhow: 'Chegamos na casa dos padrinhos! A Marina já abriu a porta e o Jhow acenou da sala.', voinha: 'Chegamos na casa da Voinha! Já dá pra sentir o cheirinho de bolo.', bisavo: 'Chegamos na casa da Bisa. A porta já está aberta, ela nos viu da janela.', bar: 'Olha o Bar do Zé Soldado! A Tia Edilene já acenou da porta.', edilene: 'Chegamos na casa do Miguel e da Rafa, e o cheirinho de coxinha vem lá de dentro.', thamirez: 'Chegamos na casa da Thamirez e do Bruno! Que cheiro bom de brigadeiro.', nany: 'Chegamos na casa da Nany e do Maciel! O açaí está na geladeira, geladinho.', nana: 'Chegamos em Poços de Caldas! A Madrinha Naná, o Tio Silas e as primas já estão no portão.', tia_te: 'Chegamos no cantinho da Tia Tê. Tem muitos livros esperando a Lilívia.', parque: 'Chegamos ao parquinho! Os amiguinhos já estão lá.', hospital: 'Chegamos ao hospital, só para visitar a Lelê e o Leone.', distrib: 'Chegamos na distribuidora do Tio Edson! Ouço a risada dele daqui.', piscina: 'Chegamos na piscina! A professora Débora está esperando.', musica: 'Chegamos na aula de música! A professora Grazy já afinou o violão.', ingles: 'Chegamos na aula de inglês, a Teacher Luh já está na porta.', lago: 'Chegamos ao pesqueiro! O Voinho Wandinho já está com as varas prontas.' };
 function carFalas(n, id) {
   const night = isNight();
   S.carBag = (S.carBag || []).filter(i => i < CAR_FALAS.length);
@@ -1155,7 +1171,7 @@ function carFalas(n, id) {
 }
 function destinosDeCarro() {
   const st = curStage();
-  const dest = ['voinha', 'vovosil', 'simone', 'binho', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'piscina', 'musica', 'lago'];
+  const dest = ['voinha', 'vovosil', 'simone', 'binho', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'piscina', 'musica', 'lago', 'clube'];
   if (st >= 3) dest.push('ingles');
   return dest;
 }
@@ -1163,6 +1179,7 @@ function destinosDeCarro() {
 const VIAGEM = { nana: 90, simone: 90, binho: 270, vovosil: 420 };
 function viajar(id) { const m = VIAGEM[id]; if (!m) { passar(30); return; } S.min = Math.min(1439, S.min + m); decay(m * 0.35, 0); relogio(); }
 async function carPasseio(alvo) {
+  place.novos = [];
   const st = curStage();
   const dest = destinosDeCarro();
   const i = alvo ? dest.indexOf(alvo) : await choose(dest.map(d => PLACE_NAMES[d]).concat(['Voltar']), { cols: 1, rows: 8, prompt: 'Passeio de carro: para onde?' });
@@ -1183,7 +1200,9 @@ async function carPasseio(alvo) {
   await fadeTo(0);
   try { await PLACES[id](); } catch (e) { console.error(e); }
   await flushAch(); save();
-  await carro(2, pick(['Todo mundo no carro de novo! Hora de voltar para casa.', 'Passeio feito, cinto de volta! Vamos pra casa?', 'Foi lindo! Agora é voltar pro lar doce lar.']));
+  if (place.novos.length) { place.bg = 'carro'; }
+  await carro(2, place.novos.length ? 'Cinto conferido! E olha quem vai no banco com ela: ' + place.novos.map(id => PRESENTE_NOME[id]).join(' e ') + '.' : pick(['Todo mundo no carro de novo! Hora de voltar para casa.', 'Passeio feito, cinto de volta! Vamos pra casa?', 'Foi lindo! Agora é voltar pro lar doce lar.']));
+  place.novos = [];
   await mapaViagem(id, true); viajar(id);
   await fadeTo(1); mode = 'home'; await fadeTo(0);
   await say(pick(['De volta ao lar! A Lilívia adorou o passeio de carro.', 'Em casa de novo! A Lilívia veio dormindo, cansada de tanto passeio.', 'Casinha! A Lilívia já quer passear de novo.']));
@@ -1247,12 +1266,12 @@ async function statusScreen() {
       Font.draw(c, r[0] + ':', 12, 28 + i * 13, '#6a6a88'); Font.draw(c, r[1], 12 + Font.width(r[0] + ': ') + 4, 28 + i * 13, '#303040');
     });
     if (next) Font.draw(c, 'Próxima fase em ' + Math.max(1, Math.ceil((next - m) * MONTH_MS / 86400000)) + ' dia(s)', 12, 96, '#6a6a88');
-    Font.wrap('Ela gosta de: música, natação, livros, Teletubbies, Minnie, Mickey, docinhos, açaí, bolo da Voinha e de brincar com Benício e Pérola.', 214).forEach((l, i) => Font.draw(c, l, 12, 112 + i * 11, '#8a5a6a'));
+    Font.wrap('Ela gosta de: o Clube, música, natação, livros, Teletubbies, Minnie, Mickey, docinhos, açaí, bolo da Voinha e de brincar com Benício e Pérola.', 214).forEach((l, i) => Font.draw(c, l, 12, 112 + i * 11, '#8a5a6a'));
     c.drawImage(ICON.heart, 218, 12);
   });
   tapHandler = null;
 }
-const PLACE_NAMES = { binho: 'Tio Binho e Tia Carla (São Paulo)', simone: 'Casa da Tia Simone (Poços de Caldas)', vovosil: 'Casa da Vovó Sil (Uberlândia)', consultorio: 'Consultório do Papaleco', voinha: 'Casa da Voinha', bisavo: 'Casa da Bisa', bar: 'Bar do Zé Soldado', edilene: 'Coxinha da Rafa e Miguel', thamirez: 'Doce Sonho', jhow: 'Casa dos Padrinhos', nany: 'Açaí Doce Sonho', nana: 'Casa Naná e Silas (Poços de Caldas)', tia_te: 'Casa da Tia Tê', piscina: 'Aula de natação', musica: 'Aula de música', ingles: 'Aula de inglês', parque: 'Parque', distrib: 'Distribuidora do Edson', hospital: 'Hospital', lago: 'Pesqueiro' };
+const PLACE_NAMES = { clube: 'Clube', binho: 'Tio Binho e Tia Carla (São Paulo)', simone: 'Casa da Tia Simone (Poços de Caldas)', vovosil: 'Casa da Vovó Sil (Uberlândia)', consultorio: 'Consultório do Papaleco', voinha: 'Casa da Voinha', bisavo: 'Casa da Bisa', bar: 'Bar do Zé Soldado', edilene: 'Coxinha da Rafa e Miguel', thamirez: 'Doce Sonho', jhow: 'Casa dos Padrinhos', nany: 'Açaí Doce Sonho', nana: 'Casa Naná e Silas (Poços de Caldas)', tia_te: 'Casa da Tia Tê', piscina: 'Aula de natação', musica: 'Aula de música', ingles: 'Aula de inglês', parque: 'Parque', distrib: 'Distribuidora do Edson', hospital: 'Hospital', lago: 'Pesqueiro' };
 async function metasScreen() {
   tapHandler = () => press('a');
   await pageScreen(c => {

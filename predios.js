@@ -105,6 +105,12 @@ const PREDIOS = {
     for (let a = 1; a < 17; a += 4) { R(c, x + a, y + 26, 2, 6, '#fff'); R(c, x + 31 + a, y + 26, 2, 6, '#fff'); } R(c, x + 1, y + 28, 15, 1, '#fff'); R(c, x + 32, y + 28, 15, 1, '#fff');
     placa(c, x, y + 7, 'CASA DOS\nPADRINHOS');
   },
+  clube(c, x, y) { // portaria do clube com piscina, toboágua e guarda-sol
+    R(c, x - 2, y + 2, 52, 31, '#24243a'); R(c, x - 1, y + 3, 50, 29, '#f4f0e4'); R(c, x + 2, y + 17, 30, 13, '#2a9ad8'); R(c, x + 3, y + 18, 28, 11, '#52c4ee');
+    R(c, x + 41, y - 6, 3, 34, '#8a96a8'); for (let i = 0; i < 18; i++) { R(c, x + 40 - i, y - 4 + i * 1.4, 3, 4, '#f8d030'); R(c, x + 40 - i, y - 4 + i * 1.4, 3, 1, '#e8504a'); }
+    R(c, x + 9, y, 1, 14, '#8a5a34'); for (let i = 0; i < 5; i++) R(c, x + 8 - i * 2, y - 4 + i, 3 + i * 4, 1, i % 2 ? '#fff' : '#e8504a');
+    placa(c, x, y + 7, 'CLUBE');
+  },
   piscina(c, x, y) { // piscina de verdade, com raias e escada
     R(c, x - 2, y, 52, 33, '#24243a'); R(c, x - 1, y + 1, 50, 31, '#e8e0d0'); for (let i = 0; i < 50; i += 6) R(c, x - 1 + i, y + 1, 1, 31, '#d0c8b8');
     R(c, x + 2, y + 9, 44, 20, '#24243a'); R(c, x + 3, y + 10, 42, 18, '#40b8e0');

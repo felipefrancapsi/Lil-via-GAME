@@ -23,6 +23,7 @@ const TOWN = {
     { id: 'consultorio', x: 54, y: 5, roof: '#4a7a6a', wall: '#f0ead8', sign: 'PSICO', label: 'Consultório do Papaleco' },
     { id: 'lago', x: 43, y: 5, roof: '#3a9ac8', wall: '#e0f2fa', sign: 'LAGO', label: 'Pesqueiro' }
 ,
+    { id: 'clube', x: 48, y: 1, roof: '#2a9ad8', wall: '#e8f8ff', sign: 'CLUBE', label: 'Clube' },
     { id: 'vovosil', x: 117, y: 1, roof: '#3f8a6a', wall: '#fff6e0', sign: 'VOVÓ SIL', label: 'Casa da Vovó Sil e do Vovô Ivo' },
     { id: 'simone', x: 83, y: 5, roof: '#8a5ac8', wall: '#fdf0f6', sign: 'SIMONE', label: 'Casa da Tia Simone' },
     { id: 'binho', x: 101, y: 5, roof: '#4a5a78', wall: '#eef2f8', sign: 'BINHO', label: 'Casa do Tio Binho e da Tia Carla' }
@@ -174,6 +175,19 @@ function drawInterior2(c, kind, t) {
       const hx = x + d * 12; R(c, hx - 4, y - 12 + pasta, 8, 8, '#ffffff'); R(c, hx - 4, y - 6 + pasta, 8, 3, '#f8b0b8'); R(c, hx - 2, y - 10 + pasta, 1, 2, '#201008'); R(c, hx + 1, y - 10 + pasta, 1, 2, '#201008'); R(c, hx - 5, y - 13 + pasta, 2, 2, '#c8a878'); R(c, hx + 3, y - 13 + pasta, 2, 2, '#c8a878');
     });
     if ((t % 150) < 50) Font.draw(c, 'Muuu!', 140, 30, '#ffffff', '#383848');
+    return;
+  }
+  if (kind === 'clube') {   // piscina, toboágua, guarda-sol e coqueiro
+    R(c, 0, 0, 240, 60, '#bfe6fa'); disc(c, 24, 16, 10, 10, '#ffe066'); [[80, 14], [150, 10]].forEach(([x, y]) => { const xx = x + Math.sin(t / 90 + x) * 5; disc(c, xx, y, 11, 5, '#fff'); disc(c, xx + 9, y + 2, 8, 4, '#fff'); });
+    R(c, 0, 40, 240, 72, '#86cf62'); R(c, 0, 52, 240, 34, '#f4f0e4'); R(c, 6, 56, 190, 26, '#2a9ad8'); R(c, 9, 59, 184, 20, '#52c4ee');
+    for (let i = 0; i < 14; i++) R(c, 14 + i * 13 + Math.round(Math.sin(t / 20 + i) * 3), 63 + (i % 3) * 6, 7, 1, '#c8f0ff');
+    R(c, 0, 86, 240, 26, '#f0dcae'); for (let i = 0; i < 240; i += 16) R(c, i, 86, 1, 26, '#dcc690');
+    // toboágua
+    R(c, 222, 10, 4, 76, '#8a96a8'); R(c, 234, 10, 4, 76, '#8a96a8'); for (let y = 18; y < 84; y += 8) R(c, 224, y, 12, 2, '#8a96a8'); R(c, 212, 8, 28, 5, '#e8504a');
+    for (let i = 0; i < 72; i++) { const x = 216 - i, y = 12 + i * 0.75; R(c, x, y, 3, 9, '#f8d030'); R(c, x, y, 3, 2, '#e8504a'); R(c, x, y + 8, 3, 2, '#e8504a'); }
+    // guarda-sol e coqueiro
+    R(c, 30, 30, 2, 26, '#8a5a34'); for (let i = 0; i < 9; i++) R(c, 31 - 4 - i * 2, 22 + i, 8 + i * 4, 1, i % 2 ? '#fff' : '#e8504a');
+    R(c, 120, 18, 5, 36, '#8a5a34'); [[-14, 2], [14, 2], [-9, -8], [9, -8], [0, -11]].forEach(([dx, dy]) => disc(c, 122 + dx, 18 + dy, 11, 4, '#3a9a48')); disc(c, 119, 20, 3, 3, '#8a5830'); disc(c, 126, 21, 3, 3, '#8a5830');
     return;
   }
   if (kind === 'quintal') {

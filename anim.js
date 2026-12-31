@@ -52,6 +52,7 @@ function animAtor(a, i) {
   if (an.tipo === 'cosquinha') o.look = { arms: 'hold', face: 'feliz' };
   if (an.tipo === 'danca' || an.tipo === 'musica') { o.x = a.x + Math.sin(t / 16) * 7; o.y = -Math.abs(Math.sin(t / 16)) * 5; o.look = { arms: an.tipo === 'danca' && ((t >> 5) & 1) ? 'up' : null, face: 'feliz' }; }
   if (an.tipo === 'abraco') o.look = { arms: 'hold', face: 'feliz' };
+  if (an.tipo === 'perto') { o.look = { arms: (t >> 6) & 1 ? 'hold' : null, face: 'feliz' }; o.y = -Math.abs(Math.sin(t / 22)) * 2; }
   if (an.tipo === 'album') { o.look = { arms: 'hold', face: 'feliz' }; o.y = t < 30 ? Math.sin(t / 30 * Math.PI) * 5 : 0; }   // abaixa, pega o álbum e volta
   if (an.tipo === 'chapeu') o.look = { hat: null, face: 'feliz', arms: t < 25 ? 'hold' : null };   // o chapéu foi para a cabeça dela
   if (an.tipo === 'regar' || an.tipo === 'plantar') o.look = { face: 'feliz' };
@@ -77,6 +78,7 @@ function animLili(st) {
   if (an.tipo === 'abraco') { o.x = a.x + d * (14 + Math.max(0, 20 - t)); o.rot = -d * 0.12 * (1 + Math.sin(t / 12)) / 2; }
   if (an.tipo === 'correr') { const dir = Math.cos(t / 45) >= 0 ? 1 : -1; o.x = Math.max(14, Math.min(226, p.x + dir * 30)); o.y = 108 - Math.abs(Math.cos(t / 6)) * 6; }
   if (an.tipo === 'comer') { o.y = 108 - ((t >> 3) & 1) * 2; o.eating = true; }
+  if (an.tipo === 'perto') { o.x = Math.max(18, Math.min(222, a.x + d * 46)); o.y = 108 - Math.abs(Math.sin(t / 14)) * 3; o.pose = (t >> 5) & 1 ? 'up' : undefined; }
   if (an.tipo === 'regar' || an.tipo === 'plantar') { o.x = a.x + d * 44; o.y = 108 - (an.tipo === 'plantar' && an.fase < 2 ? Math.abs(Math.sin(t / 7)) * 3 : 0); }
   if (an.tipo === 'ferramenta') { o.x = 150 + Math.sin(t / 8) * 4; o.pose = 'up'; }
   if (an.tipo === 'album') { const k = Math.min(1, Math.max(0, (t - 20) / 30)); o.x = a.x + d * (30 - 22 * k); o.y = 108 - 26 * k; }   // sobe para o colo
@@ -93,7 +95,7 @@ function drawAnimFx(c, st) {
   if (an.tipo === 'alto' && Math.abs(Math.sin(t / 14)) > 0.8) Font.draw(c, 'UPA!', Math.round(Math.min(208, l.x + 14)), 12, '#ffffff', '#383848');
   if (an.tipo === 'esconde') Font.draw(c, (t % 120) < 55 ? 'Cadê?' : 'ACHOU!', Math.round(Math.max(2, Math.min(196, a.x - 16))), 8, '#ffffff', '#383848');
   if (an.tipo === 'bola') { const k = (Math.sin(t / 16) + 1) / 2; big(c, 'ball', a.x + (l.x - a.x) * k - 8, 86 - Math.sin(k * Math.PI) * 44, 2); }
-  if (an.tipo === 'comer' && ICON.apple) { const k = (t % 40) / 40; big(c, 'apple', a.x + (l.x - a.x) * k - 8, 70 + (96 - h * 0.5 - 70) * k, 2); }
+  if (an.tipo === 'comer' && ICON.apple && !(place.cena && place.cena.obj)) { const k = (t % 40) / 40; big(c, ageM() < 6 ? 'bottle' : 'apple', a.x + (l.x - a.x) * k - 8, 70 + (96 - h * 0.5 - 70) * k, 2); }
   if (an.tipo === 'album') drawAlbum(c, a.x + lado(a.x) * 6, Math.round(t < 30 ? 108 - t * 0.6 : 90), t);
   if (an.tipo === 'bolo') {
     const d = lado(a.x), bx = a.x + d * 24; drawBolo(c, bx, 108);

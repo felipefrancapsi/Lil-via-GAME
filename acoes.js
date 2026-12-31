@@ -215,6 +215,34 @@ function acoesDaVez(p) {
   const n = Math.min(roda.length, Math.max(2, 6 - fixas.length)), ini = (mesAtual() * n) % roda.length;
   return fixas.concat(Array.from({ length: n }, (_, k) => roda[(ini + k) % roda.length]));
 }
+// presentes: o que ela ganha vai no carro e fica em casa (prateleira e berço)
+const PRESENTE_DE = { 'Sapinho de pano': 'sapinho', 'Orelhinhas': 'orelhas', 'Capa de maga': 'capa', 'Robozinho': 'robo', 'Varinha mágica': 'varinha', 'Chocalho': 'chocalho',
+  'Desenhar juntas': 'desenho', 'Fantasia': 'fantasia', 'Provar cosplay': 'fantasia', 'Massinha': 'massinha', 'Ganhar adesivo': 'adesivo', 'Laço novo': 'laco', 'Sapatinho': 'sapatinho', 'Plantar flor': 'vaso' };
+const PRESENTE_NOME = { sapinho: 'o sapinho de pano', orelhas: 'as orelhinhas de raposa', capa: 'a capinha de maga', robo: 'o robozinho', varinha: 'a varinha', chocalho: 'o chocalho',
+  desenho: 'o desenho', massinha: 'a massinha', adesivo: 'o adesivo de estrela', laco: 'o laço novo', sapatinho: 'o sapatinho', fantasia: 'a fantasia de vaga-lume', vaso: 'o vasinho com a flor', panela: 'as panelinhas' };
+async function ganhar(id) {
+  if (!id || (S.presentes || []).includes(id)) return;
+  S.presentes = (S.presentes || []).concat(id); (place.novos = place.novos || []).push(id); save(); sfx('good'); burst('star', 5, place.lx, 70);
+  const n = PRESENTE_NOME[id];
+  await say('A Lilívia ganhou ' + n + '! Vai levar para casa.');
+}
+function drawPresente(c, id, x, y) {   // (x, y) é o pé do brinquedo
+  x = Math.round(x); y = Math.round(y);
+  if (id === 'fantasia') { R(c, x - 4, y - 9, 8, 9, '#f8d030'); disc(c, x, y - 4, 2, 2, '#b8f060'); disc(c, x - 7, y - 7, 3, 4, '#cfefff'); disc(c, x + 7, y - 7, 3, 4, '#cfefff'); R(c, x - 3, y - 14, 1, 5, '#3a3a48'); R(c, x + 2, y - 14, 1, 5, '#3a3a48'); disc(c, x - 3, y - 14, 1, 1, '#b8f060'); disc(c, x + 3, y - 14, 1, 1, '#b8f060'); }
+  if (id === 'sapinho') { disc(c, x, y - 5, 7, 5, '#8acc3a'); disc(c, x - 4, y - 10, 2, 2, '#8acc3a'); disc(c, x + 4, y - 10, 2, 2, '#8acc3a'); R(c, x - 4, y - 11, 1, 1, '#201008'); R(c, x + 4, y - 11, 1, 1, '#201008'); R(c, x - 3, y - 4, 7, 1, '#3a6a20'); }
+  if (id === 'orelhas') { R(c, x - 7, y - 3, 14, 2, '#c83a3a'); R(c, x - 7, y - 10, 4, 7, '#e8782a'); R(c, x + 3, y - 10, 4, 7, '#e8782a'); R(c, x - 6, y - 8, 2, 4, '#fff0e0'); R(c, x + 4, y - 8, 2, 4, '#fff0e0'); }
+  if (id === 'capa') { for (let i = 0; i < 11; i++) R(c, x - 3 - (i >> 1), y - 11 + i, 6 + (i >> 1) * 2, 1, '#5a34a0'); R(c, x - 2, y - 11, 4, 2, '#f8d040'); }
+  if (id === 'robo') { R(c, x - 5, y - 9, 10, 7, '#a8b4c8'); R(c, x - 3, y - 14, 6, 5, '#c8d2e0'); R(c, x - 2, y - 12, 1, 2, '#2a6aff'); R(c, x + 1, y - 12, 1, 2, '#2a6aff'); R(c, x, y - 17, 1, 3, '#d83a3a'); R(c, x - 4, y - 2, 3, 2, '#606a7a'); R(c, x + 1, y - 2, 3, 2, '#606a7a'); }
+  if (id === 'varinha') { for (let i = 0; i < 9; i++) R(c, x - 5 + i, y - 2 - i, 2, 2, '#8a5a34'); R(c, x + 3, y - 14, 3, 3, '#ffe860'); R(c, x + 4, y - 16, 1, 7, '#ffe860'); R(c, x + 1, y - 13, 7, 1, '#ffe860'); }
+  if (id === 'chocalho') { R(c, x - 1, y - 7, 3, 7, '#f8d040'); disc(c, x, y - 11, 5, 5, '#f06a8a'); R(c, x - 3, y - 12, 2, 2, '#fff'); R(c, x + 2, y - 9, 2, 2, '#4a9ad8'); }
+  if (id === 'desenho') { R(c, x - 7, y - 13, 14, 13, '#fffdf4'); disc(c, x - 2, y - 8, 3, 3, '#ffc830'); R(c, x + 2, y - 5, 4, 4, '#e05a5a'); R(c, x - 6, y - 3, 12, 1, '#4aaa4a'); }
+  if (id === 'massinha') { R(c, x - 7, y - 4, 4, 4, '#e84a5a'); R(c, x - 2, y - 6, 4, 6, '#4a9ad8'); R(c, x + 3, y - 3, 4, 3, '#f8d040'); }
+  if (id === 'adesivo') { disc(c, x, y - 7, 6, 6, '#fff'); R(c, x - 1, y - 12, 2, 10, '#f8c020'); R(c, x - 5, y - 8, 10, 2, '#f8c020'); R(c, x - 3, y - 10, 6, 6, '#f8c020'); }
+  if (id === 'laco') { R(c, x - 7, y - 9, 5, 7, '#f06a9a'); R(c, x + 2, y - 9, 5, 7, '#f06a9a'); R(c, x - 2, y - 7, 4, 3, '#c03a6a'); }
+  if (id === 'sapatinho') { R(c, x - 8, y - 4, 7, 4, '#f4a0c0'); R(c, x - 8, y - 7, 3, 3, '#f4a0c0'); R(c, x + 1, y - 4, 7, 4, '#f4a0c0'); R(c, x + 1, y - 7, 3, 3, '#f4a0c0'); }
+  if (id === 'vaso') { R(c, x - 4, y - 6, 8, 6, '#c8704a'); R(c, x - 5, y - 7, 10, 2, '#e08a60'); R(c, x, y - 12, 1, 5, '#2a7a38'); disc(c, x, y - 13, 3, 3, '#f06a8a'); R(c, x - 1, y - 14, 2, 2, '#fff8e0'); }
+  if (id === 'panela') { R(c, x - 7, y - 7, 11, 7, '#9aa4b8'); R(c, x + 4, y - 6, 4, 2, '#606a7a'); R(c, x - 8, y - 9, 13, 2, '#c8d2e0'); }
+}
 // se ela precisar de algo durante a visita, a solução aparece no próprio menu
 function socorro() {
   const L = [];
@@ -235,6 +263,8 @@ function socorro() {
   return L;
 }
 const avisoSocorro = L => !L.length ? null : L[0][0] === 'Trocar fralda' ? 'Ela fez cocô!' : 'Ela está com fome!';
+// estas já têm cena própria (outro cenário, minijogo ou animação específica)
+const CENA_PROPRIA = /ver a moto|toboágua|de boia|regar plantas|plantar flor|ver as vacas|ferramentas|mengo|ir pescar|pescar!|cozinhar|fazer doces|usar o chapéu|álbum|ver fotos|provar o bolo|cheirar o bolo|no quintal|regar a horta/i;
 // ações de uma pessoa: fica no menu dela até escolher Voltar
 async function comPessoa(p) {
   let sel = 0;
@@ -244,7 +274,16 @@ async function comPessoa(p) {
     if (i < 0 || i >= lista.length) return;
     if (i < ajuda.length) { await ajuda[i][1](); continue; }
     sel = i - ajuda.length;
+    place.brinde = PRESENTE_DE[lista[i][0]] || null;   // o brinquedo aparece na cena
+    const rot = lista[i][0];
+    if (!CENA_PROPRIA.test(rot)) {
+      place.cena = Object.assign({ t0: T }, cenaDe(rot));
+      if (place.cena.roupa === 'vagalume') place.vestida = { bg: place.bg, dia: S.dia, ate: S.min + 90 };   // fica de fantasia o resto da visita
+      if (typeof lista[i][1] === 'function' && !place.anim) comecarAnim(tipoAnim(rot, 'B'), p.who);
+    }
     await fazer(lista[i], p.who);
+    place.cena = null; if (typeof lista[i][1] === 'function') place.anim = null;
+    await ganhar(PRESENTE_DE[rot]); place.brinde = null;
     if (p.ach) grant(p.ach);
   }
 }
@@ -376,7 +415,7 @@ PLACES.edilene = async function () {
   await comQuem([
     { t: 'Miguel', who: 'MIGUEL', ach: 'miguel', a: [
       ['Ganhar coxinha', 'O Miguel entregou a primeira coxinha. "Pra você, Lilívia, sempre!"', 'F', 'f'],
-      ['Passeio de moto', 'Capacete bem apertado! A Lilívia deu uma voltinha de moto, bem devagar, com o Miguel no guidão.', 'A', 'h'],
+      ['Ver a moto', verMoto],
       ['Buzinar', 'Bi-bi! A Lilívia achou a buzina da moto e não quis mais largar.', 'B', 'm'],
       ['Jogar bola', 'O Miguel rolou a bola e a Lilívia devolveu do jeito dela. Golaço!', 'A'],
       ['Aviãozinho', 'Nheeeom! O Miguel fez a Lilívia voar pela cozinha.', 'A', 'h'],
@@ -545,6 +584,35 @@ PLACES.tia_te = async function () {
   ]);
 };
 
+// ---------- o Clube, que a Lilívia ama ----------
+PLACES.clube = async function () {
+  place.actors = [actor('papaleco', 28), actor('mamaleca', 72), actor('benicio', 114), actor('perola', 150)]; place.lx = 190;
+  // todo mundo de roupa de praia: Mamaleca de maiô, Papaleco de regata e short
+  [{ swim: 'regata', top: '#ffffff', bottom: '#2a8a8a' }, { swim: 'maio', top: '#d8306a' }, { swim: 'regata', top: '#f08a3c', bottom: '#2a6ad8' }, { swim: 'maio', top: '#8a5ac8' }].forEach((r, i) => Object.assign(place.actors[i], r, { shoe: '#e8a040' })); place.boia = false; place.escorrega = null;
+  await say('O CLUBE! A Lilívia ama esse lugar: olhou a piscina e já abriu o maior sorriso. O Benício e a Pérola também vieram!', { who: 'MAMALECA' });
+  add({ diversao: 14 });
+  const boia = (txt, who) => async () => { place.boia = true; comecarAnim('perto', who); sfx('splash'); passar(15); add({ diversao: 24, higiene: 6, sono: -6, carinho: 6 }); place.cena = { obj: 'piscina', t0: T }; await say(txt, { who }); place.boia = false; place.anim = null; place.cena = null; };
+  await comQuem([
+    { t: 'Papaleco', who: 'PAPALECO', a: [
+      ['Nadar de boia', boia('Boia na cintura, Papaleco segurando firme: a Lilívia bateu as perninhas e espirrou água em todo mundo!', 'PAPALECO')],
+      ['Toboágua', async () => {
+        place.escorrega = T; sfx('grow'); passar(10); add({ diversao: 30, carinho: 8 });
+        await say(curStage() < 2 ? 'No colo do Papaleco, bem devagarinho... escorregou! Tchibum!' : 'Lá vai a Lilívia no toboágua... Uiiiii! Tchibum! "De novo!"', { who: 'PAPALECO' });
+        place.escorrega = null; sfx('splash'); burst('star', 5, 150, 70);
+      }],
+      ['Jogar bola', 'Bola colorida pra lá e pra cá na beira da piscina.', 'A', 'h'],
+      ['Voa, Lilívia!', 'Papaleco levantou a Lilívia bem alto e desceu até molhar só o pezinho.', 'A', 'h']] },
+    { t: 'Mamaleca', who: 'MAMALECA', a: [
+      ['Picolé', 'Picolé de fruta geladinho! Metade na boca, metade na barriga.', 'F', 'f'],
+      ['Pés na água', 'Sentadas na borda, chutando água. A Mamaleca ficou toda molhada e riu muito.', 'B'],
+      ['Balancinho', 'No balanço do parquinho do clube: vai e vem, vai e vem... "Mais alto!"', 'A', 'h'],
+      ['Sombra fresca', 'Debaixo do guarda-sol, no colo da mamãe, um descanso gostoso com brisa.', 'R']] },
+    { t: 'Benício', who: 'BENÍCIO', a: [['Corrida de boia', boia('O Benício e a Lilívia apostaram corrida de boia. Deu empate de tanta risada!', 'BENÍCIO')], ['Jogar bola', 'O Benício ensinou a jogar a bola bem alto.', 'A', 'h']] },
+    { t: 'Pérola', who: 'PÉROLA', a: [['Espirrar água', 'A Pérola e a Lilívia fizeram guerra de água. Ninguém ficou seco!', 'B'], ['Picolé', 'Dividiram um picolé de uva. As duas ficaram de boca roxa!', 'F', 'f']] }
+  ]);
+  place.boia = false; place.escorrega = null;
+};
+
 // ---------- aulas ----------
 PLACES.piscina = async function () {
   place.actors = [actor('debora', 60)];
@@ -630,7 +698,11 @@ PLACES.parque = async function () {
     if (i < 0 || i >= menu.length - 1) break;
     sel = i;
     if (i < ids.length) await comPessoa({ who: NM[ids[i]].toUpperCase(), a: AMIGOS[ids[i]], ach: 'amigos' });
-    else { await fazer(turma[i - ids.length], quem()); grant('amigos'); }
+    else {
+      const a = turma[i - ids.length];
+      place.cena = CENA_PROPRIA.test(a[0]) ? null : Object.assign({ t0: T }, cenaDe(a[0]));
+      await fazer(a, quem()); place.cena = null; grant('amigos');
+    }
   }
 };
 
@@ -717,6 +789,18 @@ function porIdade(t) {
   FALAS_DA_IDADE.forEach(([de, min, antes, balbucio]) => { if (m < min && t.includes(de)) t = t.replace(de, m < 6 ? antes : balbucio); });
   return t;
 }
+// moto: criança pequena só olha e sente a buzina; passeio mesmo, só a partir dos 10 anos
+async function verMoto() {
+  await emCena('quintal', 'MIGUEL', async () => {
+    place.moto = { x: 172 }; place.actors[0].x = 96; comecarAnim('colo', 'MIGUEL'); place.cena = null;
+    await say('O Miguel pegou a Lilívia no colo e levou até a moto: "Olha, Lili! Essa é a moto do Miguel."', { who: 'MIGUEL' });
+    sfx('ok'); burst('note', 4, 172, 60);
+    if (ageM() < 120) await say('Bi-bi! Ela apertou a buzina e olhou o farol. Andar de moto ainda não pode: só quando crescer!', { who: 'MIGUEL' });
+    else await say('Agora ela já é grande: capacete bem apertado e uma voltinha bem devagar com o Miguel!', { who: 'MIGUEL' });
+    passar(10); add({ diversao: 20, carinho: 12 });
+    place.moto = null;
+  });
+}
 // muda o cenário (quintal, serra) só com quem está fazendo a ação, e depois volta
 async function emCena(bg, who, fn) {
   const antes = { bg: place.bg, actors: place.actors, lx: place.lx };
@@ -792,11 +876,11 @@ PLACES.simone = async function () {
     { t: 'Maíra', who: 'MAÍRA', a: [
       ['Consultar a Laika', 'A Maíra é veterinária: a Lilívia "ouviu" o coração da Laika com o estetoscópio. Tum-tum!', 'S'],
       ['Costurar', 'A Maíra costurou uma capinha, e a Lilívia escolheu o pano mais colorido.', 'S'],
-      ['Fantasia', 'Cosplay de heroína: capa, tiara e pose. A casa toda aplaudiu!', 'B', 'h'],
+      ['Fantasia', 'Capuz amarelo, anteninhas que acendem e asinhas: a Lilívia virou um vaga-lume. A casa toda aplaudiu!', 'B', 'h'],
       ['Bichos de pelúcia', 'A Lilívia abraçou um sapo de pelúcia maior que ela.', 'C']] },
     { t: 'Maiara', who: 'MAIARA', a: [
       ['Vacinar o urso', 'A Maiara, veterinária, ensinou a Lilívia a dar uma vacina de mentirinha no urso. Sem chorar!', 'S'],
-      ['Provar cosplay', 'Orelhinhas, rabinho e um vestido costurado na hora: a Lilívia virou uma gatinha.', 'B'],
+      ['Provar cosplay', 'Asinhas, anteninhas e uma roupinha amarela costurada na hora: a Lilívia virou um vaga-lume.', 'B'],
       ['Botões', 'A Maiara mostrou os botões grandes por cor, um de cada vez, bem de pertinho.', 'S'],
       ['Dançar', 'As duas dançaram a música de abertura de um desenho. Que dupla!', 'A', 'hm']] },
     { t: 'Laika', who: 'LILÍVIA', a: [
