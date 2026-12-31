@@ -152,8 +152,10 @@ function dirigir(dt) {
     v.rota = null; v.chegarEm = null;
     const n = Math.hypot(dx, dy), mx = dx / n * dt * .12 * lento(), my = dy / n * dt * .12 * lento(), [x0, y0, x1, y1] = limitesDaCidade();
     andarPara(car, car.x + mx, car.y + my);
-    if (!bloqueado(car.x + mx, car.y, car)) car.x = clamp(car.x + mx, x0, x1);
-    if (!bloqueado(car.x, car.y + my, car)) car.y = clamp(car.y + my, y0, y1);
+    let barrou = null;
+    if (mx && !bloqueado(car.x + mx, car.y, car) && !(barrou = noCaminho(car.x + mx, car.y, car))) car.x = clamp(car.x + mx, x0, x1);
+    if (my && !bloqueado(car.x, car.y + my, car)) { const q = noCaminho(car.x, car.y + my, car); if (q) barrou = q; else car.y = clamp(car.y + my, y0, y1); }
+    if (barrou) esperarPassar(v, barrou); else v.travado = 0;
     const perto = lugaresDaCidade().map(l => [Math.hypot(car.x - l.x, car.y - portaDe(l)[1]), l]).filter(q => q[0] < 30).sort((a, b) => a[0] - b[0])[0];
     v.perto = perto ? perto[1] : null;
     const alvo = lugaresDaCidade().find(l => l.id === v.convite) || v.perto; if (alvo) v.marcar(alvo);   // a seta continua no destino da missão ou do convite, mesmo passando por outras casas
@@ -164,7 +166,9 @@ function dirigir(dt) {
     while (passo > 0 && v.rota.length) {
       const [tx, ty] = v.rota[0], d = Math.hypot(tx - car.x, ty - car.y);
       andarPara(car, tx, ty);
-      if (d <= passo) { car.x = tx; car.y = ty; passo -= d; v.rota.shift(); } else { car.x += (tx - car.x) / d * passo; car.y += (ty - car.y) / d * passo; passo = 0; }
+      const chega = d <= passo, nx = chega ? tx : car.x + (tx - car.x) / d * passo, ny = chega ? ty : car.y + (ty - car.y) / d * passo, q = noCaminho(nx, ny, car);
+      if (q) { esperarPassar(v, q); break; }
+      v.travado = 0; car.x = nx; car.y = ny; if (chega) { passo -= d; v.rota.shift(); } else passo = 0;
     }
     if (!v.rota.length) { v.rota = null; v.parado = true; press('chegou'); }
   }
@@ -186,6 +190,7 @@ function estacionar(i) {
   const L = lugaresDaCidade(), casa = TOWN.doors.find(d => d.id === 'casa');
   v.car = i < 0 ? { x: casa.x * 16 + 46, y: avDe(casa.y * 16) + 2, s: 'lado' } : { x: Math.round(L.reduce((m, l) => m + l.x, 0) / L.length) + 40, y: avDe(Math.max(...L.map(l => l.y))) + 2, s: 'lado' };
   v.c = { x: v.car.x, y: v.car.y - 20 };
+  limparVaga(v.car);
   v.marcar(L.find(l => l.id === v.convite) || L.find(l => l.id === 'voinha') || L.find(l => l.id.startsWith('tur_')) || L[0]);
 }
 // a casa (ou o chão) que está debaixo do dedo
@@ -206,7 +211,9 @@ function drawCidadeTela(c) {
     if (v.convite === l.id) aviso(c, l.x - 24, l.y - 30 - Math.round(Math.abs(Math.sin(T / 14)) * 4));
   });
   setaDestino(c, v.sel.x, v.sel.y - 24 - Math.round(Math.abs(Math.sin(T / 12)) * 7) + 7);
-  drawCarrinho(c, Math.round(v.car.x), Math.round(v.car.y), v.car.s);
+  { const p = posDoCarro(v.car.x, v.car.y, v.car.s); v.ox = (v.ox || 0) * .7 + (p.x - v.car.x) * .3; v.oy = (v.oy || 0) * .7 + (p.y - v.car.y) * .3; }   // muda de faixa sem pulo
+  drawCarrinho(c, Math.round(v.car.x + v.ox), Math.round(v.car.y + v.oy), v.car.s);
+  drawRuaViva(c, left, top, true);
   c.restore();
   drawTempoRua(c, 0, -EX, W, EX + 112);
   // o lugar marcado está fora da tela: uma bolinha na beirada aponta para lá (tocar nela leva)

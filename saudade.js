@@ -165,5 +165,5 @@ function picape(c, x, y, cor, baixa) {   // de lado, virada para a direita; (x, 
 }
 function drawEstacionados(c) {   // no sábado, os dois estão na feira; nunca por cima das placas
   const sab = ehSabado();
-  [['voinha', '#2f8a4c', false, -46, -41, 60], ['thamirez', '#f4f6fa', true, 0, -77, 62]].forEach(([id, cor, baixa, dx, feira, dy]) => { const b = TOWN.blds.find(q => q.id === (sab ? 'feira' : id)); picape(c, b.x * 16 + 24 + (sab ? feira : dx), b.y * 16 + dy, cor, baixa); });
+  [['voinha', '#2f8a4c', false, -46, -41, 44], ['thamirez', '#f4f6fa', true, 46, -77, 44]].forEach(([id, cor, baixa, dx, feira, dy]) => { const b = TOWN.blds.find(q => q.id === (sab ? 'feira' : id)); picape(c, b.x * 16 + 24 + (sab ? feira : dx), b.y * 16 + dy, cor, baixa); });
 }

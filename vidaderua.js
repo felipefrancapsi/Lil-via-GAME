@@ -40,7 +40,6 @@ function supermercado(c, x, y, nome, cor) {
   R(c, x + 4, y + 15, 72, 17, '#24243a'); R(c, x + 5, y + 16, 70, 16, '#bfe4f8'); for (let a = 16; a < 72; a += 14) R(c, x + a, y + 16, 1, 16, '#5a86b0');
   for (let i = 0; i < 6; i++) disc(c, x + 10 + i * 5, y + 28, 2, 2, ['#e8404a', '#f8a020', '#48a848'][i % 3]);
   [66, 72].forEach(a => { R(c, x + a, y + 29, 6, 4, '#8a8a94'); R(c, x + a + 1, y + 33, 1, 1, '#24243a'); R(c, x + a + 4, y + 33, 1, 1, '#24243a'); });
-  placa(c, x + 16, y + 2, nome);
 }
 function desenharVizinha(c, [x, y, parede, telhado, tipo = 'c', teto]) {
   const px = x * 16, py = y * 16;
@@ -108,7 +107,7 @@ function genteDaRua() {
   bairros.forEach(([nome, trechos, r0, r1, quantos], b) => {
     let k = b * 100;
     for (let r = r0; r <= r1; r++) trechos.forEach(([a, z]) => { for (let i = 0; i < (nome === 'ALFENAS' ? 1 : quantos); i++, k++) {
-      _gente.push({ cidade: nome, a: a * 16, larg: (z - a) * 16, y: meioAv(r) + (k % 2 ? -15 : 21), x0: (k * 97) % ((z - a) * 16), v: (k % 3 ? 1 : -1) * (.12 + (k % 5) * .035), cam: camisas[(k * 3) % camisas.length], pele: peles[(k * 5) % peles.length], cab: cabelos[(k * 7) % cabelos.length], crianca: k % 7 === 3 });
+      _gente.push({ cidade: nome, a: a * 16, larg: (z - a) * 16, y: meioAv(r) + (k % 2 ? -15 : 21), x0: (k * 97) % ((z - a) * 16), v: (k % 3 ? 1 : -1) * (.12 + (k % 5) * .035), cam: camisas[(k * 3) % camisas.length], pele: peles[(k * 5) % peles.length], cab: cabelos[(k * 7) % cabelos.length], crianca: k % 7 === 3, atras: !!(k % 2) });
     } });
   });
   return _gente;
@@ -125,9 +124,144 @@ function pessoinha(c, g, x, y) {
   if (g.cidade === 'OLÍMPIA') { R(c, x - 3, y - 17 - h, 7, 2, '#f8d830'); R(c, x + (g.v > 0 ? 3 : -5), y - 16 - h, 3, 1, '#f8d830'); }
   if (g.cidade === 'SÃO PAULO' && !g.crianca) R(c, x + (g.v > 0 ? -5 : 3), y - 8, 3, 4, '#24243a');
 }
-// por cima do mapa, a cada quadro: só o que aparece na tela
-function drawRuaViva(c, left, top) {
+// por cima do mapa, a cada quadro: primeiro o que fica atrás do carro; depois de desenhar o carro, o que fica na frente
+function drawRuaViva(c, left, top, frente = false) {
+  if (!frente) { andarGente(); andarTransito(); }
   const vis = (x, y) => x > left - 30 && x < left + 270 && y > top - 50 && y < top + EX + 160;
-  genteDaRua().forEach(g => { const x = Math.round(g.a + (((g.x0 + g.v * T) % g.larg) + g.larg) % g.larg); if (vis(x, g.y)) pessoinha(c, g, x, g.y); });
-  cruzamentos().forEach(([x, y, n]) => { if (vis(x, y)) semaforo(c, x, y, n); });
+  const car = viagem.car, corte = posDoCarro(car.x, car.y, car.s).y + 3;
+  const andando = atras => genteDaRua().forEach(g => { if (g.atras !== atras || (g.y > corte) !== frente) return; const x = Math.round(xDaPessoa(g)); if (vis(x, g.y)) pessoinha(c, g, x, g.y); });
+  andando(true); drawTransito(c, left, top, frente, corte); andando(false);
+  if (!frente) cruzamentos().forEach(([x, y, n]) => { if (vis(x, y)) semaforo(c, x, y, n); });
+}
+
+// ---------- o trânsito: carros, ônibus, motos e caminhões, parando no sinal vermelho ----------
+const TAM = { carro: 24, moto: 14, onibus: 40, caminhao: 38 };
+const ONIBUS_DA_CIDADE = { 'ALFENAS': '#2a8a5a', 'PARAGUAÇU': '#e8a020', 'POÇOS DE CALDAS': '#f4d040', 'POUSO ALEGRE': '#3a9ad0', 'FRANCA': '#c85a30', 'SÃO PAULO': '#d83838', 'OLÍMPIA': '#e870a0', 'UBERLÂNDIA': '#4a5ac0' };
+let _transito = null;
+function transito() {
+  if (_transito) return _transito;
+  _transito = [];
+  const tipos = ['carro', 'moto', 'carro', 'onibus', 'carro', 'caminhao', 'carro', 'moto'], cores = ['#d8403a', '#3a6ad0', '#f4f4f8', '#3a3a48', '#f2c230', '#3aa86a', '#9aa0b0', '#a05ac0'];
+  let k = 0;
+  const faixa = (cidade, vert, fixo, de, ate, sentido, cada, n) => {
+    for (let p = de + ((k * 53) % 90); p < ate - 30; p += cada + ((k * 37) % 60)) { const tipo = tipos[k % tipos.length]; _transito.push({ cidade, vert, fixo, de, ate, sentido, p, tipo, len: TAM[tipo], cor: tipo === 'onibus' ? ONIBUS_DA_CIDADE[cidade] : cores[(k * 3) % cores.length], v: tipo === 'moto' ? .9 : tipo === 'carro' ? .65 : .45, cruzos: n }); k++; }
+  };
+  const lugares = [{ nome: 'ALFENAS', trechos: Array.from({ length: TOWN.filas }, (_, r) => [r, TOWN.avenidas[r][0], Math.min(TOWN.avenidas[r][1], TOWN.fim)]), ruas: TOWN.ruas.slice(0, 4) }]
+    .concat(TOWN.areas.map(([nome, x0, x1, r0, r1, s1, s2]) => ({ nome, trechos: [r0, r0 + 1, r1].map(r => [r, x0, x1]), ruas: [[s1, r0, r1], [s2, r0, r1]] })));
+  lugares.forEach(l => {
+    const cada = l.nome === 'SÃO PAULO' ? 110 : l.nome === 'ALFENAS' ? 330 : 260;
+    l.trechos.forEach(([r, a, z]) => {
+      const cruzos = l.ruas.filter(([, i, j]) => r >= i && r <= j).map(([t]) => [t * 16 + 16, t + r]);
+      faixa(l.nome, false, meioAv(r) - 6, a * 16, z * 16, -1, cada, cruzos); faixa(l.nome, false, meioAv(r) + 6, a * 16, z * 16, 1, cada, cruzos);
+    });
+    l.ruas.forEach(([t, a, b]) => {
+      const x = t * 16 + 16, cruzos = []; for (let r = a; r <= b; r++) cruzos.push([meioAv(r), t + r]);
+      faixa(l.nome, true, x - 6, meioAv(a), meioAv(b), 1, cada + 60, cruzos); faixa(l.nome, true, x + 6, meioAv(a), meioAv(b), -1, cada + 60, cruzos);
+    });
+  });
+  return _transito;
+}
+// ---------- o carro da família no trânsito: anda na faixa da direita e nunca passa por cima de ninguém ----------
+// onde ele é desenhado: na rua, encostado na mão direita; fora dela, onde está
+function posDoCarro(x, y, s) {
+  if (s === 'lado' || s === 'volta') { const m = avDe(y); if (Math.abs(y - m) <= 6) return { x, y: m + (s === 'lado' ? 6 : -6) }; }
+  else { const r = TOWN.ruas.find(([t]) => Math.abs(x - (t * 16 + 16)) <= 6); if (r) return { x: r[0] * 16 + 16 + (s === 'baixo' ? -6 : 6), y }; }
+  return { x, y };
+}
+// caixas: [meio x, meio y, meia largura, meia altura]
+function caixaDoCarro(x, y, s) { const p = posDoCarro(x, y, s); return s === 'lado' || s === 'volta' ? [p.x, p.y - 2, 14, 5] : [p.x, p.y - 3, 5, 13]; }
+const bate = (a, b) => Math.abs(a[0] - b[0]) < a[2] + b[2] && Math.abs(a[1] - b[1]) < a[3] + b[3];
+const caixaDoVeiculo = q => q.vert ? [q.fixo, q.p, 6, q.len / 2] : [q.p, q.fixo, q.len / 2, 5];
+const xDaPessoa = g => g.a + ((g.x0 % g.larg) + g.larg) % g.larg;
+const caixaDaPessoa = (g, x = xDaPessoa(g)) => [x, g.y - 2, 3, 3];
+function picapesParadas() {
+  const sab = ehSabado();
+  return [['voinha', -46, -41, 44], ['thamirez', 46, -77, 44]].map(([id, dx, feira, dy]) => { const b = TOWN.blds.find(q => q.id === (sab ? 'feira' : id)); return [b.x * 16 + 24 + (sab ? feira : dx), b.y * 16 + dy - 6, 17, 6]; });
+}
+// ao estacionar, a vaga fica livre: ninguém aparece embaixo do carro
+function limparVaga(car) {
+  const eu = caixaDoCarro(car.x, car.y, car.s); eu[2] += 6; eu[3] += 3;
+  transito().forEach(q => { for (let k = 0; k < 6 && bate(eu, caixaDoVeiculo(q)); k++) q.p -= q.sentido * (q.len + 24); });
+  genteDaRua().forEach(g => { for (let k = 0; k < 6 && bate(eu, caixaDaPessoa(g)); k++) g.x0 += 24; });
+}
+// há alguém no caminho? (só impede chegar mais perto: sair de perto sempre pode)
+function noCaminho(x, y, car) {
+  const nova = caixaDoCarro(x, y, car.s), velha = caixaDoCarro(car.x, car.y, car.s);
+  const chega = o => bate(nova, o) && Math.hypot(nova[0] - o[0], nova[1] - o[1]) < Math.hypot(velha[0] - o[0], velha[1] - o[1]) - .01;
+  const q = transito().find(q => chega(caixaDoVeiculo(q))); if (q) return { veiculo: q };
+  const g = genteDaRua().find(g => chega(caixaDaPessoa(g))); if (g) return { pessoa: g };
+  return picapesParadas().some(chega) ? { parada: true } : null;
+}
+// esperando: buzina baixinha, a pessoa sai da frente e, se demorar demais, o caminho abre
+function esperarPassar(v, quem) {
+  v.travado = (v.travado || 0) + 1;
+  if (v.travado === 1) { tone(392, .09, 'square', .025); tone(392, .12, 'square', .025, .12); }
+  const g = quem.pessoa; if (g) { g.pressa = 40; g.dir = Math.sign(xDaPessoa(g) - v.car.x) || 1; }
+  if (v.travado > 240) { if (quem.veiculo) quem.veiculo.p += quem.veiculo.sentido * (quem.veiculo.len + 40); if (g) g.x0 += g.dir * 30; v.travado = 0; }
+}
+const andandoOCarro = () => !!(viagem && !viagem.parado && (viagem.rota || held.up || held.down || held.left || held.right));
+function andarTransito() {
+  const L = transito(), filas = new Map();
+  L.forEach(q => { const id = (q.vert ? 'v' : 'h') + q.fixo + ':' + q.de; (filas.get(id) || filas.set(id, []).get(id)).push(q); });
+  const eu = typeof viagem === 'object' && viagem && viagem.car && viagem.tela === 'cidade' ? caixaDoCarro(viagem.car.x, viagem.car.y, viagem.car.s) : null;
+  filas.forEach(fila => fila.forEach(q => {
+    const frente = q.p + q.sentido * q.len / 2;
+    let vel = q.v;
+    // o carro da família na mesma faixa: quem vem atrás espera sem encostar; quem está por baixo dele sai
+    if (eu && Math.abs((q.vert ? eu[0] : eu[1]) - q.fixo) < (q.vert ? 11 : 10)) {
+      const d = ((q.vert ? eu[1] : eu[0]) - q.p) * q.sentido, junto = q.len / 2 + (q.vert ? eu[3] : eu[2]) + 1;
+      if (d > 0 && d < junto - 1) { q.p = (q.vert ? eu[1] : eu[0]) - q.sentido * junto; return; }
+      if (d > 0 && d < junto + 2) return;
+      if (d <= 0 && d > -junto + 1) { q.p += q.sentido * 4; return; }
+      if (d <= 0 && d > -220 && andandoOCarro()) vel = 3.6;
+    }
+    // sinal: a avenida para no vermelho (fase 0); a rua só anda nessa hora
+    const parado = q.cruzos.some(([c, n]) => { const d = (c - frente) * q.sentido, fase = Math.floor(T / 150 + n) % 3; return d >= 22 && d < 24 + vel && (q.vert ? fase !== 0 : fase === 0); });
+    const naFrente = fila.some(o => o !== q && (o.p - q.p) * q.sentido > 0 && (o.p - q.p) * q.sentido < (o.len + q.len) / 2 + 5);
+    if (parado || naFrente) return;
+    if (eu) { const n = q.vert ? [q.fixo, q.p + vel * q.sentido, 6, q.len / 2] : [q.p + vel * q.sentido, q.fixo, q.len / 2, 5]; if (bate(n, eu) && Math.hypot(n[0] - eu[0], n[1] - eu[1]) < Math.hypot((q.vert ? q.fixo : q.p) - eu[0], (q.vert ? q.p : q.fixo) - eu[1])) return; }
+    q.p += vel * q.sentido;
+    if (q.sentido > 0 && q.p > q.ate + q.len / 2) q.p = q.de - q.len / 2;
+    if (q.sentido < 0 && q.p < q.de - q.len / 2) q.p = q.ate + q.len / 2;
+  }));
+}
+// as pessoas andam, e param antes de esbarrar no carro
+function andarGente() {
+  const car = typeof viagem === 'object' && viagem && viagem.car && viagem.tela === 'cidade' ? viagem.car : null, eu = car && caixaDoCarro(car.x, car.y, car.s);
+  genteDaRua().forEach(g => {
+    if (g.pressa > 0) { g.pressa--; g.x0 += g.dir * 1.2; return; }
+    const prox = caixaDaPessoa(g, g.a + (((g.x0 + g.v) % g.larg) + g.larg) % g.larg);
+    if (eu && bate(eu, prox) && Math.abs(prox[0] - eu[0]) < Math.abs(xDaPessoa(g) - eu[0])) return;
+    g.x0 += g.v;
+  });
+}
+function veiculo(c, q) {
+  const O = '#24243a', J = '#bfe4f8', s = q.sentido, len = q.len;
+  if (q.vert) {   // visto de cima, na rua
+    const x = q.fixo, y = Math.round(q.p), topo = y - (len >> 1);
+    if (q.tipo === 'moto') { R(c, x - 2, topo, 5, len, O); R(c, x - 3, y - 2, 7, 6, q.cor); disc(c, x, y - 1, 3, 3, '#f4f4f8'); return; }
+    R(c, x - 8, topo + 3, 2, 6, O); R(c, x + 7, topo + 3, 2, 6, O); R(c, x - 8, topo + len - 9, 2, 6, O); R(c, x + 7, topo + len - 9, 2, 6, O);
+    R(c, x - 7, topo, 15, len, O); R(c, x - 6, topo + 1, 13, len - 2, q.cor);
+    const bico = s > 0 ? topo + len - 9 : topo + 3;
+    R(c, x - 5, bico, 11, 5, J);
+    if (q.tipo === 'carro') R(c, x - 5, s > 0 ? topo + 4 : topo + len - 8, 11, 4, J);
+    if (q.tipo === 'onibus') for (let j = topo + 4; j < topo + len - 4; j += 6) { R(c, x - 6, j, 2, 4, J); R(c, x + 5, j, 2, 4, J); }
+    if (q.tipo === 'caminhao') { const bau = s > 0 ? topo + 1 : topo + 12; R(c, x - 6, bau, 13, len - 13, '#e8e4d8'); R(c, x - 6, bau, 13, 1, O); R(c, x - 6, bau + len - 14, 13, 1, O); }
+    R(c, x - 5, s > 0 ? topo + len - 2 : topo + 1, 3, 1, '#fff6a0'); R(c, x + 3, s > 0 ? topo + len - 2 : topo + 1, 3, 1, '#fff6a0');
+    return;
+  }
+  const y = q.fixo + 6, x = Math.round(q.p);
+  c.save(); c.translate(x, y); if (s < 0) c.scale(-1, 1);   // desenhado indo para a direita
+  const e = -(len >> 1);
+  disc(c, 0, 1, len >> 1, 2, 'rgba(0,0,0,.2)');
+  const roda = a => { R(c, a - 3, -4, 7, 6, O); R(c, a - 1, -2, 3, 2, '#c8c8d4'); };
+  if (q.tipo === 'moto') { roda(e + 2); roda(e + len - 3); R(c, -4, -7, 9, 4, q.cor); R(c, 3, -10, 2, 4, O); R(c, -3, -13, 5, 7, '#3a3a52'); disc(c, -1, -15, 3, 3, q.cor); R(c, 0, -16, 3, 2, J); }
+  else if (q.tipo === 'onibus') { R(c, e, -19, len, 17, O); R(c, e + 1, -18, len - 2, 15, q.cor); for (let a = e + 4; a < e + len - 8; a += 8) R(c, a, -15, 6, 6, J); R(c, e + len - 7, -16, 5, 11, J); R(c, e + 1, -6, len - 2, 2, '#f4f4f8'); roda(e + 8); roda(e + len - 9); R(c, e + len - 2, -7, 2, 3, '#fff6a0'); }
+  else if (q.tipo === 'caminhao') { R(c, e, -20, 26, 17, O); R(c, e + 1, -19, 24, 15, '#e8e4d8'); R(c, e + 3, -13, 20, 3, q.cor); R(c, e + 26, -15, 12, 12, O); R(c, e + 27, -14, 10, 10, q.cor); R(c, e + 31, -13, 5, 5, J); roda(e + 6); roda(e + 16); roda(e + len - 6); R(c, e + len - 2, -7, 2, 3, '#fff6a0'); }
+  else { R(c, e, -10, len, 8, O); R(c, e + 1, -9, len - 2, 6, q.cor); R(c, e + 5, -16, 13, 7, O); R(c, e + 6, -15, 11, 6, q.cor); R(c, e + 7, -14, 4, 4, J); R(c, e + 12, -14, 4, 4, J); roda(e + 5); roda(e + len - 6); R(c, e + len - 2, -8, 2, 2, '#fff6a0'); R(c, e, -8, 2, 2, '#e83838'); }
+  c.restore();
+}
+// frente: undefined desenha tudo; false só o que fica atrás do carro da família; true só o que fica na frente
+function drawTransito(c, left, top, frente, corte) {
+  transito().forEach(q => { const x = q.vert ? q.fixo : q.p, y = q.vert ? q.p : q.fixo; if (frente !== undefined && (y > corte) !== frente) return; if (x > left - 40 && x < left + 280 && y > top - 50 && y < top + EX + 170) veiculo(c, q); });
 }

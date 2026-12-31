@@ -12,6 +12,7 @@ Object.entries(CIDADES).forEach(([cid, k]) => k.lugares.forEach((l, i) => { cons
 const NOME_CIDADE = ['Paraguaçu', 'Poços de Caldas', 'Pouso Alegre', 'Franca', 'São Paulo', 'Olímpia', 'Uberlândia'];   // na ordem de TOWN.areas
 const nomeCurto = id => NOMES_CURTOS[id] || (PLACE_NAMES[id] || id).toUpperCase();
 Object.entries(LOJAS).forEach(([id, l]) => { NOMES_CURTOS[id] = l.nome.toUpperCase(); });   // as lojas (lojas.js)
+Object.keys(SUPER_DE).forEach(id => { NOMES_CURTOS[id] = 'MERCADO'; });
 const areaDe = l => { const tx = l.x / 16, f = Math.floor(l.y / 16 / 9); return TOWN.areas.findIndex(([, x0, x1, r0, r1]) => tx >= x0 && tx <= x1 + 1 && f >= r0 && f <= r1); };   // -1: Alfenas e arredores
 const dentro = (x, y, a) => x >= a[0] && x < a[0] + a[2] && y >= a[1] && y < a[1] + a[3];
 // em que cidade fica o destino, e quanto de estrada é

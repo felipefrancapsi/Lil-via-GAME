@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v95';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v96';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1243,7 +1243,7 @@ function viajar(id) { const m = VIAGEM[id]; if (!m) { passar(30); return; } S.mi
 const areaDoLugar = id => { const a = cidadeDe(id); return a ? TOWN.areas.indexOf(a) : -1; };
 const tempoEntre = (de, para) => { const a = areaDoLugar(de), b = areaDoLugar(para); return a === b ? 30 : entreCidades(a, b, 8); };
 const chaveDoPasso = () => S.missao ? S.missao.id + ':' + S.missao.p : '';
-const daParaSeguir = (de, para) => !S.sick && (para === 'rayssa' || destinosDeCarro().includes(para)) && S.min + tempoEntre(de, para) <= 21 * 60;
+const daParaSeguir = (de, para) => !S.sick && (para === 'rayssa' || destinosDeCarro().includes(para) || TOWN.pontos.some(q => q.id === para)) && S.min + tempoEntre(de, para) <= 21 * 60;
 async function seguirPara(de, para) {   // vai direto, sem passar em casa
   await conferirDesejo(); await viagemNaEstrada(para, false, { de: areaDoLugar(de), para: areaDoLugar(para) });
   const m = tempoEntre(de, para); S.min = Math.min(1439, S.min + m); decay(m * .35, 0); relogio(); save();

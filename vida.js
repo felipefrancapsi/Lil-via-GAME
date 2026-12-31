@@ -227,7 +227,7 @@ async function missoesMenu() {
     if (i < 0 || i >= L.length) return; const m = L[i];
     if (m === at) {
       await say((passoAtual().espera ? '' : 'Agora: ') + passoAtual().dica); const r = await choose(['Ir agora', 'Desistir da missão', 'Voltar'], { cols: 1, prompt: m.nome });
-      if (r === 0) { const em = passoAtual().em; if (passoAtual().espera) return; if (em === 'casa') await missaoEmCasa(); else if (em === 'rayssa' || destinosDeCarro().includes(em)) await carPasseio(em); return; }
+      if (r === 0) { const em = passoAtual().em; if (passoAtual().espera) return; if (em === 'casa') await missaoEmCasa(); else if (em === 'rayssa' || destinosDeCarro().includes(em) || TOWN.pontos.some(q => q.id === em)) await carPasseio(em); return; }
       if (r === 1) { S.missao = null; save(); await say('Sem problema. Ela fica aqui para quando vocês quiserem.'); } continue;
     }
     if (at) { await say('Uma missão de cada vez! Terminem "' + at.nome + '" primeiro.'); continue; }

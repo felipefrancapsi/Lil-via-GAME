@@ -221,7 +221,6 @@ function townBackground() {
   drawPraca(c); drawCampo(c);
   fundoDeSaoPaulo(c);
   TOWN.vizinhas.forEach(v => desenharVizinha(c, v));
-  TOWN.supers.forEach(([n, x, y]) => supermercado(c, x * 16, y * 16, ...SUPERS[n]));
   TOWN.arvores.forEach(([x, y, n]) => arvoreGBA(c, x * 16 + 8, y * 16 + 14, n));
   drawPlacasDeRua(c);
   TOWN.blds.forEach(b => PREDIOS[b.id](c, b.x * 16, b.y * 16));
