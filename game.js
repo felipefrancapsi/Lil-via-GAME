@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v61';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO='v62';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -451,7 +451,7 @@ const PEOPLE = {
   mamaleca: { skin: '#f0cdb0', hair: '#1a1214', style: 'ondas', top: '#b4caa4', babado: true, gola: 'quadrada', perola: true, skirt: true, longo: true, bottom: '#a8c098', shoe: '#e8ddc8', nm: 'MAMALECA', wave: true, sz: 0.95 },
   voinha: { skin: '#f0c4a4', hair: '#5a3a2a', style: 'bob', top: '#fafafa', coat: true, chefhat: true, wide: true, bottom: '#7a6aa0', prop: 'whisk', wave: true, nm: 'VOINHA EDNA' },
   wandinho: { skin: '#d8a280', hair: '#6a6a74', style: 'short', hat: '#2a3060', olhos: '#5a3018', top: '#eef4fb', ml: true, stripe: '#3a78d8', bottom: '#2a4a9a', nm: 'VOINHO WANDINHO', wave: true },
-  bisavo: { skin: '#e6bd9c', hair: '#e6e4ea', style: 'curto', top: '#8a2438', ml: true, gola: 'camisa', bottom: '#3a3a4a', glasses: '#8a7a8a', wave: true, nm: 'BISA', sz: 0.94 },
+  bisavo: { skin: '#e6bd9c', hair: '#b2b0b8', style: 'curto', top: '#8a2438', ml: true, gola: 'camisa', bottom: '#3a3a4a', glasses: '#8a7a8a', wave: true, nm: 'BISA', sz: 0.94 },
   thamirez: { skin: '#f3d3ba', hair: '#141016', style: 'long', top: '#f0a0b8', skirt: true, bottom: '#2a5f86', apron: '#fff8e8', shades: true, prop: 'cake', nm: 'TITIA THAMIREZ', wide: true, sz: 0.98 },
   bruno: { skin: '#cd9a72', hair: '#1a1210', style: 'cacho', beard: 'cheia', colar: true, top: '#2a5f86', bottom: '#23252f', shoe: '#e8e8ec', sz: 1.12, wide: true, nm: 'TIO BRUNO', wave: true },
   nany: { skin: '#eac4a4', hair: '#1c1214', style: 'ondas', top: '#9a8f62', gola: 'v', bottom: '#4a4a68', apron: '#f2e2dc', prop: 'acai', nm: 'TIA NANY' },
