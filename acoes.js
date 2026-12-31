@@ -459,6 +459,7 @@ PLACES.distrib = async function () {
 PLACES.vovosil = async function () {
   place.actors = [actor('vovo_sil', 40), actor('vovo_ivo', 92), actor('lessi', 138)];
   await say('Minha netinha chegou! Entra, que a casa está arrumadinha e as plantas todas regadas.', { who: 'VOVÓ SIL' });
+  await say('Mengoooo!', { who: 'VOVÔ IVO' });
   await comQuem([
     { t: 'Vovó Sil', who: 'VOVÓ SIL', a: [
       ['Regar plantas', 'A Lilívia segurou o regador com a vovó. Metade na planta, metade no pé!|"Devagarinho, a plantinha bebe igual você." E a Lilívia regou com todo cuidado.', 'S'],
@@ -468,6 +469,9 @@ PLACES.vovosil = async function () {
       ['Lanchinho', 'A Vovó Sil preparou um lanchinho caprichado. A Lilívia raspou o prato.', 'F', 'f'],
       ['Colo da vovó', 'Colo, cafuné e cheirinho no pescoço. A vovó estava morrendo de saudade.', 'C']] },
     { t: 'Vovô Ivo', who: 'VOVÔ IVO', a: [
+      ['Mengoooo!', '"Mengoooo!" gritou o Vovô Ivo. "Gooo!" respondeu a Lilívia, com os bracinhos para cima.', 'B', 'h'],
+      ['Tomar água', '"Bom mesmo é tomar água porque é líquido, porque se fosse sólido a gente comia!" E a Lilívia bebeu tudinho.', 'F'],
+      ['Ver as vacas', '"Olha o pé de churrasco!" O vovô apontou as vacas lá fora e a Lilívia fez "muuu".', 'S'],
       ['Consertar', 'O Vovô Ivo apertou um parafuso e a Lilívia conferiu com o martelo de brinquedo. Ficou perfeito!', 'S'],
       ['Ferramentas', '"Essa é a chave de fenda." A Lilívia repetiu "fenda" e guardou na caixa.', 'S'],
       ['Aprender novidade', 'O vovô está aprendendo uma coisa nova e ensinou a Lilívia: os dois bateram palma quando deu certo.|O vovô mostrou no mapa onde fica Uberlândia. A Lilívia apontou para o teto.', 'S'],

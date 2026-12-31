@@ -1092,7 +1092,7 @@ const CAR_DEST = {
   consultorio: [['PAPALECO', 'Hoje você vai conhecer onde o Papaleco trabalha: o consultório!'], ['MAMALECA', 'Cheio de livros... só não vale puxar todos da estante, viu?']],
   jhow: [['PAPALECO', 'Vamos na casa dos padrinhos: o Jhow e a Marina! A Pérola também mora lá.'], ['MAMALECA', 'Eles mal podem esperar pra apertar a afilhada.']],
   nana: [['PAPALECO', 'Hoje a viagem é para Poços de Caldas, ver a Madrinha Naná e o Tio Silas!'], ['MAMALECA', 'Olha a serra pela janela, filha. As primas estão esperando!']],
-  vovosil: [['PAPALECO', 'Pé na estrada: hoje é viagem longa, até Uberlândia, ver a Vovó Sil e o Vovô Ivo!'], ['MAMALECA', 'Levei lanche e paninho. A viagem é longa!']],
+  vovosil: [['PAPALECO', 'Pé na estrada: hoje é viagem longa, até Uberlândia, ver a Vovó Sil e o Vovô Ivo!'], ['PAPALECO', 'Vacas na estrada! "Olha o pé de churrasco!", como diz o Vovô Ivo.'], ['MAMALECA', 'Levei lanche e paninho. A viagem é longa!']],
   simone: [['PAPALECO', 'Vamos a Poços ver a Tia Simone, a gêmea da minha mãe, e as primas!'], ['MAMALECA', 'Maíra e Maiara, gêmeas também. Cuidado para não trocar o nome delas!']],
   tia_te: [['PAPALECO', 'Vamos na Tia Tê, a bruxinha da Grifinória!'], ['MAMALECA', 'Ela guardou uma história só pra Lilívia.']],
   parque: [['PAPALECO', 'Vamos ao parque brincar com os amiguinhos!'], ['MAMALECA', 'Levei o paninho e a garrafinha. Tudo pronto pro parque.']],
@@ -1113,7 +1113,7 @@ const CAR_CHEGADA = { simone: 'Chegamos na Tia Simone! A Laika veio abanando o r
 function carFalas(n, id) {
   const night = isNight();
   S.carBag = (S.carBag || []).filter(i => i < CAR_FALAS.length);
-  const out = (CAR_DEST[id] || []).slice(0, 2);
+  const out = (CAR_DEST[id] || []).slice(0, 3);
   if (night) out.push(pick(CAR_NIGHT));
   let guard = 0;
   while (out.length < n && guard++ < 200) {
