@@ -163,6 +163,16 @@ const MAIS_ACOES = {
     ['Animals', '"Dog! Cat!" A Teacher Luh mostrou os bichinhos.', 'S', ''],
     ['Colors', '"Pink!" Foi a primeira cor que a Lilívia apontou.', 'S', '', 2],
   ],
+  'TIA IRAÍDES': [
+    ['Sentir os tecidos', 'Macio, peludinho, geladinho... A Lilívia elegeu o veludo como o melhor de todos.', 'S', ''],
+    ['Espelho', 'A Lilívia deu tchau para o espelho. A menina de lá respondeu na mesma hora!', 'B', ''],
+    ['Desenhar a sala', 'Desenharam a sala dos sonhos. Tem escorregador no lugar da escada!', 'S', '', 2],
+  ],
+  'ISABELA': [
+    ['Andar de gatinho', 'As duas atravessaram a sala de quatro, sem fazer barulho. Miau!', 'A', ''],
+    ['Livro dos bichos', 'A Isabela virou as páginas e a Lilívia fez carinho em cada desenho.', 'S', ''],
+    ['Vacinar a boneca', 'A boneca foi corajosa e ganhou um adesivo. O urso pediu um também.', 'S', '', 2],
+  ],
   'EDINHO': [
     ['Toca aqui!', 'Toca aqui com o Edinho, com barulho de explosão.', 'B', ''],
     ['Cavalinho', 'O Edinho deu uma volta de cavalinho pela distribuidora.', 'A', 'h'],

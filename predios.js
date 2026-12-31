@@ -112,6 +112,18 @@ const PREDIOS = {
     [['#e84a50', 34, 27], ['#f8c030', 40, 27], ['#4a86d0', 37, 22]].forEach(([k, a, b]) => { R(c, x + a, y + b, 6, 6, '#24243a'); R(c, x + a + 1, y + b + 1, 4, 4, k); }); florzinhas(c, x + 3, y + 28);
     placa(c, x, y + 7, 'CASA DA\nDUDINHA');
   },
+  casaedson(c, x, y) { // casa da família: caixa do vovô palhaço na porta, vaso e casinha de bicho
+    casaBase(c, x, y, '#fbeed4', '#8a2f4a', '#a8683c');
+    R(c, x + 9, y + 1, 7, 8, '#24243a'); R(c, x + 10, y + 2, 5, 7, '#c8a078'); [0, 1].forEach(i => disc(c, x + 12 + i * 2, y - 4 - i * 4 + Math.round(Math.sin(T / 30 + i)), 2, 2, 'rgba(255,255,255,.8)'));
+    R(c, x + 33, y + 25, 13, 8, '#24243a'); R(c, x + 34, y + 26, 11, 7, '#d89a50'); R(c, x + 38, y + 28, 4, 5, '#4a2a18'); for (let i = 0; i < 4; i++) R(c, x + 38 - i * 2, y + 22 + i, 3 + i * 4, 1, '#e8505a'); florzinhas(c, x + 3, y + 28);
+    placa(c, x, y + 7, 'CASA DO\nTIO EDSON');
+  },
+  decor(c, x, y) { // loja: vitrine larga com sofá e abajur, toldo verde
+    R(c, x, y + 2, 48, 31, '#24243a'); R(c, x + 1, y + 3, 46, 29, '#f8f0e4'); R(c, x + 1, y + 3, 46, 5, '#b8863a'); toldo(c, x, y + 8, '#3f9a5c', '#ffffff');
+    R(c, x + 3, y + 17, 27, 14, '#24243a'); R(c, x + 4, y + 18, 25, 12, '#fff4d0'); R(c, x + 8, y + 23, 13, 5, '#ec7ca4'); R(c, x + 6, y + 25, 3, 4, '#ec7ca4'); R(c, x + 20, y + 25, 3, 4, '#ec7ca4'); R(c, x + 25, y + 22, 1, 8, '#8a6038'); R(c, x + 24, y + 20, 3, 3, '#f8c030');
+    R(c, x + 33, y + 17, 12, 16, '#24243a'); R(c, x + 34, y + 18, 10, 15, '#3f9a5c'); R(c, x + 36, y + 20, 6, 8, '#bfe4f8'); R(c, x + 42, y + 26, 1, 2, '#f2c94c');
+    placa(c, x, y + 7, 'IRAÍDES\nDECOR');
+  },
   casapetrous(c, x, y) { // casa do casal: coração no alto, tênis na porta e pesinho no jardim
     casaBase(c, x, y, '#eaf0f8', '#3a5a9a', '#c8703a');
     c.drawImage(ICON.heart, x + 20, y - 2); R(c, x + 3, y + 29, 9, 2, '#8a92a4'); [2, 11].forEach(a => { R(c, x + a, y + 26, 3, 7, '#24243a'); }); [33, 38].forEach((a, i) => { R(c, x + a, y + 29, 4, 3, i ? '#e86a9a' : '#4a86d0'); R(c, x + a, y + 31, 5, 1, '#ffffff'); });

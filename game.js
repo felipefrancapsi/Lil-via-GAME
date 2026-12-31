@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v71';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v72';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -509,6 +509,8 @@ const PEOPLE = {
   miguel: { skin: '#f0cdb0', hair: '#4a3224', style: 'topete', beard: 'cheia', top: '#4a4a34', ml: true, gola: 'camisa', bottom: '#c4b6a2', shoe: '#e8e8ec', nm: 'MIGUEL', wave: true, sz: 1.06 },
   rafa: { skin: '#e8bc98', hair: '#2a1a14', style: 'ondas', top: '#1f5a4a', gola: 'ombro', semManga: true, skirt: true, longo: true, bottom: '#1f5a4a', nm: 'RAFA', wave: true },
   edson: { skin: '#d89a6c', hair: '#4a4650', style: 'bald', clown: true, top: '#7a1a3a', gola: 'camisa', bottom: '#2a2a48', glasses: '#7a7a8a', wide: true, nm: 'TIO EDSON', wave: true },
+  iraides: { skin: '#dba684', hair: '#4e3426', mecha: '#8e6444', style: 'curly', top: '#26301e', estampa: 'folhas', ml: true, gola: 'v', bottom: '#e8e0d0', shoe: '#b8863a', wave: true, nm: 'TIA IRAÍDES', sz: 0.96 },
+  isabela: { skin: '#ecc3a4', hair: '#3e2a20', style: 'long', top: '#1c1c24', coat: true, vet: true, bottom: '#2e3038', shoe: '#ffffff', wave: true, nm: 'ISABELA', sz: 0.95 },
   edicao: { skin: '#e4b08c', hair: '#1a1210', style: 'topete', top: '#1e1e28', gola: 'camisa', bottom: '#3a3a4a', beard: 'rala', nm: 'EDINHO', wave: true, sz: 1.06 },
   nathalia: { skin: '#efc8a6', hair: '#120e12', style: 'long', top: '#26222c', ml: true, belly: true, bottom: '#9ab0cc', nm: 'NATHALIA', wave: true },
   guilherme: { skin: '#e4b08c', hair: '#1a1210', style: 'topete', top: '#1f2a44', estampa: 'escrita', bottom: '#a4b4cc', shoe: '#e8e8ec', muscle: true, oculosEscuros: '#1c1c26', beard: 'rala', nm: 'GUILHERME', sz: 1.1 },
@@ -542,12 +544,12 @@ function larguraDe(a) {
   return (a.skirt && !a.kid ? 42 : 36 + (a.wide ? 8 : 0) + (a.broad || a.muscle ? 6 : 0) + (a.cosplay ? 4 : 0)) * (a.sz || 1);
 }
 function espacar(lista) {
-  lista._ok = true;
+  lista._ok = true; lista._k = 1;
   const ordem = lista.slice().sort((a, b) => a.x - b.x), min = 4, max = place.lx >= 150 ? place.lx - 20 : 236;
   let larg = ordem.map(larguraDe), total = larg.reduce((s, w) => s + w, 0);
   if (total > max - min) {
     const k = Math.max(0.8, (max - min) / total);
-    ordem.forEach(a => { if (!a.custom && !a.peer) a.sz = (a.sz || 1) * k; });
+    lista._k = k; ordem.forEach(a => { if (!a.custom && !a.peer) a.sz = (a.sz || 1) * k; });
     larg = ordem.map(larguraDe); total = larg.reduce((s, w) => s + w, 0);
   }
   const folga = Math.min(0, (max - min - total) / Math.max(1, ordem.length - 1));   // se ainda não couber, encosta por igual
@@ -588,7 +590,7 @@ function drawPlace(c) {
     const carregada = al && place.anim && ['alto', 'colo', 'ombro', 'aviao', 'album'].includes(place.anim.tipo);
     const pintar = (cc) => { if (st === 0 || (st === 1 && carregada)) drawBaby(cc, 0, 0, po); else if (st === 1) drawCrawler(cc, 0, 0, po); else drawGirl(cc, 0, 0, po); };
     if (al && al.rot) { const meio = alturaLili(st) / 2; c.save(); c.translate(lx, ly - meio); c.rotate(al.rot); drawSized(c, 0, meio, PSC[st], pintar); c.restore(); }
-    else drawSized(c, lx, ly, PSC[st], pintar);
+    else drawSized(c, lx, ly, PSC[st] * (place.actors._k || 1), pintar);
     if (al) drawAnimFx(c, st);
     else {   // fora de casa também aparece por que ela está chorando
       const w = (S.poop && ageM() < 36) ? 'poop' : worst();
@@ -1182,6 +1184,8 @@ const CAR_DEST = {
   jhow: [['PAPALECO', 'Vamos na casa dos padrinhos: o Jhow e a Marina! A Pérola também mora lá.'], ['MAMALECA', 'Eles mal podem esperar pra apertar a afilhada.']],
   nana: [['PAPALECO', 'Hoje a viagem é para Poços de Caldas, ver a Madrinha Naná e o Tio Silas!'], ['MAMALECA', 'Olha a serra pela janela, filha. Tomara que as primas estejam lá!']],
   vovosil: [['PAPALECO', 'Pé na estrada: hoje é viagem longa, até Uberlândia, ver a Vovó Sil e o Vovô Ivo!'], ['PAPALECO', 'Vacas na estrada! "Olha o pé de churrasco!", como diz o Vovô Ivo.'], ['MAMALECA', 'Levei lanche e paninho. A viagem é longa!']],
+  casaedson: [['PAPALECO', 'Hoje a família do Tio Edson está toda em casa: Tia Iraídes, Edinho, Nathalia, Guilherme e Isabela!'], ['MAMALECA', 'A Isabela estuda para ser veterinária. Aposto que vai ter bicho na conversa!'], ['PAPALECO', 'Preparem-se: o Tio Edson decorou charadas novas.']],
+  decor: [['MAMALECA', 'Vamos na Iraídes Decor, a loja da Tia Iraídes! Prometo olhar só uma coisinha.'], ['PAPALECO', 'Da última vez, só uma coisinha era um sofá.'], ['MAMALECA', 'Lilívia, você me ajuda a escolher uma almofada?']],
   casapetrous: [['PAPALECO', 'Hoje a visita é na casa do Tio Petrous e da Tia Estela. Sem halter, só sofá!'], ['MAMALECA', 'A Tia Estela disse que tem vitamina geladinha esperando a gente.']],
   kadu: [['PAPALECO', 'Vamos na casa do Tio KaDu e da Tia Carol! A Dudinha já está na janela.'], ['MAMALECA', 'A Dudinha é um pouquinho mais velha. Vai querer ensinar tudo para você!'], ['PAPALECO', 'Será que hoje a torre de blocos chega no teto?']],
   academia: [['PAPALECO', 'Hoje tem treino na academia do Tio Petrous! Quem vai levantar mais peso?'], ['MAMALECA', 'Toalhinha, garrafinha e muita disposição. O Tio Petrous já está esperando!'], ['PAPALECO', 'O Tio Petrous é baixinho, mas levanta até geladeira. Cheia!']],
@@ -1204,10 +1208,10 @@ const CAR_NIGHT = [
   ['MAMALECA', 'Os postes acendem, um por um, para a gente passar.'], ['PAPALECO', 'A rua está bem quietinha, só o nosso carro passeando.'], ['MAMALECA', 'Quem está com soninho? A noite chegou e a mamãe cuida.'],
   ['PAPALECO', 'Olha as luzinhas das janelas das casas. Cada uma é uma família jantando.'], ['MAMALECA', 'Shh, vamos de mansinho: a noite é de ninar.']
 ];
-const CAR_CHEGADA = { casapetrous: 'Chegamos na casa do Petrous e da Estela! Já dá para ouvir o liquidificador.', kadu: 'Chegamos na casa da Dudinha! O Tio KaDu abriu o portão e a Tia Carol já está acenando.', academia: 'Chegamos na academia do Tio Petrous! Já dá para ouvir a música animada lá dentro.', clube: 'Chegamos no Alfenas Tênis Clube! A Lilívia já viu a água e começou a bater as perninhas de alegria.', binho: 'Chegamos em São Paulo! O Tio Binho desceu para ajudar com as bolsas e a Tia Carla já veio rindo.', simone: 'Chegamos na Tia Simone! A Laika veio abanando o rabo, e a Maíra e a Maiara logo atrás.', vovosil: 'Chegamos em Uberlândia! A Lessi já veio latindo e a Vovó Sil abriu o portão.', consultorio: 'Chegamos no consultório do Papaleco! Fala baixinho: aqui é lugar de escutar.', jhow: 'Chegamos na casa dos padrinhos! A Marina já abriu a porta e o Jhow acenou da sala.', voinha: 'Chegamos na casa da Voinha! Já dá pra sentir o cheirinho de bolo.', bisavo: 'Chegamos na casa da Bisa. A porta já está aberta, ela nos viu da janela.', bar: 'Olha o Bar do Zé Soldado! A Tia Edilene já acenou da porta.', edilene: 'Chegamos na casa do Miguel e da Rafa, e o cheirinho de coxinha vem lá de dentro.', thamirez: 'Chegamos na casa da Thamirez e do Bruno! Que cheiro bom de brigadeiro.', nany: 'Chegamos na casa da Nany e do Maciel! O açaí está na geladeira, geladinho.', nana: 'Chegamos em Poços de Caldas! A Madrinha Naná, o Tio Silas e as primas já estão no portão.', tia_te: 'Chegamos no cantinho da Tia Tê. Tem muitos livros esperando a Lilívia.', parque: 'Chegamos ao parquinho! Os amiguinhos já estão lá.', hospital: 'Chegamos ao hospital, só para visitar a Lelê e o Leone.', distrib: 'Chegamos na distribuidora do Tio Edson! Ouço a risada dele daqui.', piscina: 'Chegamos na piscina! A professora Débora está esperando.', musica: 'Chegamos na aula de música! A professora Grazy já afinou o violão.', ingles: 'Chegamos na aula de inglês, a Teacher Luh já está na porta.', lago: 'Chegamos ao pesqueiro! O Voinho Wandinho já está com as varas prontas.' };
+const CAR_CHEGADA = { casaedson: 'Chegamos na casa do Tio Edson! Dá para ouvir a risada dele lá do portão.', decor: 'Chegamos na Iraídes Decor! A vitrine está uma lindeza.', casapetrous: 'Chegamos na casa do Petrous e da Estela! Já dá para ouvir o liquidificador.', kadu: 'Chegamos na casa da Dudinha! O Tio KaDu abriu o portão e a Tia Carol já está acenando.', academia: 'Chegamos na academia do Tio Petrous! Já dá para ouvir a música animada lá dentro.', clube: 'Chegamos no Alfenas Tênis Clube! A Lilívia já viu a água e começou a bater as perninhas de alegria.', binho: 'Chegamos em São Paulo! O Tio Binho desceu para ajudar com as bolsas e a Tia Carla já veio rindo.', simone: 'Chegamos na Tia Simone! A Laika veio abanando o rabo, e a Maíra e a Maiara logo atrás.', vovosil: 'Chegamos em Uberlândia! A Lessi já veio latindo e a Vovó Sil abriu o portão.', consultorio: 'Chegamos no consultório do Papaleco! Fala baixinho: aqui é lugar de escutar.', jhow: 'Chegamos na casa dos padrinhos! A Marina já abriu a porta e o Jhow acenou da sala.', voinha: 'Chegamos na casa da Voinha! Já dá pra sentir o cheirinho de bolo.', bisavo: 'Chegamos na casa da Bisa. A porta já está aberta, ela nos viu da janela.', bar: 'Olha o Bar do Zé Soldado! A Tia Edilene já acenou da porta.', edilene: 'Chegamos na casa do Miguel e da Rafa, e o cheirinho de coxinha vem lá de dentro.', thamirez: 'Chegamos na casa da Thamirez e do Bruno! Que cheiro bom de brigadeiro.', nany: 'Chegamos na casa da Nany e do Maciel! O açaí está na geladeira, geladinho.', nana: 'Chegamos em Poços de Caldas! A Madrinha Naná, o Tio Silas e as primas já estão no portão.', tia_te: 'Chegamos no cantinho da Tia Tê. Tem muitos livros esperando a Lilívia.', parque: 'Chegamos ao parquinho! Os amiguinhos já estão lá.', hospital: 'Chegamos ao hospital, só para visitar a Lelê e o Leone.', distrib: 'Chegamos na distribuidora do Tio Edson! Ouço a risada dele daqui.', piscina: 'Chegamos na piscina! A professora Débora está esperando.', musica: 'Chegamos na aula de música! A professora Grazy já afinou o violão.', ingles: 'Chegamos na aula de inglês, a Teacher Luh já está na porta.', lago: 'Chegamos ao pesqueiro! O Voinho Wandinho já está com as varas prontas.' };
 function destinosDeCarro() {
   const st = curStage();
-  const dest = ['voinha', 'vovosil', 'simone', 'binho', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'rayssa', 'kadu', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'academia', 'casapetrous', 'piscina', 'musica', 'lago', 'clube'];
+  const dest = ['voinha', 'vovosil', 'simone', 'binho', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'rayssa', 'kadu', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'casaedson', 'decor', 'academia', 'casapetrous', 'piscina', 'musica', 'lago', 'clube'];
   if (st >= 3) dest.push('ingles');
   return dest;
 }
@@ -1313,7 +1317,7 @@ async function statusScreen() {
   }, 2);
   tapHandler = null;
 }
-const PLACE_NAMES = { clube: 'Alfenas Tênis Clube', academia: 'Academia do Tio Petrous', kadu: 'Casa da Dudinha', casapetrous: 'Casa do Tio Petrous e Tia Estela', binho: 'Tio Binho e Tia Carla (São Paulo)', rayssa: 'Casa do Benício', simone: 'Casa da Tia Simone (Poços de Caldas)', vovosil: 'Casa da Vovó Sil (Uberlândia)', consultorio: 'Consultório do Papaleco', voinha: 'Casa da Voinha', bisavo: 'Casa da Bisa', bar: 'Bar do Zé Soldado', edilene: 'Coxinha da Rafa e Miguel', thamirez: 'Doce Sonho', jhow: 'Casa dos Padrinhos', nany: 'Açaí Doce Sonho', nana: 'Casa Naná e Silas (Poços de Caldas)', tia_te: 'Casa da Tia Tê', piscina: 'Aula de natação', musica: 'Aula de música', ingles: 'Aula de inglês', parque: 'Parque', distrib: 'Distribuidora do Edson', hospital: 'Hospital', lago: 'Pesqueiro' };
+const PLACE_NAMES = { casaedson: 'Casa do Tio Edson e Tia Iraídes', decor: 'Iraídes Decor', clube: 'Alfenas Tênis Clube', academia: 'Academia do Tio Petrous', kadu: 'Casa da Dudinha', casapetrous: 'Casa do Tio Petrous e Tia Estela', binho: 'Tio Binho e Tia Carla (São Paulo)', rayssa: 'Casa do Benício', simone: 'Casa da Tia Simone (Poços de Caldas)', vovosil: 'Casa da Vovó Sil (Uberlândia)', consultorio: 'Consultório do Papaleco', voinha: 'Casa da Voinha', bisavo: 'Casa da Bisa', bar: 'Bar do Zé Soldado', edilene: 'Coxinha da Rafa e Miguel', thamirez: 'Doce Sonho', jhow: 'Casa dos Padrinhos', nany: 'Açaí Doce Sonho', nana: 'Casa Naná e Silas (Poços de Caldas)', tia_te: 'Casa da Tia Tê', piscina: 'Aula de natação', musica: 'Aula de música', ingles: 'Aula de inglês', parque: 'Parque', distrib: 'Distribuidora do Edson', hospital: 'Hospital', lago: 'Pesqueiro' };
 async function metasScreen() {
   tapHandler = () => press('a');
   await pageScreen(c => {

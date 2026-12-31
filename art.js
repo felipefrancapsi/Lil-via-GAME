@@ -373,6 +373,7 @@ function drawPerson(c, cx, fy, o) {
   const pontos = (lst, f) => lst.forEach(([x, y, k]) => f(cx + x, torsoTop + y, k));
   if (!o.swim) {
     if (o.estampa === 'floral') pontos([[-5, 3, 0], [1, 2, 1], [4, 6, 0], [-3, 8, 1], [2, 11, 0], [-6, 13, 0], [4, 15, 1], [-2, 16, 0]], (x, y, k) => { R(c, x, y, 2, 2, k ? '#3a78c8' : '#5aa8e0'); R(c, x + 1, y + 2, 1, 1, '#4a9a5a'); });
+    if (o.estampa === 'folhas') { pontos([[-5, 1, 0], [1, 1, 0], [-2, 5, 0], [3, 6, 0], [-5, 9, 0], [0, 10, 0], [-3, 13, 0], [3, 13, 0]], (x, y) => { R(c, x, y, 3, 1, '#8ac83a'); R(c, x + 1, y - 1, 1, 3, '#5a9a2c'); }); pontos([[-2, 2, 0], [4, 4, 0], [-4, 6, 0], [1, 8, 0], [-2, 11, 0], [2, 15, 0]], (x, y) => { R(c, x, y, 1, 1, '#d89a30'); R(c, x + 1, y + 1, 1, 1, '#d89a30'); }); }
     if (o.estampa === 'xadrez') { for (let i = 1; i < d.torso; i += 3) linha(i, 1, '#fbe3cc'); [-4, 0, 3].forEach(x => R(c, cx + x, torsoTop + 1, 1, d.torso - 1, '#fbe3cc')); }
     if (o.estampa === 'escama') for (let i = 1; i < d.torso + 2; i += 2) for (let x = -5; x < 5; x += 3) R(c, cx + x + (i % 4 === 1 ? 1 : 0), torsoTop + i, 2, 1, (x + i) % 2 ? '#8ec6e8' : '#f6b8d8');
     if (o.estampa === 'cereja') pontos([[-4, 2, 0], [2, 3, 0], [-2, 6, 0], [3, 8, 0], [-5, 9, 0]], (x, y) => { R(c, x, y, 2, 2, '#e02c3c'); R(c, x + 1, y - 1, 1, 1, '#3a8a3a'); });
@@ -399,6 +400,7 @@ function drawPerson(c, cx, fy, o) {
   else solto(1);
   // jaleco
   if (o.coat) { linha(0, d.torso, '#fbfbfe'); R(c, cx - 7, legTop, 14, 3, '#fbfbfe'); R(c, cx + 5, torsoTop + 2, 2, d.torso + 1, '#dcdce8'); if (o.chefhat) { [2, 6, 10].forEach(y => { R(c, cx - 3, torsoTop + y, 1, 1, '#5a8ad0'); R(c, cx + 2, torsoTop + y, 1, 1, '#5a8ad0'); }); R(c, cx - 3, torsoTop, 6, 1, '#5a8ad0'); R(c, cx, torsoTop + 1, 1, d.torso + 1, '#e2e2ec'); } else { R(c, cx - 1, torsoTop, 2, d.torso + 2, top); R(c, cx - 3, torsoTop, 2, 4, '#e8e8f2'); R(c, cx + 1, torsoTop, 2, 4, '#e8e8f2'); R(c, cx + 3, torsoTop + 6, 3, 3, '#e8e8f2'); R(c, cx + 4, torsoTop + 5, 1, 2, '#3a6ad0'); R(c, cx - 4, torsoTop + 1, 1, 5, '#383848'); R(c, cx + 3, torsoTop + 1, 1, 3, '#383848'); R(c, cx - 4, torsoTop + 6, 2, 1, '#9a9aa8'); } }
+  if (o.vet) { R(c, cx + 2, torsoTop + 4, 4, 4, '#3a9a5c'); R(c, cx + 3, torsoTop + 5, 1, 2, '#ffffff'); R(c, cx + 4, torsoTop + 6, 1, 1, '#ffffff'); R(c, cx + 5, torsoTop + 5, 1, 1, '#ffffff'); }
   if (o.gravida) { const by = torsoTop + d.torso - 3; disc(c, cx, by, 8, 6, tom(o.top, .8)); disc(c, cx, by - 1, 7, 5, o.top); R(c, cx - 4, by - 4, 3, 1, '#ffffff'); [[-2, 0], [1, 0]].forEach(([a, b]) => R(c, cx + a, by + b, 2, 2, '#fff0f4')); R(c, cx - 2, by + 1, 5, 1, '#fff0f4'); R(c, cx - 1, by + 2, 3, 1, '#fff0f4'); R(c, cx, by + 3, 1, 1, '#fff0f4'); }
   else if (o.belly) disc(c, cx, torsoTop + d.torso - 3, 6, 5, o.top || '#1a1a24');
   // golas
