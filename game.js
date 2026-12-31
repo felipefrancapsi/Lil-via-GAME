@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v73';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v74';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -545,7 +545,7 @@ const _fundo = document.createElement('canvas'); _fundo.width = 240; _fundo.heig
 function larguraDe(a) {
   if (a.custom) return 34;
   if (a.peer) return 36 * (a.k || 1);
-  return (a.skirt && !a.kid ? 42 : 36 + (a.wide ? 8 : 0) + (a.broad || a.muscle ? 6 : 0) + (a.cosplay ? 4 : 0)) * (a.sz || 1);
+  return (a.skirt && !a.kid ? 42 : 36 + (a.wide ? 8 : 0) + (a.gordo ? 10 : 0) + (a.broad || a.muscle ? 6 : 0) + (a.cosplay ? 4 : 0)) * (a.sz || 1);
 }
 function espacar(lista) {
   lista._ok = true; lista._k = 1;
@@ -567,16 +567,19 @@ function drawPlace(c) {
   drawInterior(c, place.bg, T); if (place.decor) drawDecor(c, place.decor);
   if (place.moto && place.bg === 'quintal') drawMoto(c, place.moto.x, 108);
   _fundo.getContext('2d').drawImage(cv, 0, EX, W, 1, 0, 0, W, 1);
+  if (place.bg === 'bar') drawFregueses(c);
   place.actors.forEach((a, ai) => {
     const an = typeof animAtor === 'function' ? animAtor(a, ai) : null;
     if (an && an.horse) { drawSized(c, an.x, 108 + an.y, 2 * (a.sz || 1), cc => drawCavalo(cc, a, an.horse)); return; }
     if (an) a = Object.assign({}, a, an.look, { x: an.x });
+    else if (a.id === 'edson' && T % 150 < 80) a = Object.assign({}, a, { arms: 'esfrega' });
     const pm = a.peer ? PEER_MODEL[a.id] : null, pst = pm ? stageOf(ageM() + pm.dage) : 0, SCP = pm ? PSP[pst] * (a.k || 1) : 2 * (a.sz || 1);
     const ay = 108 + (an ? an.y : Math.sin(T / 14 + a.x) > 0.75 ? -1 : 0);
     drawSized(c, a.x, ay, SCP, (cc) => {
       if (a.custom === 'magal') drawMagal(cc, 0, 0, T);
       else if (a.custom === 'lessi') drawLessi(cc, 0, 0, T);
       else if (a.custom === 'laika') drawLaika(cc, 0, 0, T);
+      else if (a.custom === 'luna') drawLuna(cc, 0, 0, T);
       else if (pm && pst === 0) withLook(pm.pal, () => drawBaby(cc, 0, 0, { stage: 0, mood: 'happy', bow: pm.bow, suit: pm.suit, swim: a.swim && (a.swim === 'regata' ? 'sunga' : 'biquini'), t: T + a.x }));
       else if (pm && pst === 1) withLook(pm.pal, () => drawCrawler(cc, 0, 0, { stage: 1, mood: 'happy', bow: pm.bow, suit: pm.suit, swim: a.swim && (a.swim === 'regata' ? 'sunga' : 'biquini'), t: T + a.x, crawl: true }));
       else if (pm) drawPerson(cc, 0, 0, Object.assign({ t: T, ph: a.x }, a, pst >= 6 ? { kid: false, teen: false } : pst >= 4 ? { kid: false, teen: true } : { kid: true }));
@@ -1215,12 +1218,12 @@ const CAR_NIGHT = [
 const CAR_CHEGADA = { casaedson: 'Chegamos na casa do Tio Edson! Dá para ouvir a risada dele lá do portão.', decor: 'Chegamos na Iraídes Decor! A vitrine está uma lindeza.', casapetrous: 'Chegamos na casa do Petrous e da Estela! Já dá para ouvir o liquidificador.', kadu: 'Chegamos na casa da Dudinha! O Tio KaDu abriu o portão e a Tia Carol já está acenando.', academia: 'Chegamos na academia do Tio Petrous! Já dá para ouvir a música animada lá dentro.', clube: 'Chegamos no Alfenas Tênis Clube! A Lilívia já viu a água e começou a bater as perninhas de alegria.', binho: 'Chegamos em São Paulo! O Tio Binho desceu para ajudar com as bolsas e a Tia Carla já veio rindo.', simone: 'Chegamos na Tia Simone! A Laika veio abanando o rabo, e a Maíra e a Maiara logo atrás.', vovosil: 'Chegamos em Uberlândia! A Lessi já veio latindo e a Vovó Sil abriu o portão.', consultorio: 'Chegamos no consultório do Papaleco! Fala baixinho: aqui é lugar de escutar.', jhow: 'Chegamos na casa dos padrinhos! A Marina já abriu a porta e o Jhow acenou da sala.', voinha: 'Chegamos na casa da Voinha! Já dá pra sentir o cheirinho de bolo.', bisavo: 'Chegamos na casa da Bisa. A porta já está aberta, ela nos viu da janela.', bar: 'Olha o Bar do Zé Soldado! A Tia Edilene já acenou da porta.', edilene: 'Chegamos na casa do Miguel e da Rafa, e o cheirinho de coxinha vem lá de dentro.', thamirez: 'Chegamos na casa da Thamirez e do Bruno! Que cheiro bom de brigadeiro.', nany: 'Chegamos na casa da Nany e do Maciel! O açaí está na geladeira, geladinho.', nana: 'Chegamos em Poços de Caldas! A Madrinha Naná, o Tio Silas e as primas já estão no portão.', tia_te: 'Chegamos no cantinho da Tia Tê. Tem muitos livros esperando a Lilívia.', parque: 'Chegamos ao parquinho! Os amiguinhos já estão lá.', hospital: 'Chegamos ao hospital, só para visitar a Lelê e o Leone.', distrib: 'Chegamos na distribuidora do Tio Edson! Ouço a risada dele daqui.', piscina: 'Chegamos na piscina! A professora Débora está esperando.', musica: 'Chegamos na aula de música! A professora Grazy já afinou o violão.', ingles: 'Chegamos na aula de inglês, a Teacher Luh já está na porta.', lago: 'Chegamos ao pesqueiro! O Voinho Wandinho já está com as varas prontas.' };
 function destinosDeCarro() {
   const st = curStage();
-  const dest = ['voinha', 'vovosil', 'simone', 'binho', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'rayssa', 'kadu', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'casaedson', 'decor', 'academia', 'casapetrous', 'piscina', 'musica', 'lago', 'clube'];
+  const dest = ['voinha', 'vovosil', 'simone', 'binho', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'rayssa', 'kadu', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'casaedson', 'casaamalia', 'agnaldo', 'dede', 'pouso', 'napoliana', 'decor', 'academia', 'casapetrous', 'piscina', 'musica', 'lago', 'clube'];
   if (st >= 3) dest.push('ingles');
   return dest;
 }
 // minutos de estrada saindo de Alfenas (cada trecho); no carro ela descansa e gasta menos
-const VIAGEM = { nana: 90, simone: 90, binho: 270, vovosil: 420 };
+const VIAGEM = { agnaldo: 40, dede: 20, pouso: 150, nana: 90, simone: 90, binho: 270, vovosil: 420 };
 function viajar(id) { const m = VIAGEM[id]; if (!m) { passar(30); return; } S.min = Math.min(1439, S.min + m); decay(m * 0.35, 0); relogio(); }
 async function carPasseio(alvo) {
   place.novos = [];

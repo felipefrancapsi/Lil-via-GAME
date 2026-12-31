@@ -12,9 +12,12 @@ const TOWN = {
     { id: 'consultorio', x: 31, y: 11, label: 'Consultório do Papaleco' }, { id: 'kadu', x: 85, y: 11, label: 'Casa da Dudinha' },
     { id: 'edilene', x: 8, y: 20, label: 'Coxinha da Rafa e Miguel' }, { id: 'academia', x: 108, y: 20, label: 'Academia do Tio Petrous' },
     { id: 'tia_te', x: 6, y: 29, label: 'Casa da Tia Tê' }, { id: 'distrib', x: 28, y: 29, label: 'Distribuidora do Edson' }, { id: 'casa', x: 51, y: 29, label: 'Nossa Casa' }, { id: 'rayssa', x: 56, y: 29, label: 'Casa do Benício e da Tia Rayssa' },
-    { id: 'jhow', x: 11, y: 38, label: 'Casa dos Padrinhos' }, { id: 'casaedson', x: 33, y: 38, label: 'Casa do Tio Edson e da Tia Iraídes' }, { id: 'nany', x: 107, y: 38, label: 'Açaí Doce Sonho' },
+    { id: 'jhow', x: 11, y: 38, label: 'Casa dos Padrinhos' }, { id: 'casaedson', x: 33, y: 38, label: 'Casa do Tio Edson e da Tia Iraídes' }, { id: 'nany', x: 107, y: 38, label: 'Açaí Doce Sonho' }, { id: 'napoliana', x: 92, y: 29, label: 'Casa da Tia Napoliana' }, { id: 'casaamalia', x: 84, y: 20, label: 'Casa do Tio Matheus e da Tia Amália' },
     { id: 'decor', x: 9, y: 47, label: 'Iraídes Decor' }, { id: 'casapetrous', x: 32, y: 47, label: 'Casa do Tio Petrous e da Tia Estela' }, { id: 'hospital', x: 108, y: 47, label: 'Hospital' },
+    { id: 'agnaldo', x: 139, y: 38, label: 'Loja do Tio Agnaldo (Paraguaçu)' },
+    { id: 'dede', x: 146, y: 2, label: 'Trilha do Tio Dedê' },
     { id: 'nana', x: 152, y: 38, label: 'Casa Naná e Silas (Poços de Caldas)' }, { id: 'simone', x: 166, y: 38, label: 'Casa da Tia Simone' },
+    { id: 'pouso', x: 184, y: 56, label: 'Casa da Ana Alice e da Regiane (Pouso Alegre)' },
     { id: 'binho', x: 196, y: 56, label: 'Casa do Tio Binho e da Tia Carla' }, { id: 'vovosil', x: 244, y: 2, label: 'Casa da Vovó Sil e do Vovô Ivo' }
   ],
   // casas de enfeite, sem placa: [coluna, linha, parede, telhado]
@@ -28,7 +31,7 @@ const TOWN = {
   vacas: [[124, 9], [127, 11], [159, 9], [163, 11], [184, 10], [189, 9], [194, 11], [222, 10], [229, 9], [238, 11], [124, 45], [139, 46], [143, 48], [158, 45], [167, 47], [183, 45], [181, 51], [218, 51], [214, 62], [224, 62]],
   rio: 132,   // o rio passa por baixo das estradas
   // onde não nasce árvore: [x, y, x, y]
-  livres: [[7, 55, 87, 63], [145, 32, 172, 38], [186, 53, 212, 58], [234, 0, 251, 4], [120, 0, 134, 4], [119, 36, 131, 40], [178, 54, 188, 58], [130, 0, 135, 63], [140, 8, 153, 12], [198, 8, 217, 12], [172, 0, 181, 4], [224, 0, 233, 4], [138, 36, 150, 40]],
+  livres: [[7, 55, 87, 63], [145, 32, 172, 38], [186, 53, 212, 58], [234, 0, 251, 4], [120, 0, 134, 4], [119, 36, 131, 40], [178, 54, 192, 58], [130, 0, 135, 63], [140, 8, 153, 12], [198, 8, 217, 12], [172, 0, 181, 4], [224, 0, 233, 4], [134, 36, 150, 40], [143, 0, 153, 4]],
   blocked(x, y) {
     if (x < 0 || y < 0 || x >= this.fim || y >= FILA * this.filas) return true;
     if (this.doors.some(d => d.x === x && d.y === y)) return false;
@@ -110,6 +113,8 @@ function drawPaisagem(c) {
   // serra de Poços de Caldas, com o bondinho
   const nx = TOWN.blds.find(q => q.id === 'nana'), sx = nx.x - 4, b = nx.y * 16 + 14; for (const [mx, w, h, cor] of [[sx, 130, 62, '#5a9a7a'], [sx + 10, 150, 88, '#4a8a6a'], [sx + 19, 120, 58, '#5a9a7a']]) for (let i = 0; i < h; i++) { const l = Math.round(w * (i + 3) / (h + 3)); R(c, mx * 16 - (l >> 1), b - h + i, l, 1, i < 5 ? '#a8d0b0' : i % 9 === 0 ? tom(cor, .92) : cor); }
   const cx = (sx + 2) * 16; for (let i = 0; i < 160; i++) R(c, cx + i, b - 52 - i * .2, 1, 1, '#383848'); [30, 110].forEach(a => { const y = b - 52 - a * .2; R(c, cx + a + 5, y, 1, 5, '#383848'); R(c, cx + a, y + 5, 11, 9, '#e84a4a'); R(c, cx + a + 2, y + 7, 7, 3, '#bfe4f8'); });
+  // o Cristo de braços abertos, no alto da serra
+  { const x = (sx + 10) * 16, y = b - 87; R(c, x - 5, y - 4, 11, 5, '#9a9aa8'); R(c, x - 5, y - 4, 11, 1, '#d0d0d8'); R(c, x - 2, y - 20, 5, 16, '#f6f6fa'); R(c, x + 2, y - 20, 1, 16, '#c8ccd8'); R(c, x - 11, y - 18, 23, 3, '#f6f6fa'); R(c, x - 11, y - 16, 23, 1, '#c8ccd8'); R(c, x - 2, y - 26, 5, 6, '#f6f6fa'); R(c, x + 2, y - 26, 1, 6, '#c8ccd8'); }
   // prédios: São Paulo (muitos) e Uberlândia
   const predio = (x, y, h, cor, w = 22) => { R(c, x, y - h, w, h, '#24243a'); R(c, x + 1, y - h + 1, w - 2, h - 1, cor); for (let j = y - h + 5; j < y - 6; j += 7) for (let i = 4; i < w - 5; i += 6) R(c, x + i, j, 3, 4, (i + j) % 5 ? '#ffe890' : '#5a86b0'); };
   const bi = TOWN.blds.find(q => q.id === 'binho'), vs = TOWN.blds.find(q => q.id === 'vovosil'), sp = bi.y * 16 + 30, ds = bi.x - 102, du = vs.x - 114; [[93, 48, '#8a96b0'], [94.7, 72, '#77849e'], [96.4, 56, '#a0aac0'], [98.2, 84, '#6a7690'], [99.9, 62, '#8a96b0'], [106.4, 70, '#77849e'], [108.1, 50, '#a0aac0'], [109.8, 78, '#6a7690'], [111.6, 58, '#8a96b0'], [113.3, 42, '#77849e']].forEach(([x, h, k]) => predio((x + ds) * 16, sp, h, k));
@@ -146,8 +151,8 @@ function townBackground() {
   TOWN.arvores.forEach(([x, y, n]) => arvoreGBA(c, x * 16 + 8, y * 16 + 14, n));
   TOWN.blds.forEach(b => PREDIOS[b.id](c, b.x * 16, b.y * 16));
   drawParque(c);
-  const F = TOWN.fim * 16; placaEstrada(c, F + 16, 40, 'ALFENAS'); placaEstrada(c, F + 80, 40, 'UBERLÂNDIA'); placaEstrada(c, F + 8, 38 * 16 + 4, 'POÇOS DE CALDAS'); placaEstrada(c, 179 * 16, 56 * 16 + 4, 'SÃO PAULO');
-  placaEstrada(c, 225 * 16, 40, 'UBERLÂNDIA'); placaEstrada(c, 139 * 16, 38 * 16 + 4, 'POÇOS DE CALDAS');
+  const F = TOWN.fim * 16; placaEstrada(c, F + 16, 40, 'ALFENAS'); placaEstrada(c, F + 80, 40, 'UBERLÂNDIA'); placaEstrada(c, F + 8, 38 * 16 + 4, 'POÇOS DE CALDAS'); placaEstrada(c, 178 * 16 + 4, 56 * 16 + 4, 'POUSO ALEGRE'); placaEstrada(c, 189 * 16, 56 * 16 + 4, 'SÃO PAULO');
+  placaEstrada(c, 225 * 16, 40, 'UBERLÂNDIA'); placaEstrada(c, 134 * 16 + 8, 38 * 16 + 4, 'PARAGUAÇU'); placaEstrada(c, 143 * 16, 38 * 16 + 4, 'POÇOS DE CALDAS');
   _townCv = cv; _townDe = de; return cv;
 }
 

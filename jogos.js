@@ -24,7 +24,7 @@ function drawEsconderijo(c, tipo, x, mexe, aberto) {
 async function jogoEsconde(who, turnos = 3) {
   const a = place.actors[atorDe(who)], XS = [44, 120, 196], casa = mode === 'home';
   let certo = 0, sel = 1, onde = 0, abriu = -1, msg = '';
-  const pessoa = (c, x) => { if (casa || !a) c.drawImage(ICON.heart, x - 8, 60, 16, 16); else drawSized(c, x, 104, 1.6, cc => { if (a.custom) (a.custom === 'laika' ? drawLaika : a.custom === 'lessi' ? drawLessi : drawMagal)(cc, 0, 0, T); else if (a.peer && stageOf(ageM() + PEER_MODEL[a.id].dage) < 2) withLook(PEER_MODEL[a.id].pal, () => drawBaby(cc, 0, 0, { stage: 0, mood: 'happy', bow: PEER_MODEL[a.id].bow, suit: PEER_MODEL[a.id].suit, t: T })); else drawPerson(cc, 0, 0, Object.assign({ t: T }, a, { arms: 'up', face: 'uau' })); }); };
+  const pessoa = (c, x) => { if (casa || !a) c.drawImage(ICON.heart, x - 8, 60, 16, 16); else drawSized(c, x, 104, 1.6, cc => { if (a.custom) desenhaBicho(a.custom)(cc, 0, 0, T); else if (a.peer && stageOf(ageM() + PEER_MODEL[a.id].dage) < 2) withLook(PEER_MODEL[a.id].pal, () => drawBaby(cc, 0, 0, { stage: 0, mood: 'happy', bow: PEER_MODEL[a.id].bow, suit: PEER_MODEL[a.id].suit, t: T })); else drawPerson(cc, 0, 0, Object.assign({ t: T }, a, { arms: 'up', face: 'uau' })); }); };
   return rodada(c => {
     R(c, 0, 0, W, 112, '#fbe8d0'); R(c, 0, 88, W, 24, '#e0b888'); Font.draw(c, 'CADÊ? ACHOU!', 8, 6, '#a04a6a');
     for (let i = 0; i < turnos; i++) { c.drawImage(ICON.star, 226 - i * 12, 5); if (i >= certo) R(c, 226 - i * 12, 5, 8, 8, 'rgba(251,232,208,.75)'); }

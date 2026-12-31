@@ -64,7 +64,7 @@ function falaDe(who) {
 function retrato(c, id, x, y, k, extra) {
   const a = Object.assign({}, PEOPLE[id], extra), pm = PEER_MODEL[id], st = pm ? stageOf(Math.max(0, ageM() + pm.dage)) : 9;
   drawSized(c, x, y, k * (a.sz || 1), cc => {
-    if (a.custom) (a.custom === 'laika' ? drawLaika : a.custom === 'lessi' ? drawLessi : drawMagal)(cc, 0, 0, T);
+    if (a.custom) desenhaBicho(a.custom)(cc, 0, 0, T);
     else if (st < 2) withLook(pm.pal || {}, () => (st ? drawCrawler : drawBaby)(cc, 0, 0, { stage: st, mood: 'happy', bow: pm.bow, suit: pm.suit, t: T }));
     else drawPerson(cc, 0, 0, Object.assign({ t: T, ph: x }, a, pm ? (st >= 6 ? { kid: false } : st >= 4 ? { kid: false, teen: true } : { kid: true }) : null));
   });
@@ -168,6 +168,7 @@ async function videochamada(who) {
     for (let k = 0; k < 2; k++) { tone(660, .15, 'triangle', .05); tone(880, .2, 'triangle', .05, .16); await wait(800); }
     toca = false; sfx('ok');
     await say(comNome(sortear('alo', ['Atendeu! {O} apareceu bem pertinho da câmera.', '{O} atendeu de cabeça para baixo e já virou o celular.', '"Alô, alô! Estão me vendo?" {O} acenou.', 'A tela acendeu, e {o} já estava sorrindo.', '{O} atendeu no primeiro toque!', 'Travou um pouquinho... pronto! Olha {o} aí!']), who));
+    if (BORDAO[who]) await say(BORDAO[who], { who });
     await conversar({ who });
     marcar('video'); grant('video');
     await say(comNome(sortear('fimalo', ['Beijo na tela, tchauzinho e... desligou. A saudade ficou menor.', '"Desliga você!" "Não, desliga você!" Foi assim por um tempinho.', '{O} mandou beijo até a imagem sumir.', 'A Lilívia tentou pegar {o} atrás do celular.', 'Antes de desligar, {o} pediu: "Vem me visitar!"']), who));

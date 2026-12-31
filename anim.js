@@ -28,7 +28,7 @@ function comecarAnim(tipo, who) {
   const i = atorDe(who), a = place.actors[i], st = curStage();
   // quem é criança não carrega no colo; e menina grande não é jogada pra cima
   if (['alto', 'colo', 'ombro', 'aviao', 'cavalinho'].includes(tipo)) {
-    if (a.peer || a.kid || a.id === 'lessi' || a.id === 'laika') tipo = 'abraco';
+    if (a.peer || a.kid || a.id === 'lessi' || a.id === 'laika' || a.id === 'luna') tipo = 'abraco';
     else if (st >= 5) tipo = tipo === 'colo' ? 'abraco' : 'danca';
   }
   place.anim = { tipo, i, t0: T };

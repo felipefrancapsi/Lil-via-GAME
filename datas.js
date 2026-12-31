@@ -108,7 +108,7 @@ async function festaDeNiver(p) {
   await cena('casa', a, 192, async () => {
     place.decor = 'niver'; sfx('grow'); await say('Surpresa! Hoje é aniversário: ' + n + '! A Lilívia faz questão de enfeitar o bolo.', { who: p === 'mamaleca' ? 'PAPALECO' : 'MAMALECA' });
     await enfeitarBolo('TITIA THAMIREZ'); place.hop = true; await playMelody(PARABENS, .26); place.hop = false; burst('heart', 10, 110, 60); burst('star', 8, 150, 60);
-    await say(PEOPLE[p].custom === 'laika' || PEOPLE[p].custom === 'lessi' ? 'Au, au! (Isso quer dizer: "obrigada, Lilívia!")' : 'O melhor presente é ter você na minha festa, Lilívia!', { who: PEOPLE[p].nm });
+    await say(['laika', 'lessi', 'luna'].includes(PEOPLE[p].custom) ? 'Au, au! (Isso quer dizer: "obrigada, Lilívia!")' : 'O melhor presente é ter você na minha festa, Lilívia!', { who: PEOPLE[p].nm });
   });
 }
 async function fazerFesta(x, valendo) {

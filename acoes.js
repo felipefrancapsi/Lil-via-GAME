@@ -339,7 +339,8 @@ async function comPessoa(p) {
   }
 }
 async function comQuem(pessoas) {
-  let sel = 0; place.anim = null;
+  let sel = 0; place.anim = null; place.aconteceu = false;
+  await imprevisto(true);
   for (; ;) {
     const ajuda = socorro();
     const n = ajuda.length + pessoas.length, i = await choose(ajuda.map(a => a[0]).concat(pessoas.map(p => p.t), ['Tirar foto', 'Ir embora']), { cols: 2, start: ajuda.length ? 0 : sel, prompt: avisoSocorro(ajuda) || 'Com quem?',
@@ -354,6 +355,7 @@ async function comQuem(pessoas) {
     if (i < ajuda.length) { await ajuda[i][1](); continue; }
     sel = i - ajuda.length;
     await comPessoa(pessoas[sel]);
+    await imprevisto(false);
   }
 }
 
@@ -425,9 +427,11 @@ PLACES.consultorio = async function () {
 PLACES.voinha = async function () {
   place.actors = [actor('voinha', 50), actor('wandinho', 112)];
   await say('Lilívia! Que bom que você veio! Vem cozinhar com a vovó? Hoje a Cozinha da Edna está de portas abertas!', { who: 'VOINHA EDNA' });
+  await say('Bora pescar!', { who: 'VOINHO WANDINHO' });
   await comQuem([
     { t: 'Voinha Edna', who: 'VOINHA EDNA', a: [
       ['Cozinhar!', async () => { await cookMenu(RECIPES_V, 'VOINHA EDNA', 'cozinhar', 'bolo', 'voinha'); }],
+      ['Festa do buffet', festaBuffet],
       ['Colo da Voinha', 'A Voinha deu um abraço bem apertado e um beijo estalado!|No colo da Voinha tem cheirinho de bolo e muito cafuné.|"Minha netinha linda! Quer um beijo de açúcar?"', 'C'],
       ['Cantiga', 'A Voinha cantou uma musiquinha antiga e a Lilívia balançou no ritmo.', 'R', 'm'],
       ['Regar plantas', 'Com o regador pequeno, a Lilívia molhou as plantas da Voinha... e os próprios pés.', 'B'],
@@ -436,7 +440,7 @@ PLACES.voinha = async function () {
       ['Ver fotos', 'A Voinha abriu o álbum e contou quem é quem na família. A Lilívia apontou uma por uma.', 'S']] },
     { t: 'Voinho Wandinho', who: 'VOINHO WANDINHO', ach: 'wandinho', a: [
       ['Cavalinho', 'O Voinho fez cavalinho nas costas e a Lilívia riu até a barriga doer!|Upa, upa, cavalinho! O Wandinho trotou pela cozinha com a Lilívia nas costas.', 'A', 'h'],
-      ['Ir pescar', async () => { await say('O Voinho pegou a vara e o chapéu: "Bora pro pesqueiro, Lilívia? Hoje o tucunaré não me escapa!"', { who: 'VOINHO WANDINHO' }); await visitInside('lago'); await say('De volta à cozinha! A Voinha já está com a frigideira pronta.', { who: 'VOINHA EDNA' }); }],
+      ['Ir pescar', async () => { await say('O Voinho pegou a vara e o chapéu: "Bora pescar! Hoje o tucunaré não me escapa!"', { who: 'VOINHO WANDINHO' }); await visitInside('lago'); await say('De volta à cozinha! A Voinha já está com a frigideira pronta.', { who: 'VOINHA EDNA' }); }],
       ['Causo de pescador', '"Uma vez peguei um peixe tão grande que a foto dele pesou dois quilos!" A Lilívia arregalou os olhos.', 'S'],
       ['Usar o chapéu', 'O Voinho colocou o chapéu na Lilívia. Sumiu a cabeça inteira!', 'B'],
       ['Assobiar', 'O Voinho assobiou igual passarinho. A Lilívia fez biquinho tentando imitar.', 'B', 'm'],
@@ -446,7 +450,9 @@ PLACES.voinha = async function () {
 
 // ---------- Bar do Zé Soldado ----------
 PLACES.bar = async function () {
-  place.actors = [actor('edilene', 30), actor('magal', 138)]; place.lx = 82;
+  place.actors = [actor('edilene', 30), actor('magal', 128)]; place.lx = 82;
+  place.fregueses = sortearFregueses();
+  await say('Cadê a bonitinha da titia?', { who: 'TIA EDILENE' });
   await say('Seja bem-vinda ao Bar do Zé Soldado, Lilívia! Aqui o seu Biso trabalhava, sabia? Hoje a Tia Edilene toca o balcão.', { who: 'TIA EDILENE' });
   await comQuem([
     { t: 'Tia Edilene', who: 'TIA EDILENE', a: [
@@ -833,6 +839,7 @@ PLACES.nana = async function () {
 PLACES.lago = async function () {
   place.actors = [actor('wandinho', 100)]; place.lx = 190;
   await say(pick(['Esse é o meu pesqueiro favorito, Lilívia! Água calminha, passarinho cantando e peixe pra dar e vender.', 'Shhh, fala baixinho... Os peixes têm ouvidos de elefante!']), { who: 'VOINHO WANDINHO' });
+  await say('Bora pescar!', { who: 'VOINHO WANDINHO' });
   await comPessoa({ who: 'VOINHO WANDINHO', ach: 'wandinho', a: [
     ['Pescar!', pescar],
     ['Patinhos', 'Quá, quá! A mamãe pata e os patinhos vieram comer o pãozinho da mão da Lilívia.', 'B'],
