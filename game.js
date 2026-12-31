@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO='v67';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO='v68';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -33,7 +33,8 @@ const defaults = () => ({
   music: true, sfx: true, cool: {}, age0: 0, t0: Date.now(), rate: 1, hair: 'pig', dress: 'verde', job: null, coins: 0, dia: 1, min: 420, feito: {}, vac: {}, consulta: null, ultMamada: null, beliscou: null, lessons: {}, read: {}, fast: 0, contrast: 0, visited: {}, poop: false, fish: {}, presentes: [],
   sac: {}, vez: {}, amigo: {}, amigoDia: {}, gosto: {}, desejo: null, surpresa: null,
   itens: {}, usa: {}, festas: {}, niver: {}, lojaAberta: 0, bkp: 0, bkpDepois: 0, secou: null, diaVisto: '',
-  jeito: {}, jeitoVisto: null, ano: { n: {}, l: {}, g: {}, m0: 0 }, livro: {}, missao: null, missoes: {}, missaoDia: 0
+  jeito: {}, jeitoVisto: null, ano: { n: {}, l: {}, g: {}, m0: 0 }, livro: {}, missao: null, missoes: {}, missaoDia: 0,
+  fases: {}, col: { fig: {}, receita: {}, concha: {}, ok: {} }, rua: { dia: 0, hoje: {}, vistos: {}, fig: null }
 });
 const COPIA = 'lilivia.copia';   // cópia da última noite, para o caso de o save principal se estragar
 function arrumarSave(cru) {   // completa o que falta e conserta números inválidos
@@ -41,8 +42,9 @@ function arrumarSave(cru) {   // completa o que falta e conserta números invál
   o.needs = Object.assign(d.needs, cru.needs);
   for (const k in o.needs) if (!Number.isFinite(o.needs[k])) o.needs[k] = 60;
   for (const k of ['min', 'dia', 'age0', 'stars', 'coins']) if (!Number.isFinite(o[k])) o[k] = d[k];
-  for (const k of ['feito', 'vac', 'ach', 'cool', 'lessons', 'read', 'visited', 'fish', 'sac', 'vez', 'amigo', 'amigoDia', 'gosto', 'itens', 'usa', 'festas', 'niver', 'jeito', 'livro', 'missoes']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
+  for (const k of ['feito', 'vac', 'ach', 'cool', 'lessons', 'read', 'visited', 'fish', 'sac', 'vez', 'amigo', 'amigoDia', 'gosto', 'itens', 'usa', 'festas', 'niver', 'jeito', 'livro', 'missoes', 'fases']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
   if (!Array.isArray(o.presentes)) o.presentes = [];
+  o.col = Object.assign(d.col, o.col); o.rua = Object.assign(d.rua, o.rua);
   if (!o.ano || !o.ano.n) o.ano = { n: {}, l: {}, g: {}, m0: Math.floor(o.age0 || 0) };
   if (!cru.t0) { o.t0 = o.born; o.age0 = 0; }
   if (cru.dia === undefined) { o.age0 = Math.floor((o.age0 || 0) + (Date.now() - (o.t0 || o.born)) / MONTH_MS * (o.rate || 1)); o.min = 480; o.wakeDay = 'd1'; o.migrar = true; }
@@ -405,9 +407,9 @@ function updateTown() {
   }
   if (p.busy || dlg || menuUI) return;
   if (p.moving > 0) {
-    p.px += DX[p.dir] * 2; p.py += DY[p.dir] * 2; p.moving--;
+    p.px += DX[p.dir] * 2; p.py += DY[p.dir] * 2; p.moving--; rastro();
     if (T % 4 === 0) p.step ^= 1;
-    if (p.moving === 0) { p.px = p.tx * 16; p.py = p.ty * 16; const d = TOWN.doors.find(d => d.x === p.tx && d.y === p.ty); if (d) enterPlace(d); }
+    if (p.moving === 0) { p.px = p.tx * 16; p.py = p.ty * 16; const d = TOWN.doors.find(d => d.x === p.tx && d.y === p.ty); if (d) enterPlace(d); else pisou(); }
     return;
   }
   let d = null; for (const k of ['up', 'down', 'left', 'right']) if (held[k]) { d = k; break; }
@@ -427,12 +429,13 @@ function drawTownScene(c) {
   c.save(); c.translate(-cam, -camY);
   c.drawImage(townBackground(), 0, 0);
   if (chove) for (let r = 0; r < 4; r++) for (let x = 60; x < TOWN.fim * 16; x += 190) pocas(c, x, meioAv(r) + 5, 2);
+  drawRua(c);
   drawMotoboy(c, Math.round(p.miguel.x), meioAv(p.miguel.av) - 8, p.miguel.dir > 0 ? 'right' : 'left', T);
   drawKidSmall(c, Math.round(p.px), Math.round(p.py) - 4, p.dir, p.moving ? p.step : 0, { bow: S.bow });
   if (chove) drawGuardaChuva(c, Math.round(p.px), Math.round(p.py));
   TOWN.arvores.forEach(([x, y, n]) => { if (y > p.ty && y <= p.ty + 2 && Math.abs(x - p.tx) < 3) arvoreGBA(c, x * 16 + 8, y * 16 + 14, n); });   // passa por trás da árvore
   c.restore();
-  drawTempoRua(c, 0, -EX, W, EX + 160);
+  drawTempoRua(c, 0, -EX, W, EX + 160); drawGuias(c, cam, camY);
   let near = null;
   TOWN.doors.forEach(d => { if (Math.abs(d.x - p.tx) + Math.abs(d.y - p.ty) <= 1) near = d; });
   if (near && !dlg && !menuUI && !town.busy) { const w = Font.width(near.label) + 14; const ny = 6 - EX; box(c, (W - w) >> 1, ny, w, 15); Font.draw(c, near.label, ((W - w) >> 1) + 7, ny + 5, '#303040'); }
@@ -440,7 +443,7 @@ function drawTownScene(c) {
 }
 function walkTown() {
   return new Promise(res => {
-    town.res = res; town.busy = false;
+    town.res = res; town.busy = false; prepararRua();
     const q = TOWN.doors.find(d => d.id === 'casa'); mode = 'town'; town.tx = q.x; town.ty = q.y + 1; town.px = town.tx * 16; town.py = town.ty * 16; town.dir = 'down'; town.moving = 0;
     fadeTo(0);
   });
@@ -684,7 +687,8 @@ async function cookMenu(list, who, verb, ach, starId, fx) {
   const hits = await timing({ theme: 'bolo', title: r.n.toUpperCase(), ings: r.i });
   add(Object.assign({ fome: 10 + hits * 4, diversao: 12 + hits * 3, carinho: 8 }, fx || {})); grant(ach); grant('cozinha'); burst('heart', 4, place.lx, 70);
   await say(hits >= r.i.length - 1 ? r.n + ' ficou uma delícia! Todo mundo quis repetir.' : hits >= 1 ? r.n + ' ficou gostoso, só um pouquinho bagunçado!' : 'Ops, caiu tudo no chão! Mas foi muito divertido, e a gente limpa juntos.', { who });
-  await rewardStars(starId, 1 + hits);
+  const nota = hits >= r.i.length ? 3 : hits >= r.i.length / 2 ? 2 : 1, tinha = S.col.receita[r.n] || 0; if (nota > tinha) S.col.receita[r.n] = nota; if (!tinha) await say('Receita nova no caderno: ' + r.n + '! ' + '★'.repeat(nota));
+  await rewardStars(starId, 1 + hits); await conferirColecao('receita');
 }
 // ----- melodia, oração e terço -----
 const PAI_NOSSO = 'Pai nosso, que estais no céu, santificado seja o vosso nome; venha a nós o vosso reino; seja feita a vossa vontade, assim na terra como no céu. O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal. Amém.';
@@ -926,6 +930,7 @@ async function comerMenu() {
 async function brincar(k) {
   const st = curStage();
   if (k === 'fora') { await brincarFora(); return; }
+  if (k === 'fases') { await fasesMenu(); return; }
   if (k === 'meus') { await meusBrinquedos(); return; }
   if (k === 'tummy') { await tummyTime(); return; }
   if (k === 'contraste') { await contraste(); return; }
@@ -979,7 +984,7 @@ async function brincar(k) {
 }
 async function brincarMenu() {
   const st = curStage();
-  const it = [['Minijogos', 'j'], [foraItem(), 'fora'], ...(temBrinquedo() ? [['Meus brinquedos', 'meus']] : []), ...(mesAtual() < 6 ? [['Tummy time', 'tummy']] : []), ...(mesAtual() < 4 ? [['Contraste', 'contraste']] : []), ['Ler livro', 'livro'], ['Dançar', 'danca'], ['Papaleco violão', 'violao'], ['Ouvir música', 'radio'], st >= 1 ? ['Bola', 'bola'] : ['Bola', 'x'], st >= 1 ? ['Blocos', 'blocos'] : ['Blocos', 'x'], st >= 2 ? ['Boneca', 'boneca'] : ['Boneca', 'x'], st >= 1 ? ['Teletubbies', 'tele'] : ['Teletubbies', 'x'], st >= 1 ? ['Minnie e Mickey', 'mm'] : ['Minnie e Mickey', 'x'], ['Bolhas de sabão', 'bolhas']].filter(x => x[1] !== 'x');
+  const it = [['Minijogos', 'j'], ['Fases e medalhas', 'fases'], [foraItem(), 'fora'], ...(temBrinquedo() ? [['Meus brinquedos', 'meus']] : []), ...(mesAtual() < 6 ? [['Tummy time', 'tummy']] : []), ...(mesAtual() < 4 ? [['Contraste', 'contraste']] : []), ['Ler livro', 'livro'], ['Dançar', 'danca'], ['Papaleco violão', 'violao'], ['Ouvir música', 'radio'], st >= 1 ? ['Bola', 'bola'] : ['Bola', 'x'], st >= 1 ? ['Blocos', 'blocos'] : ['Blocos', 'x'], st >= 2 ? ['Boneca', 'boneca'] : ['Boneca', 'x'], st >= 1 ? ['Teletubbies', 'tele'] : ['Teletubbies', 'x'], st >= 1 ? ['Minnie e Mickey', 'mm'] : ['Minnie e Mickey', 'x'], ['Bolhas de sabão', 'bolhas']].filter(x => x[1] !== 'x');
   const i = await choose(it.map(x => x[0]), { cols: 2, rows: 4 });
   if (i >= 0) await brincar(it[i][1]);
 }
@@ -1023,9 +1028,10 @@ function drawPesca(c) {
   Font.wrap(p.msg, 216).slice(0, 2).forEach((l, i) => Font.draw(c, l, (W - Font.width(l)) >> 1, 130 + i * 11, p.state === 'caught' ? '#2a8a3a' : p.state === 'bite' ? '#c82a2a' : '#6a6a88'));
   for (let i = 0; i < p.rounds; i++) { const got = p.log[i]; c.drawImage(ICON.fish, 20 + i * 12, 148, 8, 8); if (got !== 1) R(c, 20 + i * 12, 148, 8, 8, got === 0 ? 'rgba(232,160,160,.8)' : 'rgba(240,240,248,.75)'); }
 }
-function sortFish() {
-  const r = Math.random();
-  return FISH_TYPES[r < 0.28 ? 0 : r < 0.52 ? 1 : r < 0.66 ? 3 : r < 0.78 ? 4 : r < 0.88 ? 5 : 2];
+const PESO_PEIXE = { lambari: 24, tilapia: 20, pintado: 12, traira: 11, bota: 9, tucunare: 8, pacu: 9, carpa: 7 };
+function sortFish() {   // alguns peixes têm hora e tempo certos
+  const t = tempoAgora(), vale = { noite: isNight(), dia: !isNight(), chuva: t === 'chuva' || t === 'arcoiris', frio: t === 'frio' }, L = FISH_TYPES.filter(f => !f.quando || vale[f.quando]);
+  let r = Math.random() * L.reduce((s, f) => s + (f.quando ? 11 : PESO_PEIXE[f.id]), 0); return L.find(f => (r -= f.quando ? 11 : PESO_PEIXE[f.id]) < 0) || L[0];
 }
 async function pescaria() {
   const rounds = 5, caught = [];
@@ -1047,7 +1053,7 @@ async function pescaria() {
       await wait(1900);
     } else { pesca.state = 'late'; pesca.log[r] = 0; pesca.msg = 'Ih, o peixe escapou! Fica pra próxima.'; sfx('miss'); await wait(1300); }
   }
-  overlay = null; pesca = null; marcar('pesca');
+  overlay = null; pesca = null; marcar('pesca'); await conferirColecao('peixe');
   return caught;
 }
 async function cuidar(k) {
@@ -1217,7 +1223,7 @@ async function carPasseio(alvo) {
   add({ carinho: 10, diversao: 8, sono: 4 }); if (!vizinho) grant('carro'); S.visited = S.visited || {}; S.visited[id] = 1; marcar('v_' + id);
   await fadeTo(1);
   place.bg = id; place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false; mode = 'place';
-  await fadeTo(0); await chegouComChuva(id); await chegadaVida(id);
+  await fadeTo(0); await chegouComChuva(id); await chegadaVida(id); await achadosDoPasseio(id);
   try { await PLACES[id](); } catch (e) { limparTela(e); }
   await flushAch(); save();
   if (vizinho) { const f = sortear('cv:' + id, CAR_VOLTA[id]); await fadeTo(1); mode = 'home'; place.novos = []; await fadeTo(0); await say(f[1], { who: f[0] }); await conferirDesejo(); return; }
@@ -1325,7 +1331,7 @@ async function ajustesMenu() {
 }
 async function maisMenu() {
   for (let sel = 0; ;) {
-    const op = [['Lojinha ★', lojinha], ['Datas especiais', datasMenu], ['Missões', missoesMenu], ['Livro da vida', livroDaVida], ['Nossa família', familiaScreen], ['Videochamada', videochamada], ['Tirar foto', tirarFoto], ['Agenda', async () => fazerCompromisso(await agendaScreen())], ['Álbum', albumScreen], ['Metas', metasScreen], ['Status', statusScreen], ['Ajustes', ajustesMenu], ['Como jogar', tutorial], ['Backup', backupMenu], ['Voltar']];
+    const op = [['Lojinha ★', lojinha], ['Datas especiais', datasMenu], ['Missões', missoesMenu], ['Coleções', colecoesMenu], ['Livro da vida', livroDaVida], ['Nossa família', familiaScreen], ['Videochamada', videochamada], ['Tirar foto', tirarFoto], ['Agenda', async () => fazerCompromisso(await agendaScreen())], ['Álbum', albumScreen], ['Metas', metasScreen], ['Status', statusScreen], ['Ajustes', ajustesMenu], ['Como jogar', tutorial], ['Backup', backupMenu], ['Voltar']];
     sel = await choose(op.map(x => x[0]), { cols: 2, rows: 4, start: sel });
     if (sel < 0 || !op[sel][1]) return;
     const r = await op[sel][1](); await flushAch(); await conferirDesejo(); if (r === 'restart') return 'restart'; if (r === 'restore') return;

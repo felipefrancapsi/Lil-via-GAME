@@ -355,6 +355,12 @@ const FISH_TYPES = [
   { id: 'tucunare', n: 'um tucunaré!', body: '#c8a838', belly: '#f0e090', fin: '#8a6a20', len: 16, h: 6, rare: 2, stripe: '#3a2a10', spot: true },
   { id: 'pintado', n: 'um pintado', body: '#8a8a94', belly: '#e0e0e8', fin: '#5a5a68', len: 15, h: 5, rare: 1, dots: true, whisk: true },
   { id: 'traira', n: 'uma traíra', body: '#5a4a38', belly: '#a89878', fin: '#3a2a1a', len: 15, h: 4, rare: 1 },
+  { id: 'pacu', n: 'um pacu', body: '#6a6470', belly: '#e0a050', fin: '#4a4450', len: 13, h: 8, rare: 1 },
+  { id: 'carpa', n: 'uma carpa', body: '#f08a3a', belly: '#ffe8d0', fin: '#d85a20', len: 13, h: 6, rare: 1, dots: true },
+  { id: 'dourado', n: 'um dourado!', body: '#f0b820', belly: '#fff0a0', fin: '#e07a20', len: 17, h: 6, rare: 2, quando: 'dia' },
+  { id: 'bagre', n: 'um bagre', body: '#5a5048', belly: '#c8b8a0', fin: '#3a322c', len: 15, h: 5, rare: 1, whisk: true, quando: 'noite' },
+  { id: 'piau', n: 'um piau', body: '#b8c0a0', belly: '#f0f0d8', fin: '#c87a3a', len: 13, h: 4, rare: 1, stripe: '#3a3a2a', quando: 'chuva' },
+  { id: 'truta', n: 'uma truta', body: '#8ab0a0', belly: '#f8d0c8', fin: '#5a8078', len: 15, h: 5, rare: 1, dots: true, quando: 'frio' },
   { id: 'bota', n: 'uma bota velha...', boot: true, len: 10, h: 8, rare: 0 }
 ];
 function drawFishBig(c, cx, cy, f, dir, t) {

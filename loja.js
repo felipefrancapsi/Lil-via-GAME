@@ -2,11 +2,11 @@
 // ===== Lojinha das Estrelinhas: acessórios, vestidos, quarto e brinquedos comprados com as estrelinhas =====
 // [id, nome, preço, festa?]: o que é de festa não se compra, ganha-se na festa
 const LOJA = [
-  ['cabeca', 'Para a cabeça', [['flores', 'Tiara de flores', 8], ['gato', 'Orelhas de gatinho', 10], ['oculos', 'Óculos de sol', 10], ['praia', 'Chapéu de praia', 12], ['fone', 'Fone de música', 12], ['coroa', 'Coroa dourada', 18], ['gorro', 'Gorro de Natal', 0, 'Natal'], ['cartola', 'Cartola brilhante', 0, 'Ano-Novo'], ['penas', 'Tiara de penas', 0, 'Carnaval'], ['coelho', 'Orelhas de coelho', 0, 'Páscoa'], ['palha', 'Chapéu de palha', 0, 'Festa junina'], ['chef', 'Touca de chef', 0, '!A receita perdida'], ['detetive', 'Boina de detetive', 0, '!Quem comeu a coxinha?']]],
-  ['estampa', 'Vestidos', [['bolinhas', 'De bolinhas', 8], ['listras', 'Listrado', 8], ['florido', 'Florido', 12], ['coracoes', 'De corações', 12], ['estrelas', 'De estrelas', 14], ['arcoiris', 'Arco-íris', 20], ['natal', 'De Natal', 0, 'Natal'], ['caipira', 'Caipira', 0, 'Festa junina']]],
+  ['cabeca', 'Para a cabeça', [['flores', 'Tiara de flores', 8], ['gato', 'Orelhas de gatinho', 10], ['oculos', 'Óculos de sol', 10], ['praia', 'Chapéu de praia', 12], ['fone', 'Fone de música', 12], ['coroa', 'Coroa dourada', 18], ['gorro', 'Gorro de Natal', 0, 'Natal'], ['cartola', 'Cartola brilhante', 0, 'Ano-Novo'], ['penas', 'Tiara de penas', 0, 'Carnaval'], ['coelho', 'Orelhas de coelho', 0, 'Páscoa'], ['palha', 'Chapéu de palha', 0, 'Festa junina'], ['chef', 'Touca de chef', 0, '!A receita perdida'], ['detetive', 'Boina de detetive', 0, '!Quem comeu a coxinha?'], ['pesca', 'Chapéu de pescadora', 0, '#Peixes'], ['sereia', 'Tiara de sereia', 0, '#Conchinhas']]],
+  ['estampa', 'Vestidos', [['bolinhas', 'De bolinhas', 8], ['listras', 'Listrado', 8], ['florido', 'Florido', 12], ['coracoes', 'De corações', 12], ['estrelas', 'De estrelas', 14], ['arcoiris', 'Arco-íris', 20], ['natal', 'De Natal', 0, 'Natal'], ['caipira', 'Caipira', 0, 'Festa junina'], ['xadrez', 'Xadrez de chef', 0, '#Receitas']]],
   ['parede', 'Paredes', [['rosa', 'Cor-de-rosa', 10], ['listrada', 'Listradinha', 10], ['nuvens', 'Céu com nuvens', 14], ['jardim', 'Jardim', 14], ['noite', 'Noite estrelada', 18]]],
   ['tapete', 'Tapetes', [['azul', 'Azul', 8], ['grama', 'Graminha', 8], ['lua', 'Noite lilás', 10], ['iris', 'Arco-íris', 14]]],
-  ['enfeite', 'Enfeites', [['baloes', 'Balões', 6], ['planta', 'Plantinha', 6], ['retrato', 'Retrato da família', 10], ['luzinhas', 'Luzinhas', 12], ['aquario', 'Aquário', 16], ['urso', 'Urso gigante', 20], ['medalha', 'Medalha da corrida', 0, '!A grande corrida'], ['estrela', 'Estrela do show', 0, '!O show de talentos']]],
+  ['enfeite', 'Enfeites', [['baloes', 'Balões', 6], ['planta', 'Plantinha', 6], ['retrato', 'Retrato da família', 10], ['luzinhas', 'Luzinhas', 12], ['aquario', 'Aquário', 16], ['urso', 'Urso gigante', 20], ['medalha', 'Medalha da corrida', 0, '!A grande corrida'], ['estrela', 'Estrela do show', 0, '!O show de talentos'], ['album', 'Quadro de figurinhas', 0, '#Figurinhas']]],
   ['brinquedo', 'Brinquedos', [['piano', 'Pianinho', 18], ['foguete', 'Foguete de papelão', 20], ['cavalo', 'Cavalinho de balanço', 22], ['piscina', 'Piscina de bolinhas', 25]]]
 ];
 const itemDe = id => { for (const [k, , l] of LOJA) { const i = l.find(x => x[0] === id); if (i) return { cat: k, id, nome: i[1], preco: i[2], festa: i[3] }; } return null; };
@@ -39,6 +39,8 @@ function adornoLili(c, cx, top, o) {
   const chapeu = (cor, aba, fita) => { R(c, L + 2, top - 4, w - 4, 6, cor); R(c, L + 4, top - 5, w - 8, 1, cor); R(c, L - 4, top + 2, w + 8, 2, aba); R(c, L - 2, top + 4, w + 4, 1, tom(aba, .82)); R(c, L + 2, top, w - 4, 2, fita); };
   if (id === 'praia') { chapeu('#fbeec0', '#f4dc98', '#f06a9a'); R(c, D - 6, top - 1, 3, 3, '#ffffff'); R(c, D - 5, top, 1, 1, '#f8c030'); }
   if (id === 'palha') { chapeu('#e8c06a', '#d8a848', '#d8403a'); for (let x = L - 3; x < D + 3; x += 3) R(c, x, top + 2, 1, 1, '#f4dc98'); R(c, L - 5, top + 1, 2, 1, '#e8c06a'); R(c, D + 3, top + 4, 2, 1, '#e8c06a'); }
+  if (id === 'pesca') { R(c, L + 2, top - 3, w - 4, 5, '#8aa060'); R(c, L + 4, top - 4, w - 8, 1, '#8aa060'); R(c, L + 2, top, w - 4, 2, '#5a6e3a'); R(c, L - 3, top + 2, w + 6, 2, '#a4b87a'); R(c, D - 7, top - 1, 4, 2, '#f08a3a'); R(c, D - 3, top - 2, 2, 4, '#f08a3a'); R(c, D - 6, top - 1, 1, 1, '#22120c'); }
+  if (id === 'sereia') { R(c, L + 3, top, w - 6, 2, '#5ac8c0'); [[-7, '#f8a8c0'], [-3, '#ffffff'], [0, '#f0c060'], [4, '#c8a6ee']].forEach(([d, k], i) => { disc(c, cx + d + 1, top - 1, 2, i === 2 ? 3 : 2, k); R(c, cx + d + 1, top - 1, 1, 2, tom(k, .8)); }); R(c, L + 1, top + 2, 2, 2, '#5ac8c0'); R(c, D - 3, top + 2, 2, 2, '#5ac8c0'); }
   if (id === 'chef') { R(c, L + 3, top - 2, w - 6, 4, '#ffffff'); R(c, L + 3, top + 1, w - 6, 1, '#d8dcec'); disc(c, cx - 4, top - 6, 4, 4, '#ffffff'); disc(c, cx + 4, top - 6, 4, 4, '#ffffff'); disc(c, cx, top - 8, 5, 4, '#ffffff'); R(c, cx - 3, top - 5, 1, 3, '#d8dcec'); R(c, cx + 2, top - 5, 1, 3, '#d8dcec'); }
   if (id === 'detetive') { R(c, L + 3, top - 3, w - 6, 4, '#9a7a58'); R(c, L + 5, top - 5, w - 10, 2, '#9a7a58'); R(c, cx - 1, top - 6, 2, 1, '#6a4a30'); R(c, L + 3, top, w - 6, 1, '#6a4a30'); R(c, cx - 1, top - 5, 1, 5, '#b89a74'); [L, D - 4].forEach(x => { R(c, x, top - 1, 4, 5, '#7a5a3c'); R(c, x + 1, top, 2, 3, '#b89a74'); }); R(c, L + 2, top + 1, w - 4, 2, '#6a4a30'); R(c, L + 4, top + 3, w - 8, 1, '#5a3a24'); }
   if (id === 'gorro') { R(c, L - 1, top + 1, w + 2, 3, '#ffffff'); R(c, L + 1, top - 2, w - 2, 3, '#d8283a'); R(c, L + 3, top - 4, w - 5, 2, '#d8283a'); R(c, L + 6, top - 6, w - 7, 2, '#d8283a'); R(c, D - 2, top - 5, 3, 4, '#b81c2c'); R(c, D - 1, top - 1, 4, 4, '#ffffff'); }
@@ -56,6 +58,7 @@ function corEstampa(id, x, y, n) {
   if (id === 'estrelas') { const u = a % 6, v = y % 5; return (u === 2 && v < 3) || (v === 1 && u > 0 && u < 4) ? '#ffe45a' : null; }
   if (id === 'arcoiris') return ['#f0606a', '#f8a04a', '#f8e05a', '#6ac86a', '#5aa8e8', '#a87ae0'][(y >> 1) % 6];
   if (id === 'caipira') return x >= 2 && x < 6 && y > n * .55 && y < n * .55 + 4 ? '#4a86d0' : a % 4 === 0 || y % 4 === 0 ? '#ffd8a8' : '#d8443a';
+  if (id === 'xadrez') return y > n * .4 && x > -3 && x < 3 ? '#ffffff' : (a >> 1) % 2 === (y >> 1) % 2 ? '#e8505a' : '#fff4f0';
   if (id === 'natal') return y >= n - 2 ? '#ffffff' : x === 0 && y % 4 === 2 ? '#f8d040' : y === (n >> 1) ? '#2a7a3a' : '#c8283a';
   return null;
 }
@@ -81,6 +84,7 @@ function tapeteLili(c) {
   return true;
 }
 function drawEnfeites(c) {
+  if (enfeitado('album')) { R(c, 4, 22, 30, 24, '#c8921c'); R(c, 6, 24, 26, 20, '#2a6a4a'); [0, 1, 2, 3, 4, 5].forEach(i => { const x = 8 + (i % 3) * 8, y = 26 + (i / 3 | 0) * 9; R(c, x, y, 6, 7, '#ffffff'); R(c, x + 1, y + 1, 4, 4, ['#f06a8a', '#5ab0f0', '#8ac85a', '#f8c840', '#b88ae0', '#f8a04a'][i]); R(c, x + 2, y + 2, 2, 2, '#f0cdb0'); }); }
   if (enfeitado('medalha')) { R(c, 158, 4, 3, 9, '#4a86d0'); R(c, 164, 4, 3, 9, '#e8505a'); R(c, 160, 11, 5, 3, '#ffffff'); disc(c, 162, 18, 6, 6, '#c8921c'); disc(c, 162, 18, 5, 5, '#f8d040'); R(c, 161, 15, 2, 6, '#c8921c'); R(c, 160, 16, 1, 1, '#c8921c'); }
   if (enfeitado('estrela')) { const b = (T >> 4) & 1; R(c, 198, 2, 1, 8, '#8a8aa8'); [[0, 1], [1, 1], [2, 2], [3, 9], [4, 7], [5, 6], [6, 6], [7, 7], [8, 7]].forEach(([y, w]) => R(c, 198 - w, 9 + y, w * 2 + 1, 1, y < 2 && b ? '#fff6c0' : '#f8c830')); R(c, 195, 13, 2, 2, '#fff6c0'); R(c, 197, 17, 3, 2, 'rgba(200,120,20,.35)'); if (b) { R(c, 186, 8, 2, 2, '#fff6c0'); R(c, 208, 18, 2, 2, '#fff6c0'); } }
   if (enfeitado('luzinhas')) for (let i = 0; i < 24; i++) { const x = i * 10 + 4, y = 4 + Math.round(Math.sin(i / 23 * Math.PI * 4) ** 2 * 5), on = ((T >> 5) + i) % 4 !== 0, k = ['#ff6a7a', '#ffd84a', '#5ad08a', '#5ab0ff', '#d88aff'][i % 5]; R(c, x - 5, y - 1, 10, 1, '#5a6a5a'); if (on) disc(c, x, y + 2, 3, 3, 'rgba(255,240,160,.35)'); R(c, x - 1, y, 2, 3, on ? k : tom(k, .6)); }
@@ -108,7 +112,7 @@ async function lojaCategoria(cat, soMeus) {
   for (; ;) {
     const lista = todos.filter(x => soMeus ? tem(x[0]) : !x[3] || tem(x[0]) || true).filter(x => !soMeus || tem(x[0]));
     const emUso = id => cat === 'enfeite' ? !!(S.usa.enfeite && S.usa.enfeite[id]) : S.usa[cat] === id;
-    const rot = lista.map(x => tem(x[0]) ? x[1] + (cat === 'brinquedo' ? ' (meu)' : emUso(x[0]) ? ' (usando)' : ' (guardado)') : x[3] ? x[1] + (x[3][0] === '!' ? ': na missão' : ': na festa') : x[1] + ': ' + x[2] + ' ★');
+    const rot = lista.map(x => tem(x[0]) ? x[1] + (cat === 'brinquedo' ? ' (meu)' : emUso(x[0]) ? ' (usando)' : ' (guardado)') : x[3] ? x[1] + ({ '!': ': na missão', '#': ': coleção' }[x[3][0]] || ': na festa') : x[1] + ': ' + x[2] + ' ★');
     const extra = cat !== 'enfeite' && cat !== 'brinquedo' && S.usa[cat] ? ['Tirar'] : [];
     const cena = c => {
       const x = menuUI && lista[menuUI.sel]; _prova = x ? { [cat]: x[0] } : extra.length && menuUI && menuUI.sel === lista.length ? { [cat]: null } : null;
@@ -126,6 +130,7 @@ async function lojaCategoria(cat, soMeus) {
       sfx('good'); save(); continue;
     }
     if (festa && festa[0] === '!') { await say(nome + ' é prêmio de missão! Cumpram "' + festa.slice(1) + '" em MAIS > Missões.'); continue; }
+    if (festa && festa[0] === '#') { await say(nome + ' é prêmio da coleção ' + festa.slice(1) + '. Veja quantas faltam em MAIS > Coleções.'); continue; }
     if (festa) { await say(nome + ' é presente de festa! Aparece na data: ' + festa + '. Veja em MAIS > Datas especiais.'); continue; }
     if (S.stars < preco) { sfx('miss'); await say('Faltam ' + (preco - S.stars) + ' ★. Para ganhar mais: desejo do dia, agenda completa, histórias, amizades e festas.'); continue; }
     _prova = null; const r = await choose(['Comprar', 'Agora não'], { cols: 1, boxW: 120, prompt: nome + ' por ' + preco + ' ★?' }); if (r !== 0) continue;
@@ -198,15 +203,20 @@ async function jogoPiano() {
   add({ diversao: Math.min(30, 10 + n), carinho: 6 });
   await say(seq && j >= seq.length ? sortear('piano1', ['Tocou inteirinha! O Papaleco já quer montar uma banda.', 'Bravo! A plateia de ursinhos pediu bis.', 'Que concerto! A Mamaleca enxugou uma lagriminha.']) : sortear('piano2', ['Música nova, que só a Lilívia sabe tocar.', 'Plim, plom, plum! Virou sucesso na sala.', 'O pianinho riu junto com ela.']));
 }
-async function jogoFoguete() {
-  let x = 120, alvo = 120, n = 0; const es = [], t0 = T; let ult = T;
-  await partida(20, (c, k) => {
+// seg = tempo; cada = intervalo entre as estrelas; vel = velocidade; pedras = intervalo dos meteoros (0 = nenhum)
+async function voarFoguete(seg = 20, cada = 26, vel = 1, pedras = 0) {
+  let x = 120, alvo = 120, n = 0, bate = -99; const es = []; let ult = T, ultP = T;
+  await partida(seg, (c, k) => {
     R(c, 0, 0, W, 112, '#1c1c4a'); for (let i = 0; i < 40; i++) R(c, (i * 53) % W, (i * 37 + T * (1 + i % 3) * .5) % 112, 1, 1 + i % 2, '#c8d0ff'); disc(c, 206, 24, 14, 14, '#f8e8b0'); disc(c, 201, 20, 3, 3, '#e0c880'); disc(c, 211, 29, 4, 4, '#e0c880');
     if (held.left) alvo -= 3; if (held.right) alvo += 3; alvo = clamp(alvo, 16, 224); x += (alvo - x) * .18;
-    if (T - ult > 26) { ult = T; es.push({ x: 16 + Math.random() * 208, y: -8, v: .9 + Math.random() * .6 }); }
-    for (let i = es.length - 1; i >= 0; i--) { const e = es[i]; e.y += e.v; if (Math.abs(e.x - x) < 17 && e.y > 52 && e.y < 100) { n++; es.splice(i, 1); tone(700 + (n % 8) * 70, .1, 'triangle', .06); burst('star', 1, x, 60); continue; } if (e.y > 112) es.splice(i, 1); else c.drawImage(ICON.star, Math.round(e.x - 8), Math.round(e.y - 8), 16, 16); }
-    R(c, 0, 0, W, 1, '#1c1c4a'); drawBrinquedo(c, 'foguete', Math.round(x), 104); Font.draw(c, n + ' ★', 8, 6, '#ffffff'); faixa(c, 'Pegue as estrelas! Toque onde quer ir'); barraTempo(c, k);
+    if (T - ult > cada) { ult = T; es.push({ x: 16 + Math.random() * 208, y: -8, v: (.9 + Math.random() * .6) * vel }); } if (pedras && T - ultP > pedras) { ultP = T; es.push({ x: clamp(x + Math.random() * 120 - 60, 14, 226), y: -8, v: (1.1 + Math.random() * .5) * vel, p: 1 }); }
+    for (let i = es.length - 1; i >= 0; i--) { const e = es[i]; e.y += e.v; if (Math.abs(e.x - x) < (e.p ? 13 : 17) && e.y > 52 && e.y < 100) { if (e.p) { n = Math.max(0, n - 2); bate = T; es.splice(i, 1); sfx('miss'); continue; } n++; es.splice(i, 1); tone(700 + (n % 8) * 70, .1, 'triangle', .06); burst('star', 1, x, 60); continue; } if (e.y > 112) es.splice(i, 1); else if (e.p) { disc(c, e.x, e.y, 7, 6, '#5a4a5a'); disc(c, e.x - 1, e.y - 1, 6, 5, '#8a7484'); disc(c, e.x - 2, e.y - 2, 2, 1, '#5a4a5a'); disc(c, e.x + 2, e.y + 1, 1, 1, '#5a4a5a'); R(c, e.x - 1, e.y - 11, 2, 5, 'rgba(248,160,48,.6)'); } else c.drawImage(ICON.star, Math.round(e.x - 8), Math.round(e.y - 8), 16, 16); }
+    R(c, 0, 0, W, 1, '#1c1c4a'); drawBrinquedo(c, 'foguete', Math.round(x) + (T - bate < 24 ? Math.round(Math.sin(T) * 3) : 0), 104); Font.draw(c, n + ' ★', 8, 6, '#ffffff'); faixa(c, pedras ? 'Pegue as estrelas e fuja das pedras!' : 'Pegue as estrelas! Toque onde quer ir'); barraTempo(c, k);
   }, e => { if (e.x !== undefined) alvo = e.x; if (e.k === 'left') alvo -= 14; if (e.k === 'right') alvo += 14; });
+  return n;
+}
+async function jogoFoguete() {
+  const n = await voarFoguete();
   add({ diversao: 14 + Math.min(16, n), carinho: 5 });
   await say(n >= 14 ? 'A comandante Lilívia pegou ' + n + ' estrelas e pousou macio no tapete!' : sortear('fog', ['Missão cumprida: ' + n + ' estrelas a bordo! Terra à vista.', 'O foguete voltou com ' + n + ' estrelas e uma astronauta risonha.', 'Cinco, quatro, três... ' + n + ' estrelas na mala!']));
 }

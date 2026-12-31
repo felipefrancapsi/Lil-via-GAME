@@ -49,9 +49,9 @@ async function jogoEsconde(who, turnos = 3) {
   });
 }
 // ---------- 2. Bolhas de sabão: estourar o máximo que der ----------
-async function jogoBolhas(meta = 10, seg = 14) {
+async function jogoBolhas(meta = 10, seg = 14, vel = 1) {
   const bs = []; let n = 0; const fim = performance.now() + seg * 1000;
-  const nova = () => ({ x: 24 + Math.random() * 192, y: 118 + Math.random() * 30, r: 7 + Math.random() * 6, v: 0.45 + Math.random() * 0.4, f: Math.random() * 6, cor: pick(['rgba(140,210,250,.75)', 'rgba(250,180,220,.75)', 'rgba(190,240,190,.75)', 'rgba(250,230,150,.75)']) });
+  const nova = () => ({ x: 24 + Math.random() * 192, y: 118 + Math.random() * 30, r: 7 + Math.random() * 6, v: (0.45 + Math.random() * 0.4) * vel, f: Math.random() * 6, cor: pick(['rgba(140,210,250,.75)', 'rgba(250,180,220,.75)', 'rgba(190,240,190,.75)', 'rgba(250,230,150,.75)']) });
   for (let i = 0; i < 7; i++) { const b = nova(); b.y -= i * 16; bs.push(b); }
   let ult = T;
   const passo = () => { const d = Math.min(4, T - ult); ult = T; bs.forEach((b, i) => { b.y -= b.v * d; if (b.y < -b.r) bs[i] = nova(); }); };
@@ -95,9 +95,9 @@ async function jogoCosquinha(seg = 7) {
 }
 // ---------- 4. Siga o ritmo: olhar a sequência e repetir ----------
 const RITMO = [{ k: 'up', x: 120, y: 30, cor: '#f8d95e', f: 659, t: 'Palma' }, { k: 'left', x: 72, y: 60, cor: '#f06a9a', f: 392, t: 'Pé' }, { k: 'right', x: 168, y: 60, cor: '#5aa8e0', f: 523, t: 'Giro' }, { k: 'down', x: 120, y: 90, cor: '#5ac07a', f: 330, t: 'Pulo' }];
-async function jogoRitmo() {
+async function jogoRitmo(quantos, ms = 380) {
   const seq = []; let aceso = -1, vez = false, certo = 0, msg = 'Olhe a sequência...';
-  const meta = curStage() < 2 ? 3 : curStage() < 4 ? 4 : 5;
+  const meta = quantos || (curStage() < 2 ? 3 : curStage() < 4 ? 4 : 5);
   const toca = async (i, ms) => { aceso = i; tone(RITMO[i].f, .22, 'triangle', .07); await wait(ms); aceso = -1; await wait(90); };
   return rodada(c => {
     R(c, 0, 0, W, 112, '#3a2f6a'); for (let i = 0; i < 24; i++) R(c, (i * 47) % W, (i * 31 + (T >> 2)) % 112, 2, 2, ['#f8d95e', '#f06a9a', '#5aa8e0'][i % 3]);
@@ -108,7 +108,7 @@ async function jogoRitmo() {
     await wait(500);
     while (certo < meta) {
       seq.push(Math.floor(Math.random() * 4)); vez = false; msg = 'Olhe a sequência...'; await wait(350);
-      for (const i of seq) await toca(i, 380);
+      for (const i of seq) await toca(i, ms);
       vez = true; msg = 'Sua vez! Toque ou use as setas';
       for (let j = 0; j < seq.length;) {
         const e = await entrada(); if (e.k === 'b') return certo;
@@ -124,13 +124,13 @@ async function jogoRitmo() {
   });
 }
 // ---------- 5. Pega-pega: apertar na hora em que ela passa ----------
-async function jogoPega(turnos = 3) {
+async function jogoPega(turnos = 3, vel = 0, raio = 36) {
   let r = 0, n = 0, pego = null, msg = 'Aperte quando ela passar no círculo!';
-  const xis = () => { const p = (T * (1.5 + r * 0.45)) % 480; return p < 240 ? p : 480 - p; };
+  const xis = () => { const p = (T * (vel ? vel + r * .2 : 1.5 + r * 0.45)) % 480; return p < 240 ? p : 480 - p; };
   let x = 0;
   return rodada(c => {
     R(c, 0, 0, W, 112, '#cfeec0'); R(c, 0, 84, W, 28, '#8ed070'); for (let i = 0; i < 9; i++) { R(c, 10 + i * 28, 90 + (i % 3) * 6, 2, 4, '#5aa84a'); }
-    disc(c, 120, 96, 34, 9, pego === null ? 'rgba(255,255,255,.55)' : pego ? '#fff0a0' : 'rgba(240,120,120,.5)'); if (pego === null) x = xis();
+    disc(c, 120, 96, raio - 2, 9, pego === null ? 'rgba(255,255,255,.55)' : pego ? '#fff0a0' : 'rgba(240,120,120,.5)'); if (pego === null) x = xis();
     const st = curStage(), o = { stage: st, t: T, mood: 'happy', bow: S.bow, hair: S.hair, step: (T >> 3) & 1, crawl: true, pose: pego ? 'up' : undefined };
     drawSized(c, Math.round(x), 100 - (pego ? Math.abs(Math.sin(T / 5)) * 8 : 0), 1.6, cc => { if (st === 0) drawBaby(cc, 0, 0, o); else if (st === 1) drawCrawler(cc, 0, 0, o); else drawGirl(cc, 0, 0, o); });
     Font.draw(c, 'PEGA-PEGA', 8, 6, '#2a6a3a'); for (let i = 0; i < turnos; i++) { c.drawImage(ICON.star, 226 - i * 12, 5); if (i >= n) R(c, 226 - i * 12, 5, 8, 8, 'rgba(207,238,192,.75)'); }
@@ -139,7 +139,7 @@ async function jogoPega(turnos = 3) {
     for (r = 0; r < turnos; r++) {
       pego = null; msg = 'Aperte quando ela passar no círculo!';
       const e = await entrada(); if (e.k === 'b') break;
-      pego = Math.abs(x - 120) < 36; if (pego) { n++; msg = pick(['Peguei!', 'Peguei! Agora é a minha vez de fugir!', 'Te peguei com um abraço!']); sfx('good'); burst('heart', 3, 120, 60); } else { msg = pick(['Escapou! Que rapidinha!', 'Passou voando!']); sfx('miss'); }
+      pego = Math.abs(x - 120) < raio; if (pego) { n++; msg = pick(['Peguei!', 'Peguei! Agora é a minha vez de fugir!', 'Te peguei com um abraço!']); sfx('good'); burst('heart', 3, 120, 60); } else { msg = pick(['Escapou! Que rapidinha!', 'Passou voando!']); sfx('miss'); }
       await wait(1000);
     }
     return n;
