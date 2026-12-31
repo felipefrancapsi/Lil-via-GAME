@@ -14,12 +14,13 @@ function sortearLugar(perto, de, ate, calcada, usados) {
 }
 const ENCONTROS = ['cao', 'sorvete', 'pipa', 'balao', 'musico', 'senhora', 'sapo'];
 function prepararRua() {
+  if (S.rua.mapa !== 2) { S.rua.mapa = 2; S.rua.fig = null; }   // a cidade cresceu: esconde as figurinhas de novo
   if (S.rua.dia !== S.dia) S.rua = Object.assign(S.rua, { dia: S.dia, hoje: {}, fig: null });
   const casa = TOWN.doors.find(d => d.id === 'casa'), aqui = [casa.x, casa.y + 1], us = []; Object.assign(rua, { ev: [], segue: null, alvo: null, trilha: [] });
   if (!S.rua.fig) { S.rua.fig = []; for (let i = 0; i < 3; i++) { const p = sortearLugar(aqui, i ? 7 : 3, [9, 18, 34][i], false, S.rua.fig); if (p) S.rua.fig.push(p); } }
   us.push(...S.rua.fig); const noite = isNight(), L = ENCONTROS.filter(e => !S.rua.hoje[e] && !(noite && ['pipa', 'sorvete', 'senhora'].includes(e)) && !(chovendo() && ['pipa', 'sorvete', 'balao'].includes(e)) && (e !== 'sapo' || chovendo() || tempoAgora() === 'arcoiris' || S.dia % 3 === 0)).sort(() => Math.random() - .5);
   // o que ainda não aconteceu nunca aparece primeiro
-  L.sort((a, b) => (S.rua.vistos[a] ? 1 : 0) - (S.rua.vistos[b] ? 1 : 0)); L.slice(0, 3).forEach((t, i) => { const p = t === 'musico' ? sortearLugar([24, 13], 0, 9, true, us) : sortearLugar(aqui, 5, [12, 20, 30][i], true, us); if (p) { us.push(p); rua.ev.push({ t, x: p[0], y: p[1] }); } });
+  L.sort((a, b) => (S.rua.vistos[a] ? 1 : 0) - (S.rua.vistos[b] ? 1 : 0)); L.slice(0, 3).forEach((t, i) => { const p = t === 'musico' ? sortearLugar([TOWN.praca.x + 5, TOWN.praca.y + 3], 0, 9, true, us) : sortearLugar(aqui, 5, [12, 20, 30][i], true, us); if (p) { us.push(p); rua.ev.push({ t, x: p[0], y: p[1] }); } });
 }
 // ---------- desenho ----------
 function gentinha(c, x, y, g) {   // pessoa pequenina, do tamanho da Lilívia na cidade

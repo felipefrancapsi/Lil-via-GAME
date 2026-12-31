@@ -11,7 +11,7 @@ const QUEM = {
   'TITIA THAMIREZ': ['a', 'Titia Thamirez', 'carinho'], 'TIO BRUNO': ['o', 'Tio Bruno', 'riso'], 'TIA NANY': ['a', 'Tia Nany', 'riso'], 'TIO MACIEL': ['o', 'Tio Maciel', 'riso'],
   'MADRINHA NANÁ': ['a', 'Dinda Naná', 'carinho'], 'TIO SILAS': ['o', 'Tio Silas', 'papo'], 'ANINHA': ['a', 'Aninha', 'carinho'], 'MALU': ['a', 'Malu', 'papo'],
   'TIA TÊ': ['a', 'Tia Tê', 'papo'], 'TIO FÁBIO': ['o', 'Tio Fábio', 'riso'], 'PROFESSORA DÉBORA': ['a', 'Professora Débora', 'riso'], 'PROFESSORA GRAZY': ['a', 'Professora Grazy', 'riso'], 'TEACHER LUH': ['a', 'Teacher Luh', 'papo'],
-  'TIO EDSON': ['o', 'Tio Edson', 'riso'], 'EDINHO': ['o', 'Edinho', 'papo'], 'GUILHERME': ['o', 'Guilherme', 'riso'], 'NATHALIA': ['a', 'Nathalia', 'carinho'], 'TIA IRAÍDES': ['a', 'Tia Iraídes', 'carinho'], 'ISABELA': ['a', 'Isabela', 'carinho'],
+  'TIO EDSON': ['o', 'Tio Edson', 'riso'], 'EDINHO': ['o', 'Edinho', 'papo'], 'GUILHERME': ['o', 'Guilherme', 'riso'], 'NATHALIA': ['a', 'Nathalia', 'carinho'], 'ANTONELA': ['a', 'Antonela', 'riso'], 'TIA IRAÍDES': ['a', 'Tia Iraídes', 'carinho'], 'ISABELLA': ['a', 'Isabella', 'carinho'],
   'VOVÓ SIL': ['a', 'Vovó Sil', 'carinho'], 'VOVÔ IVO': ['o', 'Vovô Ivo', 'riso'], 'TIA SIMONE': ['a', 'Tia Simone', 'carinho'], 'MAÍRA': ['a', 'Maíra', 'papo'], 'MAIARA': ['a', 'Maiara', 'riso'],
   'TIO BINHO': ['o', 'Tio Binho', 'carinho'], 'TIA CARLA': ['a', 'Tia Carla', 'riso'], 'LELÊ': ['a', 'Lelê', 'papo'], 'LEONE': ['o', 'Leone', 'riso'],
   'TIO KADU': ['o', 'Tio KaDu', 'riso'], 'TIA CAROL': ['a', 'Tia Carol', 'carinho'], 'DUDINHA': ['a', 'Dudinha', 'riso'],
@@ -47,10 +47,11 @@ const SEGREDOS = {
   'TEACHER LUH': 'My secret: a palavra mais bonita em inglês é "family".',
   'TIO EDSON': 'Eu só conto piada ruim porque a risada de vocês é muito boa.',
   'TIA IRAÍDES': 'Já decorei muita casa bonita. Mas o que deixa uma casa linda mesmo é visita como você.',
-  'ISABELA': 'Quando eu me formar, a primeira paciente da minha clínica vai ser a sua boneca.',
-  'EDINHO': 'A Antonela já tem uma lista de primas favoritas. Você está em primeiro.',
-  'GUILHERME': 'Sou forte, mas quem me derruba é o seu sorriso.',
-  'NATHALIA': 'Eu sonhei com você e a Antonela correndo juntas. Era tão bonito!',
+  'ISABELLA': 'Quando eu me formar, a primeira paciente da minha clínica vai ser a sua boneca.',
+  'EDINHO': 'Eu tenho uma lista de primas favoritas. Você está em primeiro!',
+  'GUILHERME': 'Eu nunca perdi uma luta. Só perco a pose quando você sorri para mim. Não conta para ninguém!',
+  'NATHALIA': 'Eu sonhei com você correndo na praia, com um montão de primos. Era tão bonito!',
+  'ANTONELA': 'Eu durmo abraçada com a boneca que você me emprestou. Shh!',
   'VOVÓ SIL': 'Plantei uma flor no dia em que você nasceu. É aquela que eu rego primeiro.',
   'VOVÔ IVO': 'Eu falo Mengo, mas se você pedir muito... eu visto a outra camisa. Uma vez só!',
   'TIA SIMONE': 'Quando eu e a Sil éramos meninas, trocávamos de lugar e ninguém percebia!',
@@ -587,7 +588,9 @@ Vou te promover a gerente de sorrisos. Começa agora!
 Qual é o animal que não vale mais nada? O javali! Já-vali!
 36+|Agora é a sua vez: me conta uma piada! Eu já estou rindo.
 n|O que a lua falou para o sol? Tão grande e não deixam sair à noite!`,
-'TIA IRAÍDES': `Que visita boa! Deixa eu ver esse vestido. Aprovadíssimo!
+'TIA IRAÍDES': `Oi, mulher! Deixa eu ver esse vestido. Aprovadíssimo!
+Oi, mulher! Senta aqui e me conta as novidades.
+Oi, mulher! Você cresceu ou fui eu que encolhi?
 Sabe a diferença entre casa e lar? A bagunça de quem a gente ama.
 O Edson queria pendurar um nariz de palhaço na sala. Eu deixei. No banheiro!
 Almofada nunca é demais. Quem discorda não sentou na minha sala.
@@ -595,9 +598,9 @@ Criei três filhos nesta família. De decorar bagunça eu entendo!
 Azul acalma, amarelo alegra e cor-de-rosa combina com a Lilívia.
 Coloquei flores novas no vaso porque sabia que você vinha.
 Um cantinho com planta e luz boa resolve qualquer sala.
-Adoro mar, barco e vento no cabelo. O cabelo é que não adora!
-Já escolhi a cor do quarto da Antonela umas sete vezes.
-A Isabela pequena enfaixava todas as minhas almofadas. Eram pacientes!
+Oi, mulher! Adoro mar, barco e vento no cabelo. O cabelo é que não adora!
+20-26|Já escolhi a cor do quarto da Antonela umas sete vezes.
+A Isabella pequena enfaixava todas as minhas almofadas. Eram pacientes!
 Seu sorriso ilumina mais do que qualquer abajur da loja.
 O Guilherme carrega os móveis e o Edinho confere a lista. Que equipe!
 Pode mexer, viu? Aqui o mostruário é para abraçar.
@@ -607,7 +610,7 @@ Tudo o que é feito com carinho combina com tudo.
 60+|Me diz a verdade: esse quadro ficou torto ou fui eu?
 132+|Quando você tiver a sua casinha, a primeira cortina é por minha conta.
 n|À noite eu apago a luz grande e acendo só o abajur. Fica mágico.`,
-'ISABELA': `Oi, priminha! Vem cá, deixa eu examinar essa fofura.
+'ISABELLA': `Oi, priminha! Vem cá, deixa eu examinar essa fofura.
 Estou estudando para ser veterinária. Vou cuidar de bicho o dia inteiro!
 Sabia que o polvo tem três corações? É muito amor para um bicho só!
 Todo gato que passa na rua eu cumprimento. Alguns respondem!
@@ -629,14 +632,19 @@ A coruja consegue olhar quase para trás sem virar o corpo. Tenta você!
 n|Os vaga-lumes acendem a barriga para conversar. Olha pela janela!`,
 'EDINHO': `Continência! Chegou a comandante Lilívia!
 Contei cem caixas hoje. Ou noventa e nove. Uma estava rindo de mim.
-A Antonela chuta toda vez que ouve a sua voz.
+20-26|A Antonela chuta toda vez que ouve a sua voz.
+Perguntei para o espelho quem é o mais organizado. Ele demorou, mas concordou.
+Café, prancheta e um abraço seu: assim começa um dia bom.
+Guardei plástico-bolha para você estourar. O pai já estourou metade.
 O pai já contou a piada do tomate? Desculpa por isso.
-Estou treinando para ser pai: já sei fazer aviãozinho sem derrubar nada.
+20-26|Estou treinando para ser pai: já sei fazer aviãozinho sem derrubar nada.
 Se uma caixa sobrar, vira foguete. Regra do depósito.
 O Guilherme levanta três caixas. Eu levanto uma, mas com estilo.
 Quer ver como a empilhadeira faz? Bip, bip, bip!
 Hoje eu organizei tudo por cor. O pai organizou por piada.
-Quando a Antonela nascer, você vai ser a professora de bagunça dela.
+20-26|Quando a Antonela nascer, você vai ser a professora de bagunça dela.
+26+|A Antonela já sorri quando ouve a sua voz. Eu tenho que fazer careta!
+26+|Dormi três horas e estou ótimo. A camisa está do avesso?
 Tenho uma missão secreta: levar esse abraço até você. Cumprida!
 Já conferi o estoque: beijos temos muitos, saudade também.
 Senta nesse palete. É o trono oficial da distribuidora.
@@ -646,44 +654,73 @@ Cuidado com o corredor três: ali mora um eco. Eco... eco...
 A Nathalia mandou eu não carregar você correndo. Então eu carrego andando rápido!
 48+|Me ajuda a pensar: que apelido combina com Antonela?
 n|Portão fechado, luz apagada... Só falta você dizer boa noite.`,
-'GUILHERME': `Força, foco e... opa! Uma priminha linda!
-Eu sou forte, olha! Agora olha de novo, que eu não terminei.
-Treinei perna hoje. Se eu sentar, não levanto mais.
+'GUILHERME': `Olha como sou forte! Agora olha de novo, que eu não terminei.
+Sou lindão, né? Pode falar, eu não fico com vergonha.
+Olha como sou forte! Levanto essa caixa só com o dedinho.
+Eu luto e eu venço. Às vezes eu venço antes de lutar!
+Sabe quem ganhou a última luta? Eu! E a anterior? Eu também!
+Passei no espelho agora há pouco. Que cara lindão!
+Minha medalha é linda. Mas fica mais linda em mim.
 Esse muque aqui tem nome: Pão. O outro é o De Queijo.
-Aposto que você me ganha na queda de dedo. De novo.
-Levanto caixa, levanto saco, levanto o astral. Tudo com o mesmo braço!
-Óculos escuros dentro do depósito? É puro estilo, prima.
-Meu suco é verde, mas o meu coração é cor-de-rosa. Não espalha!
-Quer aprender uma pose? Braço assim, cara de mau... agora ri. Perfeito!
-A verdadeira força é aguentar as piadas do Tio Edson.
-Uma caixa, duas caixas, três caixas... e uma Lilívia! Série completa.
-Hoje eu fiz cem flexões. Noventa e oito foram na imaginação.
-Você é a minha personal trainer de risada.
-Quando eu te vejo, até o meu muque sorri. Olha ele mexendo!
-Descansar também faz crescer. Aprendi isso com os bebês e com os gatos.
-Se alguém te incomodar, me chama. Eu chego fazendo cara séria.
-Eu levanto peso, mas peso mesmo é a saudade de você!
-60+|Bora treinar juntos? Primeiro exercício: levantar do sofá!
-n|Músculo cresce dormindo. Vou ficar enorme hoje à noite!`,
-'NATHALIA': `Oi, Lili! A Antonela mexeu bem na hora em que você chegou.
-Encosta a orelha aqui. Ouviu? Ela está dizendo "oi, prima"!
-Hoje eu tive vontade de comer manga com requeijão. Não me julga!
-Já lavei as roupinhas dela três vezes. É tudo tão pequenininho!
-Você vai ensinar tanta coisa boa para a Antonela.
-O Edinho conversa com a barriga todo dia. Até conta piada do pai dele!
-Você gosta de amarelinho ou lilás para o quarto dela?
-Estou andando igual pinguim. Quer andar comigo? Quá, quá!
-Senta aqui do meu lado. Gravidez pede companhia boa.
-O nome Antonela eu escolhi num dia de sol. O seu também combina com sol.
-Ela chutou! Acho que quer sair para brincar com você.
-Meu cabelo está enorme. A Antonela deve estar achando que é cobertor!
-Fiz uma playlist para o bebê. Metade é música de ninar, metade é festa.
-Quando eu te vejo, imagino como vai ser. E fico toda feliz.
-O Tio Edson já comprou um narizinho vermelho para ela. Minúsculo!
+O adversário olhou para mim e pediu uma foto. Eu entendo.
+Sou forte, sou lindão e ainda sou humilde. Que pacote!
+Óculos escuros dentro de casa? É que o meu brilho atrapalha.
+Olha como sou forte! Treinei perna hoje e só chorei um pouquinho.
+Você é linda assim porque é minha prima. Puxou a mim!
+Vou pôr um pôster no meu quarto. Meu, é claro!
+Campeão também descansa. Eu descanso melhor que todo mundo.
+Meu golpe secreto? O sorriso. Ninguém resiste!
+Hoje eu fiz cem flexões. O chão agradeceu a companhia.
+Eu ia contar uma história, mas ela é sobre mim. Quer ouvir assim mesmo?
+12+|Repete comigo: "O Guilherme é forte!" Isso! Que menina inteligente.
+60+|Bora treinar? Um dia você vai ser quase tão boa quanto eu!
+132+|Quer uma dica de campeão? Acredite em você. Eu acredito muito em mim!
+n|Preciso do meu sono de beleza. Se bem que já funcionou, olha só!`,
+'NATHALIA': `Oi, Lili! O dia melhorou agora que você chegou.
+Senta aqui do meu lado. Guardei esse lugar para você.
+Você gosta de amarelinho ou de lilás? Eu nunca consigo escolher!
+Meu cabelo está enorme. Dá para brincar de cabaninha embaixo dele!
+Fiz uma playlist nova. Metade é música de ninar, metade é festa.
 Primas são irmãs de casas diferentes, sabia?
-Posso te contar? Às vezes dá um medinho. Aí você sorri e passa.
-36+|O que você vai brincar com a Antonela primeiro?
-n|De noite ela dança na barriga. Puxou à família inteira!`,
+O Edinho dobra roupa igual dobra caixa: tudo quadrado!
+Posso te contar? Seu sorriso conserta qualquer dia torto.
+O Guilherme gasta mais tempo no espelho do que eu. Juro!
+Trouxe pão de queijo. Se você correr, ainda pega quentinho.
+Que perfume é esse? Cheirinho de neném feliz!
+Aqui a gente ri tanto que a barriga até dói.
+A Tia Iraídes mudou o sofá de lugar outra vez. Quase sentei no chão!
+Hoje eu quero sossego, conversa boa e um abraço seu. Nessa ordem ou em outra.
+Vamos fazer uma lista de coisas fofas? Primeiro item: você.
+Aprendi uma música nova. Só falta aprender a letra!
+Quando eu te vejo, imagino um monte de coisas boas.
+20-26|A Antonela mexeu bem na hora em que você chegou.
+20-26|Encosta a orelha aqui. Ouviu? Ela está dizendo "oi, prima"!
+20-26|Hoje eu tive vontade de comer manga com requeijão. Não me julga!
+20-26|Já lavei as roupinhas dela três vezes. É tudo tão pequenininho!
+20-26|Estou andando igual pinguim. Quer andar comigo? Quá, quá!
+20-26|O Tio Edson já comprou um narizinho vermelho para ela. Minúsculo!
+26+|A Antonela procura você pela casa inteira. Eu vi!
+26+|O nome Antonela eu escolhi num dia de sol. O seu também combina com sol.
+36+|A Antonela quer fazer tudo o que você faz. Capricha no exemplo!
+n|De noite tudo fica mais calmo. Menos o Tio Edson!`,
+'ANTONELA': `Prima! Prima! Vem ver o que eu achei!
+O vovô Edson tirou uma moeda da minha orelha. Fiquei rica!
+Eu sei contar até dez. Um, dois, cinco, dez!
+Minha mãe disse que eu ouvia a sua voz lá de dentro da barriga.
+Vamos brincar de casinha? Eu sou a mãe e você é a visita.
+A tia Isabella cuidou do meu urso. Ele já está andando!
+Pus o nariz vermelho no gato. Ele não achou graça.
+Meu pai faz continência para mim. Eu mando nele!
+Eu dormi numa caixa da distribuidora. Era um navio!
+O tio Guilherme disse que é o mais forte. Mas quem abre o pote é a mamãe.
+Quer um pedaço do meu bolinho? Só um pedacinho, tá?
+Hoje eu escolhi a minha roupa. Tudo lilás!
+A vovó Iraídes me deixou pular no sofá. Uma vez só. Foram três!
+Você me ensina a fazer esse laço?
+Quando eu crescer, quero ser grande igual a você.
+Vamos fazer um show? Eu canto e você bate palma!
+Eu guardei a figurinha mais bonita para você.
+Prima, você vem amanhã também? E depois de amanhã?`,
 'VOVÓ SIL': `Minha netinha! Deixa a vovó olhar bem para você.
 As plantas cresceram só de saber que você vinha.
 Já varri o quintal, já tirei o pó e já deixei um cantinho para bagunçar.
@@ -1138,7 +1175,7 @@ const CAR_VOLTA = {
   jhow: [['PAPALECO', 'Estou com "Bençabençoe, Migles" na cabeça e não sai mais!'], ['MAMALECA', 'Você e a Pérola não queriam se soltar. Que coisa mais linda.'], ['PAPALECO', 'A Marina e o Jhow são família escolhida a dedo.']],
   nana: [['MAMALECA', 'Tchau, Poços! Tchau, Dinda! A serra vai ficando para trás...'], ['PAPALECO', 'O Silas bateu a cabeça no lustre quando deu tchau. Coitado do lustre!'], ['MAMALECA', 'Uma hora e meia de estrada: dá tempo de um cochilo gostoso.']],
   vovosil: [['PAPALECO', 'A minha mãe chorou um pouquinho no portão. Eu também, mas não conta.'], ['MAMALECA', 'A Lessi correu atrás do carro até a esquina!'], ['PAPALECO', 'Sete horas até Alfenas. Quem conta as vacas do lado direito?']],
-  casaedson: [['PAPALECO', 'Ainda estou pensando na charada do Tio Edson. Não me conta a resposta!'], ['MAMALECA', 'A Isabela leva tanto jeito com bicho. Vai ser uma veterinária maravilhosa.'], ['PAPALECO', 'Casa cheia é bom demais. Fiquei até rouco de tanto rir.']],
+  casaedson: [['PAPALECO', 'Ainda estou pensando na charada do Tio Edson. Não me conta a resposta!'], ['MAMALECA', 'A Isabella leva tanto jeito com bicho. Vai ser uma veterinária maravilhosa.'], ['PAPALECO', 'Casa cheia é bom demais. Fiquei até rouco de tanto rir.']],
   decor: [['MAMALECA', 'Eu disse que ia olhar só uma coisinha. Foram duas. Quase três.'], ['PAPALECO', 'Alguém viu onde eu guardei a carteira? Esquece, melhor assim.'], ['MAMALECA', 'A Tia Iraídes tem um bom gosto! Já mudei a sala inteira na minha cabeça.']],
   casapetrous: [['PAPALECO', 'O Petrous me desafiou na queda de braço. Vamos mudar de assunto.'], ['MAMALECA', 'A Tia Estela me passou a receita da vitamina. Falta só o liquidificador!'], ['PAPALECO', 'Casa gostosa, né? A gente entra visita e sai família.']],
   kadu: [['MAMALECA', 'A Dudinha deu tchau com as duas mãos. Que menina mais querida!'], ['PAPALECO', 'O KaDu e eu montamos uma torre. Quer dizer, tentamos.'], ['MAMALECA', 'Tem um laço branco na minha bolsa. Deve ser da Dudinha!'], ['PAPALECO', 'Visita boa é assim: a gente já sai com saudade.']],
@@ -1149,7 +1186,7 @@ const CAR_VOLTA = {
   tia_te: [['MAMALECA', 'Essa história da Tia Tê foi boa, hein? Eu queria mais um capítulo.'], ['PAPALECO', 'Tentei fazer Lumos no farol do carro. Acendeu! Ah, era o botão.'], ['MAMALECA', 'O Fábio te chamou de camisa dez. Olha a responsabilidade!']],
   parque: [['MAMALECA', 'Tem areia no sapato, na meia e, não sei como, na minha bolsa.'], ['PAPALECO', 'Que turma boa! Na próxima a gente leva a bola grande.'], ['MAMALECA', 'Cansou de brincar? Encosta a cabecinha e descansa.']],
   hospital: [['PAPALECO', 'Que corajosa! Hoje você merece colo em dobro.'], ['MAMALECA', 'A Lelê disse que você está ótima. O meu coração agradece.'], ['PAPALECO', 'Caderneta guardada, adesivo colado. Missão cumprida!']],
-  distrib: [['PAPALECO', 'O que o tomate foi fazer no banco? Ai, não. O Tio Edson me contaminou!'], ['MAMALECA', 'A Antonela chutou quando você deu tchau. A Nathalia jurou!'], ['PAPALECO', 'O Guilherme levantou o engradado e ainda acenou. Que exibido!']],
+  distrib: [['PAPALECO', 'O que o tomate foi fazer no banco? Ai, não. O Tio Edson me contaminou!'], ['MAMALECA', 'A Nathalia ficou no portão dando tchau até a gente virar a esquina.'], ['PAPALECO', 'O Guilherme levantou o engradado só para a gente ver. Que exibido!']],
   clube: [['MAMALECA', 'Cabelo molhado, bochecha corada: que tarde boa no clube!'], ['PAPALECO', 'Perdi a conta de quantas vezes a gente desceu no toboágua.'], ['MAMALECA', 'Tem uma toalha faltando... Ah, está enrolada em você!']],
   piscina: [['PAPALECO', 'Cada aula você bate as perninhas mais forte. Que orgulho!'], ['MAMALECA', 'Cheirinho de piscina e cara de soneca. Eu conheço essa combinação.'], ['PAPALECO', 'A Débora disse que você já é da equipe.']],
   musica: [['MAMALECA', 'Ficou com a musiquinha na cabeça? Eu fiquei!'], ['PAPALECO', 'Tum, tum, tá! Agora o volante virou tambor. Só no sinal vermelho, viu?'], ['MAMALECA', 'A Grazy disse que você tem ouvido de artista.']],

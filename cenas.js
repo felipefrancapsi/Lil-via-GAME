@@ -119,6 +119,9 @@ async function escolherNoMapa() {
   };
   tapHandler = (x, y) => {
     if (y >= 112) { press('a'); return; }
+    if (temMini() && x < MINI.x + MINI.w && y < miniY() + MINI.h && y >= miniY()) {   // tocar no mapinha leva direto para aquele canto
+      const mx = (x - MINI.x - 2) * 32, my = (y - miniY() - 2) * 32; marcar(lugares.slice().sort((a, b) => Math.hypot(a.x - mx, a.y - my) - Math.hypot(b.x - mx, b.y - my))[0]); sfx('ok'); return;
+    }
     const wx = x + viagem.cam, wy = y + viagem.camY;
     const perto = lugares.filter(l => Math.abs(l.x - wx) < 34 && wy > l.y - 40 && wy < l.y + 40).sort((a, b) => Math.hypot(a.x - wx, a.y - wy) - Math.hypot(b.x - wx, b.y - wy))[0];
     if (perto) { if (perto === sel) press('a'); else { marcar(perto); sfx('ok'); } }
@@ -152,20 +155,24 @@ function drawViagem(c) {
   else drawCarrinho(c, v.x, v.y + 4, v.sentido);
   c.restore();
   drawTempoRua(c, 0, -EX, W, EX + 112);
+  drawMapinha(c, v.escolhe ? v.carro : [v.x, v.y], v.fim);
   box(c, 0, 112, W, 48);
   Font.draw(c, v.titulo, 10, 124, '#303040');
-  Font.draw(c, v.escolhe ? 'Toque na casa. A: ir   B: voltar' : 'Vrum, vrum...', 10, 138, '#6a6a88');
+  Font.draw(c, v.escolhe ? 'Toque na casa. A: ir   B: voltar' : v.rapido ? 'Vruuum! Toque: devagar' : 'Vrum, vrum...  Toque: acelerar', 10, 138, '#6a6a88');
 }
 async function mapaViagem(id, volta) {
   let pts = caminho(id); if (!pts) return;
   if (volta) pts = pts.slice().reverse();
   const trechos = pts.slice(1).map((p, i) => ({ a: pts[i], b: p, d: Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]) })).filter(s => s.d > 0);
-  const total = trechos.reduce((m, s) => m + s.d, 0), ms = Math.max(3500, Math.min(20000, total * 11));
+  const total = trechos.reduce((m, s) => m + s.d, 0);
   viagem = { sentido: 'lado', x: pts[0][0], y: pts[0][1], dir: pts[pts.length - 1][0] >= pts[0][0] ? 1 : -1, fim: pts[pts.length - 1], titulo: volta ? 'Voltando para casa' : (PLACE_NAMES[id] || '') };
   await fadeTo(1); mode = 'mapa'; await fadeTo(0);
-  const t0 = performance.now(); let tick = 0;
+  const pe = () => { viagem.rapido = !viagem.rapido; sfx('ok'); waiters.push(pe); }; waiters.push(pe);   // tocar acelera; tocar de novo volta ao passeio
+  let t0 = performance.now(), tick = 0, andou = 0;
   for (; ;) {
-    const k = Math.min(1, (performance.now() - t0) / ms); let d = k * total;
+    const t1 = performance.now(), dt = Math.min(120, t1 - t0); t0 = t1;
+    andou += dt * (viagem.x > TOWN.fim * 16 ? .16 : .11) * (viagem.rapido ? 3 : 1);   // na estrada anda mais ligeiro que na cidade
+    const k = Math.min(1, andou / total); let d = k * total;
     for (const s of trechos) {
       if (d <= s.d || s === trechos[trechos.length - 1]) {
         const f = Math.min(1, d / s.d);
@@ -179,5 +186,6 @@ async function mapaViagem(id, volta) {
     if (k >= 1) break;
     await wait(30);
   }
+  { const i = waiters.indexOf(pe); if (i >= 0) waiters.splice(i, 1); }
   sfx('good'); await wait(700);
 }

@@ -168,9 +168,9 @@ const MAIS_ACOES = {
     ['Espelho', 'A Lilívia deu tchau para o espelho. A menina de lá respondeu na mesma hora!', 'B', ''],
     ['Desenhar a sala', 'Desenharam a sala dos sonhos. Tem escorregador no lugar da escada!', 'S', '', 2],
   ],
-  'ISABELA': [
+  'ISABELLA': [
     ['Andar de gatinho', 'As duas atravessaram a sala de quatro, sem fazer barulho. Miau!', 'A', ''],
-    ['Livro dos bichos', 'A Isabela virou as páginas e a Lilívia fez carinho em cada desenho.', 'S', ''],
+    ['Livro dos bichos', 'A Isabella virou as páginas e a Lilívia fez carinho em cada desenho.', 'S', ''],
     ['Vacinar a boneca', 'A boneca foi corajosa e ganhou um adesivo. O urso pediu um também.', 'S', '', 2],
   ],
   'EDINHO': [
@@ -179,8 +179,9 @@ const MAIS_ACOES = {
     ['Contar caixas', 'Contaram as caixas e sempre sobrava uma.', 'S', '', 2],
   ],
   'GUILHERME': [
-    ['Cadê? Achou!', 'O Guilherme se escondeu atrás da caixa.', 'B', ''],
-    ['Careta', 'Careta de dinossauro!', 'B', ''],
+    ['Cadê? Achou!', 'O Guilherme se escondeu atrás da caixa. "Difícil esconder tanta beleza!"', 'B', ''],
+    ['Pose', 'O Guilherme fez pose de campeão. A Lilívia fez igualzinho, com a barriga para a frente.', 'B', ''],
+    ['A medalha', 'Ele tirou a medalha do pescoço e deixou a Lilívia usar. "Só um minutinho, hein?"', 'S', ''],
     ['Corrida', 'Apostaram corrida e os dois ganharam.', 'A', 'h', 2],
   ],
   'VOVÓ SIL': [
@@ -509,6 +510,13 @@ PLACES.rayssa = async function () {
     ['Lanchinho', 'O Tio Phelipe trouxe banana amassadinha com carinho.', 'F', 'f'],
     ['Montar bloquinhos', 'A torre ficou enorme! A Lilívia derrubou com um dedinho só.', 'S']] }].concat(tem ? [{ t: 'Benício', who: 'BENÍCIO', ach: 'amigos', a: AMIGOS.benicio }] : []));
 };
+// a Antonela, do Edinho e da Nathalia: 0 = ainda não, 1 = na barriga, 2 = nasceu
+const faseAntonela = () => ageM() >= PEER_MODEL.antonela.from ? 2 : ageM() >= PEER_MODEL.antonela.from - 6 ? 1 : 0;
+async function novidadeAntonela() {
+  const f = faseAntonela();
+  if (f === 2 && !S.ach.antonelinha) { sfx('good'); burst('heart', 8, place.lx, 60); await say('Ela chegou! Lilívia, esta é a Antonela. Antonela, esta é a prima de quem eu tanto falei!', { who: 'NATHALIA' }); await say('Agora eu sou pai! Já sei trocar fralda, dar banho e dormir em pé.', { who: 'EDINHO' }); grant('antonelinha'); }
+  else if (f === 1 && !S.ach.antonela) await say('Temos novidade: tem um bebê a caminho! É uma menina, e o nome dela é Antonela.', { who: 'NATHALIA' });
+}
 // o Pietro: primeiro na barriga da Tia Estela, depois no tapete (0 = ainda não, 1 = na barriga, 2 = nasceu)
 const fasePietro = () => ageM() >= PEER_MODEL.pietro.from ? 2 : ageM() >= PEER_MODEL.pietro.from - 5 ? 1 : 0;
 const estelaHoje = x => Object.assign(actor('estela', x), fasePietro() === 1 ? { gravida: true, top: '#e8789c' } : {});
@@ -943,6 +951,7 @@ const AMIGOS = {
   benicio: [['Jogar bola', 'O Benício chutou e a bola passou bem no meio das perninhas.', 'A'], ['Carrinho', 'Vrum! O Benício emprestou o carrinho preferido.', 'B'], ['Pique', '"Tá com você!" E lá foi a turma correndo.', 'A', 'h'], ['Blocos', 'Montaram um castelo torto e muito bonito.', 'S']],
   henry: [['Gira-gira', 'O Henry rodou o gira-gira bem devagarinho. Wiiii!', 'A', 'h'], ['Pedrinhas', 'O Henry mostrou a coleção de pedrinhas, uma por uma.', 'S'], ['Careta', 'O Henry fez careta de macaco e a Lilívia imitou.', 'B'], ['Dividir lanche', 'O Henry dividiu o biscoitinho no meio. Quase no meio.', 'F', 'f']],
   dudinha: [['Cachinhos', 'A Lilívia esticou um cachinho da Dudinha. Boing! Voltou igual a uma molinha.', 'B'], ['Dar a mãozinha', 'A Dudinha pegou na mão da Lilívia e foi mostrar o tapete. Pelo caminho mais comprido!', 'C'], ['Boneca', 'A boneca ganhou banho, papinha e dois nomes diferentes.', 'B'], ['Cadê? Achou!', 'A Dudinha se escondeu na cortina, com os dois pezinhos de fora. "Achou!"', 'B'], ['Dançar', 'As duas rodopiaram até a saia da Dudinha virar um guarda-chuva verde.', 'A', 'm'], ['Abraço', 'Abraço de amiga, daqueles que balançam de um lado para o outro.', 'C']],
+  antonela: [['Dar a mãozinha', 'A Antonela segurou o dedo da Lilívia e não quis mais soltar. Primas!', 'C'], ['Cadê? Achou!', 'A Lilívia se escondeu atrás das mãos. "Achou!" A Antonela deu uma gargalhada com o corpo todo.', 'B'], ['Cantar', 'A Lilívia cantou, e a Antonela arregalou os olhos. Primeira fã!', 'C', 'm'], ['Nariz vermelho', 'As duas usaram o nariz vermelho do Tio Edson. Uma de cada vez, com muita negociação.', 'B'], ['Bichinhos', 'A Isabella trouxe os bichinhos de pelúcia, e as primas inventaram uma fazenda.', 'S'], ['Beijinho', 'Um beijinho na testa da Antonela. Ela sorriu de olhos fechados.', 'C']],
   pietro: [['Dar a mãozinha', 'O Pietro segurou a mãozinha da Lilívia com força. Puxou ao pai!', 'C'], ['Chocalho', 'O chocalho do Pietro tem forma de pesinho. Os dois treinaram juntos!', 'B', 'm'], ['Tapete colorido', 'Deitados no tapete, os dois esticaram as perninhas ao mesmo tempo. Treino de campeões!', 'A'], ['Cadê? Achou!', 'O Pietro se escondeu atrás da toalhinha. "Achou!" Gargalhada dos dois!', 'B'], ['Beijinho', 'Um beijinho na bochecha do Pietro. Ele ficou todo contente!', 'C']],
   pedro: [['Dar a mãozinha', 'O Pedrinho agarrou o dedo da Lilívia e não soltou.', 'C'], ['Chocalho', 'A Lilívia balançou o chocalho pro Pedrinho.', 'B', 'm'], ['Cadê? Achou!', '"Achou!" O Pedrinho riu com a boca toda.', 'B'], ['Beijinho', 'Um beijinho na testa do Pedrinho.', 'C']]
 };
@@ -980,10 +989,20 @@ PLACES.parque = async function () {
   }
 };
 
+// o Guilherme luta e é campeão: treino com ele, cheio de pose
+async function treinoDeLuta() {
+  await say(sortear('luta0', ['Eu nunca perco, sabia? Mas hoje eu deixo você tentar.', 'Repara na minha postura. Perfeita, eu sei! Agora faz igual.', 'Treinar com um campeão é um privilégio. Aproveita!']), { who: 'GUILHERME' });
+  const h = await timing({ theme: 'danca', title: 'TREINO DE LUTA', rounds: 5 }); add({ diversao: 22, carinho: 6, sono: -5, fome: -4 }); passar(10);
+  if (h >= 4) grant('luta');
+  await say(h >= 4 ? 'O quê? Eu, no chão? Bom... só um campeão sabe reconhecer uma campeã!' : h >= 2 ? 'Boa defesa! Claro, né? Olha quem é o professor.' : 'Ganhei de novo! Mas perder para mim já é uma honra.', { who: 'GUILHERME' });
+  await rewardStars('luta', Math.min(4, h));
+}
 // ---------- distribuidora ----------
 PLACES.distrib = async function () {
-  place.actors = [actor('edson', 27), actor('edicao', 67), actor('guilherme', 107), actor('nathalia', 147)]; place.lx = 207;
+  const f = faseAntonela();
+  place.lx = 207; place.actors = [actor('edson', 27), actor('edicao', 67), actor('guilherme', 107), actor('nathalia', 147)].concat(f === 2 ? [par('antonela', 172)] : []);
   await say('Ho-ho-hô! Quem chegou na distribuidora? A sobrinha-neta mais linda do mundo! Bem-vinda, Lilívia!', { who: 'TIO EDSON' });
+  await novidadeAntonela();
   await comQuem([
     { t: 'Tio Edson', who: 'TIO EDSON', ach: 'edson', a: [
       ['Piadas', 'O Tio Edson contou uma piada e riu sozinho. A Lilívia riu da risada dele.', 'B'],
@@ -998,18 +1017,22 @@ PLACES.distrib = async function () {
       ['Continência', 'O Edinho fez continência e a Lilívia bateu a mão na testa também.', 'B'],
       ['Colo', 'No colo do Edinho, ela inspecionou o estoque inteiro.', 'C']] },
     { t: 'Guilherme', who: 'GUILHERME', ach: 'primos', a: [
-      ['Força!', 'O Guilherme levantou três caixas de uma vez... e a Lilívia, de brinde! "Eu sou forte, olha!"', 'A', 'h'],
-      ['Muque', 'A Lilívia apertou o muque do Guilherme e depois mostrou o dela.', 'B'],
-      ['Aviãozinho', 'O Guilherme fez a Lilívia voar acima das prateleiras.', 'A', 'h'],
-      ['Queda de dedo', 'A Lilívia venceu a queda de dedinho. Três vezes. Suspeito...', 'B'],
-      ['Os óculos', 'Com os óculos escuros do Guilherme, ela virou segurança do depósito.', 'B']] },
-    { t: 'Nathalia', who: 'NATHALIA', ach: 'antonela', a: [
+      ['Força!', '"Olha como sou forte!" O Guilherme levantou três caixas de uma vez... e a Lilívia, de brinde!', 'A', 'h'],
+      ['Treino de luta', treinoDeLuta],
+      ['Muque', 'O Guilherme beijou o próprio muque. A Lilívia beijou o dela também.', 'B'],
+      ['Aviãozinho', 'O Guilherme fez a Lilívia voar acima das prateleiras. "Só um cara forte assim consegue!"', 'A', 'h'],
+      ['Os óculos', 'Com os óculos escuros do Guilherme, ela ficou linda. "Quase tanto quanto eu!", disse ele.', 'B']] },
+    { t: 'Nathalia', who: 'NATHALIA', ach: f === 1 ? 'antonela' : 'primos', a: (f === 1 ? [
       ['A barriga', async () => { await say('O Edinho e a Nathalia estão esperando a Antonela! A barriga da Nathalia já está bem redondinha.', { who: 'EDINHO' }); add({ carinho: 26, diversao: 10 }); burst('heart', 6, place.lx, 70); sfx('heart'); await say('A Lilívia encostou a mãozinha na barriga e deu um beijinho. A Nathalia riu: "Ela chutou! A Antonela já ama a prima!"', { who: 'NATHALIA' }); }],
       ['Cantar pra bebê', async () => { await cantar('A Lilívia cantou bem pertinho da barriga, pra Antonela ouvir.', 'NATHALIA'); }],
-      ['Sapatinho', 'A Nathalia mostrou o sapatinho da Antonela. A Lilívia achou que era pra mão.', 'B'],
-      ['Colo', 'A Nathalia deu um abraço com cuidado e um beijo na testa.', 'C'],
-      ['Penteado', 'A Nathalia arrumou o cabelo da Lilívia com um elástico colorido.', 'C']] }
-  ]);
+      ['Sapatinho', 'A Nathalia mostrou o sapatinho da Antonela. A Lilívia achou que era pra mão.', 'B']
+    ] : [
+      ['Carimbar', 'A Nathalia emprestou o carimbo. Agora a caixa, o papel e a mão da Lilívia estão entregues!', 'S'],
+      ['Cantar', async () => { await cantar('A Lilívia e a Nathalia cantaram, e o depósito fez eco no refrão.', 'NATHALIA'); }]
+    ]).concat([
+      ['Colo', 'A Nathalia deu um abraço demorado e um beijo na testa.', 'C'],
+      ['Penteado', 'A Nathalia arrumou o cabelo da Lilívia com um elástico colorido.', 'C']]) }
+  ].concat(f === 2 ? [{ t: 'Antonela', who: 'ANTONELA', ach: 'antonelinha', a: AMIGOS.antonela }] : []));
   place.lx = 190;
 };
 

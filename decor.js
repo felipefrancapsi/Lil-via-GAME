@@ -101,7 +101,7 @@ async function comprarNaDecor() {
 }
 PLACES.decor = async function () {
   place.actors = [actor('iraides', 60)];
-  await say(sortear('decor1', ['Bem-vindos à Iraídes Decor! Pode sentar, pular e apertar as almofadas.', 'Lilívia! Chegou a minha consultora de cores!', 'Entra, meu amor! Hoje a loja está cheirando a novidade.']), { who: 'TIA IRAÍDES' });
+  await say(sortear('decor1', ['Oi, mulher! Bem-vinda à Iraídes Decor! Pode sentar, pular e apertar as almofadas.', 'Oi, mulher! Chegou a minha consultora de cores, a Lilívia!', 'Oi, mulher! Entra, que hoje a loja está cheirando a novidade.']), { who: 'TIA IRAÍDES' });
   await comQuem([{ t: 'Tia Iraídes', who: 'TIA IRAÍDES', ach: 'iraides', a: [
     ['Ajudar clientes', jogoClientes], ['Montar a vitrine', montarVitrine], ['Comprar enfeites', comprarNaDecor],
     ['Testar o sofá', 'Fofo demais! A Lilívia afundou e só ficaram os dois pezinhos de fora.', 'B'],
@@ -159,13 +159,16 @@ async function jogoVet() {
   });
   passar(15); add({ diversao: 12 + n * 2, carinho: 8 }); if (n >= META) grant('vet');
   if (dela && n) { dela.limpo = clamp(dela.limpo + 25, 0, 100); dela.feliz = clamp(dela.feliz + 20, 0, 100); ganharAmor('vet', 6); }
-  await say(n >= META ? 'Todos os pacientes foram para casa sorrindo! Doutora Lilívia, parabéns.' : n > 2 ? n + ' bichinhos cuidados! O segredo é olhar com atenção antes de escolher.' : 'Todo veterinário começa assim, devagarinho. Vamos olhar juntas da próxima vez?', { who: 'ISABELA' });
-  if (dela && n) await say(dela.nome + ' também passou na consulta: saúde ótima e rabinho feliz!', { who: 'ISABELA' });
+  await say(n >= META ? 'Todos os pacientes foram para casa sorrindo! Doutora Lilívia, parabéns.' : n > 2 ? n + ' bichinhos cuidados! O segredo é olhar com atenção antes de escolher.' : 'Todo veterinário começa assim, devagarinho. Vamos olhar juntas da próxima vez?', { who: 'ISABELLA' });
+  if (dela && n) await say(dela.nome + ' também passou na consulta: saúde ótima e rabinho feliz!', { who: 'ISABELLA' });
   await rewardStars('vet', Math.min(5, Math.ceil(n / 2)));
 }
 PLACES.casaedson = async function () {
-  place.lx = 218; place.actors = [actor('edson', 22), actor('iraides', 56), actor('edicao', 90), actor('nathalia', 122), actor('guilherme', 156), actor('isabela', 188)];
+  const f = faseAntonela();
+  place.lx = 218; place.actors = [actor('edson', 22), actor('iraides', 56), actor('edicao', 90), actor('nathalia', 122)].concat(f === 2 ? [par('antonela', 140)] : [], [actor('guilherme', 158), actor('isabela', 190)]);
   await say(sortear('casaedson1', ['Ho-ho-hô! A família está completa: agora chegou a Lilívia!', 'Entra, entra! Aqui em casa sempre cabe mais uma. Ainda mais desse tamanhinho!', 'Olha a sobrinha-neta aí, gente! Abram alas!']), { who: 'TIO EDSON' });
+  await say(sortear('casaedson2', ['Oi, mulher! Que saudade! Vem cá me dar um abraço.', 'Oi, mulher! Senta, que o café já está passando.', 'Oi, mulher! Trouxe a Lilívia? Então a visita está perfeita.']), { who: 'TIA IRAÍDES' });
+  await novidadeAntonela();
   await comQuem([
     { t: 'Tio Edson', who: 'TIO EDSON', ach: 'edson', semExtras: true, a: [
       ['Charadas', showDeCharadas],
@@ -178,27 +181,29 @@ PLACES.casaedson = async function () {
       ['Colher flores', 'As duas colheram flores do jardim e montaram um arranjo de revista.', 'S'],
       ['Cafuné', 'Cafuné da Tia Iraídes, com almofada nova e cheirinho de flor.', 'C'],
       ['Bolinho', 'A Tia Iraídes serviu bolinho na louça bonita. "Visita especial merece!"', 'F', 'f']] },
-    { t: 'Isabela', who: 'ISABELA', ach: 'isabela', a: [
+    { t: 'Isabella', who: 'ISABELLA', ach: 'isabela', a: [
       ['Hospital de bichos', jogoVet],
-      ['Ouvir o coração', 'A Isabela emprestou o estetoscópio. Tum-tum, tum-tum... O urso está ótimo!', 'S'],
-      ['Imitar bichos', 'Miau, au-au, muuu! A Isabela faz a ovelha mais convincente da família.', 'B'],
-      ['Penteado', 'A Isabela fez uma trança caprichada e contou a história de um gatinho resgatado.', 'C'],
-      ['Colo', 'No colo da Isabela, a Lilívia ficou quietinha igual filhote no quentinho.', 'C']] },
+      ['Ouvir o coração', 'A Isabella emprestou o estetoscópio. Tum-tum, tum-tum... O urso está ótimo!', 'S'],
+      ['Imitar bichos', 'Miau, au-au, muuu! A Isabella faz a ovelha mais convincente da família.', 'B'],
+      ['Penteado', 'A Isabella fez uma trança caprichada e contou a história de um gatinho resgatado.', 'C'],
+      ['Colo', 'No colo da Isabella, a Lilívia ficou quietinha igual filhote no quentinho.', 'C']] },
     { t: 'Edinho', who: 'EDINHO', ach: 'distrib', semExtras: true, a: [
-      ['Montar o berço', 'O Edinho está montando o berço da Antonela. Sobrou um parafuso, e a Lilívia guardou o segredo.', 'S'],
+      f === 1 ? ['Montar o berço', 'O Edinho está montando o berço da Antonela. Sobrou um parafuso, e a Lilívia guardou o segredo.', 'S'] : f === 2 ? ['Trocar a fralda', 'O Edinho trocou a fralda da Antonela em tempo recorde. A Lilívia entregou o paninho!', 'S'] : ['Castelo de cartas', 'O Edinho montou um castelo de cartas. A Lilívia soprou. Fim do castelo!', 'S'],
       ['Continência', 'O Edinho fez continência na porta da cozinha. A Lilívia respondeu no mesmo passo.', 'B'],
-      ['Cavalinho', 'O Edinho galopou da sala até a varanda. Está treinando para ser papai!', 'A', 'h'],
-      ['Colo', 'O Edinho está ficando craque em colo. A Antonela agradece!', 'C']] },
-    { t: 'Nathalia', who: 'NATHALIA', ach: 'antonela', semExtras: true, a: [
+      ['Cavalinho', 'O Edinho galopou da sala até a varanda.' + (f === 1 ? ' Está treinando para ser papai!' : ' Relinchou até acordar o vizinho!'), 'A', 'h'],
+      ['Colo', 'O Edinho está craque em colo. A Lilívia deu nota dez!', 'C']] },
+    { t: 'Nathalia', who: 'NATHALIA', ach: f === 1 ? 'antonela' : 'primos', semExtras: true, a: (f === 1 ? [
       ['Oi, Antonela!', 'A Lilívia encostou a boca na barriga da Nathalia e contou uma fofoca. A Antonela chutou de tanto rir!', 'C'],
-      ['Dobrar roupinha', 'As duas dobraram as roupinhas da Antonela. Cada meia cabe em um dedo!', 'S'],
-      ['Cantar', async () => { await cantar('A Lilívia cantou baixinho, e a Nathalia balançou a barriga no ritmo.', 'NATHALIA'); }],
-      ['Descansar', 'Pés para cima, almofada nas costas. A Nathalia e a Lilívia fizeram a pausa das duas.', 'R']] },
+      ['Dobrar roupinha', 'As duas dobraram as roupinhas da Antonela. Cada meia cabe em um dedo!', 'S']
+    ] : [['Folhear revista', 'A Nathalia e a Lilívia escolheram a festa mais bonita da revista. Com três bolos!', 'S'], ['Passar perfume', 'Um tiquinho de perfume no pulso. A Lilívia cheirou e quis no pé também.', 'B']]).concat([
+      ['Cantar', async () => { await cantar('A Lilívia cantou baixinho, e a Nathalia fez a segunda voz.', 'NATHALIA'); }],
+      ['Descansar', 'Pés para cima e almofada nas costas. A Nathalia e a Lilívia fizeram a pausa das duas.', 'R']]) },
     { t: 'Guilherme', who: 'GUILHERME', ach: 'primos', semExtras: true, a: [
-      ['Levantar o sofá', 'O Guilherme levantou o sofá para achar o brinquedo. Achou também três meias e um controle!', 'B'],
-      ['Voar alto', 'Ela voou até quase encostar no lustre. A Tia Iraídes fechou os olhos!', 'A', 'h'],
-      ['Os óculos', 'A Lilívia pôs os óculos escuros do Guilherme e virou a dona da festa.', 'B'],
-      ['Futebol na sala', 'Gol da Lilívia! A bola passou no meio das pernas do Guilherme.', 'A', 'h']] }
-  ]);
+      ['Treino de luta', treinoDeLuta],
+      ['Levantar o sofá', '"Olha como sou forte!" O Guilherme levantou o sofá com uma mão. Embaixo havia três meias e um controle.', 'B'],
+      ['Espelho', 'O Guilherme deu bom-dia para o espelho. "Sou lindão!" A Lilívia mandou beijo para o dela.', 'B'],
+      ['A medalha', 'Ele contou como ganhou a medalha. A cada vez, o adversário fica um palmo maior!', 'S'],
+      ['Voar alto', 'Ela voou até quase encostar no lustre. A Tia Iraídes fechou os olhos!', 'A', 'h']] }
+  ].concat(f === 2 ? [{ t: 'Antonela', who: 'ANTONELA', ach: 'antonelinha', a: AMIGOS.antonela }] : []));
   place.lx = 190;
 };

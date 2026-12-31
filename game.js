@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v72';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v73';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -47,6 +47,7 @@ function arrumarSave(cru) {   // completa o que falta e conserta números invál
   if (!Array.isArray(o.presentes)) o.presentes = [];
   if (o.bicho && !(ESPECIES[o.bicho.esp] && PELOS[o.bicho.pelo])) o.bicho = null;
   o.col = Object.assign(d.col, o.col); o.rua = Object.assign(d.rua, o.rua);
+  for (const q of [o.amigo, o.amigoDia, o.gosto, o.col.fig]) if (q && q.ISABELA !== undefined) { q.ISABELLA = q.ISABELA; delete q.ISABELA; }   // o nome dela é com dois L
   if (!o.ano || !o.ano.n) o.ano = { n: {}, l: {}, g: {}, m0: Math.floor(o.age0 || 0) };
   if (!cru.t0) { o.t0 = o.born; o.age0 = 0; }
   if (cru.dia === undefined) { o.age0 = Math.floor((o.age0 || 0) + (Date.now() - (o.t0 || o.born)) / MONTH_MS * (o.rate || 1)); o.min = 480; o.wakeDay = 'd1'; o.migrar = true; }
@@ -405,7 +406,7 @@ const town = { px: 352, py: 352, tx: 22, ty: 22, dir: 'up', moving: 0, step: 0, 
 function updateTown() {
   const p = town, mg = p.miguel;
   if (!p.busy && !dlg && !menuUI) {
-    mg.x += mg.dir * 0.6; if (mg.x > TOWN.fim * 16 - 40 || mg.x < 30) { mg.dir = mg.x < 30 ? 1 : -1; mg.x += mg.dir * 2; if (Math.abs(mg.x - p.px) > 170) mg.av = (mg.av + 1) % 4; }   // dá a volta por outra avenida
+    mg.x += mg.dir * 0.6; if (mg.x > TOWN.fim * 16 - 40 || mg.x < 30) { mg.dir = mg.x < 30 ? 1 : -1; mg.x += mg.dir * 2; if (Math.abs(mg.x - p.px) > 170) mg.av = (mg.av + 1) % TOWN.filas; }   // dá a volta por outra avenida
     if (Date.now() > mg.cool && Math.abs(p.px + 8 - (mg.x + 10)) < 20 && Math.abs(p.py + 8 - meioAv(mg.av)) < 22) { miguelMeet(); return; }
   }
   if (p.busy || dlg || menuUI) return;
@@ -431,7 +432,7 @@ function drawTownScene(c) {
   const p = town, cam = camX(), camY = camYDe(p.py, 160), chove = chovendo();
   c.save(); c.translate(-cam, -camY);
   c.drawImage(townBackground(), 0, 0);
-  if (chove) for (let r = 0; r < 4; r++) for (let x = 60; x < TOWN.fim * 16; x += 190) pocas(c, x, meioAv(r) + 5, 2);
+  if (chove) for (let r = 0; r < TOWN.filas; r++) for (let x = 60; x < TOWN.fim * 16; x += 190) pocas(c, x, meioAv(r) + 5, 2);
   drawRua(c);
   drawMotoboy(c, Math.round(p.miguel.x), meioAv(p.miguel.av) - 8, p.miguel.dir > 0 ? 'right' : 'left', T);
   drawKidSmall(c, Math.round(p.px), Math.round(p.py) - 4, p.dir, p.moving ? p.step : 0, { bow: S.bow });
@@ -448,6 +449,7 @@ function walkTown() {
   return new Promise(res => {
     town.res = res; town.busy = false; prepararRua();
     const q = TOWN.doors.find(d => d.id === 'casa'); mode = 'town'; town.tx = q.x; town.ty = q.y + 1; town.px = town.tx * 16; town.py = town.ty * 16; town.dir = 'down'; town.moving = 0;
+    town.miguel.av = filaDe(q); town.miguel.x = Math.max(40, town.px + (Math.random() < .5 ? -1 : 1) * (190 + Math.random() * 260));   // o Miguel passa perto de casa
     fadeTo(0);
   });
 }
@@ -510,9 +512,10 @@ const PEOPLE = {
   rafa: { skin: '#e8bc98', hair: '#2a1a14', style: 'ondas', top: '#1f5a4a', gola: 'ombro', semManga: true, skirt: true, longo: true, bottom: '#1f5a4a', nm: 'RAFA', wave: true },
   edson: { skin: '#d89a6c', hair: '#4a4650', style: 'bald', clown: true, top: '#7a1a3a', gola: 'camisa', bottom: '#2a2a48', glasses: '#7a7a8a', wide: true, nm: 'TIO EDSON', wave: true },
   iraides: { skin: '#dba684', hair: '#4e3426', mecha: '#8e6444', style: 'curly', top: '#26301e', estampa: 'folhas', ml: true, gola: 'v', bottom: '#e8e0d0', shoe: '#b8863a', wave: true, nm: 'TIA IRAÍDES', sz: 0.96 },
-  isabela: { skin: '#ecc3a4', hair: '#3e2a20', style: 'long', top: '#1c1c24', coat: true, vet: true, bottom: '#2e3038', shoe: '#ffffff', wave: true, nm: 'ISABELA', sz: 0.95 },
+  isabela: { skin: '#ecc3a4', hair: '#3e2a20', style: 'long', top: '#1c1c24', coat: true, vet: true, bottom: '#2e3038', shoe: '#ffffff', wave: true, nm: 'ISABELLA', sz: 0.95 },
   edicao: { skin: '#e4b08c', hair: '#1a1210', style: 'topete', top: '#1e1e28', gola: 'camisa', bottom: '#3a3a4a', beard: 'rala', nm: 'EDINHO', wave: true, sz: 1.06 },
-  nathalia: { skin: '#efc8a6', hair: '#120e12', style: 'long', top: '#26222c', ml: true, belly: true, bottom: '#9ab0cc', nm: 'NATHALIA', wave: true },
+  nathalia: { skin: '#efc8a6', hair: '#120e12', style: 'long', top: '#26222c', ml: true, get gravida() { return !!S && faseAntonela() === 1; }, bottom: '#9ab0cc', nm: 'NATHALIA', wave: true },
+  antonela: { skin: '#efc8a6', hair: '#1a1216', style: 'long', top: '#c8a4e8', babado: true, skirt: true, bottom: '#c8a4e8', bow: '#ffffff', shoe: '#ffffff', kid: true, wave: true, nm: 'ANTONELA' },
   guilherme: { skin: '#e4b08c', hair: '#1a1210', style: 'topete', top: '#1f2a44', estampa: 'escrita', bottom: '#a4b4cc', shoe: '#e8e8ec', muscle: true, oculosEscuros: '#1c1c26', beard: 'rala', nm: 'GUILHERME', sz: 1.1 },
   lele: { skin: '#f2d0b6', hair: '#3a2418', style: 'ondas', top: '#7aa8d8', coat: true, bottom: '#4a5a80', nm: 'LELÊ', wave: true },
   leone: { skin: '#dba784', hair: '#1c1412', style: 'topete', top: '#7aa8d8', coat: true, beard: 'rala', bottom: '#3a4460', nm: 'LEONE', wave: true, sz: 1.06 }
@@ -529,6 +532,7 @@ const PEER_MODEL = {
   pedro: { dage: -18, from: 18, bow: 'none', suit: '#d8f0e0', pal: { skin: '#f0cdb0', skinSh: '#d8b090', hair: '#3a2418', hairHi: '#5a3a2a', hairD: '#24140c', dress: '#8ed0a8', dressL: '#a8e0bc', dressD: '#6cb088' } },
   dudinha: { dage: 7, from: 0, bow: 'branco', suit: '#eafaf0', pal: { cachos: true, skin: '#eec6a8', skinSh: '#d4a88a', hair: '#7a5238', hairHi: '#a07450', hairD: '#543624', dress: '#2a9a5a', dressL: '#48b474', dressD: '#1f7a46' } },
   pietro: { dage: -20, from: 20, bow: 'none', suit: '#dfe3e8', pal: { skin: '#f0cdb0', skinSh: '#d8b090', hair: '#3a2820', hairHi: '#5e443a', hairD: '#241814', dress: '#d0202a', dressL: '#e04a50', dressD: '#a01820' } },
+  antonela: { dage: -26, from: 26, bow: 'lilas', suit: '#eee2fa', pal: { skin: '#efc8a6', skinSh: '#d6ac8a', hair: '#1a1216', hairHi: '#3a2c34', hairD: '#0e080c', dress: '#c8a4e8', dressL: '#dcc0f4', dressD: '#a480c8' } },
   henry: { dage: 0, from: 12, bow: 'none', suit: '#dce8f8', pal: { skin: '#f2d2b8', skinSh: '#dab89c', hair: '#4a3022', hairHi: '#6e4a34', hairD: '#2e1c12', dress: '#8fb4e0', dressL: '#a8c6ec', dressD: '#6e94c4' } }
 };
 function withLook(pal, fn) {
@@ -540,7 +544,7 @@ const _fundo = document.createElement('canvas'); _fundo.width = 240; _fundo.heig
 // ninguém na frente de ninguém: separa quem está encavalado e, se a sala lotar, encolhe um pouco todos
 function larguraDe(a) {
   if (a.custom) return 34;
-  if (a.peer) return 36;
+  if (a.peer) return 36 * (a.k || 1);
   return (a.skirt && !a.kid ? 42 : 36 + (a.wide ? 8 : 0) + (a.broad || a.muscle ? 6 : 0) + (a.cosplay ? 4 : 0)) * (a.sz || 1);
 }
 function espacar(lista) {
@@ -548,8 +552,8 @@ function espacar(lista) {
   const ordem = lista.slice().sort((a, b) => a.x - b.x), min = 4, max = place.lx >= 150 ? place.lx - 20 : 236;
   let larg = ordem.map(larguraDe), total = larg.reduce((s, w) => s + w, 0);
   if (total > max - min) {
-    const k = Math.max(0.8, (max - min) / total);
-    lista._k = k; ordem.forEach(a => { if (!a.custom && !a.peer) a.sz = (a.sz || 1) * k; });
+    const k = Math.max(lista.length > 6 ? 0.72 : 0.8, (max - min) / total);
+    lista._k = k; ordem.forEach(a => { if (a.peer) a.k = k; else if (!a.custom) a.sz = (a.sz || 1) * k; });
     larg = ordem.map(larguraDe); total = larg.reduce((s, w) => s + w, 0);
   }
   const folga = Math.min(0, (max - min - total) / Math.max(1, ordem.length - 1));   // se ainda não couber, encosta por igual
@@ -567,7 +571,7 @@ function drawPlace(c) {
     const an = typeof animAtor === 'function' ? animAtor(a, ai) : null;
     if (an && an.horse) { drawSized(c, an.x, 108 + an.y, 2 * (a.sz || 1), cc => drawCavalo(cc, a, an.horse)); return; }
     if (an) a = Object.assign({}, a, an.look, { x: an.x });
-    const pm = a.peer ? PEER_MODEL[a.id] : null, pst = pm ? stageOf(ageM() + pm.dage) : 0, SCP = pm ? PSP[pst] : 2 * (a.sz || 1);
+    const pm = a.peer ? PEER_MODEL[a.id] : null, pst = pm ? stageOf(ageM() + pm.dage) : 0, SCP = pm ? PSP[pst] * (a.k || 1) : 2 * (a.sz || 1);
     const ay = 108 + (an ? an.y : Math.sin(T / 14 + a.x) > 0.75 ? -1 : 0);
     drawSized(c, a.x, ay, SCP, (cc) => {
       if (a.custom === 'magal') drawMagal(cc, 0, 0, T);
@@ -1184,7 +1188,7 @@ const CAR_DEST = {
   jhow: [['PAPALECO', 'Vamos na casa dos padrinhos: o Jhow e a Marina! A Pérola também mora lá.'], ['MAMALECA', 'Eles mal podem esperar pra apertar a afilhada.']],
   nana: [['PAPALECO', 'Hoje a viagem é para Poços de Caldas, ver a Madrinha Naná e o Tio Silas!'], ['MAMALECA', 'Olha a serra pela janela, filha. Tomara que as primas estejam lá!']],
   vovosil: [['PAPALECO', 'Pé na estrada: hoje é viagem longa, até Uberlândia, ver a Vovó Sil e o Vovô Ivo!'], ['PAPALECO', 'Vacas na estrada! "Olha o pé de churrasco!", como diz o Vovô Ivo.'], ['MAMALECA', 'Levei lanche e paninho. A viagem é longa!']],
-  casaedson: [['PAPALECO', 'Hoje a família do Tio Edson está toda em casa: Tia Iraídes, Edinho, Nathalia, Guilherme e Isabela!'], ['MAMALECA', 'A Isabela estuda para ser veterinária. Aposto que vai ter bicho na conversa!'], ['PAPALECO', 'Preparem-se: o Tio Edson decorou charadas novas.']],
+  casaedson: [['PAPALECO', 'Hoje a família do Tio Edson está toda em casa: Tia Iraídes, Edinho, Nathalia, Guilherme e Isabella!'], ['MAMALECA', 'A Isabella estuda para ser veterinária. Aposto que vai ter bicho na conversa!'], ['PAPALECO', 'Preparem-se: o Tio Edson decorou charadas novas.']],
   decor: [['MAMALECA', 'Vamos na Iraídes Decor, a loja da Tia Iraídes! Prometo olhar só uma coisinha.'], ['PAPALECO', 'Da última vez, só uma coisinha era um sofá.'], ['MAMALECA', 'Lilívia, você me ajuda a escolher uma almofada?']],
   casapetrous: [['PAPALECO', 'Hoje a visita é na casa do Tio Petrous e da Tia Estela. Sem halter, só sofá!'], ['MAMALECA', 'A Tia Estela disse que tem vitamina geladinha esperando a gente.']],
   kadu: [['PAPALECO', 'Vamos na casa do Tio KaDu e da Tia Carol! A Dudinha já está na janela.'], ['MAMALECA', 'A Dudinha é um pouquinho mais velha. Vai querer ensinar tudo para você!'], ['PAPALECO', 'Será que hoje a torre de blocos chega no teto?']],

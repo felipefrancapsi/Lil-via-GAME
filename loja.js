@@ -136,7 +136,7 @@ async function lojaCategoria(cat, soMeus) {
     }
     if (festa && festa[0] === '!') { await say(nome + ' é prêmio de missão! Cumpram "' + festa.slice(1) + '" em MAIS > Missões.'); continue; }
     if (festa && festa[0] === '#') { await say(nome + ' é prêmio da coleção ' + festa.slice(1) + '. Veja quantas faltam em MAIS > Coleções.'); continue; }
-    if (festa === '@') { await say(nome + ' só vende na Iraídes Decor! É pertinho: vá de carro ou a pé, pelo mapa.'); continue; }
+    if (festa === '@') { await say(nome + ' só vende na Iraídes Decor! Vá de carro ou a pé, pelo mapa.'); continue; }
     if (festa) { await say(nome + ' é presente de festa! Aparece na data: ' + festa + '. Veja em MAIS > Datas especiais.'); continue; }
     if (S.stars < preco) { sfx('miss'); await say('Faltam ' + (preco - S.stars) + ' ★. Para ganhar mais: desejo do dia, agenda completa, histórias, amizades e festas.'); continue; }
     _prova = null; const r = await choose(['Comprar', 'Agora não'], { cols: 1, boxW: 120, prompt: nome + ' por ' + preco + ' ★?' }); if (r !== 0) continue;

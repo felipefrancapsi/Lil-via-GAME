@@ -254,13 +254,14 @@ function drawInterior2(c, kind, t) {
     drawSalaDecor(c, salaDaLoja()); R(c, 0, 0, 240, 5, '#f4ece0'); const t1 = 'IRAÍDES DECOR', w = Font.width(t1); R(c, 154, 6, w + 10, 13, '#b8863a'); R(c, 155, 7, w + 8, 11, '#fffaf0'); Font.draw(c, t1, 159, 9, '#2a7040');
     return;
   }
-  if (kind === 'casaedson') {   // sala grande, com o bom gosto da Tia Iraídes: cortina de folhas, espelho, fotos e a estante de bichos da Isabela
+  if (kind === 'casaedson') {   // sala grande, com o bom gosto da Tia Iraídes: cortina de folhas, espelho, fotos e a estante de bichos da Isabella
     R(c, 0, 0, 240, 112, '#fbf0dc'); for (let x = 6; x < 240; x += 12) R(c, x, 4, 1, 56, '#f2e2c4'); R(c, 0, 60, 240, 52, '#b87c4c'); R(c, 0, 58, 240, 3, '#ffffff'); for (let i = 0; i < 9; i++) R(c, i * 28 + 6, 62, 1, 50, '#a66c3e');
     R(c, 12, 8, 34, 34, '#8a6038'); R(c, 14, 10, 30, 30, '#a8dcf8'); R(c, 14, 32, 30, 8, '#8acc84'); R(c, 28, 10, 2, 30, '#8a6038'); R(c, 4, 5, 50, 3, '#d8a850'); [4, 42].forEach(x => { R(c, x, 8, 12, 44, '#2a3820'); [[2, 5], [7, 10], [2, 16], [7, 22], [2, 28], [7, 34], [2, 39]].forEach(([a, b]) => { R(c, x + a, 8 + b, 4, 1, '#8ac83a'); R(c, x + a + 1, 7 + b, 1, 3, '#5a9a2c'); }); });
     R(c, 66, 6, 58, 28, '#b8863a'); R(c, 68, 8, 54, 24, '#e4f0f8'); [['#d89a6c', '#4a4650', '#7a1a3a'], ['#dba684', '#4e3426', '#3a5a2a'], ['#e4b08c', '#1a1210', '#24242e'], ['#e4b08c', '#1a1210', '#1f2a44'], ['#ecc3a4', '#3e2a20', '#ffffff']].forEach(([p, h, r], i) => { const x = 71 + i * 10, y = i % 2 ? 15 : 13; R(c, x, y, 8, 5, h); R(c, x + 1, y + 2, 6, 6, p); R(c, x + 2, y + 4, 1, 1, '#22120c'); R(c, x + 5, y + 4, 1, 1, '#22120c'); R(c, x, y + 8, 8, 32 - y - 8, r); });
     disc(c, 146, 20, 11, 13, '#c8921c'); disc(c, 146, 20, 9, 11, '#c4e8f4'); for (let i = 0; i < 6; i++) R(c, 142 + i, 24 - i * 2, 2, 2, '#f4fcff');
     R(c, 170, 24, 62, 3, '#8a6038'); R(c, 170, 42, 62, 3, '#8a6038'); [['#e8505a', 172, 13], ['#4a86d0', 177, 11], ['#3ab070', 182, 14], ['#f8c030', 187, 12]].forEach(([k, x, y]) => R(c, x, y, 4, 24 - y, k)); disc(c, 204, 19, 5, 5, '#c88a50'); disc(c, 200, 14, 2, 2, '#8a5a30'); disc(c, 208, 14, 2, 2, '#8a5a30'); R(c, 202, 18, 1, 1, '#22120c'); R(c, 206, 18, 1, 1, '#22120c'); disc(c, 221, 20, 5, 4, '#ffffff'); R(c, 217, 10, 2, 7, '#ffffff'); R(c, 223, 10, 2, 7, '#ffffff'); R(c, 219, 19, 1, 1, '#22120c'); R(c, 223, 19, 1, 1, '#22120c');
     disc(c, 182, 38, 6, 4, '#4a9a5c'); R(c, 189, 36, 5, 4, '#a8d070'); R(c, 178, 42, 8, 1, '#4a9a5c'); R(c, 206, 32, 16, 10, '#ffffff'); R(c, 212, 33, 4, 8, '#3aa870'); R(c, 210, 35, 8, 4, '#3aa870');
+    R(c, 225, 31, 7, 5, '#f8d040'); R(c, 223, 32, 2, 3, '#d8a020'); R(c, 232, 32, 2, 3, '#d8a020'); R(c, 227, 36, 3, 3, '#d8a020'); R(c, 225, 39, 7, 3, '#6a4028'); R(c, 226, 32, 2, 3, '#fff4b0');
     disc(c, 112, 102, 98, 8, '#3f7a50'); disc(c, 112, 102, 90, 6, '#5a9a68');
     return;
   }

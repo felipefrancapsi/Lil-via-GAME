@@ -3,32 +3,39 @@
 // fileira r: quadros 9r e 9r+1 = jardim, 9r+2 e 9r+3 = casas, 9r+4 = calçada, 9r+5 e 9r+6 = avenida, 9r+7 e 9r+8 = verde
 const FILA = 9;
 const TOWN = {
-  w: 122, h: 46, fim: 52,   // até a coluna 'fim' é Alfenas; depois são as estradas: só de carro
-  ruas: [[16, 0, 3], [33, 0, 3], [50, 0, 3], [84, 3, 4]],   // [coluna, da avenida, até a avenida]
-  avenidas: [[0, 122], [0, 52], [0, 52], [0, 86], [84, 122]],   // começo e fim de cada avenida, em quadros
+  w: 252, h: 64, fim: 120, filas: 6,   // até a coluna 'fim' é Alfenas (seis avenidas); depois são as estradas: só de carro
+  ruas: [[20, 0, 5], [46, 0, 5], [72, 0, 5], [98, 0, 5], [176, 4, 6]],   // [coluna, da avenida, até a avenida]
+  avenidas: [[0, 252], [0, 120], [0, 120], [0, 120], [0, 178], [0, 120], [176, 218]],   // começo e fim de cada avenida, em quadros
   blds: [
-    { id: 'clube', x: 3, y: 2, label: 'Alfenas Tênis Clube' }, { id: 'piscina', x: 10, y: 2, label: 'Aula de natação' },
-    { id: 'musica', x: 20, y: 2, label: 'Aula de música' }, { id: 'ingles', x: 27, y: 2, label: 'Aula de inglês' },
-    { id: 'kadu', x: 36, y: 2, label: 'Casa da Dudinha' }, { id: 'lago', x: 41, y: 2, label: 'Pesqueiro' },
-    { id: 'voinha', x: 1, y: 11, label: 'Casa da Voinha' }, { id: 'bisavo', x: 5, y: 11, label: 'Casa da Bisa' }, { id: 'bar', x: 9, y: 11, label: 'Bar do Zé Soldado' }, { id: 'thamirez', x: 13, y: 11, label: 'Doce Sonho' },
-    { id: 'hospital', x: 37, y: 11, label: 'Hospital' }, { id: 'consultorio', x: 45, y: 11, label: 'Consultório do Papaleco' },
-    { id: 'edilene', x: 3, y: 20, label: 'Coxinha da Rafa e Miguel' }, { id: 'distrib', x: 11, y: 20, label: 'Distribuidora do Edson' },
-    { id: 'casa', x: 21, y: 20, label: 'Nossa Casa' }, { id: 'rayssa', x: 26, y: 20, label: 'Casa do Benício e da Tia Rayssa' },
-    { id: 'jhow', x: 6, y: 29, label: 'Casa dos Padrinhos' }, { id: 'casaedson', x: 12, y: 29, label: 'Casa do Tio Edson e da Tia Iraídes' }, { id: 'decor', x: 18, y: 29, label: 'Iraídes Decor' }, { id: 'tia_te', x: 24, y: 29, label: 'Casa da Tia Tê' }, { id: 'casapetrous', x: 36, y: 29, label: 'Casa do Tio Petrous e da Tia Estela' }, { id: 'nany', x: 41, y: 29, label: 'Açaí Doce Sonho' }, { id: 'academia', x: 46, y: 29, label: 'Academia do Tio Petrous' },
-    { id: 'nana', x: 64, y: 29, label: 'Casa Naná e Silas (Poços de Caldas)' }, { id: 'simone', x: 74, y: 29, label: 'Casa da Tia Simone' },
-    { id: 'binho', x: 102, y: 38, label: 'Casa do Tio Binho e da Tia Carla' }, { id: 'vovosil', x: 114, y: 2, label: 'Casa da Vovó Sil e do Vovô Ivo' }
+    { id: 'clube', x: 4, y: 2, label: 'Alfenas Tênis Clube' }, { id: 'piscina', x: 33, y: 2, label: 'Aula de natação' }, { id: 'musica', x: 59, y: 2, label: 'Aula de música' }, { id: 'lago', x: 84, y: 2, label: 'Pesqueiro' }, { id: 'ingles', x: 108, y: 2, label: 'Aula de inglês' },
+    { id: 'voinha', x: 3, y: 11, label: 'Casa da Voinha' }, { id: 'bisavo', x: 7, y: 11, label: 'Casa da Bisa' }, { id: 'bar', x: 11, y: 11, label: 'Bar do Zé Soldado' }, { id: 'thamirez', x: 15, y: 11, label: 'Doce Sonho' },   // vizinhos, um colado no outro
+    { id: 'consultorio', x: 31, y: 11, label: 'Consultório do Papaleco' }, { id: 'kadu', x: 85, y: 11, label: 'Casa da Dudinha' },
+    { id: 'edilene', x: 8, y: 20, label: 'Coxinha da Rafa e Miguel' }, { id: 'academia', x: 108, y: 20, label: 'Academia do Tio Petrous' },
+    { id: 'tia_te', x: 6, y: 29, label: 'Casa da Tia Tê' }, { id: 'distrib', x: 28, y: 29, label: 'Distribuidora do Edson' }, { id: 'casa', x: 51, y: 29, label: 'Nossa Casa' }, { id: 'rayssa', x: 56, y: 29, label: 'Casa do Benício e da Tia Rayssa' },
+    { id: 'jhow', x: 11, y: 38, label: 'Casa dos Padrinhos' }, { id: 'casaedson', x: 33, y: 38, label: 'Casa do Tio Edson e da Tia Iraídes' }, { id: 'nany', x: 107, y: 38, label: 'Açaí Doce Sonho' },
+    { id: 'decor', x: 9, y: 47, label: 'Iraídes Decor' }, { id: 'casapetrous', x: 32, y: 47, label: 'Casa do Tio Petrous e da Tia Estela' }, { id: 'hospital', x: 108, y: 47, label: 'Hospital' },
+    { id: 'nana', x: 152, y: 38, label: 'Casa Naná e Silas (Poços de Caldas)' }, { id: 'simone', x: 166, y: 38, label: 'Casa da Tia Simone' },
+    { id: 'binho', x: 196, y: 56, label: 'Casa do Tio Binho e da Tia Carla' }, { id: 'vovosil', x: 244, y: 2, label: 'Casa da Vovó Sil e do Vovô Ivo' }
   ],
-  vizinhas: [[46, 2, '#e8f0e4', '#6a8a9a'], [30, 29, '#fbeee0', '#5a7a9a']],   // casas de enfeite, sem placa
+  // casas de enfeite, sem placa: [coluna, linha, parede, telhado]
+  vizinhas: [[12, 2, '#e8f0e4', '#6a8a9a'], [40, 2, '#f8ecd4', '#7a8a5a'], [66, 2, '#fbe4e4', '#a86a6a'], [115, 2, '#fbeee0', '#5a7a9a'], [25, 11, '#fbeee0', '#a86a6a'], [40, 11, '#e4ecf6', '#5a7a9a'], [52, 11, '#f8ecd4', '#a8683c'], [63, 11, '#e8f0e4', '#7a6a9a'], [78, 11, '#fbe4e4', '#6a8a9a'], [104, 11, '#f8ecd4', '#6a8a9a'], [112, 11, '#eef0f6', '#a86a6a'],
+    [25, 20, '#eef0f6', '#7a8a5a'], [37, 20, '#fbe4e4', '#5a7a9a'], [79, 20, '#f8ecd4', '#a86a6a'], [90, 20, '#e8f0e4', '#a8683c'], [13, 29, '#e4ecf6', '#7a6a9a'], [38, 29, '#fbeee0', '#6a8a9a'], [65, 29, '#e8f0e4', '#a86a6a'], [104, 29, '#fbe4e4', '#7a8a5a'], [113, 29, '#e4ecf6', '#a8683c'],
+    [3, 38, '#fbeee0', '#5a7a9a'], [25, 38, '#e8f0e4', '#a86a6a'], [52, 38, '#eef0f6', '#6a8a9a'], [64, 38, '#f8ecd4', '#7a6a9a'], [78, 38, '#fbeee0', '#7a8a5a'], [90, 38, '#e4ecf6', '#a86a6a'], [40, 47, '#fbe4e4', '#7a8a5a'], [78, 47, '#e8f0e4', '#5a7a9a'], [88, 47, '#f8ecd4', '#a86a6a']],
   doors: [], arvores: [],
-  park: { x: 37, y: 20, w: 9, h: 2, door: { x: 41, y: 21 } },
-  praca: { x: 19, y: 10, w: 13, h: 3 },
+  park: { x: 80, y: 29, w: 9, h: 2, door: { x: 84, y: 30 } },
+  praca: { x: 53, y: 19, w: 13, h: 3 },
+  campo: { x: 52, y: 45, w: 14, h: 4 },
+  vacas: [[124, 9], [127, 11], [159, 9], [163, 11], [184, 10], [189, 9], [194, 11], [222, 10], [229, 9], [238, 11], [124, 45], [139, 46], [143, 48], [158, 45], [167, 47], [183, 45], [181, 51], [218, 51], [214, 62], [224, 62]],
+  rio: 132,   // o rio passa por baixo das estradas
+  // onde não nasce árvore: [x, y, x, y]
+  livres: [[7, 55, 87, 63], [145, 32, 172, 38], [186, 53, 212, 58], [234, 0, 251, 4], [120, 0, 134, 4], [119, 36, 131, 40], [178, 54, 188, 58], [130, 0, 135, 63], [140, 8, 153, 12], [198, 8, 217, 12], [172, 0, 181, 4], [224, 0, 233, 4], [138, 36, 150, 40]],
   blocked(x, y) {
-    if (x < 0 || y < 0 || x >= this.fim || y >= FILA * 4) return true;
+    if (x < 0 || y < 0 || x >= this.fim || y >= FILA * this.filas) return true;
     if (this.doors.some(d => d.x === x && d.y === y)) return false;
     for (const b of this.blds) { const e = b.id === 'lago' ? 1 : 0; if (x >= b.x - e && x < b.x + 3 + e && y >= b.y - 1 && y < b.y + 2) return true; }
     if (this.vizinhas.some(v => x >= v[0] && x < v[0] + 3 && y >= v[1] - 1 && y < v[1] + 2)) return true;
     const p = this.park; if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h) return true;
-    if (y >= 10 && y < 12 && x >= 20 && x < 23) return true; if (y === 11 && x >= 25 && x < 28) return true;   // igreja e fonte da praça
+    const m = this.praca; if (y >= m.y && y < m.y + 2 && x > m.x && x < m.x + 4) return true; if (y === m.y + 1 && x >= m.x + 6 && x < m.x + 9) return true;   // igreja e fonte da praça
     return this.arv.has(x + ',' + y);
   }
 };
@@ -37,23 +44,21 @@ TOWN.doors.push({ id: 'parque', x: TOWN.park.door.x, y: TOWN.park.door.y, label:
 const filaDe = d => Math.floor(d.y / FILA), meioAv = r => (FILA * r + 6) * 16;   // centro do asfalto da avenida r
 // árvores: sorteadas sempre do mesmo jeito, longe de casas, ruas e calçadas
 (function plantar() {
+  TOWN.arv = new Set();
   const ruaEm = (x, y) => TOWN.ruas.some(([c, a, b]) => x >= c - 1 && x <= c + 2 && y >= a * FILA + 4 && y <= b * FILA + 7), P0 = TOWN.praca, K = TOWN.park;
   for (let y = 0; y < TOWN.h; y++) for (let x = 0; x < TOWN.w; x++) {
-    const r = Math.floor(y / FILA), q = y - r * FILA, av = TOWN.avenidas[r], n = Math.abs((x * 73 + y * 151 + x * y * 29) % 97), roca = x > TOWN.fim || y >= FILA * 4;
+    const r = Math.floor(y / FILA), q = y - r * FILA, av = TOWN.avenidas[r], n = Math.abs((x * 73 + y * 151 + x * y * 29) % 97), roca = x > TOWN.fim || y >= FILA * TOWN.filas, G = TOWN.campo;
     if (av && x >= av[0] - 1 && x <= av[1] && q >= 4 && q <= 7) continue;
     if (ruaEm(x, y)) continue;
     if (TOWN.blds.some(b => { const g = b.id === 'lago' || b.x > TOWN.fim ? 3 : 1; return x >= b.x - g && x < b.x + 3 + g + (b.x > TOWN.fim ? 3 : 0) && y >= b.y - (b.id === 'lago' ? 1 : 2) && y <= b.y + 3; })) continue;
     if (TOWN.vizinhas.some(v => x >= v[0] - 1 && x < v[0] + 4 && y >= v[1] - 1 && y <= v[1] + 2)) continue;
     if (y >= P0.y - 1 && y <= P0.y + 3 && x >= P0.x - 1 && x <= P0.x + P0.w) continue;
     if (y >= K.y - 1 && y <= K.y + 3 && x >= K.x - 1 && x <= K.x + K.w) continue;
-    if (y >= FILA * 4 + 2 && x > 6 && x < 48) continue;   // cafezal
-    if (y >= 23 && y <= 29 && x >= 57 && x <= 83) continue;       // serra de Poços
-    if (y >= 35 && y <= 40 && x >= 87 && x <= 118) continue;     // prédios de São Paulo
-    if (y <= 4 && x >= 52) { if (x < 66 || x > 104) continue; }  // placa e prédios de Uberlândia
-    if (y >= 27 && y <= 31 && x >= 51 && x <= 61) continue;
-    if (n % (roca ? 6 : 5) === 0 && !TOWN.arvores.some(a => Math.abs(a[0] - x) < 2 && Math.abs(a[1] - y) < 2)) TOWN.arvores.push([x, y, n]);
+    if (x >= G.x - 1 && x <= G.x + G.w && y >= G.y - 1 && y <= G.y + G.h) continue;
+    if (TOWN.livres.some(q => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3])) continue;
+    if (TOWN.vacas.some(v => x >= v[0] - 1 && x <= v[0] + 2 && y >= v[1] - 1 && y <= v[1] + 2)) continue;
+    if (n % (roca ? 6 : 5) === 0 && !TOWN.arv.has((x - 1) + ',' + y) && ![-1, 0, 1].some(d => TOWN.arv.has((x + d) + ',' + (y - 1)))) { TOWN.arvores.push([x, y, n]); TOWN.arv.add(x + ',' + y); }
   }
-  TOWN.arv = new Set(TOWN.arvores.map(a => a[0] + ',' + a[1]));
 })();
 
 // árvore redondinha em camadas, com a cor da estação; (x, y) é o pé do tronco. ipe: 0 comum, 1 florida
@@ -71,6 +76,14 @@ function placaEstrada(c, x, y, t) {
   const w = Font.width(t) + 8;
   R(c, x + 8, y + 10, 3, 18, '#8a8a98'); R(c, x + w - 11, y + 10, 3, 18, '#8a8a98'); R(c, x - 1, y - 1, w + 2, 15, '#24243a'); R(c, x, y, w, 13, '#2a7a4a'); Font.draw(c, t, x + 4, y + 3, '#ffffff');
 }
+// campinho de futebol do bairro
+function drawCampo(c) {
+  const x = TOWN.campo.x * 16, y = TOWN.campo.y * 16, w = TOWN.campo.w * 16, h = TOWN.campo.h * 16 - 6;
+  R(c, x - 1, y - 1, w + 2, h + 2, '#3f8f58'); for (let i = 0; i < w; i += 32) { R(c, x + i, y, 16, h, '#6ac068'); R(c, x + i + 16, y, 16, h, '#5cb25c'); }
+  const l = '#f4fff0'; R(c, x + 4, y + 3, w - 8, 1, l); R(c, x + 4, y + h - 4, w - 8, 1, l); R(c, x + 4, y + 3, 1, h - 6, l); R(c, x + w - 5, y + 3, 1, h - 6, l); R(c, x + (w >> 1), y + 3, 1, h - 6, l); for (let a = 0; a < 40; a++) R(c, x + (w >> 1) + Math.round(Math.cos(a / 40 * 6.283) * 12), y + (h >> 1) + Math.round(Math.sin(a / 40 * 6.283) * 10), 1, 1, l);
+  [[x + 4, 1], [x + w - 5, -1]].forEach(([gx, d]) => { R(c, Math.min(gx, gx + d * 18), y + 14, 19, 1, l); R(c, Math.min(gx, gx + d * 18), y + h - 15, 19, 1, l); R(c, gx + d * 18, y + 14, 1, h - 28, l); const a = d > 0 ? gx - 5 : gx; R(c, a, y + 18, 6, h - 36, 'rgba(255,255,255,.55)'); R(c, a, y + 17, 6, 2, '#ffffff'); R(c, a, y + h - 19, 6, 2, '#ffffff'); });
+  disc(c, x + (w >> 1) + 22, y + (h >> 1) + 5, 3, 3, '#24243a'); disc(c, x + (w >> 1) + 22, y + (h >> 1) + 5, 2, 2, '#ffffff');
+}
 function drawPraca(c) {
   const x = TOWN.praca.x * 16, y = TOWN.praca.y * 16 - 14, w = TOWN.praca.w * 16, h = 62;
   R(c, x - 2, y - 2, w + 4, h + 4, '#b8ac90'); R(c, x, y, w, h, '#e8dcc0'); for (let j = 0; j < h; j += 8) for (let i = (j / 8 & 1) * 8; i < w; i += 16) R(c, x + i, y + j, 8, 8, '#dccdac');
@@ -85,17 +98,24 @@ function drawPraca(c) {
   const t = 'PRAÇA DA MATRIZ', tw = Font.width(t) + 4; R(c, x + 104 - (tw >> 1) - 1, y + h + 1, tw + 2, 11, '#24243a'); R(c, x + 104 - (tw >> 1), y + h + 2, tw, 9, '#fffaf0'); Font.draw(c, t, x + 106 - (tw >> 1), y + h + 3, '#303040');
 }
 function drawPaisagem(c) {
-  // cafezal ao sul de Alfenas, terra do café
-  for (let j = 0; j < 6; j++) { const y = (FILA * 4 + 3) * 16 + j * 19; R(c, 7 * 16, y + 8, 40 * 16, 7, '#b88a5a'); for (let x = 7 * 16; x < 47 * 16; x += 13) { disc(c, x + 6, y + 6, 7, 6, '#1f5a44'); disc(c, x + 6, y + 5, 6, 5, '#3a8a4a'); disc(c, x + 4, y + 3, 3, 2, '#6ab85a'); R(c, x + 3 + (x + j) % 6, y + 7, 2, 2, '#e8404a'); } }
+  // cafezal ao sul de Alfenas e na beira da estrada, terra do café
+  const cafe = (x0, x1, y0, n) => { for (let j = 0; j < n; j++) { const y = y0 * 16 + j * 19; R(c, x0 * 16, y + 8, (x1 - x0) * 16, 7, '#b88a5a'); for (let x = x0 * 16; x < x1 * 16; x += 13) { disc(c, x + 6, y + 6, 7, 6, '#1f5a44'); disc(c, x + 6, y + 5, 6, 5, '#3a8a4a'); disc(c, x + 4, y + 3, 3, 2, '#6ab85a'); R(c, x + 3 + (x + j) % 6, y + 7, 2, 2, '#e8404a'); } } };
+  cafe(7, 87, FILA * TOWN.filas + 3, 6); cafe(140, 153, 9, 3);
+  // girassóis no caminho de Uberlândia
+  for (let j = 0; j < 4; j++) for (let x = 199 * 16 + (j & 1) * 6; x < 217 * 16; x += 13) { const y = 9 * 16 + j * 15; R(c, x + 4, y + 6, 2, 9, '#3f8f48'); R(c, x + 1, y + 10, 4, 2, '#4a9a5a'); disc(c, x + 5, y + 4, 5, 5, '#d8901c'); disc(c, x + 5, y + 4, 4, 4, '#f8d040'); disc(c, x + 5, y + 4, 2, 2, '#6a4028'); }
+  // rio, que cruza as estradas por baixo da ponte
+  for (let y = 0; y < TOWN.h * 16; y += 2) { const x = TOWN.rio * 16 + Math.round(Math.sin(y / 46) * 9); R(c, x - 2, y, 40, 2, '#d8c890'); R(c, x, y, 36, 2, '#4aa8dc'); if (y % 14 === 0) R(c, x + 6 + (y * 7) % 20, y, 7, 1, '#b8e4fa'); }
+  // posto de gasolina, no meio da estrada comprida
+  const gx = 173 * 16, gy = 2 * 16; R(c, gx, gy - 8, 74, 10, '#24243a'); R(c, gx + 1, gy - 7, 72, 8, '#e8404a'); R(c, gx + 1, gy - 2, 72, 2, '#ffffff'); [6, 64].forEach(a => R(c, gx + a, gy + 2, 4, 28, '#8a96a8')); [20, 42].forEach(a => { R(c, gx + a, gy + 12, 12, 19, '#24243a'); R(c, gx + a + 1, gy + 13, 10, 17, '#f8d040'); R(c, gx + a + 3, gy + 15, 6, 5, '#bfe4f8'); }); R(c, gx - 4, gy + 30, 84, 4, '#c8c8c8'); placa(c, gx + 13, gy - 8, 'POSTO');
   // serra de Poços de Caldas, com o bondinho
-  const b = 29 * 16 + 14; for (const [mx, w, h, cor] of [[60, 130, 62, '#5a9a7a'], [70, 150, 88, '#4a8a6a'], [79, 120, 58, '#5a9a7a']]) for (let i = 0; i < h; i++) { const l = Math.round(w * (i + 3) / (h + 3)); R(c, mx * 16 - (l >> 1), b - h + i, l, 1, i < 5 ? '#a8d0b0' : i % 9 === 0 ? tom(cor, .92) : cor); }
-  for (let i = 0; i < 160; i++) R(c, 62 * 16 + i, b - 52 - i * .2, 1, 1, '#383848'); [[30, 0], [110, 1]].forEach(([a]) => { const y = b - 52 - a * .2; R(c, 62 * 16 + a + 5, y, 1, 5, '#383848'); R(c, 62 * 16 + a, y + 5, 11, 9, '#e84a4a'); R(c, 62 * 16 + a + 2, y + 7, 7, 3, '#bfe4f8'); });
+  const nx = TOWN.blds.find(q => q.id === 'nana'), sx = nx.x - 4, b = nx.y * 16 + 14; for (const [mx, w, h, cor] of [[sx, 130, 62, '#5a9a7a'], [sx + 10, 150, 88, '#4a8a6a'], [sx + 19, 120, 58, '#5a9a7a']]) for (let i = 0; i < h; i++) { const l = Math.round(w * (i + 3) / (h + 3)); R(c, mx * 16 - (l >> 1), b - h + i, l, 1, i < 5 ? '#a8d0b0' : i % 9 === 0 ? tom(cor, .92) : cor); }
+  const cx = (sx + 2) * 16; for (let i = 0; i < 160; i++) R(c, cx + i, b - 52 - i * .2, 1, 1, '#383848'); [30, 110].forEach(a => { const y = b - 52 - a * .2; R(c, cx + a + 5, y, 1, 5, '#383848'); R(c, cx + a, y + 5, 11, 9, '#e84a4a'); R(c, cx + a + 2, y + 7, 7, 3, '#bfe4f8'); });
   // prédios: São Paulo (muitos) e Uberlândia
   const predio = (x, y, h, cor, w = 22) => { R(c, x, y - h, w, h, '#24243a'); R(c, x + 1, y - h + 1, w - 2, h - 1, cor); for (let j = y - h + 5; j < y - 6; j += 7) for (let i = 4; i < w - 5; i += 6) R(c, x + i, j, 3, 4, (i + j) % 5 ? '#ffe890' : '#5a86b0'); };
-  const sp = 38 * 16 + 30; [[93, 48, '#8a96b0'], [94.7, 72, '#77849e'], [96.4, 56, '#a0aac0'], [98.2, 84, '#6a7690'], [99.9, 62, '#8a96b0'], [106.4, 70, '#77849e'], [108.1, 50, '#a0aac0'], [109.8, 78, '#6a7690'], [111.6, 58, '#8a96b0'], [113.3, 42, '#77849e']].forEach(([x, h, k]) => predio(x * 16, sp, h, k));
-  [[107, 42, '#c8d4e0'], [108.8, 34, '#e8c8a8'], [110.6, 48, '#b8d8d0']].forEach(([x, h, k]) => predio(x * 16, 62, h, k));
+  const bi = TOWN.blds.find(q => q.id === 'binho'), vs = TOWN.blds.find(q => q.id === 'vovosil'), sp = bi.y * 16 + 30, ds = bi.x - 102, du = vs.x - 114; [[93, 48, '#8a96b0'], [94.7, 72, '#77849e'], [96.4, 56, '#a0aac0'], [98.2, 84, '#6a7690'], [99.9, 62, '#8a96b0'], [106.4, 70, '#77849e'], [108.1, 50, '#a0aac0'], [109.8, 78, '#6a7690'], [111.6, 58, '#8a96b0'], [113.3, 42, '#77849e']].forEach(([x, h, k]) => predio((x + ds) * 16, sp, h, k));
+  [[107, 42, '#c8d4e0'], [108.8, 34, '#e8c8a8'], [110.6, 48, '#b8d8d0']].forEach(([x, h, k]) => predio((x + du) * 16, vs.y * 16 + 30, h, k));
   // vaquinhas e porteira na estrada
-  [[60, 13], [63, 14], [78, 12], [92, 21], [97, 14], [58, 41], [70, 40], [106, 22]].forEach(([tx, ty]) => { if (TOWN.arvores.some(a => a[0] >= tx - 1 && a[0] <= tx + 2 && a[1] >= ty - 1 && a[1] <= ty + 2)) return; const x = tx * 16, y = ty * 16; R(c, x, y, 18, 8, '#fff'); R(c, x + 4, y + 2, 5, 4, '#24242c'); R(c, x + 15, y - 4, 8, 7, '#fff'); R(c, x + 21, y - 2, 3, 3, '#f8b0b8'); [1, 6, 11, 15].forEach(a => R(c, x + a, y + 8, 2, 3, '#24242c')); });
+  TOWN.vacas.forEach(([tx, ty]) => { const x = tx * 16, y = ty * 16; R(c, x, y, 18, 8, '#fff'); R(c, x + 4, y + 2, 5, 4, '#24242c'); R(c, x + 15, y - 4, 8, 7, '#fff'); R(c, x + 21, y - 2, 3, 3, '#f8b0b8'); [1, 6, 11, 15].forEach(a => R(c, x + a, y + 8, 2, 3, '#24242c')); });
 }
 function townBackground() {
   const de = (typeof estacao === 'function' ? estacao() : '') + (S && typeof enfeiteDaEpoca === 'function' ? enfeiteDaEpoca() : '');
@@ -109,22 +129,25 @@ function townBackground() {
   drawPaisagem(c);
   // ruas: calçada, asfalto, faixa amarela e faixa de pedestre
   const asf = '#6a6e7a', guia = '#d8d8d0', calc = '#d6cdb8';
-  TOWN.avenidas.forEach(([a, b], r) => { const y = meioAv(r), f = Math.min(b, TOWN.fim); if (r < 4) { R(c, a * 16, y - 24, (f - a) * 16, 10, calc); R(c, a * 16, y + 14, (f - a) * 16, 8, calc); for (let x = a * 16; x < f * 16; x += 12) { R(c, x, y - 24, 1, 10, '#c4b99f'); R(c, x, y + 14, 1, 8, '#c4b99f'); } } });
-  TOWN.ruas.slice(0, 3).forEach(([t, a, b]) => { const x = t * 16 + 16, y0 = meioAv(a), h = meioAv(b) - y0; R(c, x - 22, y0, 44, h, calc); for (let y = y0; y < y0 + h; y += 12) R(c, x - 22, y, 44, 1, '#c4b99f'); });
+  TOWN.avenidas.forEach(([a, b], r) => { const y = meioAv(r), f = Math.min(b, TOWN.fim); if (r < TOWN.filas) { R(c, a * 16, y - 24, (f - a) * 16, 10, calc); R(c, a * 16, y + 14, (f - a) * 16, 8, calc); for (let x = a * 16; x < f * 16; x += 12) { R(c, x, y - 24, 1, 10, '#c4b99f'); R(c, x, y + 14, 1, 8, '#c4b99f'); } } });
+  TOWN.ruas.slice(0, 4).forEach(([t, a, b]) => { const x = t * 16 + 16, y0 = meioAv(a), h = meioAv(b) - y0; R(c, x - 22, y0, 44, h, calc); for (let y = y0; y < y0 + h; y += 12) R(c, x - 22, y, 44, 1, '#c4b99f'); });
   TOWN.avenidas.forEach(([a, b], r) => R(c, a * 16, meioAv(r) - 14, (b - a) * 16, 28, guia)); TOWN.ruas.forEach(([t, a, b]) => R(c, t * 16 + 2, meioAv(a) - 14, 28, meioAv(b) - meioAv(a) + 28, guia));
   TOWN.avenidas.forEach(([a, b], r) => R(c, a * 16, meioAv(r) - 12, (b - a) * 16, 24, asf)); TOWN.ruas.forEach(([t, a, b]) => R(c, t * 16 + 4, meioAv(a) - 12, 24, meioAv(b) - meioAv(a) + 24, asf));
   const cruza = x => TOWN.ruas.some(([t]) => x > t * 16 - 22 && x < t * 16 + 42);
-  TOWN.avenidas.forEach(([a, b], r) => { for (let x = a * 16 + 6; x < b * 16; x += 22) if (!cruza(x) || (r === 0 && x > TOWN.fim * 16)) R(c, x, meioAv(r) - 1, 11, 2, '#f8d95e'); });
+  TOWN.avenidas.forEach(([a, b], r) => { for (let x = a * 16 + 6; x < b * 16; x += 22) if (!TOWN.ruas.some(([t, i, j]) => r >= i && r <= j && x > t * 16 - 22 && x < t * 16 + 42)) R(c, x, meioAv(r) - 1, 11, 2, '#f8d95e'); });
   TOWN.ruas.forEach(([t, a, b]) => { for (let y = meioAv(a) + 30; y < meioAv(b) - 34; y += 22) R(c, t * 16 + 15, y, 2, 11, '#f8d95e'); for (let r = a; r <= b && a === 0; r++) [-26, 34].forEach(d => { for (let i = 0; i < 6; i++) R(c, t * 16 + d, meioAv(r) - 11 + i * 4, 8, 2, '#f4f4f0'); }); });
   // caminho da porta até a calçada, postes e lixeirinhas
   TOWN.blds.concat(TOWN.vizinhas.map(v => ({ x: v[0], y: v[1] }))).forEach(b => { if (b.id !== 'lago' && b.id !== 'clube') R(c, b.x * 16 + 17, b.y * 16 + 32, 14, b.x > TOWN.fim ? 20 : 10, '#ecdc9c'); });
-  for (let r = 0; r < 4; r++) for (let x = 40; x < TOWN.fim * 16; x += 118) { if (cruza(x)) continue; const y = meioAv(r) + 20; R(c, x, y - 26, 2, 26, '#4a5060'); R(c, x - 5, y - 27, 9, 2, '#4a5060'); R(c, x - 6, y - 25, 4, 3, '#ffe890'); }
-  drawPraca(c);
+  for (let r = 0; r < TOWN.filas; r++) for (let x = 40; x < TOWN.fim * 16; x += 118) { if (cruza(x)) continue; const y = meioAv(r) + 20; R(c, x, y - 26, 2, 26, '#4a5060'); R(c, x - 5, y - 27, 9, 2, '#4a5060'); R(c, x - 6, y - 25, 4, 3, '#ffe890'); }
+  // guarda-corpo das pontes
+  [0, 4].forEach(r => [-17, 14].forEach(d => { R(c, TOWN.rio * 16 - 14, meioAv(r) + d, 64, 3, '#8a94a4'); for (let i = 0; i < 9; i++) R(c, TOWN.rio * 16 - 14 + i * 8, meioAv(r) + d - 3, 2, 5, '#c8d0da'); }));
+  drawPraca(c); drawCampo(c);
   TOWN.vizinhas.forEach(([x, y, p, t]) => { casaBase(c, x * 16, y * 16, p, t); florzinhas(c, x * 16 + 34, y * 16 + 28); });
   TOWN.arvores.forEach(([x, y, n]) => arvoreGBA(c, x * 16 + 8, y * 16 + 14, n));
   TOWN.blds.forEach(b => PREDIOS[b.id](c, b.x * 16, b.y * 16));
   drawParque(c);
-  placaEstrada(c, 53 * 16, 40, 'ALFENAS'); placaEstrada(c, 53 * 16 + 60, 40, 'UBERLÂNDIA'); placaEstrada(c, 52 * 16 + 4, 29 * 16 + 4, 'POÇOS DE CALDAS'); placaEstrada(c, 88 * 16, 38 * 16 + 4, 'SÃO PAULO');
+  const F = TOWN.fim * 16; placaEstrada(c, F + 16, 40, 'ALFENAS'); placaEstrada(c, F + 80, 40, 'UBERLÂNDIA'); placaEstrada(c, F + 8, 38 * 16 + 4, 'POÇOS DE CALDAS'); placaEstrada(c, 179 * 16, 56 * 16 + 4, 'SÃO PAULO');
+  placaEstrada(c, 225 * 16, 40, 'UBERLÂNDIA'); placaEstrada(c, 139 * 16, 38 * 16 + 4, 'POÇOS DE CALDAS');
   _townCv = cv; _townDe = de; return cv;
 }
 
@@ -137,11 +160,21 @@ function caminho(id) {
   const dist = nos.map(() => 1e9), de = [], feitos = new Set(); dist[0] = 0;
   while (feitos.size < nos.length) {
     let u = -1; nos.forEach((_, i) => { if (!feitos.has(i) && (u < 0 || dist[i] < dist[u])) u = i; }); if (u === 1 || dist[u] >= 1e9) break; feitos.add(u);
-    nos.forEach(([x, r], i) => { const [x0, r0] = nos[u]; let w = 1e9; if (r === r0) w = Math.abs(x - x0); else if (x === x0 && TOWN.ruas.some(([t, a, b]) => t * 16 + 16 === x && r >= a && r <= b && r0 >= a && r0 <= b)) w = Math.abs(r - r0) * FILA * 16; if (w < 1e9 && dist[u] + w < dist[i]) { dist[i] = dist[u] + w; de[i] = u; } });
+    nos.forEach(([x, r], i) => { const [x0, r0] = nos[u]; let w = 1e9; const av = TOWN.avenidas[r]; if (r === r0 && Math.min(x, x0) >= av[0] * 16 && Math.max(x, x0) <= av[1] * 16) w = Math.abs(x - x0); else if (x === x0 && TOWN.ruas.some(([t, a, b]) => t * 16 + 16 === x && r >= a && r <= b && r0 >= a && r0 <= b)) w = Math.abs(r - r0) * FILA * 16; if (w < 1e9 && dist[u] + w < dist[i]) { dist[i] = dist[u] + w; de[i] = u; } });
   }
   const volta = []; for (let i = 1; i !== undefined; i = de[i]) volta.push(nos[i]);
   const porta = d => d.y * 16 + 16;
   return [[px(casa), porta(casa)]].concat(volta.reverse().map(([x, r]) => [x, meioAv(r)]), [[px(alvo), porta(alvo)]]);
+}
+// mapinha: a região inteira num quadro pequeno (um ponto a cada dois quadros da cidade)
+const MINI = { x: 4, w: 130, h: 36 }, miniY = () => -EX + 4, temMini = () => EX >= 44;
+function drawMapinha(c, aqui, alvo) {
+  if (!temMini()) return; const X = MINI.x + 2, Y = miniY() + 2, m = v => Math.round(v / 32);
+  R(c, MINI.x, miniY(), MINI.w, MINI.h, '#24243a'); R(c, X - 1, Y - 1, MINI.w - 2, MINI.h - 2, '#ffffff'); R(c, X, Y, 126, 32, '#8ed49c'); R(c, X, Y, TOWN.fim >> 1, TOWN.filas * FILA >> 1, '#b4e4b4'); R(c, X + (TOWN.rio >> 1), Y, 2, 32, '#4aa8dc');
+  TOWN.avenidas.forEach(([a, b], r) => R(c, X + (a >> 1), Y + m(meioAv(r)), (b - a) >> 1, 1, '#5a5e6a')); TOWN.ruas.forEach(([t, a, b]) => R(c, X + (t >> 1), Y + m(meioAv(a)), 1, m(meioAv(b)) - m(meioAv(a)) + 1, '#5a5e6a'));
+  TOWN.doors.forEach(d => R(c, X + (d.x >> 1) - 1, Y + (d.y >> 1) - 1, 2, 2, d.id === 'casa' ? '#e8303a' : '#3a4a9a'));
+  if (alvo && (T >> 4) & 1) { R(c, X + m(alvo[0]) - 2, Y + m(alvo[1]) - 2, 5, 5, '#ffffff'); R(c, X + m(alvo[0]) - 1, Y + m(alvo[1]) - 1, 3, 3, '#ff2a5a'); }
+  if (aqui) { R(c, X + m(aqui[0]) - 2, Y + m(aqui[1]) - 1, 5, 3, '#24243a'); R(c, X + m(aqui[0]) - 1, Y + m(aqui[1]), 3, 1, '#f8d95e'); }
 }
 const camDoMapa = x => Math.max(0, Math.min(TOWN.w * 16 - W, x - 120));
 // altura da câmera: 'fundo' é onde acaba a parte visível (160 a pé, 112 com a caixa de texto do carro)
