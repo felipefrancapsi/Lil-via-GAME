@@ -8,12 +8,24 @@ const FX = {
   F: { fome: 18, diversao: 6, higiene: -3 }, S: { diversao: 16, carinho: 8, sono: -3 }, R: { carinho: 20, sono: 8 }
 };
 
+// ações de fora de casa: vão para o quintal e depois voltam para a sala
 async function fazer(a, who) {
+  const fora = typeof a[1] !== 'function' && /quintal|plantas|horta|flores/i.test(a[0]) && place.actors.length;
+  if (!fora) return fazerAqui(a, who);
+  const antes = { bg: place.bg, actors: place.actors, lx: place.lx };
+  const quem = place.actors[atorDe(who)];
+  await fadeTo(1); place.bg = 'quintal'; place.actors = [Object.assign({}, quem, { x: 70 })]; place.lx = 130; await fadeTo(0);
+  await fazerAqui(a, who);
+  await fadeTo(1); Object.assign(place, antes); await fadeTo(0);
+}
+async function fazerAqui(a, who) {
   const [, fala, tipo, flags = ''] = a;
   if (typeof fala === 'function') { await fala(); return; }
   if (flags.includes('f') && curStage() === 0) {
     add({ fome: 14, carinho: 6 }); sfx('eat');
+    comecarAnim(tipoAnim(a[0], tipo, flags), who);
     await say('A Lilívia ainda é bebezinha: cheirou, fez carinha de curiosa e ganhou a mamadeira.', { who });
+    place.anim = null;
     return;
   }
   comecarAnim(tipoAnim(a[0], tipo, flags), who);
@@ -27,14 +39,193 @@ async function fazer(a, who) {
   place.anim = null;
 }
 
+// repertório extra: cada mês de vida aparece uma parte diferente, para não ficar repetido
+const MAIS_ACOES = {
+  'PAPALECO': [
+    ['Cafuné no sofá', 'Papaleco fez cafuné até a Lilívia quase dormir no peito dele.', 'C', ''],
+    ['Voz de bicho', 'Papaleco fez voz de pato, de vaca e de leão. O leão saiu rouco!', 'B', ''],
+    ['Sopro na barriga', 'Prrrrr! Papaleco soprou na barriguinha e veio a maior gargalhada.', 'C', ''],
+    ['Jogar bola', 'Papaleco chutou fraquinho e a Lilívia comemorou gol sozinha.', 'A', '', 2],
+    ['Nomear emoções', '"Isso é alegria, isso é saudade." Papaleco deu nome ao que ela sentiu.', 'S', '', 2],
+  ],
+  'MAMALECA': [
+    ['Beijo de esquimó', 'Nariz com nariz: Mamaleca e Lilívia riram bem de pertinho.', 'C', ''],
+    ['Canção de ninar', 'Mamaleca cantou baixinho e o mundo ficou macio.', 'R', 'm'],
+    ['Massagem no pé', 'Mamaleca massageou os pezinhos, um dedinho de cada vez.', 'C', ''],
+    ['Arrumar cabelo', 'Mamaleca fez um penteado novo com lacinho.', 'C', '', 2],
+    ['Contar o dia', '"E você, o que fez hoje?" Mamaleca ouviu tudinho com atenção.', 'S', '', 2],
+  ],
+  'VOINHA EDNA': [
+    ['Ver álbum antigo', 'A Voinha achou fotos antigas: "Olha a sua mãe com o seu tamanho!"', 'S', ''],
+    ['Cheirar o bolo', 'A Voinha abriu o forno e o cheirinho de bolo tomou a casa.', 'F', ''],
+    ['Cheiro no cangote', 'A Voinha deu um cheiro no cangote que fez cosquinha.', 'C', ''],
+    ['Bater a massa', 'A Lilívia mexeu a massa com a colher e sujou até a testa.', 'S', '', 2],
+    ['Contar história', 'A Voinha contou como era quando ela era menina. Lilívia nem piscou.', 'S', '', 2],
+  ],
+  'VOINHO WANDINHO': [
+    ['Cadê o Voinho?', 'O Voinho se escondeu atrás do chapéu. Achou!', 'B', ''],
+    ['Balanço na rede', 'Na rede, o Voinho balançou devagarinho até dar soninho.', 'R', ''],
+    ['Imitar bichos', 'O Voinho imitou o sapo e pulou. A Lilívia quase caiu de rir.', 'B', ''],
+    ['Regar a horta', 'Foram ver a horta: cada planta ganhou um golinho de água.', 'B', '', 2],
+  ],
+  'TIA EDILENE': [
+    ['Toca aqui!', 'Toca aqui! Tia Edilene fingiu que a mãozinha era muito forte.', 'B', ''],
+    ['Cadê a Lilívia?', 'Tia Edilene procurou a Lilívia até atrás do balcão.', 'B', ''],
+    ['Ajudar no balcão', 'A Lilívia entregou os guardanapos, toda importante.', 'S', '', 2],
+    ['Contar do Biso', 'Tia Edilene contou histórias do Biso no balcão.', 'S', '', 2],
+  ],
+  'MAGAL': [
+    ['Dança do Magal', 'Magal ensinou um passinho sem sair do lugar.', 'A', ''],
+    ['Careta do Magal', 'Magal fez uma careta tão engraçada que até o bar riu.', 'B', ''],
+    ['Adivinha o som', 'Magal imitou a chuva, o trem e o galo. Ela acertou o galo!', 'S', '', 2],
+  ],
+  'MIGUEL': [
+    ['Aviãozinho', 'O Miguel fez aviãozinho por toda a lanchonete!', 'A', 'h'],
+    ['Toca aqui!', 'Toca aqui! O Miguel fez um cumprimento secreto.', 'B', ''],
+    ['Contar os pratos', 'Um, dois, três... O Miguel ajudou a Lilívia a contar.', 'S', '', 2],
+  ],
+  'RAFA': [
+    ['Palminhas', 'A Rafa puxou palminhas e todo mundo acompanhou.', 'B', 'm'],
+    ['Cafuné', 'A Rafa fez um cafuné caprichado.', 'C', ''],
+    ['Massinha', 'Com um pedacinho de massa, fizeram uma coxinha de brinquedo.', 'S', '', 2],
+  ],
+  'PADRINHO JHOW': [
+    ['Bênção, Migles!', '"Bençabençoe, Migles!" O Padrinho deu um abraço de urso.', 'C', ''],
+    ['Cavalinho', 'O Padrinho fez cavalinho e relinchou bem alto.', 'A', 'h'],
+    ['Cosquinha', 'Cosquinha do Padrinho: ninguém escapa!', 'B', ''],
+    ['Chutar bola', 'O Padrinho ensinou a chutar com o pé direito... saiu com o esquerdo.', 'A', '', 2],
+  ],
+  'PÉROLA': [
+    ['Cadê? Achou!', 'A Pérola se escondeu e apareceu fazendo "buuu".', 'B', ''],
+    ['Dar as mãos', 'As duas ficaram de mãos dadas, sem combinar nada.', 'C', ''],
+    ['Desenhar juntas', 'Saiu um desenho de sol com pernas. Obra de arte!', 'S', '', 2],
+  ],
+  'MADRINHA MARINA': [
+    ['Colo da Dinda', 'A Dinda embalou a Lilívia e cantou o nome dela.', 'C', ''],
+    ['Cantiga da Dinda', 'A Dinda cantou uma música que só as duas conhecem.', 'R', 'm'],
+    ['Pintar as unhas', 'Uma unha de cada cor, soprando para secar.', 'S', '', 2],
+  ],
+  'TITIA THAMIREZ': [
+    ['Cheirar o bolo', 'A Titia desenformou o bolo e deixou a Lilívia sentir o cheirinho.', 'F', ''],
+    ['Abraço doce', 'Abraço da Titia tem cheiro de baunilha.', 'C', ''],
+    ['Enfeitar doce', 'A Lilívia colocou granulado no doce, no chão e no cabelo.', 'S', '', 2],
+  ],
+  'TIA NANY': [
+    ['Beijinho estalado', 'Beijinho estalado da Tia Nany, um em cada bochecha.', 'C', ''],
+    ['Música na colher', 'A Tia Nany batucou no copinho e fez uma orquestra.', 'B', 'm'],
+    ['Escolher fruta', 'A Lilívia escolheu a fruta mais roxa que achou.', 'S', '', 2],
+  ],
+  'TIO MACIEL': [
+    ['Força, Lilívia!', 'O Tio Maciel levantou a Lilívia bem alto!', 'A', 'h'],
+    ['Careta', 'Concurso de careta: a Lilívia ganhou.', 'B', ''],
+    ['Marchar', 'Um, dois! Marcharam pela sala igual soldadinhos.', 'A', '', 2],
+  ],
+  'TIO SILAS': [
+    ['Voa, Lilívia!', 'O Tio Silas fez a Lilívia voar quase até o teto.', 'A', 'h'],
+    ['Toca aqui!', 'O Tio Silas levantou a mão lá em cima: pulo e toca aqui!', 'B', ''],
+    ['Montar torre', 'Montaram uma torre enorme. O melhor foi derrubar.', 'S', '', 2],
+  ],
+  'ANINHA': [
+    ['Cadê? Achou!', 'A Aninha se escondeu atrás das próprias mãos.', 'B', ''],
+    ['Abraço apertado', 'Aninha abraçou tão forte que as duas caíram sentadas.', 'C', ''],
+    ['Bolhas de sabão', 'Correram atrás das bolhas e nenhuma sobrou.', 'B', '', 2],
+  ],
+  'MALU': [
+    ['Fazer careta', 'A Malu ensinou a careta de peixinho.', 'B', ''],
+    ['Penteado', 'A Malu penteou a Lilívia com muito cuidado. Ou quase.', 'C', ''],
+    ['Contar segredo', 'A Malu cochichou um segredo: "tem bala na bolsa".', 'S', '', 2],
+  ],
+  'TIA TÊ': [
+    ['Varinha mágica', '"Lumos!" A Tia Tê acendeu a ponta da varinha.', 'B', ''],
+    ['Cafuné', 'Cafuné da Tia Tê com direito a cheirinho na cabeça.', 'C', ''],
+    ['Poção de suco', 'Misturaram suco de uva e laranja: poção da alegria.', 'S', '', 2],
+  ],
+  'TIO FÁBIO': [
+    ['É gol!', '"GOOOL!" O Tio Fábio levantou a Lilívia como uma taça.', 'A', 'h'],
+    ['Bater palminha', 'Palminhas no ritmo da torcida.', 'B', 'm'],
+    ['Embaixadinha', 'O Tio Fábio fez embaixadinha e a Lilívia tentou contar.', 'A', '', 2],
+  ],
+  'PROFESSORA DÉBORA': [
+    ['Pés na água', 'Chap chap! Os pezinhos fizeram a maior onda.', 'B', ''],
+    ['Bolhas na água', 'Blub blub! A professora ensinou a soprar bolhas.', 'B', ''],
+    ['Pegar a argola', 'A Lilívia buscou a argola colorida bem contente.', 'A', 'h', 2],
+  ],
+  'PROFESSORA GRAZY': [
+    ['Chocalho', 'Chique chique! A Lilívia descobriu o chocalho.', 'B', 'm'],
+    ['Cantiga de roda', 'Cantaram de roda, e a roda era do tamanho do colo.', 'A', 'm'],
+    ['Tambor', 'Bum, bum! O tambor foi o sucesso da aula.', 'A', 'm', 2],
+  ],
+  'TEACHER LUH': [
+    ['Hello song', '"Hello, hello!" A Lilívia deu tchau na hora do hello.', 'B', 'm'],
+    ['Animals', '"Dog! Cat!" A Teacher Luh mostrou os bichinhos.', 'S', ''],
+    ['Colors', '"Pink!" Foi a primeira cor que a Lilívia apontou.', 'S', '', 2],
+  ],
+  'EDINHO': [
+    ['Toca aqui!', 'Toca aqui com o Edinho, com barulho de explosão.', 'B', ''],
+    ['Cavalinho', 'O Edinho deu uma volta de cavalinho pela distribuidora.', 'A', 'h'],
+    ['Contar caixas', 'Contaram as caixas e sempre sobrava uma.', 'S', '', 2],
+  ],
+  'GUILHERME': [
+    ['Cadê? Achou!', 'O Guilherme se escondeu atrás da caixa.', 'B', ''],
+    ['Careta', 'Careta de dinossauro!', 'B', ''],
+    ['Corrida', 'Apostaram corrida e os dois ganharam.', 'A', 'h', 2],
+  ],
+  'VOVÓ SIL': [
+    ['Cheirar as flores', 'A Vovó mostrou as flores e a Lilívia cheirou uma por uma.', 'B', ''],
+    ['Cafuné da Vovó', 'Cafuné da Vovó Sil é o melhor de Uberlândia.', 'C', ''],
+    ['Ver álbum antigo', 'A Vovó Sil mostrou o álbum: "Olha o seu papai pequenininho!"', 'S', ''],
+    ['Dobrar roupinha', 'A Lilívia ajudou a dobrar as roupas. Do jeito dela.', 'S', '', 2],
+  ],
+  'VOVÔ IVO': [
+    ['Mengooo!', '"Mengooooo!" A Lilívia gritou junto: "Meee!"', 'B', 'm'],
+    ['Água é líquida', '"Bom mesmo é tomar água porque é líquido!" E os dois beberam.', 'S', ''],
+    ['Olha a vaca!', '"Olha o pé de churrasco!" O Vovô Ivo apontou a vaca.', 'B', ''],
+    ['Consertar coisas', 'A Lilívia segurou o parafuso como assistente oficial.', 'S', '', 2],
+  ],
+  'TIA SIMONE': [
+    ['Sapinho de pano', 'A Tia Simone fez o sapinho de pano pular no nariz dela.', 'B', ''],
+    ['Abraço de tia', 'Abraço demorado da Tia Simone.', 'C', ''],
+    ['Brincar médica', 'Com o estetoscópio de brinquedo, a Lilívia ouviu o coração da tia.', 'S', '', 2],
+  ],
+  'MAÍRA': [
+    ['Capa de maga', 'A Maíra colocou a capa na Lilívia e fez um feitiço.', 'B', ''],
+    ['Carinho na Laika', 'A Maíra ajudou a Lilívia a fazer carinho bem devagar.', 'C', ''],
+    ['Costurar botão', 'A Lilívia escolheu o botão mais brilhante para a fantasia.', 'S', '', 2],
+  ],
+  'MAIARA': [
+    ['Orelhinhas', 'A Maiara emprestou as orelhinhas de raposa.', 'B', ''],
+    ['Ouvir coração', 'Com o estetoscópio, ouviram o coração da Laika: tum tum!', 'S', ''],
+    ['Imitar raposa', 'Pularam igual raposa pela sala.', 'A', 'h', 2],
+  ],
+  'TIO BINHO': [
+    ['Foto em família', 'Tio Binho tirou uma foto e guardou como preferida.', 'C', ''],
+    ['Cavalinho robô', 'Bip bop! O Tio Binho virou um cavalinho robô.', 'A', 'h'],
+    ['Jogar juntos', 'A Lilívia apertou todos os botões e venceu.', 'B', '', 2],
+  ],
+  'TIA CARLA': [
+    ['Carinho do astral', '"Essa menina tem uma luz!" A Tia Carla encheu de beijo.', 'C', ''],
+    ['Dançar na sala', 'A Tia Carla botou música e dançaram sem regra nenhuma.', 'A', 'm'],
+    ['Desenhar o céu', 'Desenharam o céu inteiro, com uma lua sorrindo.', 'S', '', 2],
+  ],
+};
+// opções da vez: a principal e os minijogos ficam; o resto se alterna a cada mês de vida
+function acoesDaVez(p) {
+  const fixas = p.a.filter((x, k) => k === 0 || typeof x[1] === 'function');
+  const extras = (MAIS_ACOES[p.who] || []).filter(x => curStage() >= (x[4] || 0) && !p.a.some(y => y[0] === x[0]));
+  const roda = p.a.filter(x => !fixas.includes(x)).concat(extras);
+  if (!roda.length) return fixas;
+  const n = Math.min(roda.length, Math.max(2, 6 - fixas.length)), ini = (mesAtual() * n) % roda.length;
+  return fixas.concat(Array.from({ length: n }, (_, k) => roda[(ini + k) % roda.length]));
+}
 // ações de uma pessoa: fica no menu dela até escolher Voltar
 async function comPessoa(p) {
   let sel = 0;
   for (; ;) {
-    const i = await choose(p.a.map(x => x[0]).concat(['Voltar']), { cols: 2, start: sel });
-    if (i < 0 || i >= p.a.length) return;
+    const lista = acoesDaVez(p);
+    const i = await choose(lista.map(x => x[0]).concat(['Voltar']), { cols: 2, start: sel });
+    if (i < 0 || i >= lista.length) return;
     sel = i;
-    await fazer(p.a[i], p.who);
+    await fazer(lista[i], p.who);
     if (p.ach) grant(p.ach);
   }
 }
@@ -62,7 +253,7 @@ const cantar = async (fala, who) => {
   add({ diversao: 18, carinho: 12 }); burst('note', 5, place.lx, 70);
 };
 const doces = async () => {
-  if (curStage() === 0) { add({ diversao: 12, carinho: 10 }); await say('A Lilívia ainda é bebezinha: só assistiu a titia mexer a panela, de olhos bem abertos.', { who: 'TITIA THAMIREZ' }); return; }
+  if (curStage() === 0) { add({ diversao: 12, carinho: 10 }); comecarAnim('bolo', 'TITIA THAMIREZ'); await say('A Lilívia ainda é bebezinha: só assistiu a titia mexer a panela, de olhos bem abertos.', { who: 'TITIA THAMIREZ' }); place.anim = null; return; }
   if (feito('doce') >= 2) { add({ fome: 14, carinho: 12 }); await say('Hoje já teve bastante docinho! Vamos guardar esses pra depois e comer uma fruta.', { who: 'TITIA THAMIREZ' }); return; }
   marcar('doce'); S.beliscou = S.min; await cookMenu(RECIPES_T, 'TITIA THAMIREZ', 'fazer', 'titia', 'titia', { diversao: 10 });
 };

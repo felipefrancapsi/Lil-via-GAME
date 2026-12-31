@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v49';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v51';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -503,7 +503,7 @@ function drawPlace(c) {
     const al = typeof animLili === 'function' ? animLili(st) : null;
     const po = { stage: st, mood: (al && al.mood) || place.mood || mood(), eating: al ? al.eating : false, bow: S.bow, nails: S.nails, hair: S.hair, job: place.working ? S.job : null, t: T, pose: al ? al.pose : place.hop ? 'up' : (place.pose === 'idle' ? undefined : place.pose) };
     const lx = al ? al.x : place.lx, ly = al ? al.y : 108 + hop;
-    const carregada = al && place.anim && ['alto', 'colo', 'ombro', 'aviao'].includes(place.anim.tipo);
+    const carregada = al && place.anim && ['alto', 'colo', 'ombro', 'aviao', 'album'].includes(place.anim.tipo);
     const pintar = (cc) => { if (st === 0 || (st === 1 && carregada)) drawBaby(cc, 0, 0, po); else if (st === 1) drawCrawler(cc, 0, 0, po); else drawGirl(cc, 0, 0, po); };
     if (al && al.rot) { const meio = alturaLili(st) / 2; c.save(); c.translate(lx, ly - meio); c.rotate(al.rot); drawSized(c, 0, meio, PSC[st], pintar); c.restore(); }
     else drawSized(c, lx, ly, PSC[st], pintar);
@@ -1163,7 +1163,7 @@ async function carPasseio(alvo) {
     if (intro) await say(intro, { who: 'PAPALECO' });
     for (const [who, txt] of carFalas(n, id)) { for (let k = 0; k < 3; k++) { tone(180 + k * 6, .5, 'triangle', .02); await wait(300); } await say(txt, { who }); }
   };
-  marcar('passeio'); passar({ vovosil: 180, nana: 75, simone: 75, binho: 180 }[id] || 30);
+  marcar('passeio'); passar({ vovosil: 240, nana: 75, simone: 75, binho: 150 }[id] || 30);
   await carro(4, pick(['Cadeirinha afivelada, cinto conferido! Vamos passear de carro, Lilívia?', 'Todo mundo no carro! Hoje o destino é surpresa... brincadeira, é ' + PLACE_NAMES[id] + '!', 'Motor ligado, janela fechada, bebê feliz: pé na estrada!']));
   await mapaViagem(id);
   await say(CAR_CHEGADA[id] || 'Chegamos!', { who: 'MAMALECA' });
@@ -1174,7 +1174,7 @@ async function carPasseio(alvo) {
   try { await PLACES[id](); } catch (e) { console.error(e); }
   await flushAch(); save();
   await carro(2, pick(['Todo mundo no carro de novo! Hora de voltar para casa.', 'Passeio feito, cinto de volta! Vamos pra casa?', 'Foi lindo! Agora é voltar pro lar doce lar.']));
-  await mapaViagem(id, true); passar({ vovosil: 180, nana: 75, simone: 75, binho: 180 }[id] || 30);
+  await mapaViagem(id, true); passar({ vovosil: 240, nana: 75, simone: 75, binho: 150 }[id] || 30);
   await fadeTo(1); mode = 'home'; await fadeTo(0);
   await say(pick(['De volta ao lar! A Lilívia adorou o passeio de carro.', 'Em casa de novo! A Lilívia veio dormindo, cansada de tanto passeio.', 'Casinha! A Lilívia já quer passear de novo.']));
 }

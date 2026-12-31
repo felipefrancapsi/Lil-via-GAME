@@ -3,7 +3,7 @@
 
 // ---------- cidade ----------
 const TOWN = {
-  w: 108, h: 10, fim: 58,   // depois da coluna 'fim' são as estradas para Uberlândia (em cima) e Poços de Caldas (embaixo): só de carro
+  w: 124, h: 10, fim: 58,   // depois da coluna 'fim' são as estradas para Uberlândia (em cima) e Poços de Caldas (embaixo): só de carro
   blds: [
     { id: 'voinha', x: 0, y: 1, roof: '#e87fa0', wall: '#fff0d8', sign: 'VOINHA', label: 'Casa da Voinha' },
     { id: 'bisavo', x: 6, y: 1, roof: '#6a8fd8', wall: '#f4f0e0', sign: 'BISA', label: 'Casa da Bisa' },
@@ -23,7 +23,7 @@ const TOWN = {
     { id: 'consultorio', x: 54, y: 5, roof: '#4a7a6a', wall: '#f0ead8', sign: 'PSICO', label: 'Consultório do Papaleco' },
     { id: 'lago', x: 43, y: 5, roof: '#3a9ac8', wall: '#e0f2fa', sign: 'LAGO', label: 'Pesqueiro' }
 ,
-    { id: 'vovosil', x: 101, y: 1, roof: '#3f8a6a', wall: '#fff6e0', sign: 'VOVÓ SIL', label: 'Casa da Vovó Sil e do Vovô Ivo' },
+    { id: 'vovosil', x: 117, y: 1, roof: '#3f8a6a', wall: '#fff6e0', sign: 'VOVÓ SIL', label: 'Casa da Vovó Sil e do Vovô Ivo' },
     { id: 'simone', x: 83, y: 5, roof: '#8a5ac8', wall: '#fdf0f6', sign: 'SIMONE', label: 'Casa da Tia Simone' },
     { id: 'binho', x: 101, y: 5, roof: '#4a5a78', wall: '#eef2f8', sign: 'BINHO', label: 'Casa do Tio Binho e da Tia Carla' }
   ],
@@ -157,6 +157,22 @@ function jobDeco(c, cx, torsoTop, htop, d, job, t) {
 // ---------- interiores novos ----------
 function drawInterior2(c, kind, t) {
   const wave = (Math.sin(t / 20) * 1.5) | 0;
+  if (kind === 'quintal') {
+    const nt = isNight();
+    R(c, 0, 0, 240, 68, nt ? '#1a2250' : '#a8dcf4');
+    if (nt) { [[20, 8], [62, 20], [104, 9], [150, 28], [214, 12]].forEach(([x, y]) => R(c, x, y, 2, 2, '#fff8c0')); disc(c, 205, 22, 9, 9, '#f4f0c8'); }
+    else { disc(c, 205, 20, 10, 10, '#ffd84a'); [[40, 18], [122, 26]].forEach(([x, y]) => { const xx = x + wave * 2; disc(c, xx, y, 16, 6, '#ffffff'); disc(c, xx + 12, y + 2, 14, 5, '#ffffff'); }); }
+    for (let x = 0; x < 240; x += 12) { R(c, x + 1, 48, 9, 24, '#f4ead8'); R(c, x + 3, 45, 5, 3, '#f4ead8'); }   // cerca
+    R(c, 0, 54, 240, 3, '#d8c8a8');
+    R(c, 0, 68, 240, 92, nt ? '#2f6a40' : '#78c868');
+    for (let i = 0; i < 60; i++) R(c, (i * 47) % 238, 74 + (i * 13) % 80, 1, 3, nt ? '#3f8050' : '#5aaa50');
+    R(c, 14, 30, 9, 50, '#8a5a34'); disc(c, 18 + wave, 26, 24, 18, '#3f8f48'); disc(c, 6 + wave, 36, 14, 11, '#4a9c52'); disc(c, 34 + wave, 36, 15, 11, '#4a9c52');   // árvore
+    [[14, 20], [28, 30], [6, 36]].forEach(([x, y]) => disc(c, x + wave, y, 2, 2, '#e8404a'));
+    [178, 194, 210, 226].forEach((x, i) => { R(c, x + 2, 76, 1, 12, '#2a7a38'); disc(c, x + 2 + (i & 1 ? wave : -wave), 75, 4, 4, ['#f06a8a', '#ffd23c', '#c070d8', '#ff8a3a'][i]); R(c, x + 1 + (i & 1 ? wave : -wave), 74, 2, 2, '#fff8e0'); });
+    for (let i = 0; i < 6; i++) { const x = (t / 4 + i * 7) % 50; R(c, 90 + x, 110, 2, 1, '#38261c'); R(c, 92 + x, 110, 1, 1, '#1a1008'); }   // formigas
+    if (!nt) { const px = 150 + Math.round(Math.sin(t / 60) * 6), py = 40 + ((t >> 5) % 4 === 0 ? -2 : 0); disc(c, px, py, 5, 4, '#e8a020'); disc(c, px + 4, py - 3, 3, 3, '#e8a020'); R(c, px + 7, py - 3, 2, 1, '#d05010'); R(c, px + 5, py - 4, 1, 1, '#201008'); R(c, px - 6, py + 2 - ((t >> 3) & 1) * 3, 5, 2, '#b07010'); }   // passarinho
+    return;
+  }
   if (kind === 'carro') {
     // vista do banco de trás, olhando pelo para-brisa
     const nt = isNight();

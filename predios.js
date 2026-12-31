@@ -207,7 +207,7 @@ function placaEstrada(c, x, y, t) {
   R(c, x + 8, y + 10, 3, 18, '#8a8a98'); R(c, x + w - 11, y + 10, 3, 18, '#8a8a98'); R(c, x - 1, y - 1, w + 2, 15, '#24243a'); R(c, x, y, w, 13, '#2a7a4a'); Font.draw(c, t, x + 4, y + 3, '#ffffff');
 }
 function drawEstrada(c, WW) {
-  const x0 = TOWN.fim * 16, xp = 72 * 16, xu = 98 * 16;   // Poços fica perto, Uberlândia bem mais longe
+  const x0 = TOWN.fim * 16, xp = 72 * 16, xs = 98 * 16, xu = 114 * 16;   // Poços fica perto, São Paulo longe e Uberlândia mais longe ainda
   R(c, x0, 16, WW - x0, 128, '#7ecf9c');
   for (let x = x0 + 8; x < WW; x += 23) { R(c, x, 90 + (x % 13), 2, 5, '#3f9c6c'); R(c, x + 3, 88 + (x % 13), 2, 7, '#3f9c6c'); R(c, x + 6, 91 + (x % 13), 2, 4, '#3f9c6c'); }
   // serra de Poços de Caldas, com o bondinho
@@ -216,7 +216,7 @@ function drawEstrada(c, WW) {
   estrada(c, x0, 52, WW); estrada(c, x0, 112, WW);   // passa pela serra de Poços e segue até São Paulo   // a estrada de Poços acaba na serra
   for (let x = x0 + 20; x < xu - 20; x += 62) { arvoreGBA(c, x, 42); arvoreGBA(c, x + 30, 156); }
   // chegando em São Paulo: muitos prédios e a placa
-  [[xp + 372, 30, '#8a96b0'], [xp + 390, 44, '#77849e'], [xu + 66, 36, '#8a96b0'], [xu + 84, 48, '#6a7690'], [xu + 112, 32, '#a0aac0']].forEach(([x, h, cor]) => { R(c, x, 110 - h, 16, h, '#24243a'); R(c, x + 1, 111 - h, 14, h - 1, cor); for (let j = 114 - h; j < 106; j += 6) [3, 9].forEach(i => R(c, x + i, j, 3, 3, '#ffe890')); });
+  [[xp + 372, 30, '#8a96b0'], [xp + 390, 44, '#77849e'], [xs + 66, 36, '#8a96b0'], [xs + 84, 48, '#6a7690'], [xs + 112, 32, '#a0aac0']].forEach(([x, h, cor]) => { R(c, x, 110 - h, 16, h, '#24243a'); R(c, x + 1, 111 - h, 14, h - 1, cor); for (let j = 114 - h; j < 106; j += 6) [3, 9].forEach(i => R(c, x + i, j, 3, 3, '#ffe890')); });
   for (let x = xp + 280; x < WW; x += 34) arvoreGBA(c, x, 142 + (x % 3) * 6);
   placaEstrada(c, xp + 290, 84, 'SÃO PAULO');
   [[x0 + 150, 96], [x0 + 186, 100]].forEach(([x, y]) => { R(c, x, y, 18, 8, '#fff'); R(c, x + 4, y + 2, 5, 4, '#24242c'); R(c, x + 15, y - 4, 8, 7, '#fff'); R(c, x + 21, y - 2, 3, 3, '#f8b0b8'); [1, 6, 11, 15].forEach(a => R(c, x + a, y + 8, 2, 3, '#24242c')); });
