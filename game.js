@@ -32,7 +32,7 @@ const defaults = () => ({
   stars: 0, bow: 'verde', bows: ['verde'], nails: null, sweets: [], ach: {}, seenStage: 0, seenYear: 0, seenMonth: 0, sick: false, wakeDay: null, dormiu: null, comeu: null, vacina: null,
   music: true, sfx: true, cool: {}, age0: 0, t0: Date.now(), rate: 1, hair: 'pig', dress: 'verde', job: null, coins: 0, dia: 1, min: 420, feito: {}, vac: {}, consulta: null, ultMamada: null, beliscou: null, lessons: {}, read: {}, fast: 0, contrast: 0, visited: {}, poop: false, fish: {}, presentes: [],
   sac: {}, vez: {}, amigo: {}, amigoDia: {}, gosto: {}, desejo: null, surpresa: null,
-  itens: {}, usa: {}, festas: {}, niver: {}, lojaAberta: 0, bkp: 0, bkpDepois: 0, secou: null, diaVisto: '', anoNasc: 0, pediuNasc: 0
+  itens: {}, usa: {}, festas: {}, niver: {}, lojaAberta: 0, bkp: 0, bkpDepois: 0, secou: null, diaVisto: ''
 });
 const COPIA = 'lilivia.copia';   // cópia da última noite, para o caso de o save principal se estragar
 function arrumarSave(cru) {   // completa o que falta e conserta números inválidos

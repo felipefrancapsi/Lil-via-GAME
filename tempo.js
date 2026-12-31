@@ -1,15 +1,11 @@
 'use strict';
 // ===== Clima e estações: sol, nuvens, chuva, frio e arco-íris. A estação é a do calendário da Lilívia; o tempo muda de manhã, de tarde e de noite =====
 // o calendário do jogo acompanha a idade dela: cada noite de sono é um mês, contado a partir do dia em que nasceu.
-// o dia do nascimento é cadastrado dentro do jogo e fica só no celular; sem ele, conta do dia em que o jogo começou
-function nasceuEm() {
-  const n = S && S.niver && S.niver.lilivia; if (!n) return new Date((S && S.born) || Date.now());
-  if (!S.anoNasc) { const h = new Date(); S.anoNasc = h.getFullYear() - (h.getMonth() + 1 < n[0] || (h.getMonth() + 1 === n[0] && h.getDate() < n[1]) ? 1 : 0); }
-  return new Date(S.anoNasc, n[0] - 1, n[1], 12);
-}
+// é o mesmo dia da cena do nascimento (cenas.js)
+const NASCEU = new Date(2024, 10, 6, 12);
 function hojeDela() {
   if (QS.has('data')) return new Date(QS.get('data') + 'T12:00:00');
-  const b = nasceuEm(), m = b.getMonth() + (S ? Math.floor(ageM()) : 0), y = b.getFullYear(); return new Date(y, m, Math.min(b.getDate(), new Date(y, m + 1, 0).getDate()), 12);
+  const b = NASCEU, m = b.getMonth() + (S ? Math.floor(ageM()) : 0), y = b.getFullYear(); return new Date(y, m, Math.min(b.getDate(), new Date(y, m + 1, 0).getDate()), 12);
 }
 function estacao(d = hojeDela()) { const k = (d.getMonth() + 1) * 100 + d.getDate(); return k >= 1221 || k < 320 ? 'verao' : k < 621 ? 'outono' : k < 922 ? 'inverno' : 'primavera'; }
 const CHANCES = { verao: [['sol', 50], ['nublado', 14], ['chuva', 36]], outono: [['sol', 50], ['nublado', 20], ['chuva', 14], ['frio', 16]], inverno: [['sol', 42], ['nublado', 14], ['chuva', 4], ['frio', 40]], primavera: [['sol', 52], ['nublado', 18], ['chuva', 30]] };

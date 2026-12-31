@@ -14,7 +14,7 @@ const DATAS = [
   ['natal', 'Natal', y => dt(y, 12, 25), 'Feliz Natal!']
 ];
 const nomeProprio = n => n.toLowerCase().replace(/(^|\s)(\S)/g, (_, a, b) => a + b.toUpperCase());
-const nomeDe = id => id === 'lilivia' ? 'Lilívia' : nomeProprio(PEOPLE[id].nm);
+const nomeDe = id => nomeProprio(PEOPLE[id].nm);
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 // todas as datas, com a próxima vez de cada uma. falta = quantas noites de sono (meses) até lá
 function calendario(d = hojeDela()) {
@@ -22,7 +22,7 @@ function calendario(d = hojeDela()) {
   const por = (id, nome, ini, oi) => { for (const y of [Y, Y + 1]) { const a = ini(y), n = a.getFullYear() * 12 + a.getMonth() - h; if (n >= 0) { out.push({ id, nome, oi, quando: a, falta: n, chave: id + a.getFullYear(), vale: n === 0 }); return; } } };
   DATAS.forEach(x => por(...x));
   // o aniversário da Lilívia tem a festa própria dela, quando completa cada ano
-  Object.entries((S && S.niver) || {}).forEach(([p, [m, dia]]) => { if (p !== 'lilivia' && PEOPLE[p]) por('niver:' + p, 'Aniversário: ' + nomeDe(p), y => dt(y, m, Math.min(dia, new Date(y, m, 0).getDate())), 'Tem aniversário: ' + nomeDe(p) + '!'); });
+  Object.entries((S && S.niver) || {}).forEach(([p, [m, dia]]) => { if (PEOPLE[p]) por('niver:' + p, 'Aniversário: ' + nomeDe(p), y => dt(y, m, Math.min(dia, new Date(y, m, 0).getDate())), 'Tem aniversário: ' + nomeDe(p) + '!'); });
   return out.sort((a, b) => a.quando - b.quando);
 }
 let _cal = null, _calDia = '';
@@ -139,8 +139,7 @@ const hojePorExtenso = () => { const d = hojeDela(); return SEMANA[d.getDay()] +
 const FALA_SEMANA = ['Domingo: dia de família e almoço demorado!', 'Segunda-feira: semana nova, risada nova!', 'Terça-feira com gostinho de aventura.', 'Quarta-feira: metade da semana já foi!', 'Quinta-feira: a sexta já está chegando!', 'Sexta-feira! O fim de semana vem aí.', 'Sábado: dia de passear bastante!'];
 // de manhã, em cada dia do jogo: conta que dia é no calendário dela
 async function diaNovo() {
-  if (QS.has('meses') && !QS.has('data')) return; const pede = !S.niver.lilivia && S.pediuNasc !== S.dia; if (!pede && S.diaVisto === diaReal(hojeDela())) return;
-  if (pede) { S.pediuNasc = S.dia; await say('O calendário do jogo acompanha a idade dela. Em que dia a Lilívia nasceu? A data fica só neste celular.', { who: 'PAPALECO' }); await cadastrarNiver('lilivia'); }
+  if (QS.has('meses') && !QS.has('data')) return; if (S.diaVisto === diaReal(hojeDela())) return;
   S.diaVisto = diaReal(hojeDela()); save(); await say('Hoje é ' + hojePorExtenso() + '.', { who: 'PAPALECO' });
 }
 const faltam = n => n === 1 ? 'falta 1 noite de sono' : 'faltam ' + n + ' noites de sono';
@@ -156,9 +155,9 @@ async function datasMenu() {
   }
 }
 async function cadastrarNiver(p) {
-  if (!p) { await say('As datas ficam só neste celular. Quando chegar o mês, tem festa surpresa com bolo!'); const ids = ['lilivia', 'papaleco', 'mamaleca'].concat(Object.keys(PEOPLE).filter(i => !['papaleco', 'mamaleca', 'biso', 'magal'].includes(i)).sort((a, b) => nomeDe(a).localeCompare(nomeDe(b)))), i = await choose(ids.map(k => nomeDe(k) + (S.niver[k] ? ' ' + String(S.niver[k][1]).padStart(2, '0') + '/' + String(S.niver[k][0]).padStart(2, '0') : '')).concat('Voltar'), { cols: 1, rows: 6, prompt: 'De quem?' }); if (i < 0 || !ids[i]) return; p = ids[i]; }
-  const dela = p === 'lilivia', m = await choose(MESES.concat(S.niver[p] && !dela ? ['Apagar'] : [], 'Voltar'), { cols: 2, rows: 6, start: S.niver[p] ? S.niver[p][0] - 1 : 0, prompt: dela ? 'Mês em que ela nasceu' : 'Mês' }); if (m < 0 || (m >= 12 && !(m === 12 && S.niver[p] && !dela))) return;
+  if (!p) { await say('As datas ficam só neste celular. Quando chegar o mês, tem festa surpresa com bolo!'); const ids = ['papaleco', 'mamaleca'].concat(Object.keys(PEOPLE).filter(i => !['papaleco', 'mamaleca', 'biso', 'magal'].includes(i)).sort((a, b) => nomeDe(a).localeCompare(nomeDe(b)))), i = await choose(ids.map(k => nomeDe(k) + (S.niver[k] ? ' ' + String(S.niver[k][1]).padStart(2, '0') + '/' + String(S.niver[k][0]).padStart(2, '0') : '')).concat('Voltar'), { cols: 1, rows: 6, prompt: 'De quem?' }); if (i < 0 || !ids[i]) return; p = ids[i]; }
+  const m = await choose(MESES.concat(S.niver[p] ? ['Apagar'] : [], 'Voltar'), { cols: 2, rows: 6, start: S.niver[p] ? S.niver[p][0] - 1 : 0, prompt: 'Mês' }); if (m < 0 || (m >= 12 && !(m === 12 && S.niver[p]))) return;
   if (m === 12) { delete S.niver[p]; save(); await say('Data apagada.'); return; }
   const n = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m], d = await choose(Array.from({ length: n }, (_, i) => String(i + 1)), { cols: 6, rows: 6, start: S.niver[p] && S.niver[p][0] === m + 1 ? S.niver[p][1] - 1 : 0, prompt: 'Dia' }); if (d < 0) return;
-  S.niver[p] = [m + 1, d + 1]; if (dela) S.anoNasc = 0; save(); sfx('good'); await say('Anotado! ' + nomeDe(p) + ': ' + (d + 1) + ' de ' + MESES[m].toLowerCase() + '.');
+  S.niver[p] = [m + 1, d + 1]; save(); sfx('good'); await say('Anotado! ' + nomeDe(p) + ': ' + (d + 1) + ' de ' + MESES[m].toLowerCase() + '.');
 }

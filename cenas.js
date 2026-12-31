@@ -35,7 +35,7 @@ function drawNascimento(c) {
   }
   if (n.papa !== null) drawSized(c, n.papa.x, n.papa.y, 0.65, cc => drawPerson(cc, 0, 0, Object.assign({ t: T, ph: 1 }, PEOPLE.papaleco, { wave: false })));
   // data e cronômetro
-  const data = '6 de novembro de 2024', hora = n.seg >= 60 ? '12:00:00' : '11:59:' + n.seg;
+  const data = NASCEU.getDate() + ' de ' + MESES[NASCEU.getMonth()].toLowerCase() + ' de ' + NASCEU.getFullYear(), hora = n.seg >= 60 ? '12:00:00' : '11:59:' + n.seg;
   box(c, 50, 2, 140, 31);
   Font.draw(c, data, 120 - (Font.width(data) >> 1), 7, '#6a6a88');
   c.save(); c.translate(120, 17); c.scale(1.5, 1.5); Font.draw(c, hora, -(Font.width(hora) >> 1), 0, n.seg >= 60 ? '#d0306a' : '#303040'); c.restore();
