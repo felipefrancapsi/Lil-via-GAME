@@ -3,6 +3,7 @@
 
 // por cidade: cores das paredes e dos telhados, tipo de telhado e a mistura (c casa, s sobrado, p prédio)
 const ESTILO = {
+  'VARGINHA': { p: ['#f4e8c8', '#d8ecc0', '#f0d0a8', '#cfe0ea', '#ffffff'], t: ['#7a3a24', '#3f6a4a', '#8a5a30'], teto: 'platibanda', mix: 'ccscp' },
   'PARAGUAÇU': { p: ['#fce8a0', '#f8d8a8', '#ffffff', '#d8ecc0', '#f4c8b0'], t: ['#c86a3a', '#a8543c', '#b8743a'], teto: 'colonial', mix: 'ccccscc' },
   'POÇOS DE CALDAS': { p: ['#f4d8c0', '#e8c8e0', '#c8e0f0', '#fff0d0', '#d8e8d8'], t: ['#6a4a5a', '#5a5a7a', '#8a4a4a'], teto: 'chale', mix: 'cscsc' },
   'POUSO ALEGRE': { p: ['#d8ecd0', '#e0ecf8', '#f8f0d0', '#f0d8d0', '#ffffff'], t: ['#4a7a5a', '#3a6a8a', '#8a6a4a'], teto: 'platibanda', mix: 'ccspc' },
@@ -11,7 +12,7 @@ const ESTILO = {
   'OLÍMPIA': { p: ['#b8e4e8', '#fcd8a0', '#f8c0c8', '#d0f0a8', '#fff4b0'], t: ['#e8703a', '#d84a5a', '#e89830'], teto: 'platibanda', mix: 'ccccs' },
   'UBERLÂNDIA': { p: ['#e8b888', '#e4e0d8', '#c8d8e8', '#f0d8b0', '#d8c0a8'], t: ['#8a3a24', '#5a5a66', '#7a5a3a'], teto: 'moderno', mix: 'cpspc' }
 };
-const SUPERS = { 'ALFENAS': ['SUPERMERCADO\nCENTRAL', '#2a8a4a'], 'PARAGUAÇU': ['MERCADINHO\nDA ESQUINA', '#c8502a'], 'POÇOS DE CALDAS': ['SUPERMERCADO\nDAS ÁGUAS', '#2a7ab0'], 'POUSO ALEGRE': ['SUPERMERCADO\nMORANGÃO', '#c8303a'], 'FRANCA': ['SUPERMERCADO\nSOLADO', '#8a4a20'], 'SÃO PAULO': ['HIPER\nPAULICEIA', '#5a3a9a'], 'OLÍMPIA': ['SUPERMERCADO\nLARANJAL', '#e8801a'], 'UBERLÂNDIA': ['HIPER\nCERRADO', '#3a6a2a'] };
+const SUPERS = { 'ALFENAS': ['SUPERMERCADO\nCENTRAL', '#2a8a4a'], 'PARAGUAÇU': ['MERCADINHO\nDA ESQUINA', '#c8502a'], 'POÇOS DE CALDAS': ['SUPERMERCADO\nDAS ÁGUAS', '#2a7ab0'], 'POUSO ALEGRE': ['SUPERMERCADO\nMORANGÃO', '#c8303a'], 'FRANCA': ['SUPERMERCADO\nSOLADO', '#8a4a20'], 'SÃO PAULO': ['HIPER\nPAULICEIA', '#5a3a9a'], 'OLÍMPIA': ['SUPERMERCADO\nLARANJAL', '#e8801a'], 'UBERLÂNDIA': ['HIPER\nCERRADO', '#3a6a2a'], 'VARGINHA': ['SUPERMERCADO\nCAFEZAL', '#6a3a22'] };
 
 function casaDaRua(c, x, y, parede, telhado, teto) {
   if (teto === 'colonial' || !teto) { casaBase(c, x, y, parede, telhado); return; }
@@ -81,7 +82,7 @@ function fundoDeSaoPaulo(c) {
 
 // ---------- gente, placas e semáforos ----------
 const cruzamentos = () => TOWN.ruas.flatMap(([t, a, b]) => { const l = []; for (let r = a; r <= b; r++) l.push([t * 16 + 16, meioAv(r), t + r]); return l; });
-const SETAS = { 'ALFENAS': 'CENTRO >', 'PARAGUAÇU': 'MATRIZ >', 'POÇOS DE CALDAS': 'THERMAS >', 'POUSO ALEGRE': 'CATEDRAL >', 'FRANCA': '< CENTRO', 'SÃO PAULO': 'PAULISTA >', 'OLÍMPIA': 'PARQUES >', 'UBERLÂNDIA': '< SABIÁ' };
+const SETAS = { 'VARGINHA': 'NAVE DO ET >', 'ALFENAS': 'CENTRO >', 'PARAGUAÇU': 'MATRIZ >', 'POÇOS DE CALDAS': 'THERMAS >', 'POUSO ALEGRE': 'CATEDRAL >', 'FRANCA': '< CENTRO', 'SÃO PAULO': 'PAULISTA >', 'OLÍMPIA': 'PARQUES >', 'UBERLÂNDIA': '< SABIÁ' };
 function drawPlacasDeRua(c) {
   cruzamentos().forEach(([x, y, n]) => {
     R(c, x + 17, y - 30, 2, 16, '#4a5060'); R(c, x + 14, y - 44, 8, 16, '#24243a'); R(c, x + 15, y - 43, 6, 14, '#3a3a48');   // o poste do semáforo
@@ -97,32 +98,67 @@ function semaforo(c, x, y, n) {
   const fase = Math.floor(T / 150 + n) % 3;
   [['#ff4050', '#5a2a30'], ['#ffd840', '#5a5030'], ['#48e878', '#2a5038']].forEach(([aceso, apagado], i) => R(c, x + 16, y - 42 + i * 4, 4, 3, i === (fase === 0 ? 0 : fase === 1 ? 2 : 1) ? aceso : apagado));
 }
-// quem anda pelas calçadas: sorteado sempre do mesmo jeito; cada cidade veste do seu jeito
+// quem anda pelas calçadas: gente de todas as idades, cores e jeitos, sorteada sempre do mesmo jeito
+const PELES = ['#f8d8c0', '#eabf9c', '#d29a6e', '#ae7446', '#85522f', '#57341f'];
+const CABELOS = ['#18100c', '#3a2418', '#6a4028', '#c89a50', '#a84a24', '#24181a'];
+const PENTEADOS = ['curto', 'longo', 'black', 'careca', 'coque', 'trancas', 'curto', 'black', 'longo'];
+const JEITOS_DA_RUA = ['adulto', 'jovem', 'crianca', 'idoso', 'adulto', 'ciclista', 'adulto', 'crianca', 'cadeirante', 'idoso', 'jovem', 'cachorro'];
+const PASSO_DO_JEITO = { adulto: 1, jovem: 1.15, crianca: 1.2, idoso: .55, ciclista: 2.6, cadeirante: .9, cachorro: .85 };
 let _gente = null;
 function genteDaRua() {
   if (_gente) return _gente;
-  const camisas = ['#e8505a', '#4a86d0', '#48a868', '#f8c838', '#a870e0', '#f090b8', '#f4f4f8', '#e8803a'], peles = ['#f0c8a8', '#d8a078', '#a87048', '#8a5838'], cabelos = ['#24181a', '#5a3a2a', '#c89a50', '#c8c4c0', '#8a4028'];
+  const camisas = ['#e8505a', '#4a86d0', '#48a868', '#f8c838', '#a870e0', '#f090b8', '#f4f4f8', '#e8803a', '#2a9a9a', '#8a3a5a'], calcas = ['#3a3a52', '#4a6aa8', '#7a5a3a', '#24243a', '#8a8a98'];
   _gente = [];
-  const bairros = [['ALFENAS', [[2, 18], [24, 44], [49, 70], [76, 96], [101, 118]], 0, 5, 3]].concat(TOWN.areas.map(([n, x0, x1, r0, r1, s1, s2]) => [n, [[x0, s1 - 1], [s1 + 3, s2 - 1], [s2 + 3, x1]], r0, r1, n === 'SÃO PAULO' ? 6 : 2]));
+  const bairros = [['ALFENAS', [[2, 18], [24, 44], [49, 70], [76, 96], [101, 118]], 0, 5, 3]].concat(TOWN.areas.map(([n, x0, x1, r0, r1, s1, s2]) => [n, [[x0, s1 - 1], [s1 + 3, s2 - 1], [s2 + 3, x1]], r0, r1, n === 'SÃO PAULO' ? 6 : 3]));
+  let n = 0;
   bairros.forEach(([nome, trechos, r0, r1, quantos], b) => {
     let k = b * 100;
-    for (let r = r0; r <= r1; r++) trechos.forEach(([a, z]) => { for (let i = 0; i < (nome === 'ALFENAS' ? 1 : quantos); i++, k++) {
-      _gente.push({ cidade: nome, a: a * 16, larg: (z - a) * 16, y: meioAv(r) + (k % 2 ? -15 : 21), x0: (k * 97) % ((z - a) * 16), v: (k % 3 ? 1 : -1) * (.12 + (k % 5) * .035), cam: camisas[(k * 3) % camisas.length], pele: peles[(k * 5) % peles.length], cab: cabelos[(k * 7) % cabelos.length], crianca: k % 7 === 3, atras: !!(k % 2) });
+    for (let r = r0; r <= r1; r++) trechos.forEach(([a, z]) => { for (let i = 0; i < (nome === 'ALFENAS' ? 2 : quantos); i++, k++, n++) {
+      const jeito = JEITOS_DA_RUA[(n * 5 + Math.floor(n / 12)) % JEITOS_DA_RUA.length], velho = jeito === 'idoso';
+      _gente.push({ cidade: nome, a: a * 16, larg: (z - a) * 16, y: meioAv(r) + (k % 2 ? -15 : 21), x0: (k * 97) % ((z - a) * 16), v: (k % 3 ? 1 : -1) * (.12 + (k % 5) * .035) * PASSO_DO_JEITO[jeito],
+        jeito, pele: PELES[(n * 5 + Math.floor(n / 7)) % PELES.length], cab: velho ? (k % 2 ? '#e8e4dc' : '#a8a4a0') : CABELOS[(n * 7) % CABELOS.length], penteado: PENTEADOS[(n * 4 + Math.floor(n / 9)) % PENTEADOS.length],
+        cam: camisas[(k * 3) % camisas.length], calca: calcas[(n * 3) % calcas.length], saia: n % 4 === 1, oculos: n % 6 === 2, meia: jeito === 'ciclista' ? 7 : jeito === 'cadeirante' ? 5 : 3, atras: !!(k % 2) });
     } });
   });
   return _gente;
 }
+function cabecaDaPessoa(c, g, x, y, d) {   // y = alto da cabeça
+  const cab = g.cab;
+  if (g.penteado === 'black') disc(c, x, y + 2, 5, 4, cab);
+  R(c, x - 3, y, 7, 8, '#24243a'); R(c, x - 2, y + 2, 5, 5, g.pele);
+  if (g.penteado !== 'careca') { R(c, x - 2, y + 1, 5, 2, cab); R(c, x - 2 + (d > 0 ? 0 : 3), y + 3, 2, 2, cab); }
+  else { R(c, x - 2, y + 1, 5, 1, g.pele); }
+  if (g.penteado === 'black') { R(c, x - 4, y, 9, 3, cab); R(c, x - 2, y - 2, 5, 2, cab); }
+  if (g.penteado === 'longo') R(c, x + (d > 0 ? -3 : 2), y + 2, 2, 8, cab);
+  if (g.penteado === 'coque') disc(c, x - d * 2, y - 1, 2, 2, cab);
+  if (g.penteado === 'trancas') { R(c, x + (d > 0 ? -3 : 3), y + 3, 1, 8, cab); R(c, x + (d > 0 ? -1 : 1), y + 7, 1, 4, cab); }
+  R(c, x + d, y + 4, 1, 1, '#24243a');
+  if (g.oculos) { R(c, x + (d > 0 ? 0 : -2), y + 3, 3, 1, '#24243a'); R(c, x + (d > 0 ? 0 : -2), y + 4, 1, 1, '#24243a'); }
+}
 function pessoinha(c, g, x, y) {
-  const h = g.crianca ? 0 : 3, passo = (Math.floor(T / 8 + g.x0) % 2);
-  disc(c, x, y, 4, 2, 'rgba(0,0,0,.18)');
-  R(c, x - 3 + passo, y - 4, 2, 4, '#3a3a52'); R(c, x + 1 - passo, y - 4, 2, 4, '#3a3a52');
-  R(c, x - 4, y - 10 - h, 8, 7 + h, '#24243a'); R(c, x - 3, y - 9 - h, 6, 5 + h, g.cam);
-  R(c, x - 3, y - 17 - h, 7, 8, '#24243a'); R(c, x - 2, y - 15 - h, 5, 5, g.pele); R(c, x - 2, y - 16 - h, 5, 2, g.cab); R(c, x - 2 + (g.v > 0 ? 0 : 3), y - 14 - h, 2, 3, g.cab);
-  R(c, x + (g.v > 0 ? 1 : -1), y - 13 - h, 1, 1, '#24243a');
+  const d = g.v > 0 ? 1 : -1, passo = (Math.floor(T / (g.jeito === 'idoso' ? 14 : 8) + g.x0) % 2), O = '#24243a';
+  disc(c, x, y, g.meia + 1, 2, 'rgba(0,0,0,.18)');
+  if (g.jeito === 'cadeirante') {
+    R(c, x - d * 5, y - 14, 2, 10, O); R(c, x - 4, y - 6, 8, 2, O); R(c, x + d * 3, y - 6, 2, 5, g.calca); R(c, x - 3, y - 13, 7, 8, O); R(c, x - 2, y - 12, 5, 6, g.cam);
+    cabecaDaPessoa(c, g, x, y - 20, d); disc(c, x - d, y - 4, 4, 4, O); disc(c, x - d, y - 4, 2, 2, '#c8ccd8'); R(c, x + d * 4, y - 2, 2, 2, O); return;
+  }
+  if (g.jeito === 'ciclista') {
+    [-6, 6].forEach(a => { disc(c, x + a, y - 3, 3, 3, O); disc(c, x + a, y - 3, 1, 1, '#c8ccd8'); });
+    R(c, x - 6, y - 4, 12, 1, '#d8403a'); R(c, x + d * 4, y - 9, 1, 6, '#d8403a'); R(c, x + d * 3, y - 10, 3, 1, O); R(c, x - d * 2, y - 7, 2, 4, g.calca); R(c, x + passo, y - 6, 2, 3, g.calca);
+    R(c, x - 3, y - 14, 6, 7, O); R(c, x - 2, y - 13, 4, 5, g.cam); R(c, x + (d > 0 ? 1 : -4), y - 11, 3, 1, g.pele); cabecaDaPessoa(c, g, x, y - 21, d); R(c, x - 3, y - 21, 7, 2, '#3a9ad0'); return;
+  }
+  const h = g.jeito === 'crianca' ? 0 : g.jeito === 'idoso' ? 2 : 3, curva = g.jeito === 'idoso' ? d : 0;
+  R(c, x - 3 + passo, y - 4, 2, 4, g.saia ? g.pele : g.calca); R(c, x + 1 - passo, y - 4, 2, 4, g.saia ? g.pele : g.calca);
+  R(c, x - 4, y - 10 - h, 8, 7 + h, O); R(c, x - 3, y - 9 - h, 6, 5 + h, g.cam);
+  if (g.saia) { R(c, x - 4, y - 6, 8, 3, g.cam); R(c, x - 5, y - 4, 10, 1, g.cam); }
+  R(c, x + (d > 0 ? 2 : -3), y - 8 - h, 1, 3, g.pele);
+  cabecaDaPessoa(c, g, x + curva, y - 17 - h, d);
+  if (g.jeito === 'idoso') { R(c, x + d * 5, y - 7, 1, 7, '#7a4a28'); R(c, x + d * 4, y - 8, 2, 1, '#7a4a28'); }
+  if (g.jeito === 'jovem') R(c, x + (d > 0 ? -5 : 3), y - 9 - h, 3, 5, ['#d8403a', '#3a6ad0', '#3aa86a'][Math.abs(g.x0 | 0) % 3]);   // mochila
+  if (g.jeito === 'cachorro') { const cx = x + d * 9; R(c, x + d * 3, y - 6, 1, 1, O); R(c, x + d * 4, y - 5, 4, 1, O); R(c, cx - 3, y - 4, 6, 3, '#a8743a'); R(c, cx + d * 3 - 1, y - 6, 3, 3, '#a8743a'); R(c, cx - 2 + passo, y - 1, 1, 1, O); R(c, cx + 2 - passo, y - 1, 1, 1, O); }
   if (g.cidade === 'POÇOS DE CALDAS') R(c, x - 3, y - 10 - h, 6, 2, '#c8486a');
   if (g.cidade === 'UBERLÂNDIA') { R(c, x - 5, y - 16 - h, 11, 2, '#8a5a30'); R(c, x - 2, y - 19 - h, 5, 3, '#8a5a30'); }
-  if (g.cidade === 'OLÍMPIA') { R(c, x - 3, y - 17 - h, 7, 2, '#f8d830'); R(c, x + (g.v > 0 ? 3 : -5), y - 16 - h, 3, 1, '#f8d830'); }
-  if (g.cidade === 'SÃO PAULO' && !g.crianca) R(c, x + (g.v > 0 ? -5 : 3), y - 8, 3, 4, '#24243a');
+  if (g.cidade === 'OLÍMPIA') { R(c, x - 3, y - 17 - h, 7, 2, '#f8d830'); R(c, x + d * 4 - 1, y - 16 - h, 3, 1, '#f8d830'); }
 }
 // por cima do mapa, a cada quadro: primeiro o que fica atrás do carro; depois de desenhar o carro, o que fica na frente
 function drawRuaViva(c, left, top, frente = false) {
@@ -136,7 +172,7 @@ function drawRuaViva(c, left, top, frente = false) {
 
 // ---------- o trânsito: carros, ônibus, motos e caminhões, parando no sinal vermelho ----------
 const TAM = { carro: 24, moto: 14, onibus: 40, caminhao: 38 };
-const ONIBUS_DA_CIDADE = { 'ALFENAS': '#2a8a5a', 'PARAGUAÇU': '#e8a020', 'POÇOS DE CALDAS': '#f4d040', 'POUSO ALEGRE': '#3a9ad0', 'FRANCA': '#c85a30', 'SÃO PAULO': '#d83838', 'OLÍMPIA': '#e870a0', 'UBERLÂNDIA': '#4a5ac0' };
+const ONIBUS_DA_CIDADE = { 'VARGINHA': '#4aa860', 'ALFENAS': '#2a8a5a', 'PARAGUAÇU': '#e8a020', 'POÇOS DE CALDAS': '#f4d040', 'POUSO ALEGRE': '#3a9ad0', 'FRANCA': '#c85a30', 'SÃO PAULO': '#d83838', 'OLÍMPIA': '#e870a0', 'UBERLÂNDIA': '#4a5ac0' };
 let _transito = null;
 function transito() {
   if (_transito) return _transito;
@@ -144,7 +180,7 @@ function transito() {
   const tipos = ['carro', 'moto', 'carro', 'onibus', 'carro', 'caminhao', 'carro', 'moto'], cores = ['#d8403a', '#3a6ad0', '#f4f4f8', '#3a3a48', '#f2c230', '#3aa86a', '#9aa0b0', '#a05ac0'];
   let k = 0;
   const faixa = (cidade, vert, fixo, de, ate, sentido, cada, n) => {
-    for (let p = de + ((k * 53) % 90); p < ate - 30; p += cada + ((k * 37) % 60)) { const tipo = tipos[k % tipos.length]; _transito.push({ cidade, vert, fixo, de, ate, sentido, p, tipo, len: TAM[tipo], cor: tipo === 'onibus' ? ONIBUS_DA_CIDADE[cidade] : cores[(k * 3) % cores.length], v: tipo === 'moto' ? .9 : tipo === 'carro' ? .65 : .45, cruzos: n }); k++; }
+    for (let p = de + ((k * 53) % 90); p < ate - 30; p += cada + ((k * 37) % 60)) { const tipo = tipos[k % tipos.length]; _transito.push({ entrega: tipo === 'moto' && k % 3 !== 0 ? ['#d8303a', '#f8a020', '#2aa04a'][k % 3 === 1 ? k % 2 : 2] : null, cidade, vert, fixo, de, ate, sentido, p, tipo, len: TAM[tipo], cor: tipo === 'onibus' ? ONIBUS_DA_CIDADE[cidade] : cores[(k * 3) % cores.length], v: tipo === 'moto' ? .9 : tipo === 'carro' ? .65 : .45, cruzos: n }); k++; }
   };
   const lugares = [{ nome: 'ALFENAS', trechos: Array.from({ length: TOWN.filas }, (_, r) => [r, TOWN.avenidas[r][0], Math.min(TOWN.avenidas[r][1], TOWN.fim)]), ruas: TOWN.ruas.slice(0, 4) }]
     .concat(TOWN.areas.map(([nome, x0, x1, r0, r1, s1, s2]) => ({ nome, trechos: [r0, r0 + 1, r1].map(r => [r, x0, x1]), ruas: [[s1, r0, r1], [s2, r0, r1]] })));
@@ -173,7 +209,7 @@ function caixaDoCarro(x, y, s) { const p = posDoCarro(x, y, s); return s === 'la
 const bate = (a, b) => Math.abs(a[0] - b[0]) < a[2] + b[2] && Math.abs(a[1] - b[1]) < a[3] + b[3];
 const caixaDoVeiculo = q => q.vert ? [q.fixo, q.p, 6, q.len / 2] : [q.p, q.fixo, q.len / 2, 5];
 const xDaPessoa = g => g.a + ((g.x0 % g.larg) + g.larg) % g.larg;
-const caixaDaPessoa = (g, x = xDaPessoa(g)) => [x, g.y - 2, 3, 3];
+const caixaDaPessoa = (g, x = xDaPessoa(g)) => [x, g.y - 2, g.meia, 3];
 function picapesParadas() {
   const sab = ehSabado();
   return [['voinha', -46, -41, 44], ['thamirez', 46, -77, 44]].map(([id, dx, feira, dy]) => { const b = TOWN.blds.find(q => q.id === (sab ? 'feira' : id)); return [b.x * 16 + 24 + (sab ? feira : dx), b.y * 16 + dy - 6, 17, 6]; });
@@ -239,7 +275,7 @@ function veiculo(c, q) {
   const O = '#24243a', J = '#bfe4f8', s = q.sentido, len = q.len;
   if (q.vert) {   // visto de cima, na rua
     const x = q.fixo, y = Math.round(q.p), topo = y - (len >> 1);
-    if (q.tipo === 'moto') { R(c, x - 2, topo, 5, len, O); R(c, x - 3, y - 2, 7, 6, q.cor); disc(c, x, y - 1, 3, 3, '#f4f4f8'); return; }
+    if (q.tipo === 'moto') { R(c, x - 2, topo, 5, len, O); R(c, x - 3, y - 2, 7, 6, q.cor); disc(c, x, y - 1, 3, 3, '#f4f4f8'); if (q.entrega) { const b = s > 0 ? topo : topo + len - 8; R(c, x - 5, b, 11, 9, O); R(c, x - 4, b + 1, 9, 7, q.entrega); R(c, x - 4, b + 4, 9, 1, '#ffffff'); } return; }
     R(c, x - 8, topo + 3, 2, 6, O); R(c, x + 7, topo + 3, 2, 6, O); R(c, x - 8, topo + len - 9, 2, 6, O); R(c, x + 7, topo + len - 9, 2, 6, O);
     R(c, x - 7, topo, 15, len, O); R(c, x - 6, topo + 1, 13, len - 2, q.cor);
     const bico = s > 0 ? topo + len - 9 : topo + 3;
@@ -255,7 +291,7 @@ function veiculo(c, q) {
   const e = -(len >> 1);
   disc(c, 0, 1, len >> 1, 2, 'rgba(0,0,0,.2)');
   const roda = a => { R(c, a - 3, -4, 7, 6, O); R(c, a - 1, -2, 3, 2, '#c8c8d4'); };
-  if (q.tipo === 'moto') { roda(e + 2); roda(e + len - 3); R(c, -4, -7, 9, 4, q.cor); R(c, 3, -10, 2, 4, O); R(c, -3, -13, 5, 7, '#3a3a52'); disc(c, -1, -15, 3, 3, q.cor); R(c, 0, -16, 3, 2, J); }
+  if (q.tipo === 'moto') { roda(e + 2); roda(e + len - 3); R(c, -4, -7, 9, 4, q.cor); R(c, 3, -10, 2, 4, O); R(c, -3, -13, 5, 7, '#3a3a52'); disc(c, -1, -15, 3, 3, q.cor); R(c, 0, -16, 3, 2, J); if (q.entrega) { R(c, -13, -19, 10, 11, O); R(c, -12, -18, 8, 9, q.entrega); R(c, -12, -15, 8, 2, '#ffffff'); } }
   else if (q.tipo === 'onibus') { R(c, e, -19, len, 17, O); R(c, e + 1, -18, len - 2, 15, q.cor); for (let a = e + 4; a < e + len - 8; a += 8) R(c, a, -15, 6, 6, J); R(c, e + len - 7, -16, 5, 11, J); R(c, e + 1, -6, len - 2, 2, '#f4f4f8'); roda(e + 8); roda(e + len - 9); R(c, e + len - 2, -7, 2, 3, '#fff6a0'); }
   else if (q.tipo === 'caminhao') { R(c, e, -20, 26, 17, O); R(c, e + 1, -19, 24, 15, '#e8e4d8'); R(c, e + 3, -13, 20, 3, q.cor); R(c, e + 26, -15, 12, 12, O); R(c, e + 27, -14, 10, 10, q.cor); R(c, e + 31, -13, 5, 5, J); roda(e + 6); roda(e + 16); roda(e + len - 6); R(c, e + len - 2, -7, 2, 3, '#fff6a0'); }
   else { R(c, e, -10, len, 8, O); R(c, e + 1, -9, len - 2, 6, q.cor); R(c, e + 5, -16, 13, 7, O); R(c, e + 6, -15, 11, 6, q.cor); R(c, e + 7, -14, 4, 4, J); R(c, e + 12, -14, 4, 4, J); roda(e + 5); roda(e + len - 6); R(c, e + len - 2, -8, 2, 2, '#fff6a0'); R(c, e, -8, 2, 2, '#e83838'); }

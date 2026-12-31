@@ -93,7 +93,16 @@ const CIDADE_LOJA = [
     rou: { nome: 'Country Triângulo', placa: 'COUNTRY\nTRIÂNGULO', cores: ['#8a5a30', '#4a6aa8', '#c8403a', '#e8d8b8'], dono: gente('ZÉ RODEIO', { hair: '#4a2a18', style: 'short', top: '#c8403a', gola: 'camisa', hat: '#8a5a30', beard: 'rala' }),
       fala: 'Chapéu, fivela e bota: aqui até bebê sai peão!', acoes: [['Provar chapéu de peão', 'Chapéu grande, pose maior ainda. Segura, peão!', 'C'], ['Fivela brilhante', 'Viu o próprio nariz na fivela e ficou encantada.', 'S'], ['Cavalo de pau', 'Upa, upa! Deu três voltas na loja sem cair.', 'B']] },
     mus: { nome: 'Casa da Sanfona', placa: 'CASA DA\nSANFONA', inst: ['sanfona', 'sanfona', 'viola'], dono: gente('SEU OTACÍLIO', { hair: '#c8c4c0', style: 'topete', top: '#3a5a8a', gola: 'camisa', glasses: true }),
-      fala: 'Sertanejo bom nasce de viola e sanfona, viu? Pode chegar.', acoes: [['Puxar a sanfona', somDaLoja('SEU OTACÍLIO', escala(220, [0, 4, 7, 4, 9, 7, 4, 0], .17), 'sawtooth', 'Ela abriu e fechou os braços junto com o fole.')], ['Papaleco canta', somDaLoja('PAPALECO', escala(147, [0, 2, 4, 7, 4, 2, 0], .32), 'triangle', 'O papai soltou o vozeirão e a loja parou para ouvir.')], ['Bater o pezinho', 'Bateu o pé no compasso. Fora do compasso, mas com força.', 'B']] } }
+      fala: 'Sertanejo bom nasce de viola e sanfona, viu? Pode chegar.', acoes: [['Puxar a sanfona', somDaLoja('SEU OTACÍLIO', escala(220, [0, 4, 7, 4, 9, 7, 4, 0], .17), 'sawtooth', 'Ela abriu e fechou os braços junto com o fole.')], ['Papaleco canta', somDaLoja('PAPALECO', escala(147, [0, 2, 4, 7, 4, 2, 0], .32), 'triangle', 'O papai soltou o vozeirão e a loja parou para ouvir.')], ['Bater o pezinho', 'Bateu o pé no compasso. Fora do compasso, mas com força.', 'B']] } },
+  { s: 'vg', nome: 'Varginha', parede: '#e8f0d8', telha: '#3f6a4a', teto: 'platibanda',
+    pad: { nome: 'Pão do Outro Mundo', placa: 'PÃO DO\nOUTRO MUNDO', itens: ['#e8c060', '#8ab848', '#d89848'], dono: gente('SEU BASTIÃO', { hair: '#8a8682', style: 'bald', top: '#3f6a4a', apron: '#fff8e8', beard: 'cavanhaque' }),
+      fala: 'Aqui o café é de primeira e a rosquinha tem formato de disco voador, sô!', acoes: [['Rosquinha voadora', 'A rosquinha fez "vuuum" no ar antes de pousar na boca.', 'F', 'f'], ['Pão verdinho de ervas', 'Olhou o pão verde, olhou o ET da parede... e mordeu.', 'F', 'f'], ['Cheirar o café', 'Franziu o nariz igualzinho a quem provou e aprovou.', 'S']] },
+    pos: { nome: 'Posto Disco Voador', placa: 'POSTO\nDISCO VOADOR', dono: gente('DONA MARLI', { hair: '#3a2418', style: 'bob', top: '#4a6aa8', hat: '#3f6a4a' }),
+      fala: 'Pode encostar a nave! Quer dizer, o carro. A gente acostuma, né?', enche: 'Tanque cheio! Daqui até Alfenas sem precisar de disco voador.', acoes: [['ET de posto', 'Deu tchau para o ET da entrada e esperou ele responder.', 'S'], ['Lavar o para-brisa', 'Esfregou o vidro por dentro. Ficou uma obra de arte.', 'B']] },
+    rou: { nome: 'Moda Galáctica', placa: 'MODA\nGALÁCTICA', cores: ['#4aa860', '#c8ccd8', '#8a5ab8', '#f8c838'], dono: gente('DONA GLÓRIA', { hair: '#6a2a2a', style: 'ondas', top: '#8a5ab8', glasses: '#24242c', skirt: true }),
+      fala: 'Em Varginha até a moda é de outro planeta, meu bem!', acoes: [['Provar anteninhas de ET', 'Com as anteninhas, ela balançou a cabeça só para ver mexer.', 'C'], ['Camiseta do ET', 'Apontou o ET da camiseta e deu um beijo nele.', 'S'], ['Capa prateada', 'Saiu voando pela loja com a capa. Voo baixo, pouso no colo.', 'B']] },
+    mus: { nome: 'Som das Estrelas', placa: 'SOM DAS\nESTRELAS', inst: ['teclado', 'bateria', 'viola'], dono: gente('SEU JUVENAL', { hair: '#c8c4c0', style: 'topete', top: '#24243a', gola: 'camisa', beard: 'rala' }),
+      fala: 'Se o visitante do espaço voltar, vai querer ouvir moda de viola.', acoes: [['Teclado espacial', somDaLoja('SEU JUVENAL', escala(392, [0, 7, 12, 7, 14, 12, 19], .15), 'square', 'Piu, piu, piu! Ela dançou o som de nave.')], ['Papaleco toca viola', somDaLoja('PAPALECO', escala(196, [0, 4, 7, 9, 7, 4, 0]), 'triangle', 'Até o ET do cartaz pareceu gostar da música do papai.')], ['Tambor do planeta', 'Bateu o tambor e olhou para o céu, esperando resposta.', 'B']] } }
 ];
 const BAR_AVIAO = { nome: 'Bar do Avião', placa: 'BAR DO\nAVIÃO', cor: '#b8302c', dono: gente('SEU LALAU', { hair: '#8a8682', style: 'short', top: '#2a4a8a', apron: '#f4f0e8', beard: 'rala' }),
   fala: 'Bem-vindos ao Bar do Avião! Daqui da mesa dá para ver ele pousado na praça.',
@@ -154,11 +163,12 @@ function vista(c, s, x, y, w, h) {
   else if (s === 'fr') { R(c, x, chao - h * .2, w, h * .2, '#8a6a3a'); for (let i = x + 4; i < x + w; i += 11) disc(c, i, chao - h * .2, 5, 4, '#2f7a44'); R(c, cx - 5 * e, chao - h * .75, 12 * e, h * .55, '#f0dcb8'); for (let i = 0; i < 10 * e; i++) R(c, cx + e - i, chao - h * .75 - 10 * e + i, i * 2 + 1, 1, '#8a5a4a'); disc(c, x + w * .82, y + h * .35, 7 * e + 1, 7 * e + 1, '#e8702a'); R(c, x + w * .82 - 7 * e, y + h * .35, 14 * e + 1, 1, '#5a2a10'); }
   else if (s === 'sp') { for (let i = 0, a = x; a < x + w; i++, a += 13) { const al = h * (.4 + ((i * 37) % 53) / 100); R(c, a, chao - al, 12, al, i % 2 ? '#5a648a' : '#7a84a8'); for (let j = chao - al + 3; j < chao - 3; j += 6) R(c, a + 3, j, 6, 2, (i + j) % 5 < 2 ? '#ffe890' : '#bcd8ee'); } }
   else if (s === 'ol') { R(c, x, chao - h * .25, w, h * .25, '#38b8d8'); [x + w * .12, x + w * .9].forEach(px => { R(c, px, chao - h * .7, 3, h * .5, '#8a6a48'); for (let k = -3; k <= 3; k++) R(c, px + k * 4 * e - 2, chao - h * .72 + Math.abs(k) * 2, 5, 2, '#3f9a48'); }); for (let i = 0; i < w * .4; i++) R(c, cx - w * .2 + i, chao - h * .7 + i * i / (w * .4) * h * .5 / (w * .4) + Math.sin(i / 5) * 2, 2, 4, '#f8c030'); R(c, cx - w * .2 - 3, chao - h * .7, 4, h * .5, '#e8603a'); }
+  else if (s === 'vg') { morro(x + w * .2, w * .4, h * .4, '#5a9a5a'); morro(x + w * .85, w * .45, h * .3, '#4a8a4a'); for (let j = 0; j < 4; j++) R(c, x, chao - 3 - j * 4, w, 2, j % 2 ? '#2f6a3a' : '#8a6a3a'); const tx = cx + w * .18; R(c, tx - 2, chao - h * .65, 4, h * .65, '#c8ccd8'); disc(c, tx, chao - h * .68, 16 * e + 2, 5 * e + 1, '#c8d0dc'); disc(c, tx, chao - h * .68 - 4 * e, 7 * e + 1, 4 * e + 1, '#8ac8e8'); for (let i = -12; i <= 12; i += 6) R(c, tx + i * e, chao - h * .68, 2, 2, '#f8e060'); }
   else { R(c, x, chao - h * .3, w, h * .3, '#8ab848'); for (let i = x + 5; i < x + w; i += 9) { disc(c, i, chao - h * .12 - (i % 3), 2, 2, '#f8c820'); R(c, i, chao - h * .1, 1, h * .1, '#3f7a3a'); } [0, 1, 2, 3].forEach(i => { const a = cx - 26 * e + i * 14 * e, al = h * (.4 + (i % 3) * .12); R(c, a, chao - h * .3 - al, 10 * e + 1, al, '#c8b498'); for (let j = 0; j < al - 4; j += 5) R(c, a + 2, chao - h * .3 - al + 3 + j, 6 * e, 2, '#5a6a80'); }); }
   c.restore();
 }
 const quadro = (c, k, x, y, w, h) => { R(c, x - 3, y - 3, w + 6, h + 6, '#24243a'); R(c, x - 2, y - 2, w + 4, h + 4, k.telha); vista(c, k.s, x, y, w, h); R(c, x + (w >> 1), y, 1, h, k.telha); };
-const QUIOSQUE = { alf: 'CAFÉ', pg: 'PROSA', pc: 'QUENTE', pa: 'LANCHE', fr: 'CESTA', sp: '24H', ol: 'COCO', ub: 'PÃO' };
+const QUIOSQUE = { vg: 'ET', alf: 'CAFÉ', pg: 'PROSA', pc: 'QUENTE', pa: 'LANCHE', fr: 'CESTA', sp: '24H', ol: 'COCO', ub: 'PÃO' };
 function cenaLoja(c, id, t) {
   const l = LOJAS[id], k = l.cidade, faixa = () => faixaNome(c, l.nome.toUpperCase(), l.cor);
   if (l.tipo === 'pos') {
@@ -215,13 +225,14 @@ Object.entries(LOJAS).forEach(([id, l]) => {
 });
 
 // ---------- as roupas que dá para provar nas lojas ----------
-CENA_REGRAS.unshift([/chapéu de palha/, { roupa: 'palha' }], [/chapéu de peão/, { roupa: 'peao' }], [/provar gorro/, { roupa: 'gorro' }], [/provar cachecol/, { roupa: 'cachecol' }], [/provar botinha/, { roupa: 'botinha' }], [/provar tiara/, { roupa: 'tiara' }], [/provar viseira/, { roupa: 'viseira' }], [/provar os óculos/, { roupa: 'oculos' }]);
+CENA_REGRAS.unshift([/anteninhas/, { roupa: 'antenas' }], [/chapéu de palha/, { roupa: 'palha' }], [/chapéu de peão/, { roupa: 'peao' }], [/provar gorro/, { roupa: 'gorro' }], [/provar cachecol/, { roupa: 'cachecol' }], [/provar botinha/, { roupa: 'botinha' }], [/provar tiara/, { roupa: 'tiara' }], [/provar viseira/, { roupa: 'viseira' }], [/provar os óculos/, { roupa: 'oculos' }]);
 const roupaSemLoja = drawRoupa;
 drawRoupa = function (c, roupa, l, h, t) {
   roupaSemLoja(c, roupa, l, h, t);
-  if (!['palha', 'peao', 'gorro', 'cachecol', 'botinha', 'tiara', 'viseira'].includes(roupa)) return;
+  if (!['antenas', 'palha', 'peao', 'gorro', 'cachecol', 'botinha', 'tiara', 'viseira'].includes(roupa)) return;
   const st = curStage(), d = DIMS[st], k = PSC[st] * (place.actors._k || 1), alt = (st < 2 ? [37, 32][st] : d.leg + d.torso + d.hh - 1) * k;
   const x = Math.round(l.x), topo = Math.round(l.y - alt), queixo = Math.round(topo + (st < 2 ? [23, 21][st] : d.hh) * k), w = Math.round(alt * 0.34);
+  if (roupa === 'antenas') [-1, 1].forEach(s => { const bx = x + s * 7 + Math.round(Math.sin(t / 6 + s) * 2); R(c, x + s * 6, topo - 8, 1, 10, '#24243a'); disc(c, bx, topo - 10, 3, 3, '#4aa860'); R(c, bx - 1, topo - 11, 1, 1, '#d8ffd8'); });
   if (roupa === 'palha') { R(c, x - w - 7, topo + 3, w * 2 + 14, 3, '#e8c060'); R(c, x - w + 3, topo - 6, w * 2 - 6, 9, '#f0d078'); R(c, x - w + 3, topo, w * 2 - 6, 2, '#c8403a'); }
   if (roupa === 'peao') { R(c, x - w - 8, topo + 2, w * 2 + 16, 3, '#8a5a30'); R(c, x - w - 8, topo - 1, 4, 4, '#8a5a30'); R(c, x + w + 4, topo - 1, 4, 4, '#8a5a30'); R(c, x - w + 3, topo - 9, w * 2 - 6, 11, '#a87040'); R(c, x - w + 3, topo - 2, w * 2 - 6, 2, '#3a2010'); }
   if (roupa === 'gorro') { R(c, x - w, topo - 3, w * 2, 9, '#c8486a'); R(c, x - w + 3, topo - 7, w * 2 - 6, 5, '#c8486a'); R(c, x - w, topo + 4, w * 2, 3, '#f4e8d8'); disc(c, x, topo - 9, 4, 4, '#f4e8d8'); }

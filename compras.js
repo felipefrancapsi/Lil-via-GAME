@@ -9,15 +9,16 @@ const DONO_DO_SUPER = [
   ['fr', gente('SEU TADEU', { hair: '#3a2a22', top: '#8a4a20', beard: 'rala' }), 'Opa! Procurando alguma coisa? Eu sei onde está tudo, até o que acabou.'],
   ['sp', gente('MOÇA DO CAIXA', { hair: '#7a2a6a', style: 'bob', top: '#5a3a9a' }), 'Próximo! Ai, que fofura. Pode passar na frente, bebê tem preferência.'],
   ['ol', gente('SEU TIÃO', { hair: '#5a5a60', top: '#e8801a', hat: '#e8d030' }), 'Calorão, né? O suco de laranja está geladinho ali no fundo.'],
-  ['ub', gente('DONA ZIZI', { hair: '#8a5a3a', style: 'ondas', top: '#3a6a2a' }), 'Cheguem! Pamonha quentinha saiu agora, aproveitem.']
+  ['ub', gente('DONA ZIZI', { hair: '#8a5a3a', style: 'ondas', top: '#3a6a2a' }), 'Cheguem! Pamonha quentinha saiu agora, aproveitem.'],
+  ['vg', gente('DONA NEUZA', { hair: '#5a5a60', style: 'bob', top: '#6a3a22', apron: '#f4f0e8' }), 'Cheguem, cheguem! O café moído na hora está cheirando lá fora.']
 ];
 const ESPECIAL = [['Queijo fresco', 'Um cubinho de queijo. Ela mastigou de olhos fechados.'], ['Doce de leite', 'Uma colherada de doce de leite. Pediu outra apontando o pote.'], ['Biscoito de polvilho', 'Croc, croc! O polvilho foi parar até no cabelo.'], ['Morango', 'Vermelhinho e doce. Sujou a bochecha inteira.'],
-  ['Pão de mel', 'Macio e cheiroso. Ela lambeu os dedos um por um.'], ['Uva', 'Uma uva de cada vez, partidinha pela mamãe.'], ['Suco de laranja', 'Fez careta na primeira e sorriu na segunda.'], ['Pamonha', 'Quentinha! Assopraram bastante e ela adorou.']];
+  ['Pão de mel', 'Macio e cheiroso. Ela lambeu os dedos um por um.'], ['Uva', 'Uma uva de cada vez, partidinha pela mamãe.'], ['Suco de laranja', 'Fez careta na primeira e sorriu na segunda.'], ['Pamonha', 'Quentinha! Assopraram bastante e ela adorou.'], ['Biscoito de disco', 'Redondo como um disco voador. Sumiu em duas mordidas.']];
 
 // ---------- o que cada lugar vende: [nome, preço, frase, código] é de comer; um texto só é item da Lojinha ----------
 const VENDE = {};
-const ROUPAS = [['flores', 'bolinhas'], ['praia', 'listras'], ['oculos', 'florido'], ['gato', 'coracoes'], ['coroa', 'estrelas'], ['fone', 'arcoiris'], ['oculos', 'listras'], ['praia', 'florido']];
-const SONS = [['piano'], ['vitrola'], ['piano', 'fone'], ['vitrola', 'luzinhas'], ['fone'], ['vitrola', 'fone'], ['relogio'], ['luzinhas', 'piano']];
+const ROUPAS = [['flores', 'bolinhas'], ['praia', 'listras'], ['oculos', 'florido'], ['gato', 'coracoes'], ['coroa', 'estrelas'], ['fone', 'arcoiris'], ['oculos', 'listras'], ['praia', 'florido'], ['oculos', 'estrelas']];
+const SONS = [['piano'], ['vitrola'], ['piano', 'fone'], ['vitrola', 'luzinhas'], ['fone'], ['vitrola', 'fone'], ['relogio'], ['luzinhas', 'piano'], ['vitrola', 'piano']];
 CIDADE_LOJA.forEach((k, i) => {
   VENDE['sup_' + k.s] = [['Banana', 1, 'Amassadinha, do jeito que ela gosta. Sobrou só a casca.', 'F'], ['Iogurte', 2, 'Colherada por colherada. Metade foi parar no nariz.', 'F'], [ESPECIAL[i][0], 2, ESPECIAL[i][1], 'F'], i % 2 ? 'baloes' : 'planta'];
   VENDE['pad_' + k.s] = [['Pãozinho quentinho', 1, 'Ela segurou com as duas mãos e comeu o miolo primeiro.', 'F'], ['Sonho de creme', 2, 'Creme no nariz, no queixo e na roupa. Valeu cada mordida.', 'F']];

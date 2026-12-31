@@ -5,11 +5,11 @@ const nomeDaCidade = i => i < 0 ? 'ALFENAS' : TOWN.areas[i][0];
 
 // onde cada cidade fica no mapa (0 a 1), parecido com o mapa de verdade: [no mapa alto, no mapa baixo]. -1 é Alfenas
 const REGIAO = {
-  '-1': [[.73, .37], [.68, .28]], 0: [[.60, .58], [.85, .52]], 1: [[.21, .63], [.34, .60]], 2: [[.83, .76], [.77, .76]],
-  3: [[.47, .24], [.39, .22]], 4: [[.47, .90], [.42, .82]], 5: [[.14, .40], [.13, .46]], 6: [[.20, .14], [.14, .12]]
+  '-1': [[.73, .37], [.68, .28]], 0: [[.60, .58], [.80, .57]], 1: [[.21, .63], [.34, .60]], 2: [[.83, .76], [.74, .78]],
+  3: [[.47, .24], [.39, .22]], 4: [[.47, .90], [.42, .82]], 5: [[.14, .40], [.13, .46]], 6: [[.20, .14], [.14, .12]], 7: [[.86, .53], [.92, .39]]
 };
-const ROTAS = { 0: [-1, 0], 1: [-1, 0, 1], 2: [-1, 2], 3: [-1, 3], 4: [-1, 2, 4], 5: [-1, 5], 6: [-1, 6] };   // por onde passa a estrada de cada uma
-const CURVAS = { '-1,0': .16, '0,1': .14, '-1,2': -.22, '2,4': -.16, '-1,3': .16, '-1,5': -.2, '-1,6': .24 };
+const ROTAS = { 0: [-1, 0], 1: [-1, 0, 1], 2: [-1, 2], 3: [-1, 3], 4: [-1, 2, 4], 5: [-1, 5], 6: [-1, 6], 7: [-1, 0, 7] };   // por onde passa a estrada de cada uma
+const CURVAS = { '-1,0': .16, '0,1': .14, '-1,2': -.22, '2,4': -.16, '-1,3': .16, '-1,5': -.2, '-1,6': .24, '0,7': -.3 };
 const pontoRegiao = i => { const [x, y] = REGIAO[i][compacto() ? 1 : 0]; return [Math.round(x * W), Math.round(-EX + y * (EX + 112))]; };
 function trechoRegiao(a, b) {
   const p = pontoRegiao(a), q = pontoRegiao(b), k = CURVAS[a + ',' + b] || 0, mx = (p[0] + q[0]) / 2 - (q[1] - p[1]) * k, my = (p[1] + q[1]) / 2 + (q[0] - p[0]) * k;
@@ -22,6 +22,7 @@ const casinha = (c, x, y, parede, telhado) => { R(c, x - 6, y - 9, 13, 10, '#242
 const torre = (c, x, y, h, parede, cupula) => { R(c, x - 4, y - h - 1, 9, h + 2, '#24243a'); R(c, x - 3, y - h, 7, h, parede); disc(c, x, y - h - 1, 4, 3, cupula); R(c, x, y - h - 8, 1, 4, '#24243a'); R(c, x - 1, y - h - 7, 3, 1, '#24243a'); R(c, x - 1, y - h + 3, 3, 4, '#7a4a3a'); };
 const predinho = (c, x, y, h, cor) => { R(c, x, y - h, 8, h + 1, '#24243a'); R(c, x + 1, y - h + 1, 6, h - 1, cor); for (let j = y - h + 3; j < y - 3; j += 4) { R(c, x + 2, j, 1, 2, '#fff6b0'); R(c, x + 5, j, 1, 2, '#fff6b0'); } };
 const ICONE_CIDADE = {
+  7: (c, x, y) => { R(c, x - 2, y - 16, 5, 17, '#c8ccd8'); disc(c, x, y - 18, 17, 6, '#24243a'); disc(c, x, y - 18, 16, 5, '#c8d0dc'); disc(c, x, y - 22, 8, 5, '#8ac8e8'); for (let i = -11; i <= 11; i += 7) R(c, x + i, y - 18, 3, 2, '#f8e060'); disc(c, x + 14, y - 6, 5, 4, '#8a6a4a'); R(c, x + 11, y - 7, 2, 2, '#e8302c'); R(c, x + 15, y - 7, 2, 2, '#e8302c'); R(c, x + 12, y - 3, 5, 4, '#8a6a4a'); },
   '-1': (c, x, y) => { R(c, x - 14, y - 11, 14, 12, '#24243a'); R(c, x - 13, y - 10, 12, 10, '#f2d488'); torre(c, x - 14, y, 14, '#f6dc94', '#b8503a'); torre(c, x, y, 14, '#f6dc94', '#b8503a'); R(c, x - 9, y - 6, 4, 6, '#b8503a'); casinha(c, x + 12, y, '#fbe4e4', '#c8483a'); },
   0: (c, x, y) => { casinha(c, x - 9, y, '#e4ecf6', '#5a7a9a'); R(c, x - 2, y - 13, 15, 14, '#24243a'); R(c, x - 1, y - 12, 13, 12, '#f8f6ee'); torre(c, x + 5, y, 17, '#ffffff', '#3a6ab8'); },
   1: (c, x, y) => { for (const [dx, w, h, k] of [[-10, 14, 13, '#5a9a7a'], [4, 17, 20, '#3f7a62'], [14, 10, 9, '#6aaa86']]) for (let i = 0; i < h; i++) R(c, x + dx - Math.round(w * (i + 2) / (h + 2)), y - h + i, Math.round(w * (i + 2) / (h + 2)) * 2, 1, k); R(c, x + 3, y - 29, 2, 9, '#ffffff'); R(c, x, y - 27, 8, 2, '#ffffff'); for (let i = 0; i < 26; i++) R(c, x - 17 + i, y - 4 - i * .5, 1, 1, '#24243a'); R(c, x - 8, y - 8, 5, 5, '#24243a'); R(c, x - 7, y - 7, 3, 3, '#e8404a'); },
@@ -70,7 +71,7 @@ function drawRegiao(c) {
   const v = viagem; R(c, 0, -EX, W, EX + 112, '#8ad89a'); c.drawImage(fundoRegiao(), 0, -EX);
   const i = v.cidade, rota = rotaAte(i);
   rota.forEach(([x, y], n) => { if ((n + (T >> 3)) % 4 < 2) disc(c, Math.round(x), Math.round(y), 2, 2, '#ff4a80'); });   // a estrada escolhida vai andando
-  [6, 5, 3, 1, -1, 0, 2, 4].forEach(k => {
+  [6, 5, 3, 1, -1, 0, 7, 2, 4].forEach(k => {
     const [x, y] = pontoRegiao(k), sel = k === i, lugares = v.lugares.filter(l => areaDe(l) === k);
     if (sel) { c.globalAlpha = .55 + .25 * Math.sin(T / 10); disc(c, x, y - (compacto() ? 0 : 6), compacto() ? 16 : 30, compacto() ? 10 : 18, '#fff6a0'); c.globalAlpha = 1; }
     if (compacto()) { disc(c, x, y, 5, 5, '#24243a'); disc(c, x, y, 4, 4, '#ffffff'); disc(c, x, y, 2, 2, '#e8407a'); }   // deitado: só o ponto e o nome
@@ -235,7 +236,7 @@ function drawCidadeTela(c) {
 }
 
 // ---------- a viagem: a estrada sobe ou desce, conforme o lado em que o destino fica no mapa ----------
-const PASSA_POR = { 1: [['PARAGUAÇU', .3]], 4: [['POUSO ALEGRE', .35]] };   // cidades do caminho
+const PASSA_POR = { 7: [['PARAGUAÇU', .35]], 1: [['PARAGUAÇU', .3]], 4: [['POUSO ALEGRE', .35]] };   // cidades do caminho
 const ACHAVEIS = {   // o que dá para achar na beira da estrada
   vaca: 'Uma vaquinha! Muuu!', cavalo: 'Um cavalo! Pocotó, pocotó.', ipe: 'Ipê florido! Que lindo.', tucano: 'Um tucano de bico laranja!', balao: 'Um balão lá no céu!',
   cachorro: 'Um cachorrinho abanando o rabo!', capivara: 'Uma capivara tomando sol!', caminhao: 'Caminhão! Buzina pra gente, moço.'

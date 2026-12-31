@@ -3,6 +3,7 @@
 // [lugar, quem chama, o convite, o que aparece no cartão]
 const CONVITES = [
   ['voinha', 'VOINHA', 'Saiu bolo quentinho! Vem provar com a Voinha?', 'Provar o bolo da Voinha'],
+  ['shopping', 'MAMALECA', 'Que tal o nosso shopping de Varginha hoje?', 'Passear no shopping'],
   ['bisavo', 'BISA', 'Estou com saudade dessa menina. Venham me ver!', 'Visitar a Bisa'],
   ['rayssa', 'BENÍCIO', 'Vem brincar aqui do lado! Já separei os brinquedos.', 'Brincar com o Benício'],
   ['jhow', 'PADRINHO JHOW', 'Bençabençoe, Migles! Venham lanchar com a gente e a Pérola.', 'Lanche com a Pérola'],
