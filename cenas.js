@@ -108,7 +108,7 @@ function caminho(id) {
   const px = d => d.x * 16 + 8, rua = d => d.y <= 3 ? 68 : 124, porta = d => d.y <= 3 ? 52 : 112;
   const pts = [[px(casa), porta(casa)], [px(casa), rua(casa)]];
   if (rua(alvo) !== rua(casa)) {
-    const elos = [3, 7, 11, 15, 19, 30, 31, 35].map(t => t * 16 + 8);
+    const elos = [3, 7, 11, 15, 19, 30, 35].map(t => t * 16 + 8);
     const elo = elos.reduce((m, x) => Math.abs(x - px(casa)) + Math.abs(x - px(alvo)) < Math.abs(m - px(casa)) + Math.abs(m - px(alvo)) ? x : m);
     pts.push([elo, rua(casa)], [elo, rua(alvo)]);
   }

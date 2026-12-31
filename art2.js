@@ -30,6 +30,7 @@ const TOWN = {
     if (this.doors.some(d => d.x === x && d.y === y)) return false;
     if (y === 0 || y === 9) return true;
     for (const b of this.blds) if (x >= b.x && x < b.x + 3 && y >= b.y && y < b.y + 2) return true;
+    if ((y === 5 || y === 6) && x === 31) return true;   // beira do lago
     const p = this.park; if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h) return true;
     return false;
   }
@@ -56,7 +57,7 @@ function townBackground() {
   for (let y = 0; y < 160; y += 8) for (let x = 0; x < WW; x += 8) { const h = (x * 7 + y * 13) % 23; if (h < 4) R(c, x + h, y + 3, 2, 1, '#96dcae'); }
   // caminhos de areia com borda
   const rua = (x, y, w, h) => { R(c, x - 2, y - 2, w + 4, h + 4, '#a8d890'); R(c, x - 1, y - 1, w + 2, h + 2, '#cdbb72'); R(c, x, y, w, h, '#ecdc9c'); };
-  const ligas = [3, 7, 11, 15, 19, 20, 21, 30, 31, 35];
+  const ligas = [3, 7, 11, 15, 19, 20, 30, 35];
   rua(0, 50, WW, 28); rua(0, 114, WW, 13); ligas.forEach(tx => rua(tx * 16 + 1, 80, 14, 32));
   R(c, 0, 50, WW, 28, '#ecdc9c'); R(c, 0, 114, WW, 13, '#ecdc9c'); ligas.forEach(tx => R(c, tx * 16 + 1, 76, 14, 40, '#ecdc9c'));
   for (let y = 52; y < 126; y += 5) for (let x = 2; x < WW; x += 7) if ((y < 76 || y > 114) && (x * 3 + y * 5) % 11 < 4) R(c, x + (y % 3), y, 2, 1, '#d8c47c');
@@ -68,28 +69,8 @@ function townBackground() {
   [[108, 133], [262, 134], [452, 133], [556, 134]].forEach(([x, y]) => pedra(x, y));
   for (let x = 0; x <= TOWN.w * 16; x += 17) { arvoreGBA(c, x, 14); arvoreGBA(c, x + 6, 160); }
   [3, 7, 11, 15, 19, 23, 27, 31, 35].forEach(x => { arvoreGBA(c, x * 16 + 8, 34); arvoreGBA(c, x * 16 + 7, 48); });
-  TOWN.blds.forEach(b => {
-    const x = b.x * 16, y = b.y * 16;
-    R(c, x + 1, y + 14, 46, 18, b.wall); R(c, x + 1, y + 30, 46, 2, 'rgba(0,0,0,.12)');
-    R(c, x - 1, y + 2, 50, 4, b.roof); R(c, x + 3, y - 2, 42, 6, b.roof); R(c, x + 7, y - 5, 34, 4, b.roof);
-    R(c, x - 1, y + 5, 50, 2, 'rgba(0,0,0,.15)');
-    R(c, x + 17, y + 17, 14, 15, '#8a5a38'); R(c, x + 19, y + 19, 10, 13, '#b27a4c'); R(c, x + 27, y + 26, 1, 2, '#f2c94c');
-    R(c, x + 4, y + 18, 9, 8, '#cfe8f6'); R(c, x + 4, y + 22, 9, 1, '#fff'); R(c, x + 34, y + 18, 9, 8, '#cfe8f6'); R(c, x + 34, y + 22, 9, 1, '#fff');
-    const w = Font.width(b.sign) + 4, px = x + 24 - (w >> 1);
-    R(c, px, y + 6, w, 9, '#fffaf0'); R(c, px, y + 6, w, 1, '#383848'); R(c, px, y + 14, w, 1, '#383848'); R(c, px, y + 6, 1, 9, '#383848'); R(c, px + w - 1, y + 6, 1, 9, '#383848');
-    Font.draw(c, b.sign, px + 2, y + 7, '#383848');
-    if (b.id === 'hospital') { R(c, x + 21, y - 4, 6, 2, '#e84a4a'); R(c, x + 23, y - 6, 2, 6, '#e84a4a'); }
-    if (b.id === 'bar') { R(c, x + 2, y + 14, 8, 2, '#e8c040'); R(c, x + 38, y + 14, 8, 2, '#e8c040'); }
-    if (b.id === 'distrib') { R(c, x + 2, y + 24, 10, 8, '#c89050'); R(c, x + 36, y + 24, 10, 8, '#c89050'); R(c, x + 4, y + 22, 6, 4, '#e8b060'); }
-  });
-  // parquinho
-  const px = TOWN.park.x * 16, py = 80;
-  R(c, px, py, TOWN.park.w * 16, 32, '#f2dca0'); R(c, px, py, TOWN.park.w * 16, 2, '#8a5a38'); R(c, px, py + 30, TOWN.park.w * 16, 2, '#8a5a38'); R(c, px, py, 2, 32, '#8a5a38'); R(c, px + TOWN.park.w * 16 - 2, py, 2, 32, '#8a5a38');
-  R(c, px + 10, py + 6, 3, 18, '#c08a58'); R(c, px + 40, py + 6, 3, 18, '#c08a58'); R(c, px + 9, py + 5, 35, 2, '#c08a58'); R(c, px + 19, py + 7, 1, 12, '#8a8a98'); R(c, px + 32, py + 7, 1, 12, '#8a8a98'); R(c, px + 18, py + 19, 16, 2, '#e86a8a');
-  R(c, px + 70, py + 8, 14, 3, '#e8c860'); for (let i = 0; i < 5; i++) R(c, px + 70 + i * 3, py + 11 + i * 3, 2, 16 - i * 3, '#e86a6a');
-  disc(c, px + 108, py + 18, 14, 8, '#e8a8c0'); disc(c, px + 108, py + 18, 9, 5, '#f6d0e0');
-  R(c, px + 4 * 16 + 0, py + 28, 16, 4, '#f2dca0');
-  R(c, px + 4 * 16, py + 30, 16, 2, '#f2dca0');
+  TOWN.blds.forEach(b => PREDIOS[b.id](c, b.x * 16, b.y * 16));
+  drawParque(c);
   _townCv = cv;
   return cv;
 }

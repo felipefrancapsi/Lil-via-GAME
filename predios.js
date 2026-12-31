@@ -1,0 +1,150 @@
+'use strict';
+// ===== Cada lugar da cidade desenhado como ele é =====
+// (x, y) = canto do lote (48x32); a porta fica no meio, embaixo
+function placa(c, x, y, texto) {
+  const w = Font.width(texto) + 4, px = x + 24 - (w >> 1);
+  R(c, px - 1, y - 1, w + 2, 11, '#24243a'); R(c, px, y, w, 9, '#fffaf0'); Font.draw(c, texto, px + 2, y + 1, '#303040');
+}
+function porta(c, x, y, cor = '#8a5a38') { R(c, x + 17, y + 18, 14, 14, '#24243a'); R(c, x + 18, y + 19, 12, 13, cor); R(c, x + 20, y + 21, 8, 11, '#c89060'); R(c, x + 27, y + 26, 1, 2, '#f2c94c'); }
+function janela(c, x, y, w = 9, h = 8) { R(c, x - 1, y - 1, w + 2, h + 2, '#24243a'); R(c, x, y, w, h, '#bfe4f8'); R(c, x, y + (h >> 1), w, 1, '#fff'); R(c, x + (w >> 1), y, 1, h, '#fff'); }
+// casa comum: parede e telhado com contorno
+function casaBase(c, x, y, parede, telhado, corPorta) {
+  R(c, x, y + 11, 48, 22, '#24243a'); R(c, x + 1, y + 12, 46, 20, parede); R(c, x + 1, y + 30, 46, 2, 'rgba(0,0,0,.12)');
+  for (let i = 0; i < 11; i++) { const w = 26 + i * 2.6; R(c, x + 24 - w / 2 - 1, y + i, w + 2, 1, '#24243a'); R(c, x + 24 - w / 2, y + i, w, 1, i % 3 === 2 ? 'rgba(0,0,0,.18)' : telhado); if (i % 3 === 2) R(c, x + 24 - w / 2, y + i, w, 1, telhado), R(c, x + 24 - w / 2, y + i, w, 1, 'rgba(0,0,0,.18)'); }
+  R(c, x, y + 11, 48, 1, '#24243a');
+  porta(c, x, y, corPorta); janela(c, x + 5, y + 18); janela(c, x + 34, y + 18);
+}
+const toldo = (c, x, y, a, b) => { for (let i = 0; i < 12; i++) { R(c, x + i * 4, y, 4, 5, i % 2 ? a : b); R(c, x + i * 4, y + 5, 4, 2, i % 2 ? a : b); R(c, x + i * 4, y + 7, 4, 1, 'rgba(0,0,0,.2)'); } };
+const florzinhas = (c, x, y) => ['#f68ab4', '#f8d95e', '#ffffff', '#f68ab4'].forEach((cl, i) => { R(c, x + i * 3, y, 2, 2, cl); R(c, x + i * 3, y + 2, 2, 2, '#3f9c6c'); });
+
+const PREDIOS = {
+  voinha(c, x, y) { // casa com cozinha: chaminé fumegando e um bolo no telhado
+    R(c, x + 36, y - 4, 8, 10, '#24243a'); R(c, x + 37, y - 3, 6, 9, '#b86a4a'); disc(c, x + 42, y - 8, 3, 2, '#f4f4f8'); disc(c, x + 45, y - 12, 4, 3, '#f4f4f8');
+    casaBase(c, x, y, '#fff0d8', '#e87fa0');
+    R(c, x + 6, y - 1, 14, 6, '#24243a'); R(c, x + 7, y, 12, 4, '#a86a40'); R(c, x + 7, y, 12, 2, '#fff8e8'); R(c, x + 12, y - 4, 2, 4, '#4a86d0'); R(c, x + 12, y - 6, 2, 2, '#f2a020');
+    placa(c, x, y + 7, 'VOINHA'); florzinhas(c, x + 4, y + 28);
+  },
+  bisavo(c, x, y) { // casinha de bisa: varanda, cadeira de balanço e vasos
+    casaBase(c, x, y, '#f4f0e0', '#6a8fd8');
+    R(c, x + 1, y + 16, 46, 2, '#c8a070'); R(c, x + 2, y + 18, 2, 14, '#c8a070'); R(c, x + 44, y + 18, 2, 14, '#c8a070');
+    R(c, x + 35, y + 26, 8, 2, '#8a5a38'); R(c, x + 41, y + 20, 2, 8, '#8a5a38'); R(c, x + 34, y + 30, 11, 1, '#8a5a38');
+    florzinhas(c, x + 4, y + 28); placa(c, x, y + 7, 'BISA');
+  },
+  bar(c, x, y) { // bar: toldo listrado, caneca no alto e mesinha na calçada
+    R(c, x, y + 2, 48, 31, '#24243a'); R(c, x + 1, y + 3, 46, 29, '#c8854a'); for (let i = 5; i < 30; i += 5) R(c, x + 1, y + 3 + i, 46, 1, '#a86a38');
+    toldo(c, x, y + 9, '#c8302a', '#fff4e0'); porta(c, x, y, '#6a3a20'); janela(c, x + 4, y + 21, 10, 7);
+    disc(c, x + 40, y + 25, 6, 2, '#fff8e8'); R(c, x + 39, y + 26, 2, 6, '#8a5a38'); R(c, x + 37, y + 20, 4, 5, '#f2b020'); R(c, x + 37, y + 19, 4, 2, '#fff');
+    R(c, x + 18, y - 6, 10, 10, '#24243a'); R(c, x + 19, y - 4, 8, 7, '#f2b020'); R(c, x + 19, y - 5, 8, 2, '#fff'); R(c, x + 28, y - 3, 3, 5, '#24243a'); R(c, x + 28, y - 2, 2, 3, '#f8e2b8');
+    placa(c, x, y - 0 + 7, 'BAR');
+  },
+  edilene(c, x, y) { // casa das coxinhas, com a moto na frente
+    casaBase(c, x, y, '#fbe8f2', '#c07ad8');
+    for (let i = 0; i < 9; i++) { const w = 2 + i; R(c, x + 9 - w / 2 - 1, y - 6 + i, w + 2, 1, '#24243a'); R(c, x + 9 - w / 2, y - 6 + i, w, 1, i < 2 ? '#c87820' : '#e8a040'); } R(c, x + 4, y + 3, 11, 1, '#24243a');
+    placa(c, x, y + 7, 'COXINHA');
+    disc(c, x + 36, y + 30, 3, 3, '#24243a'); disc(c, x + 45, y + 30, 3, 3, '#24243a'); R(c, x + 36, y + 25, 10, 4, '#e84a50'); R(c, x + 43, y + 21, 2, 5, '#24243a'); R(c, x + 37, y + 23, 5, 2, '#24243a');
+  },
+  thamirez(c, x, y) { // confeitaria: cupcake gigante
+    casaBase(c, x, y, '#fff0f6', '#e8b83c');
+    disc(c, x + 24, y - 2, 9, 6, '#24243a'); disc(c, x + 24, y - 2, 8, 5, '#f68ab4'); disc(c, x + 24, y - 5, 4, 3, '#f9a8c8'); R(c, x + 23, y - 10, 3, 3, '#e8303a');
+    R(c, x + 17, y + 1, 14, 7, '#24243a'); R(c, x + 18, y + 1, 12, 6, '#c89050'); for (let i = 0; i < 4; i++) R(c, x + 19 + i * 3, y + 1, 1, 6, '#a86a38');
+    placa(c, x, y + 8, 'DOCES');
+  },
+  tia_te(c, x, y) { // casa dos livros: livro aberto no telhado e estrelas
+    casaBase(c, x, y, '#f6ecd0', '#5a3a6a', '#6a2a3a');
+    R(c, x + 13, y - 5, 23, 12, '#24243a'); R(c, x + 14, y - 4, 10, 10, '#fff8e8'); R(c, x + 25, y - 4, 10, 10, '#fff8e8'); R(c, x + 24, y - 4, 1, 10, '#a01c2c'); for (let i = 0; i < 4; i++) { R(c, x + 16, y - 2 + i * 2, 6, 1, '#8a8aa8'); R(c, x + 27, y - 2 + i * 2, 6, 1, '#8a8aa8'); }
+    [[6, 0], [42, 2], [3, 8]].forEach(([a, b]) => { R(c, x + a, y + b, 1, 3, '#f8d95e'); R(c, x + a - 1, y + b + 1, 3, 1, '#f8d95e'); });
+    placa(c, x, y + 8, 'LIVROS');
+  },
+  distrib(c, x, y) { // galpão: porta de enrolar, caixas e garrafas
+    R(c, x, y + 2, 48, 31, '#24243a'); R(c, x + 1, y + 3, 46, 29, '#c0ccd8'); R(c, x + 1, y + 3, 46, 5, '#4a6a8a');
+    R(c, x + 13, y + 16, 22, 16, '#24243a'); R(c, x + 14, y + 17, 20, 15, '#8a96a8'); for (let i = 19; i < 31; i += 3) R(c, x + 14, y + i, 20, 1, '#6a7688');
+    [[2, 24], [2, 16], [37, 24]].forEach(([a, b]) => { R(c, x + a, y + b, 9, 8, '#24243a'); R(c, x + a + 1, y + b + 1, 7, 6, '#d89a50'); R(c, x + a + 4, y + b + 1, 1, 6, '#a86a38'); });
+    [39, 43].forEach(a => { R(c, x + a, y + 17, 3, 7, '#3a9a5a'); R(c, x + a + 1, y + 14, 1, 3, '#3a9a5a'); });
+    placa(c, x, y + 8, 'BEBIDAS');
+  },
+  nany(c, x, y) { // açaí: balcão aberto, toldo roxo e copo gigante
+    R(c, x, y + 4, 48, 29, '#24243a'); R(c, x + 1, y + 5, 46, 27, '#f2e6fa'); R(c, x + 4, y + 16, 40, 8, '#3a2450');
+    toldo(c, x, y + 9, '#6a2a8a', '#f8d95e'); R(c, x + 2, y + 24, 44, 8, '#8a4ab0'); R(c, x + 2, y + 24, 44, 2, '#c89ae0'); [8, 20, 32].forEach(a => { disc(c, x + a + 2, y + 21, 3, 2, '#6a2a8a'); R(c, x + a, y + 21, 5, 3, '#fff'); });
+    for (let i = 0; i < 10; i++) { const w = 16 - i * 0.6; R(c, x + 24 - w / 2 - 1, y - 6 + i, w + 2, 1, '#24243a'); R(c, x + 24 - w / 2, y - 6 + i, w, 1, i < 3 ? '#6a2a8a' : '#f4f4f8'); } R(c, x + 20, y - 8, 3, 3, '#e8303a'); R(c, x + 25, y - 8, 3, 3, '#f8d95e');
+    placa(c, x, y + 4, 'AÇAÍ');
+  },
+  nana(c, x, y) { // casa das primas: escorregador e bola no quintal
+    casaBase(c, x, y, '#e6f8f2', '#40b8a0');
+    R(c, x + 37, y + 18, 2, 14, '#8a96a8'); for (let i = 0; i < 4; i++) R(c, x + 37, y + 20 + i * 3, 5, 1, '#8a96a8'); for (let i = 0; i < 12; i++) R(c, x + 39 + i * 0.7, y + 18 + i, 4, 2, '#e8504a');
+    disc(c, x + 8, y + 28, 4, 4, '#24243a'); disc(c, x + 8, y + 28, 3, 3, '#4a86d0'); R(c, x + 7, y + 25, 2, 6, '#fff');
+    placa(c, x, y + 7, 'NANÁ');
+  },
+  jhow(c, x, y) { // casa da família: coração, cerca e jardim
+    casaBase(c, x, y, '#fdeee0', '#d86a4a');
+    c.drawImage(ICON.heart, x + 20, y - 2);
+    for (let a = 1; a < 17; a += 4) { R(c, x + a, y + 26, 2, 6, '#fff'); R(c, x + 31 + a, y + 26, 2, 6, '#fff'); } R(c, x + 1, y + 28, 15, 1, '#fff'); R(c, x + 32, y + 28, 15, 1, '#fff');
+    placa(c, x, y + 7, 'PADRINHO');
+  },
+  piscina(c, x, y) { // piscina de verdade, com raias e escada
+    R(c, x - 2, y, 52, 33, '#24243a'); R(c, x - 1, y + 1, 50, 31, '#e8e0d0'); for (let i = 0; i < 50; i += 6) R(c, x - 1 + i, y + 1, 1, 31, '#d0c8b8');
+    R(c, x + 2, y + 9, 44, 20, '#24243a'); R(c, x + 3, y + 10, 42, 18, '#40b8e0');
+    [16, 22].forEach(b => { for (let i = 0; i < 42; i += 4) R(c, x + 3 + i, y + b, 2, 1, (i >> 2) % 2 ? '#e84a4a' : '#fff'); });
+    for (let i = 0; i < 8; i++) R(c, x + 6 + i * 5, y + 12 + (i % 3) * 6, 3, 1, '#a8e4f8');
+    R(c, x + 40, y + 6, 1, 10, '#e8eef4'); R(c, x + 44, y + 6, 1, 10, '#e8eef4'); [8, 11, 14].forEach(b => R(c, x + 40, y + b, 5, 1, '#e8eef4'));
+    disc(c, x + 12, y + 19, 4, 3, '#f8d95e'); disc(c, x + 12, y + 19, 2, 1, '#40b8e0');
+    placa(c, x, y - 2, 'PISCINA');
+  },
+  musica(c, x, y) { // escola de música: nota gigante e teclas de piano
+    casaBase(c, x, y, '#f2eafc', '#8a52d8');
+    disc(c, x + 18, y + 4, 4, 3, '#24243a'); disc(c, x + 30, y + 2, 4, 3, '#24243a'); R(c, x + 20, y - 8, 2, 12, '#24243a'); R(c, x + 32, y - 10, 2, 12, '#24243a'); for (let i = 0; i < 14; i++) R(c, x + 20 + i, y - 8 - (i >> 2), 1, 3, '#24243a');
+    R(c, x + 2, y + 27, 14, 5, '#fff'); R(c, x + 32, y + 27, 14, 5, '#fff'); for (let a = 2; a < 16; a += 3) { R(c, x + a + 2, y + 27, 1, 3, '#24243a'); R(c, x + a + 32, y + 27, 1, 3, '#24243a'); }
+    placa(c, x, y + 8, 'MÚSICA');
+  },
+  ingles(c, x, y) { // escola de inglês: bandeira e letras ABC
+    casaBase(c, x, y, '#eef0fa', '#d03a4a', '#2a3a6a');
+    R(c, x + 3, y - 8, 1, 18, '#24243a'); R(c, x + 4, y - 8, 16, 11, '#24243a'); R(c, x + 4, y - 7, 15, 9, '#2a4a9a'); R(c, x + 4, y - 4, 15, 3, '#fff'); R(c, x + 10, y - 7, 3, 9, '#fff'); R(c, x + 4, y - 3, 15, 1, '#e8303a'); R(c, x + 11, y - 7, 1, 9, '#e8303a');
+    Font.draw(c, 'ABC', x + 27, y - 3, '#fff', '#24243a');
+    placa(c, x, y + 8, 'ENGLISH');
+  },
+  casa(c, x, y) { // a casa da Lilívia
+    casaBase(c, x, y, '#fff0d8', '#d05a4a');
+    R(c, x + 36, y - 2, 6, 8, '#24243a'); R(c, x + 37, y - 1, 4, 7, '#b86a4a'); c.drawImage(ICON.heart, x + 20, y - 1);
+    florzinhas(c, x + 3, y + 28); florzinhas(c, x + 34, y + 28); placa(c, x, y + 7, 'CASA');
+  },
+  hospital(c, x, y) { // hospital: prédio branco alto, cruz vermelha e muitas janelas
+    R(c, x - 1, y - 6, 50, 39, '#24243a'); R(c, x, y - 5, 48, 37, '#f6fafc'); R(c, x, y - 5, 48, 3, '#c8d4e0');
+    R(c, x + 18, y - 9, 12, 12, '#24243a'); R(c, x + 19, y - 8, 10, 10, '#fff'); R(c, x + 23, y - 7, 2, 8, '#e8303a'); R(c, x + 20, y - 4, 8, 2, '#e8303a');
+    [3, 11, 33, 41].forEach(a => [0, 18].forEach(b => janela(c, x + a, y + b, 4, 6)));
+    porta(c, x, y, '#8aa0c0'); R(c, x + 19, y + 20, 10, 12, '#bfe4f8'); R(c, x + 23, y + 20, 2, 12, '#8aa0c0');
+    placa(c, x, y + 7, 'HOSPITAL');
+  },
+  consultorio(c, x, y) { // consultório: letra psi e janela cheia de livros
+    casaBase(c, x, y, '#f0ead8', '#4a7a6a', '#5a3a2a');
+    disc(c, x + 24, y - 1, 8, 8, '#24243a'); disc(c, x + 24, y - 1, 7, 7, '#fffaf0');
+    R(c, x + 23, y - 6, 2, 11, '#4a3a8a'); R(c, x + 20, y - 5, 2, 5, '#4a3a8a'); R(c, x + 26, y - 5, 2, 5, '#4a3a8a'); R(c, x + 21, y, 6, 2, '#4a3a8a');
+    [5, 34].forEach(a => ['#a83a3a', '#3a5a8a', '#4a7a4a', '#c89030'].forEach((cl, i) => R(c, x + a + i * 2 + 1, y + 20 + (i % 2), 1, 5, cl)));
+    placa(c, x, y + 8, 'PSICÓLOGO');
+  },
+  lago(c, x, y) { // não é casa: é o lago, com beira de areia, deque, patos e peixe
+    const cx = x + 22, cy = y + 14;
+    disc(c, cx, cy + 1, 40, 19, '#cdbb72'); disc(c, cx, cy, 38, 17, '#e8d898'); disc(c, cx, cy - 1, 34, 14, '#2a7ab0'); disc(c, cx, cy - 2, 32, 12, '#48a8dc');
+    [[-20, -6], [8, -9], [16, 2], [-8, 4]].forEach(([a, b]) => R(c, cx + a, cy + b, 7, 1, '#a8e0f8'));
+    R(c, cx - 5, cy + 4, 12, 15, '#8a5a38'); for (let i = 0; i < 15; i += 3) R(c, cx - 4, cy + 4 + i, 10, 2, '#c89060');   // deque
+    disc(c, cx - 14, cy - 3, 4, 3, '#fff'); disc(c, cx - 11, cy - 6, 2, 2, '#fff'); R(c, cx - 9, cy - 6, 2, 1, '#f2a020');   // pato
+    R(c, cx + 14, cy - 4, 6, 3, '#f2a040'); R(c, cx + 20, cy - 5, 2, 5, '#f2a040'); R(c, cx + 15, cy - 3, 1, 1, '#24243a');   // peixe
+    [[-31, 4], [-27, 8], [29, -6], [33, 0]].forEach(([a, b]) => { R(c, cx + a, cy + b - 8, 1, 9, '#3f8f48'); R(c, cx + a - 1, cy + b - 9, 3, 4, '#8a5a38'); });   // juncos
+    placa(c, x - 2, y - 7, 'LAGO');
+  }
+};
+// parque: gramado cercado, balanço, escorregador, gira-gira, areia, banco e árvores
+function drawParque(c) {
+  const px = TOWN.park.x * 16, w = TOWN.park.w * 16, py = 80;
+  R(c, px - 1, py - 1, w + 2, 34, '#24243a'); R(c, px, py, w, 32, '#8ed878');
+  for (let a = 2; a < w - 4; a += 8) { R(c, px + a, py - 2, 2, 6, '#c89060'); if (Math.abs(a - 72) > 14) R(c, px + a, py + 27, 2, 6, '#c89060'); }
+  R(c, px, py, w, 1, '#a86a38'); R(c, px, py + 29, 58, 1, '#a86a38'); R(c, px + 88, py + 29, w - 88, 1, '#a86a38');
+  R(c, px + 58, py + 4, 30, 30, '#ecdc9c');   // caminho da entrada
+  // balanço
+  R(c, px + 4, py + 6, 2, 20, '#c8504a'); R(c, px + 36, py + 6, 2, 20, '#c8504a'); R(c, px + 3, py + 5, 37, 2, '#c8504a');
+  [11, 25].forEach(a => { R(c, px + a, py + 7, 1, 13, '#8a8a98'); R(c, px + a + 6, py + 7, 1, 13, '#8a8a98'); R(c, px + a - 1, py + 20, 9, 2, '#4a86d0'); });
+  // escorregador
+  R(c, px + 92, py + 7, 2, 19, '#8a96a8'); for (let i = 0; i < 5; i++) R(c, px + 92, py + 10 + i * 3, 6, 1, '#8a96a8'); R(c, px + 92, py + 6, 8, 3, '#f2c230'); for (let i = 0; i < 16; i++) R(c, px + 99 + i, py + 8 + i, 5, 3, '#e8504a');
+  // gira-gira
+  disc(c, px + 125, py + 20, 9, 6, '#24243a'); disc(c, px + 125, py + 19, 8, 5, '#f68ab4'); R(c, px + 117, py + 19, 16, 1, '#fff'); R(c, px + 124, py + 9, 2, 10, '#8a96a8');
+  placa(c, px + 49, py - 9, 'PARQUE');
+  arvoreGBA(c, px + 49, py + 23); arvoreGBA(c, px + w + 1, py + 26);
+}
