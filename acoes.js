@@ -316,6 +316,22 @@ function socorro() {
 const avisoSocorro = L => !L.length ? null : L[0][0] === 'Trocar fralda' ? 'Ela fez cocô!' : 'Ela está com fome!';
 // estas já têm cena própria (outro cenário, minijogo ou animação específica)
 const CENA_PROPRIA = /jogar tênis|ver a moto|toboágua|de boia|regar plantas|plantar flor|ver as vacas|ferramentas|mengo|ir pescar|pescar!|cozinhar|fazer doces|usar o chapéu|álbum|ver fotos|provar o bolo|cheirar o bolo|enfeitar bolo|enfeitar o bolo|ir à missa|tocar o sino|conversar|contar do biso|no quintal|regar a horta/i;
+// uma brincadeira com alguém: a cena, o que se ganha e o selo da casa
+async function fazerAcao(p, acao) {
+  place.brinde = PRESENTE_DE[acao[0]] || null;   // o brinquedo aparece na cena
+  const rot = acao[0], casa = place.bg;
+  if (!CENA_PROPRIA.test(rot)) {
+    place.cena = Object.assign({ t0: T }, cenaDe(rot));
+    if (place.cena.roupa === 'vagalume') place.vestida = { bg: place.bg, dia: S.dia, ate: S.min + 90 };   // fica de fantasia o resto da visita
+    if (typeof acao[1] === 'function' && !place.anim) comecarAnim(tipoAnim(rot, 'B'), p.who);
+  }
+  await fazer(acao, p.who);
+  place.cena = null; if (typeof acao[1] === 'function') place.anim = null;
+  await ganhar(PRESENTE_DE[rot]); place.brinde = null;
+  if (p.ach) grant(p.ach);
+  selo(casa);
+  await flushAch(); await conferirDesejo();
+}
 // ações de uma pessoa: fica no menu dela até escolher Voltar
 async function comPessoa(p) {
   let sel = 0;
@@ -325,18 +341,7 @@ async function comPessoa(p) {
     if (i < 0 || i >= lista.length) return;
     if (i < ajuda.length) { await ajuda[i][1](); continue; }
     sel = i - ajuda.length;
-    place.brinde = PRESENTE_DE[lista[i][0]] || null;   // o brinquedo aparece na cena
-    const rot = lista[i][0];
-    if (!CENA_PROPRIA.test(rot)) {
-      place.cena = Object.assign({ t0: T }, cenaDe(rot));
-      if (place.cena.roupa === 'vagalume') place.vestida = { bg: place.bg, dia: S.dia, ate: S.min + 90 };   // fica de fantasia o resto da visita
-      if (typeof lista[i][1] === 'function' && !place.anim) comecarAnim(tipoAnim(rot, 'B'), p.who);
-    }
-    await fazer(lista[i], p.who);
-    place.cena = null; if (typeof lista[i][1] === 'function') place.anim = null;
-    await ganhar(PRESENTE_DE[rot]); place.brinde = null;
-    if (p.ach) grant(p.ach);
-    await flushAch(); await conferirDesejo();
+    await fazerAcao(p, lista[i]);
   }
 }
 async function comQuem(pessoas) {
@@ -344,18 +349,20 @@ async function comQuem(pessoas) {
   await imprevisto(true);
   for (; ;) {
     const ajuda = socorro();
-    const n = ajuda.length + pessoas.length, i = await choose(ajuda.map(a => a[0]).concat(pessoas.map(p => p.t), ['Tirar foto', 'Ir embora']), { cols: 2, start: ajuda.length ? 0 : sel, prompt: avisoSocorro(ajuda) || 'Com quem?',
+    const marcas = marcasDaCasa(pessoas), antes = ajuda.length + marcas.length;   // a marca da casa vem primeiro
+    const n = antes + pessoas.length, i = await choose(ajuda.map(a => a[0]).concat(marcas.map(a => a[0]), pessoas.map(p => p.t), ['Tirar foto', 'Ir embora']), { cols: 2, start: ajuda.length ? 0 : sel, prompt: avisoSocorro(ajuda) || 'Com quem?',
       tap: (x, y) => {   // tocar na pessoa abre o menu dela; tocar na Lilívia dá carinho
         if (y < 0 || y > 108) return;
         let k = -1, d = 24; pessoas.forEach((p, j) => { const a = place.actors.find(q => (q.nm || '').toUpperCase() === p.who); if (a && Math.abs(a.x - x) < d) { d = Math.abs(a.x - x); k = j; } });
         if (Math.abs(place.lx - x) < Math.min(d, 24)) { add({ carinho: 2 }); burst('heart', 2, x, Math.max(10, y - 8)); sfx('heart'); return; }
-        if (k >= 0) return ajuda.length + k;
+        if (k >= 0) return antes + k;
       } });
     if (i === n) { await tirarFoto(); await flushAch(); await conferirDesejo(); continue; }
     if (i < 0 || i > n) return;
     if (i < ajuda.length) { await ajuda[i][1](); continue; }
     sel = i - ajuda.length;
-    if (pessoas[sel].ja) await pessoas[sel].ja(); else await comPessoa(pessoas[sel]);
+    if (i < antes) await marcas[sel][1]();
+    else if (pessoas[i - antes].ja) await pessoas[i - antes].ja(); else await comPessoa(pessoas[i - antes]);
     await imprevisto(false);
   }
 }

@@ -200,6 +200,7 @@ Object.assign(CAR_DEST, { pedrocao: [['PAPALECO', 'Rumo ao Pedrocão! Hoje tem b
 Object.assign(CAR_VOLTA, { pedrocao: [['MAMALECA', 'Voltamos sem voz, mas voltamos felizes.'], ['PAPALECO', 'Aquela última cesta eu vou contar a semana inteira.']] });
 Object.assign(CAR_CHEGADA, { pedrocao: 'Chegamos no Pedrocão! Olha o tamanho da torcida!' });
 CONVITES.push(['pedrocao', 'PEDRÃO', 'Hoje tem jogo do Franca no Pedrocão! Vamos torcer?', 'Torcer no Pedrocão']);
+VIAGEM.pedrocao = VIAGEM.casaro;
 ACH.push(['torcida', 'Torcedora no Pedrocão'], ['cesta', 'Primeiros arremessos']);
 PLACES.pedrocao = async function () {
   place.lx = 190; PEOPLE.pedrao.sz = idadeDoPedrao() < 16 ? 1.02 : 1.07;

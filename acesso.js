@@ -111,7 +111,7 @@ async function escolherCartao(cartoes, desenharFundo, sel = 0) {
 const fundoCartoes = titulo => c => { R(c, 0, -EX, W, EX + 160, '#4a3a86'); for (let i = 0; i < 26; i++) R(c, (i * 53) % W, -EX + (i * 37) % (EX + 150), 2, 2, i % 2 ? '#f8d95e' : '#f0b0c8'); grande(c, titulo, (W - Font.width(titulo) * 2) >> 1, 3, '#ffffff', '#241c4e'); };
 
 const GRUPOS = [
-  { t: 'Família', ic: icoFamilia, itens: () => [['Convite de hoje', abrirConvite], ['Quem é?', quemE], ['Nossa família', familiaScreen], ['Videochamada', videochamada], ['Datas especiais', datasMenu]] },
+  { t: 'Família', ic: icoFamilia, itens: () => [['Convite de hoje', abrirConvite], ['Quem é?', quemE], ['Álbum da família', albumDaFamilia], ['Nossa família', familiaScreen], ['Videochamada', videochamada], ['Datas especiais', datasMenu]] },
   { t: 'Brincar', ic: 'ball', itens: () => [['Quem é?', quemE], ['Missões', missoesMenu], ['Coleções', colecoesMenu], ['Lojinha ★', lojinha], [S.bicho ? S.bicho.nome : 'Bichinho', bichoMenu], ['Decorar o quarto', decorarQuarto]] },
   { t: 'Lembranças', ic: icoFoto, itens: () => [['Tirar foto', tirarFoto], ['Álbum', albumScreen], ['Livro da vida', livroDaVida], ['Metas', metasScreen], ['Status', statusScreen]] },
   { t: 'Ajustes', ic: icoAjustes, itens: () => [['Letra, som e jogos', ajustesMenu], ['Agenda', async () => fazerCompromisso(await agendaScreen())], ['Como jogar', tutorial], ['Backup', backupMenu]] }

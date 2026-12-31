@@ -24,7 +24,11 @@ const CONVITES = [
   ['casaro', 'TIA RÔ', 'Tem bolo de nozes e o Pedrão quer jogar bola. Venham!', 'Tia Rô e Pedrão, em Franca'],
   ['binho', 'TIO BINHO', 'São Paulo espera vocês! Já arrumei o quarto.', 'Tio Binho, em São Paulo'],
   ['laranjais', 'MAMALECA', 'Vamos para a água quentinha em Olímpia?', 'Thermas dos Laranjais'],
-  ['vovosil', 'VOVÓ SIL', 'A Lessi e eu estamos esperando no portão. Venham!', 'Vovó Sil, em Uberlândia']
+  ['vovosil', 'VOVÓ SIL', 'A Lessi e eu estamos esperando no portão. Venham!', 'Vovó Sil, em Uberlândia'],
+  ['bar', 'TIA EDILENE', 'Tem coxinha e suquinho no bar. Venham ouvir a história do Zé!', 'Bar do Zé Soldado'],
+  ['academia', 'TIO PETROUS', 'Treino leve hoje: quero ver quem é mais forte. Venham!', 'Academia do Tio Petrous'],
+  ['napoliana', 'TIA NAPOLIANA', 'O café está passando. Venham para a mesa!', 'Café na Tia Napoliana'],
+  ['dede', 'TIO DEDÊ', 'O dia está bom de trilha. Venham ver o pôr do sol!', 'Trilha com o Tio Dedê']
 ];
 const longe = id => (VIAGEM[id] || 0) > 90;   // viagem longa: só no fim de semana e saindo cedo
 const fimDeSemana = () => [0, 6].includes(((S && S.dia) || 1) % 7);   // conta pelos dias jogados
@@ -42,8 +46,13 @@ function novoConvite() {
   if (S.dia % 5 === 4) { const who = sortear('ligou', LIGAR); return Object.assign(base, { tipo: 'video', chave: 'video', quem: who, texto: comNome('Trim, trim! É {o}!', who), resumo: comNome('Chamada de vídeo {do}', who) }); }
   const pode = destinosDeCarro(), folga = fimDeSemana() && S.min <= 12 * 60;
   const L = CONVITES.filter(c => pode.includes(c[0]) && (folga || !longe(c[0])));
-  // no fim de semana de folga, metade das vezes o convite é para viajar
-  const fora = L.filter(c => longe(c[0])), c = sortear('convite', folga && fora.length && Math.random() < .5 ? fora : L);
+  // rodízio: ninguém é convidado de novo antes de todos terem tido a sua vez
+  let vistos = S.rodizio || [];
+  if (CONVITES.filter(c => pode.includes(c[0])).every(c => vistos.includes(c[0]))) vistos = vistos.slice(-1);
+  let novas = L.filter(c => !vistos.includes(c[0]));
+  if (!novas.length) novas = L;   // só faltam as viagens longas: elas esperam o fim de semana
+  const fora = novas.filter(c => longe(c[0])), c = sortear('convite', folga && fora.length ? fora : novas);
+  S.rodizio = vistos.filter(x => x !== c[0]).concat(c[0]);
   return Object.assign(base, { tipo: 'visita', id: c[0], chave: 'v_' + c[0], quem: c[1], texto: c[2], resumo: c[3] });
 }
 function conviteDeHoje() {
@@ -78,6 +87,7 @@ async function abrirConvite() {
   }
   if (v.tipo === 'visita' && longe(v.id) && S.min > 12 * 60) {
     await say('Já está tarde para pegar estrada. Essa viagem fica para outro dia!', { who: 'PAPALECO' });
+    S.rodizio = (S.rodizio || []).filter(x => x !== v.id);   // essa casa não perde a vez
     S.convite = novoConvite(); S.desejo = null; save(); return;
   }
   await say(v.texto, { who: v.quem });
