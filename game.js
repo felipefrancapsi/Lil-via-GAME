@@ -15,6 +15,7 @@ fitCanvas(); addEventListener('resize', fitCanvas);
 const QS = new URLSearchParams(location.search);
 const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de verdade = 1 mês de vida
 const KEY = 'lilivia.v1';
+const VERSAO = 'v47';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1354,6 +1355,7 @@ function drawTitle(c) {
   if (st === 0) drawBaby(c, 0, 0, o); else if (st === 1) drawCrawler(c, 0, 0, o); else drawGirl(c, 0, 0, o);
   c.restore();
   if ((T >> 5) & 1) { const t = 'Toque ou aperte A'; Font.draw(c, t, (W - Font.width(t)) >> 1, 148, '#ffffff', '#241c4e'); }
+  Font.draw(c, VERSAO, 4, 4, '#ffffff', '#383848');
 }
 async function tutorial() {
   await say('COMO JOGAR: use as setas para escolher e A (ou toque na tela) para confirmar. B volta.');
@@ -1364,7 +1366,7 @@ async function newGame() {
   S = defaults();
   if (QS.has('meses')) setAgeM(parseFloat(QS.get('meses')));
   S.seenStage = curStage(); S.seenYear = Math.floor(ageM() / 12); S.seenMonth = Math.floor(ageM()); S.wakeDay = diaDe(); vacinasEmDia(mesAtual());
-  mode = 'title';
+  mode = 'title'; save();   // já fica salvo, mesmo se sair no meio da abertura
   if (!QS.has('meses')) { await cenaNascimento(); mode = 'title'; fadeA = 0; }
   await say('O relógio é o dela. Cada noite de sono é um mês de vida: o que vocês fazem de dia muda a noite e a manhã.');
   await say('Toque no relógio para ver a AGENDA: mamadas, refeições, vacinas, consulta e rotina do sono.');
