@@ -1093,6 +1093,7 @@ async function carPasseio(alvo) {
     for (const [who, txt] of carFalas(n, id)) { for (let k = 0; k < 3; k++) { tone(180 + k * 6, .5, 'triangle', .02); await wait(300); } await say(txt, { who }); }
   };
   await carro(4, pick(['Cadeirinha afivelada, cinto conferido! Vamos passear de carro, Lilívia?', 'Todo mundo no carro! Hoje o destino é surpresa... brincadeira, é ' + PLACE_NAMES[id] + '!', 'Motor ligado, janela fechada, bebê feliz: pé na estrada!']));
+  await mapaViagem(id);
   await say(CAR_CHEGADA[id] || 'Chegamos!', { who: 'MAMALECA' });
   add({ carinho: 10, diversao: 8, sono: 4 }); grant('carro'); S.visited = S.visited || {}; S.visited[id] = 1;
   await fadeTo(1);
@@ -1101,6 +1102,7 @@ async function carPasseio(alvo) {
   try { await PLACES[id](); } catch (e) { console.error(e); }
   await flushAch(); save();
   await carro(2, pick(['Todo mundo no carro de novo! Hora de voltar para casa.', 'Passeio feito, cinto de volta! Vamos pra casa?', 'Foi lindo! Agora é voltar pro lar doce lar.']));
+  await mapaViagem(id, true);
   await fadeTo(1); mode = 'home'; await fadeTo(0);
   await say(pick(['De volta ao lar! A Lilívia adorou o passeio de carro.', 'Em casa de novo! A Lilívia veio dormindo, cansada de tanto passeio.', 'Casinha! A Lilívia já quer passear de novo.']));
 }
@@ -1300,7 +1302,7 @@ async function newGame() {
   if (QS.has('meses')) setAgeM(parseFloat(QS.get('meses')));
   S.seenStage = curStage(); S.seenYear = Math.floor(ageM() / 12); S.seenMonth = Math.floor(ageM()); S.wakeDay = diaDe(5);
   mode = 'title';
-  await say('Uma estrelinha desceu do céu e virou uma bebê: a Lilívia!');
+  if (!QS.has('meses')) { await cenaNascimento(); mode = 'title'; fadeA = 0; }
   await say('Ela vai crescer devagarinho, no tempo de verdade: cada dia que passa é um mês na vida dela.');
   await say('Cuide dela com muito amor: mamadeira, banho, colo e muita brincadeira. Toque nela para dar carinho!');
   await tutorial();
@@ -1320,6 +1322,7 @@ async function boot() {
         if (QS.has('meses')) { setAgeM(parseFloat(QS.get('meses'))); S.seenStage = curStage(); S.seenYear = Math.floor(ageM() / 12); S.seenMonth = Math.floor(ageM()); S.wakeDay = diaDe(5); }
         const mins = (Date.now() - S.last) / 60000;
         if (mins > 1) { decay(mins, 22); maybePoop(Math.min(mins, 40)); }
+        if (!QS.has('meses')) await cenaNascimento();
         await fadeTo(1); mode = 'home'; await fadeTo(0);
         if (mins > 240) await say('Lilívia sentiu saudade! Ela ficou esperando por você...');
       }
@@ -1382,11 +1385,13 @@ function render() {
   if (mode === 'title') drawTitle(c);
   else if (mode === 'home') drawHome(c);
   else if (mode === 'town') drawTownScene(c);
+  else if (mode === 'nasceu') drawNascimento(c);
+  else if (mode === 'mapa') drawViagem(c);
   else if (mode === 'place') drawPlace(c);
   if (overlay) overlay(c);
   drawFx(c);
-  if (mode !== 'title') { const h = new Date().getHours(), a = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) R(c, 0, 0, W, 112, 'rgba(24,20,70,' + a + ')'); }
-  if (EX) { if (mode === 'place') c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
+  if (mode !== 'title' && mode !== 'nasceu') { const h = new Date().getHours(), a = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) R(c, 0, 0, W, 112, 'rgba(24,20,70,' + a + ')'); }
+  if (EX) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') drawMata(c, -EX, 0, camX()); else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
   if (mode === 'home' && !A.nopanel && EX >= 70) { c.save(); c.translate(0, -68); drawPanel(c); c.restore(); }
   if (typeof drawRelogio === 'function' && S && ((mode === 'home' && !A.nopanel) || (mode === 'place' && EX >= 70))) drawRelogio(c, EX >= 70 ? -65 : 3);
   if (menuUI) drawMenu(c);

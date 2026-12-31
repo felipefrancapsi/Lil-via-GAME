@@ -37,22 +37,37 @@ const TOWN = {
 TOWN.blds.forEach(b => TOWN.doors.push({ id: b.id, x: b.x + 1, y: b.y + 1, label: b.label }));
 TOWN.doors.push({ id: 'parque', x: TOWN.park.door.x, y: TOWN.park.door.y, label: 'Parquinho (Henry e Lívia)' });
 
+// árvore redondinha em camadas; (x, y) é o pé do tronco
+function arvoreGBA(c, x, y) {
+  disc(c, x, y - 2, 9, 3, 'rgba(20,70,50,.28)'); R(c, x - 3, y - 7, 6, 6, '#7a4a30');
+  [[-9, 11, 6], [-15, 9, 6], [-21, 6, 5]].forEach(([dy, rx, ry]) => {
+    disc(c, x, y + dy, rx + 1, ry + 1, '#1f5a44'); disc(c, x, y + dy, rx, ry, '#4cae5c'); disc(c, x - 2, y + dy - 2, rx - 3, ry - 3, '#84d468');
+    for (let i = -rx + 3; i < rx - 2; i += 5) R(c, x + i, y + dy + ry - 3, 2, 2, '#2f8a50');
+  });
+  R(c, x - 3, y - 25, 3, 2, '#c4f090');
+}
 let _townCv = null;
 function townBackground() {
   if (_townCv) return _townCv;
   const WW = TOWN.w * 16;
   const cv = document.createElement('canvas'); cv.width = WW; cv.height = 160;
   const c = cv.getContext('2d');
-  R(c, 0, 0, WW, 160, '#86cf62');
-  for (let y = 0; y < 10; y++) for (let x = 0; x < TOWN.w; x++) { const h = (x * 31 + y * 17) % 7; if (h === 0) { R(c, x * 16 + 4, y * 16 + 5, 2, 2, '#6fb84c'); R(c, x * 16 + 10, y * 16 + 11, 2, 2, '#6fb84c'); } if (h === 3) R(c, x * 16 + 8, y * 16 + 8, 2, 2, '#f8f06a'); }
-  R(c, 0, 48, WW, 32, '#e8d4a0'); R(c, 0, 112, WW, 16, '#e8d4a0');
-  for (let x = 0; x < WW; x += 12) { R(c, x, 52 + ((x / 12) % 3) * 8, 3, 2, '#d4be86'); R(c, x + 5, 116 + ((x / 12) % 2) * 6, 3, 2, '#d4be86'); }
-  // ligações entre as ruas
-  [3, 7, 11, 15, 19, 20, 21, 30, 31, 35].forEach(tx => R(c, tx * 16, 80, 16, 32, '#e8d4a0'));
-  const tree = (x, y) => { R(c, x + 6, y + 8, 4, 8, '#8a5a38'); disc(c, x + 8, y + 7, 8, 7, '#3f8f48'); disc(c, x + 6, y + 5, 4, 3, '#58a85c'); };
-  for (let x = 0; x < TOWN.w; x++) { tree(x * 16, 0); tree(x * 16, 144); }
-  [3, 7, 11, 15, 19, 23, 27, 31, 35].forEach(x => { tree(x * 16, 16); tree(x * 16, 32); });
-  [[56, 86], [200, 90], [210, 100], [100, 90], [130, 100], [40, 130], [220, 130], [300, 96], [420, 130], [360, 90]].forEach(([x, y], i) => { R(c, x, y, 3, 3, ['#f6a6c4', '#fff', '#f8d95e'][i % 3]); R(c, x + 1, y + 3, 1, 2, '#3f8f48'); });
+  R(c, 0, 0, WW, 160, '#7ecf9c');
+  for (let y = 0; y < 160; y += 8) for (let x = 0; x < WW; x += 8) { const h = (x * 7 + y * 13) % 23; if (h < 4) R(c, x + h, y + 3, 2, 1, '#96dcae'); }
+  // caminhos de areia com borda
+  const rua = (x, y, w, h) => { R(c, x - 2, y - 2, w + 4, h + 4, '#a8d890'); R(c, x - 1, y - 1, w + 2, h + 2, '#cdbb72'); R(c, x, y, w, h, '#ecdc9c'); };
+  const ligas = [3, 7, 11, 15, 19, 20, 21, 30, 31, 35];
+  rua(0, 50, WW, 28); rua(0, 114, WW, 13); ligas.forEach(tx => rua(tx * 16 + 1, 80, 14, 32));
+  R(c, 0, 50, WW, 28, '#ecdc9c'); R(c, 0, 114, WW, 13, '#ecdc9c'); ligas.forEach(tx => R(c, tx * 16 + 1, 76, 14, 40, '#ecdc9c'));
+  for (let y = 52; y < 126; y += 5) for (let x = 2; x < WW; x += 7) if ((y < 76 || y > 114) && (x * 3 + y * 5) % 11 < 4) R(c, x + (y % 3), y, 2, 1, '#d8c47c');
+  // capim
+  const tufo = (x, y) => { [[0, 2, 4], [3, 0, 6], [6, 2, 4]].forEach(([dx, dy, h]) => { R(c, x + dx, y + dy, 2, h, '#3f9c6c'); R(c, x + dx, y + dy, 1, 2, '#66bc88'); }); R(c, x - 1, y + 6, 10, 1, '#5cb484'); };
+  for (let x = 2; x < WW - 10; x += 26) { tufo(x + (x % 7), 135); tufo(x + 12, 18 + (x % 3) * 3); if (!ligas.includes((x / 16) | 0) && !ligas.includes(((x + 10) / 16) | 0)) tufo(x + 3, 84 + (x % 2) * 16); }
+  [[56, 86], [200, 90], [210, 100], [100, 90], [130, 100], [40, 132], [220, 132], [300, 96], [420, 132], [360, 90], [500, 134], [590, 96]].forEach(([x, y], i) => { const cor = ['#f68ab4', '#ffffff', '#f8d95e'][i % 3]; R(c, x + 1, y, 2, 4, cor); R(c, x, y + 1, 4, 2, cor); R(c, x + 1, y + 1, 2, 2, '#e8a020'); });
+  const pedra = (x, y) => { disc(c, x, y, 7, 6, '#7a5a50'); disc(c, x, y - 1, 6, 5, '#b89a88'); disc(c, x - 2, y - 3, 3, 2, '#d8c0b0'); };
+  [[108, 133], [262, 134], [452, 133], [556, 134]].forEach(([x, y]) => pedra(x, y));
+  for (let x = 0; x <= TOWN.w * 16; x += 17) { arvoreGBA(c, x, 14); arvoreGBA(c, x + 6, 160); }
+  [3, 7, 11, 15, 19, 23, 27, 31, 35].forEach(x => { arvoreGBA(c, x * 16 + 8, 34); arvoreGBA(c, x * 16 + 7, 48); });
   TOWN.blds.forEach(b => {
     const x = b.x * 16, y = b.y * 16;
     R(c, x + 1, y + 14, 46, 18, b.wall); R(c, x + 1, y + 30, 46, 2, 'rgba(0,0,0,.12)');
