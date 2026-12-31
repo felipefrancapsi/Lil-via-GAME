@@ -3,11 +3,13 @@
 let nasc = null, viagem = null;
 
 // carro pequeno de lado; dir = 1 (para a direita) ou -1
-function drawCarro(c, x, y, dir, k = 1) {
+function drawCarro(c, x, y, dir, k = 1) {   // o carro da família: prata
   c.save(); c.translate(Math.round(x), Math.round(y)); c.scale(dir * k, k);
-  R(c, -13, -9, 26, 7, '#d8424a'); R(c, -14, -7, 28, 4, '#d8424a'); R(c, -7, -15, 14, 6, '#d8424a'); R(c, -5, -14, 5, 5, '#cfe8f6'); R(c, 2, -14, 4, 5, '#cfe8f6');
-  R(c, 12, -7, 2, 2, '#fff6a0'); R(c, -14, -7, 2, 2, '#f2a020');
-  [-8, 8].forEach(w => { disc(c, w, -2, 3, 3, '#24242c'); R(c, w - 1, -3, 2, 2, '#c8c8d4'); });
+  R(c, -15, -10, 30, 10, '#4a4e5a'); R(c, -8, -16, 16, 7, '#4a4e5a');
+  R(c, -13, -9, 26, 7, '#c6ccd6'); R(c, -14, -7, 28, 4, '#c6ccd6'); R(c, -7, -15, 14, 6, '#c6ccd6'); R(c, -13, -9, 26, 2, '#eef2f8'); R(c, -7, -15, 14, 1, '#eef2f8'); R(c, -14, -3, 28, 1, '#9098a8');
+  R(c, -5, -14, 5, 5, '#5a86b0'); R(c, 2, -14, 4, 5, '#5a86b0'); R(c, -4, -13, 1, 2, '#cfe8f6'); R(c, 3, -13, 1, 2, '#cfe8f6');
+  R(c, 12, -7, 2, 2, '#fff6a0'); R(c, -14, -7, 2, 2, '#e8404a');
+  [-8, 8].forEach(w => { disc(c, w, -2, 3, 3, '#24242c'); R(c, w - 1, -3, 2, 2, '#e8e8f0'); });
   c.restore();
 }
 
@@ -25,7 +27,12 @@ function drawNascimento(c) {
   [61, 76, 153, 168].forEach(x => [46, 72].forEach(y => { R(c, x, y, 11, 12, '#7aa8d8'); R(c, x + 1, y + 1, 9, 10, '#cfe8f6'); R(c, x + 5, y + 1, 1, 10, '#7aa8d8'); }));
   const hw = Font.width('HOSPITAL') + 10; R(c, 120 - (hw >> 1), 60, hw, 12, '#3a5a8a'); Font.draw(c, 'HOSPITAL', 120 - (Font.width('HOSPITAL') >> 1), 62, '#ffffff');
   R(c, 107, 74, 26, 21, '#8a9ab0'); R(c, 109, 76, 22, 19, n.porta ? '#2a3444' : '#cfe8f6'); if (!n.porta) R(c, 119, 76, 2, 19, '#8a9ab0');
-  if (n.carro !== null) drawCarro(c, n.carro, 109, 1, 1.3);
+  if (n.freada) [104, 108].forEach(y => R(c, 128, y, 40, 1, '#4a4a56'));   // marcas da freada
+  if (n.carro !== null) {
+    if (n.corre) for (let i = 0; i < 4; i++) R(c, n.carro - 34 - (i % 2) * 10 - i * 3, 90 + i * 5, 16, 1, '#ffffff');   // vento
+    drawCarro(c, n.carro, 109, 1, 1.3);
+    if (n.fumaca) [[-20, 106, 4], [-27, 103, 3], [22, 106, 3]].forEach(([dx, y, r], i) => disc(c, n.carro + dx, y - ((T >> 2) + i) % 4, r, r, '#e4e8ee'));
+  }
   if (n.papa !== null) drawSized(c, n.papa.x, n.papa.y, 0.65, cc => drawPerson(cc, 0, 0, Object.assign({ t: T, ph: 1 }, PEOPLE.papaleco, { wave: false })));
   // data e cronômetro
   const data = '6 de novembro de 2024', hora = n.seg >= 60 ? '12:00:00' : '11:59:' + n.seg;
@@ -51,11 +58,17 @@ async function cenaNascimento() {
   await fadeTo(1); mode = 'nasceu'; A = {}; await fadeTo(0);
   ouvir();
   await passos(1200);
-  await passos(2600, k => { nasc.carro = -30 + (1 - (1 - k) * (1 - k)) * 92; });
-  if (!pular) sfx('back');
-  await passos(600);
-  if (!pular) { nasc.papa = { x: 76, y: 107 }; sfx('ok'); }
-  await passos(2000, k => { nasc.papa = { x: 76 + k * 44, y: 107 - k * 12 }; });
+  // chega voando, passa do hospital, freia e volta de ré até a porta
+  if (!pular) { nasc.corre = true; tone(180, 0.6, 'sawtooth', 0.04); }
+  await passos(750, k => { nasc.carro = -30 + k * 176; });
+  nasc.corre = false; nasc.fumaca = nasc.freada = true; if (!pular) tone(1400, 0.35, 'sawtooth', 0.04);
+  await passos(350, k => { nasc.carro = 146 + (1 - (1 - k) * (1 - k)) * 14; });
+  await passos(500); nasc.fumaca = false;
+  await passos(900, k => { if (!pular && Math.floor(k * 6) % 2 === 0) tone(880, 0.05, 'square', 0.02); nasc.carro = 160 - k * 62; });
+  nasc.carro = 98; if (!pular) sfx('back');
+  await passos(300);
+  if (!pular) { nasc.papa = { x: 118, y: 108 }; sfx('ok'); }
+  await passos(650, k => { nasc.papa = { x: 118 + k * 2, y: 108 - k * 13 }; });
   nasc.porta = true; await passos(400); nasc.papa = null; await passos(500); nasc.porta = false;
   for (let s = 51; s <= 60 && !pular; s++) { await passos(900); nasc.seg = s; tone(s === 60 ? 1047 : 660, 0.09, 'square', 0.05); }
   nasc.seg = 60; nasc.baloes = T; sfx('grow');
@@ -108,7 +121,7 @@ function caminho(id) {
   const px = d => d.x * 16 + 8, rua = d => d.y <= 3 ? 68 : 124, porta = d => d.y <= 3 ? 52 : 112;
   const pts = [[px(casa), porta(casa)], [px(casa), rua(casa)]];
   if (rua(alvo) !== rua(casa)) {
-    const elos = [3, 7, 11, 15, 19, 30, 35].map(t => t * 16 + 8);
+    const elos = TOWN.ligas.map(t => t * 16 + 8);
     const elo = elos.reduce((m, x) => Math.abs(x - px(casa)) + Math.abs(x - px(alvo)) < Math.abs(m - px(casa)) + Math.abs(m - px(alvo)) ? x : m);
     pts.push([elo, rua(casa)], [elo, rua(alvo)]);
   }
@@ -135,7 +148,7 @@ async function mapaViagem(id, volta) {
   let pts = caminho(id); if (!pts) return;
   if (volta) pts = pts.slice().reverse();
   const trechos = pts.slice(1).map((p, i) => ({ a: pts[i], b: p, d: Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]) })).filter(s => s.d > 0);
-  const total = trechos.reduce((m, s) => m + s.d, 0), ms = Math.max(2500, Math.min(6000, total * 12));
+  const total = trechos.reduce((m, s) => m + s.d, 0), ms = Math.max(3500, Math.min(10000, total * 11));
   viagem = { sentido: 'lado', x: pts[0][0], y: pts[0][1], dir: pts[pts.length - 1][0] >= pts[0][0] ? 1 : -1, fim: pts[pts.length - 1], titulo: volta ? 'Voltando para casa' : (PLACE_NAMES[id] || '') };
   await fadeTo(1); mode = 'mapa'; await fadeTo(0);
   const t0 = performance.now(); let tick = 0;

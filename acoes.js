@@ -19,6 +19,7 @@ async function fazer(a, who) {
   comecarAnim(tipoAnim(a[0], tipo, flags), who);
   if (flags.includes('h')) sfx('good');
   if (flags.includes('f')) sfx('eat');
+  passar(10); if (flags.includes('f') && !refeicaoDaHora()) S.beliscou = S.min;
   if (flags.includes('m')) { sfx('good'); burst('note', 4, place.lx, 70); }
   add(FX[tipo]);
   if (tipo === 'C' || tipo === 'R') burst('heart', 5, place.lx, 70); else if (!flags.includes('m')) burst('star', 3, place.lx, 70);
@@ -62,8 +63,8 @@ const cantar = async (fala, who) => {
 };
 const doces = async () => {
   if (curStage() === 0) { add({ diversao: 12, carinho: 10 }); await say('A Lilívia ainda é bebezinha: só assistiu a titia mexer a panela, de olhos bem abertos.', { who: 'TITIA THAMIREZ' }); return; }
-  if (S.sweets.filter(t => Date.now() - t < 3 * 3600000).length >= 3) { add({ fome: 14, carinho: 12 }); await say('Hoje já teve bastante docinho! Vamos guardar esses pra depois e comer uma fruta.', { who: 'TITIA THAMIREZ' }); return; }
-  S.sweets.push(Date.now()); await cookMenu(RECIPES_T, 'TITIA THAMIREZ', 'fazer', 'titia', 'titia', { diversao: 10 });
+  if (feito('doce') >= 2) { add({ fome: 14, carinho: 12 }); await say('Hoje já teve bastante docinho! Vamos guardar esses pra depois e comer uma fruta.', { who: 'TITIA THAMIREZ' }); return; }
+  marcar('doce'); S.beliscou = S.min; await cookMenu(RECIPES_T, 'TITIA THAMIREZ', 'fazer', 'titia', 'titia', { diversao: 10 });
 };
 const pescar = async () => {
   await say('O Wandinho amarrou a isca, jogou a linha e entregou a varinha: "Quando a boia afundar, puxa!"', { who: 'VOINHO WANDINHO' });
@@ -459,6 +460,11 @@ PLACES.hospital = async function () {
     if (await choose(['Aplicar injeção', 'Ainda não'], { cols: 1 }) === 0) await injecao();
     place.mood = null;
   }
+  if (consultaPendente() && postoAberto()) {
+    await say('Consulta do mês! Peso, altura, cabecinha... está tudo acompanhando. Sigam a agenda: ' + (mesAtual() < 6 ? 'tummy time, mamadas e sono de barriga para cima.' : 'refeições, sono e brincadeira.'), { who: 'LELÊ' });
+    S.consulta = mesAtual(); passar(30); add({ carinho: 8 }); grant('lele');
+  }
+  if (vacinasPendentes().length && postoAberto() && await choose(['Vacinar agora', 'Depois'], { cols: 1, prompt: 'Vacinas pendentes' }) === 0) await injecao();
   await comQuem([
     { t: 'Lelê', who: 'LELÊ', ach: 'lele', a: [
       ['Injeção', injecao],

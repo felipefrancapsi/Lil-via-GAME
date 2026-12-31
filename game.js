@@ -27,12 +27,12 @@ const defaults = () => ({
   v: 1, born: Date.now(), last: Date.now(),
   needs: { fome: 78, sono: 90, higiene: 85, diversao: 70, carinho: 75 },
   stars: 0, bow: 'verde', bows: ['verde'], nails: null, sweets: [], ach: {}, seenStage: 0, seenYear: 0, seenMonth: 0, sick: false, wakeDay: null, dormiu: null, comeu: null, vacina: null,
-  music: true, sfx: true, cool: {}, age0: 0, t0: Date.now(), rate: 1, hair: 'pig', dress: 'verde', job: null, coins: 0, lessons: {}, read: {}, fast: 0, contrast: 0, visited: {}, poop: false, fish: {}
+  music: true, sfx: true, cool: {}, age0: 0, t0: Date.now(), rate: 1, hair: 'pig', dress: 'verde', job: null, coins: 0, dia: 1, min: 420, feito: {}, vac: {}, consulta: null, ultMamada: null, beliscou: null, lessons: {}, read: {}, fast: 0, contrast: 0, visited: {}, poop: false, fish: {}
 });
-function load() { try { const j = localStorage.getItem(KEY); if (j) { const o = Object.assign(defaults(), JSON.parse(j)); if (!JSON.parse(j).t0) { o.t0 = o.born; o.age0 = 0; } return o; } } catch (e) { } return null; }
+function load() { try { const j = localStorage.getItem(KEY); if (j) { const o = Object.assign(defaults(), JSON.parse(j)); const cru = JSON.parse(j); if (!cru.t0) { o.t0 = o.born; o.age0 = 0; } if (cru.dia === undefined) { o.age0 = Math.floor((o.age0 || 0) + (Date.now() - (o.t0 || o.born)) / MONTH_MS * (o.rate || 1)); o.min = 480; o.wakeDay = 'd1'; o.migrar = true; } return o; } } catch (e) { } return null; }
 function save() { if (!S) return; try { S.last = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
-const ageM = () => (S.age0 || 0) + (Date.now() - (S.t0 || S.born)) / MONTH_MS * (S.rate || 1);
-function setAgeM(m) { S.age0 = m; S.t0 = Date.now(); }
+const ageM = () => S.age0 || 0;   // cresce um mês a cada noite de sono
+function setAgeM(m) { S.age0 = m; }
 const stageOf = m => m < 6 ? 0 : m < 12 ? 1 : m < 24 ? 2 : m < 48 ? 3 : m < 84 ? 4 : m < 156 ? 5 : m < 216 ? 6 : 7;
 const curStage = () => stageOf(ageM());
 const STAGES = ['Bebê', 'Engatinhando', 'Primeiros passinhos', 'Lilívia de hoje', 'Menina grande', 'Mocinha', 'Adolescente', 'Adulta'];
@@ -43,11 +43,12 @@ function ageLong() {
   return y + (y === 1 ? ' ano' : ' anos') + (mo ? ' e ' + mo + (mo === 1 ? ' mês' : ' meses') : '');
 }
 function ageShort() { const m = Math.floor(ageM()), y = Math.floor(m / 12), mo = m % 12; return y ? y + 'a ' + mo + 'm' : mo + 'm'; }
-const isNight = () => { const h = new Date().getHours(); return h >= 19 || h < 6; };
-const isDusk = () => { const h = new Date().getHours(); return (h >= 17 && h < 19) || (h >= 6 && h < 7); };
+const horaDoJogo = () => typeof horaAgora === 'function' ? horaAgora() : 8;   // rotina.js pode não ter carregado ainda
+const isNight = () => { const h = horaDoJogo(); return h >= 19 || h < 6; };
+const isDusk = () => { const h = horaDoJogo(); return (h >= 17 && h < 19) || (h >= 6 && h < 7); };
 
 // ---------- necessidades ----------
-const RATE = { fome: 0.18, sono: 0.10, higiene: 0.09, diversao: 0.14, carinho: 0.12 };  // por minuto
+const RATE = { fome: 0.2, sono: 0.07, higiene: 0.07, diversao: 0.11, carinho: 0.09 };  // por minuto do dia dela
 function decay(min, floor) {
   for (const k in RATE) {
     let r = RATE[k]; if (k === 'sono' && isNight()) r *= 1.6; if (k === 'higiene' && S.poop) r *= 2.5;
@@ -58,7 +59,8 @@ function maybePoop(min) {
   if (!S || S.poop || sleeping || ageM() >= 36) return;
   if (Math.random() < Math.min(0.9, min / 45)) { S.poop = true; sfx('miss'); if (menuUI && menuUI.prompt !== undefined && mode === 'home') menuUI.prompt = promptText(); }
 }
-const add = d => { if (typeof marcarRefeicao === 'function') marcarRefeicao(d); for (const k in d) S.needs[k] = clamp(S.needs[k] + d[k], 0, 100); };
+let beliscando = false;
+const add = d => { if (!beliscando && typeof marcarRefeicao === 'function') marcarRefeicao(d); for (const k in d) S.needs[k] = clamp(S.needs[k] + d[k], 0, 100); };
 let sleeping = false;
 function mood() {
   if (sleeping) return 'sleepy';
@@ -192,6 +194,7 @@ async function choose(items, o = {}) {
     const k = await nextPress(), n = m.items.length;
     if (k === 'a') { if (m.items[m.sel].off) { sfx('miss'); continue; } sfx('ok'); res = m.sel; break; }
     if (k === 'b' && o.cancel !== false) { sfx('back'); res = -1; break; }
+    if (k === 'agenda') { sfx('ok'); res = -2; break; }
     let s = m.sel;
     if (k === 'up') s = s - cols >= 0 ? s - cols : s;
     if (k === 'down') s = s + cols < n ? s + cols : s;
@@ -336,11 +339,11 @@ function drawPapaleco(c) {
 
 // ---------- cidade ----------
 const DX = { left: -1, right: 1, up: 0, down: 0 }, DY = { left: 0, right: 0, up: -1, down: 1 };
-const town = { px: 208, py: 112, tx: 13, ty: 7, dir: 'up', moving: 0, step: 0, busy: false, res: null, miguel: { x: 150, dir: 1, cool: 0 } };
+const town = { px: 304, py: 112, tx: 19, ty: 7, dir: 'up', moving: 0, step: 0, busy: false, res: null, miguel: { x: 150, dir: 1, cool: 0 } };
 function updateTown() {
   const p = town, mg = p.miguel;
   if (!p.busy && !dlg && !menuUI) {
-    mg.x += mg.dir * 0.6; if (mg.x > 440) mg.dir = -1; if (mg.x < 30) mg.dir = 1;
+    mg.x += mg.dir * 0.6; if (mg.x > TOWN.w * 16 - 100) mg.dir = -1; if (mg.x < 30) mg.dir = 1;
     if (Date.now() > mg.cool && Math.abs(p.px + 8 - (mg.x + 10)) < 20 && Math.abs(p.py + 8 - 56) < 22) { miguelMeet(); return; }
   }
   if (p.busy || dlg || menuUI) return;
@@ -377,7 +380,7 @@ function drawTownScene(c) {
 function walkTown() {
   return new Promise(res => {
     town.res = res; town.busy = false;
-    mode = 'town'; town.tx = 13; town.ty = 7; town.px = 208; town.py = 112; town.dir = 'up'; town.moving = 0;
+    mode = 'town'; town.tx = 19; town.ty = 7; town.px = 304; town.py = 112; town.dir = 'up'; town.moving = 0;
     fadeTo(0);
   });
 }
@@ -395,7 +398,7 @@ const PEOPLE = {
   papaleco: { skin: '#e0b090', hair: '#1a1210', style: 'short', top: '#a8c49a', bottom: '#5a5a70', glasses: true, beard: true, nm: 'PAPALECO', wave: true },
   mamaleca: { skin: '#f0cdb0', hair: '#1a1214', style: 'long', top: '#a8c49a', skirt: true, bottom: '#a8c49a', nm: 'MAMALECA', wave: true },
   voinha: { skin: '#f0c4a4', hair: '#5a3a2a', style: 'bob', top: '#fafafa', coat: true, chefhat: true, wide: true, bottom: '#7a6aa0', prop: 'whisk', wave: true, nm: 'VOINHA EDNA' },
-  wandinho: { skin: '#e8b494', hair: '#8a8a94', style: 'short', hat: '#2a3060', shades: true, beard: true, top: '#d8e6f6', stripe: '#3a6ad0', bottom: '#2a4a9a', nm: 'VOINHO WANDINHO', wave: true },
+  wandinho: { skin: '#e8b494', hair: '#8a8a94', style: 'short', hat: '#2a3060', shades: true, top: '#d8e6f6', stripe: '#3a6ad0', bottom: '#2a4a9a', nm: 'VOINHO WANDINHO', wave: true },
   bisavo: { skin: '#ecc8a8', hair: '#f4f4f4', style: 'short', top: '#8a2a3a', bottom: '#5a5a70', glasses: true, wave: true, nm: 'BISA' },
   thamirez: { skin: '#f0cdb0', hair: '#1a1418', style: 'long', top: '#f0a0b8', apron: '#fff8e8', shades: true, prop: 'cake', nm: 'TITIA THAMIREZ' },
   bruno: { skin: '#ebbf9c', hair: '#2a1a14', style: 'short', top: '#4a86d0', bottom: '#4a5a8a', beard: true, nm: 'TIO BRUNO', wave: true },
@@ -719,6 +722,18 @@ function drawMini(c) {
   if (m.theme === 'danca') {
     for (let i = 0; i < 5; i++) { const yy = 14 + ((T * 0.8 + i * 22) % 70), xx = 40 + i * 36; c.drawImage(ICON.note, xx, Math.round(yy), 12, 12); }
   }
+  if (m.theme === 'tummy') {
+    R(c, 0, 0, W, 112, '#f6e6d0'); disc(c, 120, 92, 92, 18, '#8fc8e8'); disc(c, 120, 90, 80, 14, '#bfe0f4');
+    const sobe = m.res === 'ok' || done ? -6 : Math.round(Math.sin(T / 10) * 2) + 2;
+    drawSized(c, 120, 96 + sobe, 1.6, cc => drawCrawler(cc, 0, 0, { t: T, mood: m.res === 'miss' ? 'sad' : 'happy', bow: S.bow }));
+    c.drawImage(ICON.star, 40, 60 + Math.round(Math.sin(T / 9) * 3), 12, 12);
+  }
+  if (m.theme === 'mamada') {
+    R(c, 0, 0, W, 112, '#fbe3ee'); disc(c, 120, 58, 52, 48, '#fff4f8');
+    drawSized(c, 108, 108, 1.7, cc => drawPerson(cc, 0, 0, Object.assign({ t: T, ph: 1 }, PEOPLE.mamaleca, { wave: false, arms: 'hold' })));
+    drawSized(c, 138, 76, 0.55, cc => drawBaby(cc, 0, 0, { t: T, mood: m.res === 'miss' ? 'sad' : 'happy', bow: S.bow }));
+    if (m.res === 'ok' || done) c.drawImage(ICON.heart, 160, 24 - ((T >> 2) % 6), 12, 12);
+  }
   if (m.theme === 'injecao') {
     R(c, 0, 20, 150, 34, P.skin); R(c, 0, 50, 150, 4, P.skinSh); R(c, 0, 16, 40, 42, '#8fb8a0');
     const perto = done || m.res === 'ok' ? 0 : 16 + Math.round(Math.sin(T / 8) * 4), x = 108 + perto;
@@ -760,30 +775,42 @@ const TXT = {
 };
 async function comer(k) {
   const st = curStage(), n = S.needs;
-  if (st === 0 && k !== 'bottle') { await say('Lilívia ainda é bebezinha: por enquanto, só mamadeira!'); return; }
+  if (k === 'peito' || k === 'bottle') { await mamar(k === 'peito'); return; }
+  if (st === 0) { await say('Lilívia ainda é bebezinha: por enquanto, só mamadeira!'); return; }
   if (k === 'grapes' && st < 2) { await say('As uvinhas precisam ser cortadinhas e ela ainda é pequena. Vamos esperar crescer!'); return; }
   if (k === 'sweet' && st < 2) { await say('Docinho só quando ela estiver maiorzinha, tá?'); return; }
   if (n.fome >= 97) { await say('Lilívia está de barriguinha cheia, não quer comer agora.'); return; }
+  const comida = k === 'comida', hora = refeicaoDaHora();
+  if (comida && S.beliscou !== null && S.min - S.beliscou < 90) { passar(10); sfx('miss'); await say('Lilívia empurrou o prato: beliscou agora há pouco e está sem fome. Tente daqui a pouco.', { who: 'MAMALECA' }); return; }
   if (k === 'sweet') {
-    S.sweets = S.sweets.filter(t => Date.now() - t < 3 * 3600000);
-    if (S.sweets.length >= 3) { await say('Chega de docinho por enquanto! Que tal uma fruta?'); return; }
-    S.sweets.push(Date.now());
+    if (feito('doce') >= 2) { await say('Chega de docinho por hoje! Que tal uma fruta?'); return; }
+    if (mesAtual() < 24) { await say('Antes dos 2 anos, nada de açúcar. Que tal uma fruta?', { who: 'LELÊ' }); return; }
+    marcar('doce');
   }
-  const eff = { bottle: { fome: 32, carinho: 8 }, apple: { fome: 22, higiene: -2 }, grapes: { fome: 18, diversao: 4, higiene: -3 }, acai: { fome: 28, diversao: 12, higiene: -9 }, sweet: { fome: 6, diversao: 24, carinho: 4, higiene: -5 } }[k];
-  A = { pose: 'front', prop: k, eating: true }; sfx('eat');
+  const eff = { comida: { fome: 45, carinho: 6, higiene: -6 }, bottle: { fome: 32, carinho: 8 }, apple: { fome: 22, higiene: -2 }, grapes: { fome: 18, diversao: 4, higiene: -3 }, acai: { fome: 28, diversao: 12, higiene: -9 }, sweet: { fome: 6, diversao: 24, carinho: 4, higiene: -5 } }[k];
+  A = { pose: 'front', prop: comida ? 'apple' : k, eating: true }; sfx('eat');
   await wait(450); sfx('eat'); await wait(450); sfx('eat'); await wait(500);
-  add(eff); A = { pose: 'idle', hop: true }; burst('heart', 3, liliRect.x + 22, liliRect.y + 8); sfx('heart');
+  // fora do lanche, fruta, açaí e doce são beliscada: não contam como refeição e tiram a fome
+  beliscando = !comida && !(hora && hora[0] === 'lanche');
+  add(eff); beliscando = false; if (!comida && !(hora && hora[0] === 'lanche')) S.beliscou = S.min;
+  passar(comida ? 30 : 15);
+  A = { pose: 'idle', hop: true }; burst('heart', 3, liliRect.x + 22, liliRect.y + 8); sfx('heart');
   await wait(600); A = {};
   if (k === 'bottle') grant('mamadeira'); if (k === 'apple' || k === 'grapes') grant('fruta'); if (k === 'sweet') grant('doce'); if (k === 'acai') grant('acai');
-  await say(pick(TXT[k]) + (k === 'bottle' && st >= 3 ? '\n(Ela já é grandinha, mas adora!)' : ''));
+  await say(comida ? pick(['Arroz, feijão, legumes... raspou o pratinho!', 'Comidinha de verdade! Ela comeu quase tudo sozinha.']) : pick(TXT[k]));
 }
 async function comerMenu() {
-  const it = [['Mamadeira', 'bottle'], ['Maçã', 'apple'], ['Uvinhas', 'grapes'], ['Açaí', 'acai'], ['Docinho', 'sweet']];
-  const i = await choose(it.map(x => x[0]), { cols: 2 });
+  const m = mesAtual();
+  const it = m < 6 ? [['Mamar no peito', 'peito'], ['Mamadeira', 'bottle']]
+    : (m < 24 ? [['Mamar no peito', 'peito']] : []).concat([['Comidinha', 'comida'], ['Mamadeira', 'bottle'], ['Maçã', 'apple'], ['Uvinhas', 'grapes'], ['Açaí', 'acai'], ['Docinho', 'sweet']]);
+  const i = await choose(it.map(x => x[0]), { cols: m < 6 ? 1 : 2 });
   if (i >= 0) await comer(it[i][1]);
 }
 async function brincar(k) {
   const st = curStage();
+  if (k === 'tummy') { await tummyTime(); return; }
+  if (k === 'contraste') { await contraste(); return; }
+  passar(30); if (k === 'livro') marcar('leitura');
   if (k === 'livro') {
     const b = pick(BOOKS); A = { pose: 'front', prop: 'book' };
     await say('Lilívia folheia o livro: "' + b.t + '"');
@@ -831,7 +858,7 @@ async function brincar(k) {
 }
 async function brincarMenu() {
   const st = curStage();
-  const it = [['Ler livro', 'livro'], ['Dançar', 'danca'], ['Papaleco violão', 'violao'], ['Ouvir música', 'radio'], st >= 1 ? ['Bola', 'bola'] : ['Bola', 'x'], st >= 1 ? ['Blocos', 'blocos'] : ['Blocos', 'x'], st >= 2 ? ['Boneca', 'boneca'] : ['Boneca', 'x'], st >= 1 ? ['Teletubbies', 'tele'] : ['Teletubbies', 'x'], st >= 1 ? ['Minnie e Mickey', 'mm'] : ['Minnie e Mickey', 'x'], ['Bolhas de sabão', 'bolhas']];
+  const it = [...(mesAtual() < 6 ? [['Tummy time', 'tummy']] : []), ...(mesAtual() < 4 ? [['Contraste', 'contraste']] : []), ['Ler livro', 'livro'], ['Dançar', 'danca'], ['Papaleco violão', 'violao'], ['Ouvir música', 'radio'], st >= 1 ? ['Bola', 'bola'] : ['Bola', 'x'], st >= 1 ? ['Blocos', 'blocos'] : ['Blocos', 'x'], st >= 2 ? ['Boneca', 'boneca'] : ['Boneca', 'x'], st >= 1 ? ['Teletubbies', 'tele'] : ['Teletubbies', 'x'], st >= 1 ? ['Minnie e Mickey', 'mm'] : ['Minnie e Mickey', 'x'], ['Bolhas de sabão', 'bolhas']];
   const i = await choose(it.map(x => ({ t: x[0], off: x[1] === 'x' })), { cols: 2 });
   if (i >= 0) await brincar(it[i][1]);
 }
@@ -904,8 +931,12 @@ async function pescaria() {
 }
 async function cuidar(k) {
   const st = curStage(), n = S.needs;
+  const noite = S.min >= 17 * 60;
+  if (k === 'banho' && noite) marcar('banhoNoite');
+  if (k === 'dentes' && st >= 1) marcar('dentes');
+  passar(k === 'banho' ? 25 : 10);
   if (k === 'banho') {
-    if (n.higiene > 92) { await say('Lilívia já está cheirosinha, não precisa de banho agora!'); return; }
+    if (n.higiene > 92 && !noite) { await say('Lilívia já está cheirosinha, não precisa de banho agora!'); return; }
     await say(st < 2 ? 'Hora do banho! A água está morninha.' : 'Hora do banho de espuma!');
     A = { tub: true, pose: 'up' }; sfx('splash'); burst('bubble', 6, liliRect.x + 22, 60);
     await wait(1200); sfx('splash'); await wait(1200); A = { tub: true }; await wait(600); A = {};
@@ -961,15 +992,15 @@ async function cuidarMenu() {
   if (i >= 0) await cuidar(it[i][1]);
 }
 async function dormir() {
-  if (S.needs.sono > 88) { await say('Lilívia ainda não está com soninho. Que tal brincar mais um pouquinho?'); return; }
-  await say(pick(['Hora da nanã! Boa noite, Lilívia...', 'Cantando uma musiquinha de ninar...']));
-  deitou();
-  await fadeTo(1); sleeping = true; A = {}; await fadeTo(0);
-  for (let i = 0; i < 6; i++) {
-    burst('z', 1, 128, 66); tone(392 - i * 20, .5, 'triangle', .04);
-    S.needs.sono = clamp(S.needs.sono + 9, 0, 100); await wait(900);
+  if (S.min >= 18 * 60) {
+    if (S.min < 19.5 * 60 && await choose(['Dormir para a noite', 'Ainda não'], { cols: 1 }) !== 0) return;
+    await dormirNoite(); return;
   }
-  await fadeTo(1); sleeping = false; S.needs.sono = clamp(S.needs.sono + 10, 0, 100); add({ carinho: 6 }); await fadeTo(0);
+  if (S.needs.sono > 80) { await say('Lilívia ainda não está com soninho. A noite de sono é depois das 18h.'); return; }
+  await say(pick(['Hora da sonequinha...', 'Cantando uma musiquinha de ninar...']));
+  await fadeTo(1); sleeping = true; A = {}; await fadeTo(0);
+  for (let i = 0; i < 4; i++) { burst('z', 1, 128, 66); tone(392 - i * 20, .5, 'triangle', .04); await wait(800); }
+  await fadeTo(1); sleeping = false; passar(90); S.needs.sono = clamp(S.needs.sono + 60, 0, 100); add({ carinho: 6 }); await fadeTo(0);
   sfx('good'); await acordar(true);
 }
 const JOB_TASKS = {
@@ -1092,6 +1123,7 @@ async function carPasseio(alvo) {
     if (intro) await say(intro, { who: 'PAPALECO' });
     for (const [who, txt] of carFalas(n, id)) { for (let k = 0; k < 3; k++) { tone(180 + k * 6, .5, 'triangle', .02); await wait(300); } await say(txt, { who }); }
   };
+  marcar('passeio'); passar(30);
   await carro(4, pick(['Cadeirinha afivelada, cinto conferido! Vamos passear de carro, Lilívia?', 'Todo mundo no carro! Hoje o destino é surpresa... brincadeira, é ' + PLACE_NAMES[id] + '!', 'Motor ligado, janela fechada, bebê feliz: pé na estrada!']));
   await mapaViagem(id);
   await say(CAR_CHEGADA[id] || 'Chegamos!', { who: 'MAMALECA' });
@@ -1102,7 +1134,7 @@ async function carPasseio(alvo) {
   try { await PLACES[id](); } catch (e) { console.error(e); }
   await flushAch(); save();
   await carro(2, pick(['Todo mundo no carro de novo! Hora de voltar para casa.', 'Passeio feito, cinto de volta! Vamos pra casa?', 'Foi lindo! Agora é voltar pro lar doce lar.']));
-  await mapaViagem(id, true);
+  await mapaViagem(id, true); passar(30);
   await fadeTo(1); mode = 'home'; await fadeTo(0);
   await say(pick(['De volta ao lar! A Lilívia adorou o passeio de carro.', 'Em casa de novo! A Lilívia veio dormindo, cansada de tanto passeio.', 'Casinha! A Lilívia já quer passear de novo.']));
 }
@@ -1119,7 +1151,7 @@ async function passear() {
   if (modo === 1) { await carPasseio(); return; }
   if (modo !== 0) return;
   await fadeTo(1);
-  await walkTown();
+  marcar('passeio'); await walkTown(); passar(60);
   mode = 'home'; await fadeTo(0);
   await say('De volta ao lar! Lilívia se divertiu muito no passeio.');
 }
@@ -1159,7 +1191,7 @@ async function statusScreen() {
     R(c, 0, 0, W, H, '#f6ecdc'); box(c, 4, 4, 232, 152, { fill: '#fffaf0' });
     const m = ageM(), st = curStage(), next = STAGE_AT[st + 1];
     Font.draw(c, 'LILÍVIA', 12, 12, '#303040');
-    [['Idade', ageLong()], ['Fase', STAGES[st]], ['Dias de vida no jogo', String(Math.floor((Date.now() - S.born) / 86400000))], ['Estrelinhas', S.stars + ' ★'], ['Marcos', Object.keys(S.ach).length + ' de ' + ACH.length]].forEach((r, i) => {
+    [['Idade', ageLong()], ['Fase', STAGES[st]], ['Dia no jogo', String(S.dia)], ['Estrelinhas', S.stars + ' ★'], ['Marcos', Object.keys(S.ach).length + ' de ' + ACH.length]].forEach((r, i) => {
       Font.draw(c, r[0] + ':', 12, 28 + i * 13, '#6a6a88'); Font.draw(c, r[1], 12 + Font.width(r[0] + ': ') + 4, 28 + i * 13, '#303040');
     });
     if (next) Font.draw(c, 'Próxima fase em ' + Math.max(1, Math.ceil((next - m) * MONTH_MS / 86400000)) + ' dia(s)', 12, 96, '#6a6a88');
@@ -1168,7 +1200,7 @@ async function statusScreen() {
   });
   tapHandler = null;
 }
-const PLACE_NAMES = { consultorio: 'Consultório', voinha: 'Casa da Voinha', bisavo: 'Casa da Bisa', bar: 'Bar do Zé Soldado', edilene: 'Casa da Edilene', thamirez: 'Casa da Thamirez', jhow: 'Casa dos Padrinhos', nany: 'Casa da Nany', nana: 'Casa da Naná', tia_te: 'Tia Tê (histórias)', piscina: 'Natação', musica: 'Música', ingles: 'Inglês', parque: 'Parque', distrib: 'Distribuidora', hospital: 'Hospital', lago: 'Pesqueiro' };
+const PLACE_NAMES = { consultorio: 'Consultório do Papaleco', voinha: 'Casa da Voinha', bisavo: 'Casa da Bisa', bar: 'Bar do Zé Soldado', edilene: 'Coxinha da Rafa e Miguel', thamirez: 'Doce Sonho', jhow: 'Casa dos Padrinhos', nany: 'Açaí Doce Sonho', nana: 'Casa Naná e Silas', tia_te: 'Casa da Tia Tê', piscina: 'Aula de natação', musica: 'Aula de música', ingles: 'Aula de inglês', parque: 'Parque', distrib: 'Distribuidora do Edson', hospital: 'Hospital', lago: 'Pesqueiro' };
 async function metasScreen() {
   tapHandler = () => press('a');
   await pageScreen(c => {
@@ -1205,11 +1237,11 @@ async function backupMenu() {
 }
 async function ajustesMenu() {
   for (; ;) {
-    const it = ['Música: ' + (S.music ? 'sim' : 'não'), 'Sons: ' + (S.sfx ? 'sim' : 'não'), 'Ritmo: ' + ({ 0.5: 'devagar', 1: 'normal', 2: 'rápido' }[S.rate || 1]), 'Texto: ' + (S.fast ? 'rápido' : 'normal'), 'Contraste: ' + (S.contrast ? 'alto' : 'normal'), 'Voltar'];
+    const it = ['Música: ' + (S.music ? 'sim' : 'não'), 'Sons: ' + (S.sfx ? 'sim' : 'não'), 'Relógio: ' + ({ 0.5: 'devagar', 1: 'normal', 2: 'rápido' }[S.rate || 1]), 'Texto: ' + (S.fast ? 'rápido' : 'normal'), 'Contraste: ' + (S.contrast ? 'alto' : 'normal'), 'Voltar'];
     const i = await choose(it, { cols: 2, prompt: 'Ajustes' });
     if (i === 0) S.music = !S.music;
     else if (i === 1) S.sfx = !S.sfx;
-    else if (i === 2) { const m = ageM(); S.rate = S.rate === 1 ? 2 : S.rate === 2 ? 0.5 : 1; setAgeM(m); }
+    else if (i === 2) S.rate = S.rate === 1 ? 2 : S.rate === 2 ? 0.5 : 1;
     else if (i === 3) S.fast = S.fast ? 0 : 1;
     else if (i === 4) { S.contrast = S.contrast ? 0 : 1; applyContrast(); }
     else return;
@@ -1218,8 +1250,9 @@ async function ajustesMenu() {
 }
 async function maisMenu() {
   for (; ;) {
-    const i = await choose(['Álbum', 'Status', 'Metas', 'Ajustes', 'Como jogar', 'Backup'], { cols: 2 });
-    if (i === 0) await albumScreen();
+    const i = await choose(['Agenda', 'Álbum', 'Status', 'Metas', 'Ajustes', 'Como jogar', 'Backup'], { cols: 2 }) - 1;
+    if (i === -1) await agendaScreen();
+    else if (i === 0) await albumScreen();
     else if (i === 1) await statusScreen();
     else if (i === 2) await metasScreen();
     else if (i === 3) await ajustesMenu();
@@ -1248,6 +1281,7 @@ async function checkGrowth() {
 function promptText() {
   if (sleeping) return 'Zzz...';
   if (S.sick) return 'Lilívia está dodói! Leve na Dra. Lelê (PASSEAR).';
+  if (S.min >= 20 * 60) return 'Já passou das 20h: hora de DORMIR.';
   if (S.poop && ageM() < 36) return 'Lilívia fez cocô! Hora de trocar a fralda.';
   const w = worst(), m = mood();
   if (w) return { fome: 'Lilívia está com fome!', sono: 'Lilívia está com soninho...', higiene: 'Lilívia precisa de um banho!', diversao: 'Lilívia quer brincar!', carinho: 'Lilívia quer colo!' }[w];
@@ -1256,15 +1290,17 @@ function promptText() {
 async function homeLoop() {
   mode = 'home';
   for (; ;) {
+    if (S.min >= 23 * 60) await dormirNoite(true);
     await checkGrowth(); await acordar(); await flushAch(); save();
     const st = curStage();
     const items = ['COMER', 'BRINCAR', 'CUIDAR', 'DORMIR', 'PASSEAR', 'MAIS'];
     const c = await choose(items, {
       cols: 2, boxW: 120, cancel: false, prompt: promptText(), live: true,
-      tap: (x, y) => { if (x >= liliRect.x && x <= liliRect.x + liliRect.w && y >= liliRect.y && y <= liliRect.y + liliRect.h) { add({ carinho: 2 }); burst('heart', 1, x, y - 8); sfx('heart'); return true; } return false; }
+      tap: (x, y) => { const q = relogioCaixa; if (x >= q.x - 4 && x <= q.x + q.w + 4 && y >= q.y - 4 && y <= q.y + q.h + 4) { press('agenda'); return true; } if (x >= liliRect.x && x <= liliRect.x + liliRect.w && y >= liliRect.y && y <= liliRect.y + liliRect.h) { add({ carinho: 2 }); burst('heart', 1, x, y - 8); sfx('heart'); return true; } return false; }
     });
     mode = 'home';
-    if (c === 0) await comerMenu();
+    if (c === -2) await agendaScreen();
+    else if (c === 0) await comerMenu();
     else if (c === 1) await brincarMenu();
     else if (c === 2) await cuidarMenu();
     else if (c === 3) await dormir();
@@ -1300,10 +1336,11 @@ async function tutorial() {
 async function newGame() {
   S = defaults();
   if (QS.has('meses')) setAgeM(parseFloat(QS.get('meses')));
-  S.seenStage = curStage(); S.seenYear = Math.floor(ageM() / 12); S.seenMonth = Math.floor(ageM()); S.wakeDay = diaDe(5);
+  S.seenStage = curStage(); S.seenYear = Math.floor(ageM() / 12); S.seenMonth = Math.floor(ageM()); S.wakeDay = diaDe(); vacinasEmDia(mesAtual());
   mode = 'title';
   if (!QS.has('meses')) { await cenaNascimento(); mode = 'title'; fadeA = 0; }
-  await say('Ela vai crescer devagarinho, no tempo de verdade: cada dia que passa é um mês na vida dela.');
+  await say('O relógio é o dela. Cada noite de sono é um mês de vida: o que vocês fazem de dia muda a noite e a manhã.');
+  await say('Toque no relógio para ver a AGENDA: mamadas, refeições, vacinas, consulta e rotina do sono.');
   await say('Cuide dela com muito amor: mamadeira, banho, colo e muita brincadeira. Toque nela para dar carinho!');
   await tutorial();
   save();
@@ -1319,9 +1356,9 @@ async function boot() {
       const i = await choose(['CONTINUAR', 'NOVO JOGO'], { cols: 1, boxW: 120, cancel: false, prompt: 'Bem-vinda de volta!' });
       if (i === 1) { const r = await choose(['NÃO', 'SIM'], { cols: 2, boxW: 120, prompt: 'Apagar tudo e começar do zero?' }); if (r !== 1) continue; S = null; await newGame(); }
       else {
-        if (QS.has('meses')) { setAgeM(parseFloat(QS.get('meses'))); S.seenStage = curStage(); S.seenYear = Math.floor(ageM() / 12); S.seenMonth = Math.floor(ageM()); S.wakeDay = diaDe(5); }
+        if (QS.has('meses')) { setAgeM(parseFloat(QS.get('meses'))); S.seenStage = curStage(); S.seenYear = Math.floor(ageM() / 12); S.seenMonth = Math.floor(ageM()); S.wakeDay = diaDe(); S.vac = {}; vacinasEmDia(mesAtual()); }
+        if (S.migrar) { delete S.migrar; vacinasEmDia(mesAtual()); S.seenMonth = mesAtual(); }
         const mins = (Date.now() - S.last) / 60000;
-        if (mins > 1) { decay(mins, 22); maybePoop(Math.min(mins, 40)); }
         if (!QS.has('meses')) await cenaNascimento();
         await fadeTo(1); mode = 'home'; await fadeTo(0);
         if (mins > 240) await say('Lilívia sentiu saudade! Ela ficou esperando por você...');
@@ -1341,7 +1378,10 @@ function update() {
   if (S && mode !== 'title') {
     const dt = (now - lastTick) / 60000; lastTick = now;
     if (typeof relogio === 'function') relogio();
-    if (!sleeping && dt > 0 && dt < 5) { decay(dt, 0); if (mode === 'home') maybePoop(dt); }
+    // 1 segundo parado = meio minuto do dia dela; o tempo espera enquanto há conversa ou jogo na tela
+    if (!sleeping && !dlg && !overlay && dt > 0 && dt < 5 && (mode === 'home' || mode === 'town' || mode === 'place')) {
+      const min = dt * 30 * (S.rate || 1); S.min = Math.min(1439, S.min + min); decay(min, 0); if (mode === 'home') maybePoop(min / 2);
+    }
   } else lastTick = now;
   if (dlg && dlg.n < dlg.total) dlg.n = Math.min(dlg.total, dlg.n + (S && S.fast ? 2.4 : 0.9));
   for (let i = fx.length - 1; i >= 0; i--) { const p = fx[i]; p.x += p.vx; p.y += p.vy; if (--p.life <= 0) fx.splice(i, 1); }
@@ -1390,8 +1430,8 @@ function render() {
   else if (mode === 'place') drawPlace(c);
   if (overlay) overlay(c);
   drawFx(c);
-  if (mode !== 'title' && mode !== 'nasceu') { const h = new Date().getHours(), a = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) R(c, 0, 0, W, 112, 'rgba(24,20,70,' + a + ')'); }
-  if (EX) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') drawMata(c, -EX, 0, camX()); else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
+  if (mode !== 'title' && mode !== 'nasceu') { const h = horaAgora(), a = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) R(c, 0, 0, W, 112, 'rgba(24,20,70,' + a + ')'); }
+  if (EX) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') { c.save(); c.beginPath(); c.rect(0, -EX, W, EX); c.clip(); drawMata(c, -EX, 0, camX()); c.restore(); } else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
   if (mode === 'home' && !A.nopanel && EX >= 70) { c.save(); c.translate(0, -68); drawPanel(c); c.restore(); }
   if (typeof drawRelogio === 'function' && S && ((mode === 'home' && !A.nopanel) || (mode === 'place' && EX >= 70))) drawRelogio(c, EX >= 70 ? -65 : 3);
   if (menuUI) drawMenu(c);

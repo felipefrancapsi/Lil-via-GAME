@@ -1,8 +1,8 @@
 'use strict';
 // ===== Rotina: relógio, horários de fome e sono, acordar doente, injeção, mesversário e aniversário =====
-const horaAgora = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
-const diaDe = (horasAntes = 0) => new Date(Date.now() - horasAntes * 3600000).toDateString();
-const noiteDe = () => diaDe(12);   // a noite vai do fim da tarde até a manhã seguinte
+const horaAgora = () => (S ? S.min : 480) / 60;   // o relógio é o dela
+const diaDe = () => 'd' + (S ? S.dia : 1);
+const noiteDe = diaDe;
 
 // horários de comer
 const REFEICOES = [['cafe', 7.5], ['almoco', 12], ['lanche', 15.5], ['jantar', 19]];
@@ -33,44 +33,29 @@ function relogio() {
 }
 function deitou() { const h = horaAgora(); if (h >= 18 || h < 6) S.dormiu = noiteDe(); }
 
-// relógio no alto da tela
-function momentoDoDia(h) {
-  if (h >= 20 || h < 6) return 'NANAR';
-  if (h < 9) return 'CAFÉ';
-  if (h >= 11 && h < 13.5) return 'ALMOÇO';
-  if (h >= 15 && h < 16.5) return 'LANCHE';
-  if (h >= 18) return 'JANTAR';
-  return 'BRINCAR';
-}
+// relógio no alto da tela: toque nele para abrir a agenda
+const relogioCaixa = { x: 176, y: 3, w: 61, h: 27 };
 function drawRelogio(c, y) {
-  const d = new Date(), h = horaAgora(), x = 176;
-  const t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const h = horaAgora(), x = 176, t = hhmm(S.min);
+  relogioCaixa.y = y;
   box(c, x, y, 61, 27);
   if (h >= 18 || h < 6) { disc(c, x + 12, y + 9, 5, 5, '#8878d8'); disc(c, x + 15, y + 7, 4, 4, '#f8f8f4'); }
   else { disc(c, x + 12, y + 9, 3, 3, '#f2b020'); [[0, -6], [0, 6], [-6, 0], [6, 0]].forEach(([a, b]) => R(c, x + 12 + a, y + 9 + b, 1, 1, '#f2b020')); }
   Font.draw(c, t, x + 23, y + 6, '#303040');
-  const m = momentoDoDia(h); Font.draw(c, m, x + ((61 - Font.width(m)) >> 1), y + 17, '#6a6a88');
+  const alerta = vacinasPendentes().length || consultaPendente();
+  const m = 'AGENDA ' + resumoAgenda(); Font.draw(c, m, x + ((61 - Font.width(m)) >> 1), y + 17, alerta ? '#c83a3a' : '#6a6a88');
 }
 
 // ---------- acordar ----------
 async function acordar(depoisDaSoneca) {
   if (!S) return;
-  const hoje = diaDe(5);
-  if (!depoisDaSoneca) { if (S.wakeDay === hoje) return; S.wakeDay = hoje; }
+  if (!depoisDaSoneca) { if (S.wakeDay === diaDe()) return; S.wakeDay = diaDe(); }
   if (S.sick) { if (!depoisDaSoneca) await oferecerMedico('Lilívia continua dodói. Vamos levar na Dra. Lelê?'); return; }
-  const r = Math.random(), h = horaAgora(), manha = h >= 5 && h < 11;
-  if (r < (depoisDaSoneca ? 0.1 : 0.22)) {
+  if (S.dia > 1 && Math.random() < (depoisDaSoneca ? 0.05 : 0.12)) {
     S.sick = true; add({ diversao: -30, carinho: -20 }); sfx('miss');
     await say('Lilívia acordou dodói... Está quentinha, com febre e sem vontade de brincar.', { who: 'MAMALECA' });
     await oferecerMedico('Vamos levar a Lilívia na Dra. Lelê?');
-  } else if (r < 0.48) {
-    S.needs.fome = Math.min(S.needs.fome, 20); sfx('miss');
-    await say('Lilívia acordou com uma fome de leão! Hora de COMER.', { who: 'PAPALECO' });
-  } else if (manha && r < 0.68) {
-    S.needs.sono = Math.min(S.needs.sono, 28);
-    await say('Lilívia acordou ainda com soninho, esfregando os olhinhos...', { who: 'MAMALECA' });
   } else if (depoisDaSoneca) await say('Lilívia acordou toda sorridente depois da sonequinha!');
-  else if (manha) await say('Bom dia! Lilívia acordou toda sorridente.', { who: 'PAPALECO' });
   save();
 }
 async function oferecerMedico(pergunta) {
@@ -83,17 +68,18 @@ async function oferecerMedico(pergunta) {
 
 // ---------- injeção na Dra. Lelê ----------
 async function injecao() {
+  const pend = vacinasPendentes();
   if (!S.sick) {
-    const mes = Math.floor(ageM());
-    if (S.vacina === mes) { await say('A vacina deste mês já está em dia! Nada de injeção hoje.', { who: 'LELÊ' }); return; }
-    await say('Hora da vacina! É uma picadinha rápida, e você me ajuda a aplicar.', { who: 'LELÊ' });
+    if (!pend.length) { await say('As vacinas dela estão em dia! Nada de injeção hoje.', { who: 'LELÊ' }); return; }
+    if (!postoAberto()) { await say('A sala de vacina funciona das 8h às 17h. Voltem amanhã cedinho!', { who: 'LELÊ' }); return; }
+    await say('Hora da vacina: ' + pend.map(v => v[2]).join(', ') + '. Você me ajuda a aplicar?', { who: 'LELÊ' });
   } else await say('Vamos aplicar o remedinho. Aperte A quando a barrinha estiver no verde, bem devagar.', { who: 'LELÊ' });
   let tentativas = 0;
   while (!(await timing({ theme: 'injecao', rounds: 1, title: 'APLICANDO A INJEÇÃO' })) && ++tentativas < 3) await say('Ops! Calma, mãozinha firme. Vamos de novo.', { who: 'LELÊ' });
   place.mood = 'cry'; sfx('miss');
   await say('Ai! Buááá... Foi só uma picadinha!', { who: 'LILÍVIA' });
   place.mood = 'happy'; place.curativo = true; burst('heart', 7, place.lx, 70); sfx('good');
-  const estava = S.sick; S.sick = false; S.vacina = Math.floor(ageM());
+  const estava = S.sick; S.sick = false; if (!estava) pend.forEach(v => S.vac[v[1]] = 1); passar(20);
   add({ carinho: 24, diversao: estava ? 30 : 8 }); grant('injecao');
   await say(estava ? 'Curativo, adesivo de coragem e um beijo da Lelê. A febre passou: a Lilívia sarou!' : 'Curativo e adesivo de coragem! Vacina em dia.', { who: 'LELÊ' });
   place.mood = null; save();
@@ -104,7 +90,7 @@ async function cena(bg, actors, lx, roteiro) {
   const antes = mode;
   await fadeTo(1); Object.assign(place, { bg, actors, lx, hideLili: false, pose: 'idle', hop: false, pans: false, reading: false, working: false, mood: 'happy', curativo: false }); mode = 'place'; A = {}; await fadeTo(0);
   await roteiro();
-  await fadeTo(1); place.festa = null; place.mood = null; place.hop = false; mode = antes === 'place' ? 'home' : antes; await fadeTo(0);
+  passar(60); await fadeTo(1); place.festa = null; place.mood = null; place.hop = false; mode = antes === 'place' ? 'home' : antes; await fadeTo(0);
 }
 const par = (id, x) => Object.assign(actor(id, x), { peer: true });
 function drawFesta(c) {

@@ -3,38 +3,39 @@
 
 // ---------- cidade ----------
 const TOWN = {
-  w: 40, h: 10,
+  w: 58, h: 10,
   blds: [
     { id: 'voinha', x: 0, y: 1, roof: '#e87fa0', wall: '#fff0d8', sign: 'VOINHA', label: 'Casa da Voinha' },
-    { id: 'bisavo', x: 4, y: 1, roof: '#6a8fd8', wall: '#f4f0e0', sign: 'BISA', label: 'Casa da Bisa' },
-    { id: 'bar', x: 8, y: 1, roof: '#b8402a', wall: '#f8e2b8', sign: 'BAR', label: 'Bar do Zé Soldado' },
-    { id: 'edilene', x: 12, y: 1, roof: '#c07ad8', wall: '#fbe8f2', sign: 'EDILENE', label: 'Casa da Tia Edilene' },
-    { id: 'thamirez', x: 16, y: 1, roof: '#e8b83c', wall: '#fbe8f2', sign: 'THAMI', label: 'Casa da Thamirez e Bruno' },
-    { id: 'tia_te', x: 20, y: 1, roof: '#5aa86a', wall: '#f6ecd0', sign: 'LIVROS', label: 'Cantinho da Tia Tê' },
-    { id: 'distrib', x: 24, y: 1, roof: '#4a6a8a', wall: '#dfe6ec', sign: 'BEBIDAS', label: 'Distribuidora do Tio Edson' },
-    { id: 'nany', x: 28, y: 1, roof: '#8a52d8', wall: '#f2e6fa', sign: 'NANY', label: 'Casa da Nany e Maciel' },
-    { id: 'nana', x: 32, y: 1, roof: '#40b8a0', wall: '#e6f8f2', sign: 'NANÁ', label: 'Casa da Naná, Silas e as primas' },
-    { id: 'jhow', x: 36, y: 1, roof: '#d86a4a', wall: '#fdeee0', sign: 'PADRINHO', label: 'Casa do Padrinho Jhow e da Madrinha Marina' },
+    { id: 'bisavo', x: 6, y: 1, roof: '#6a8fd8', wall: '#f4f0e0', sign: 'BISA', label: 'Casa da Bisa' },
+    { id: 'bar', x: 12, y: 1, roof: '#b8402a', wall: '#f8e2b8', sign: 'BAR', label: 'Bar do Zé Soldado' },
+    { id: 'edilene', x: 18, y: 1, roof: '#c07ad8', wall: '#fbe8f2', sign: 'EDILENE', label: 'Coxinha da Rafa e Miguel' },
+    { id: 'thamirez', x: 24, y: 1, roof: '#e8b83c', wall: '#fbe8f2', sign: 'THAMI', label: 'Doce Sonho' },
+    { id: 'tia_te', x: 30, y: 1, roof: '#5aa86a', wall: '#f6ecd0', sign: 'LIVROS', label: 'Casa da Tia Tê' },
+    { id: 'distrib', x: 36, y: 1, roof: '#4a6a8a', wall: '#dfe6ec', sign: 'BEBIDAS', label: 'Distribuidora do Edson' },
+    { id: 'nany', x: 42, y: 1, roof: '#8a52d8', wall: '#f2e6fa', sign: 'NANY', label: 'Açaí Doce Sonho' },
+    { id: 'nana', x: 48, y: 1, roof: '#40b8a0', wall: '#e6f8f2', sign: 'NANÁ', label: 'Casa Naná e Silas' },
+    { id: 'jhow', x: 54, y: 1, roof: '#d86a4a', wall: '#fdeee0', sign: 'PADRINHO', label: 'Casa dos Padrinhos' },
     { id: 'piscina', x: 0, y: 5, roof: '#40b8c8', wall: '#e8f6f8', sign: 'PISCINA', label: 'Aula de natação' },
-    { id: 'musica', x: 4, y: 5, roof: '#8a52d8', wall: '#f2eafc', sign: 'MÚSICA', label: 'Aula de música' },
-    { id: 'ingles', x: 8, y: 5, roof: '#d03a4a', wall: '#eef0fa', sign: 'ENGLISH', label: 'Aula de inglês' },
-    { id: 'casa', x: 12, y: 5, roof: '#d05a4a', wall: '#fff0d8', sign: 'CASA', label: 'Minha casa' },
-    { id: 'hospital', x: 16, y: 5, roof: '#f2f2f2', wall: '#f6fafc', sign: 'HOSP.', label: 'Hospital' },
-    { id: 'consultorio', x: 36, y: 5, roof: '#4a7a6a', wall: '#f0ead8', sign: 'PSICO', label: 'Consultório do Papaleco' },
-    { id: 'lago', x: 32, y: 5, roof: '#3a9ac8', wall: '#e0f2fa', sign: 'LAGO', label: 'Pesqueiro do Wandinho' }
+    { id: 'musica', x: 6, y: 5, roof: '#8a52d8', wall: '#f2eafc', sign: 'MÚSICA', label: 'Aula de música' },
+    { id: 'ingles', x: 12, y: 5, roof: '#d03a4a', wall: '#eef0fa', sign: 'ENGLISH', label: 'Aula de inglês' },
+    { id: 'casa', x: 18, y: 5, roof: '#d05a4a', wall: '#fff0d8', sign: 'CASA', label: 'Nossa Casa' },
+    { id: 'hospital', x: 24, y: 5, roof: '#f2f2f2', wall: '#f6fafc', sign: 'HOSP.', label: 'Hospital' },
+    { id: 'consultorio', x: 54, y: 5, roof: '#4a7a6a', wall: '#f0ead8', sign: 'PSICO', label: 'Consultório do Papaleco' },
+    { id: 'lago', x: 43, y: 5, roof: '#3a9ac8', wall: '#e0f2fa', sign: 'LAGO', label: 'Pesqueiro' }
   ],
   doors: [],
-  park: { x: 21, y: 5, w: 9, h: 2, door: { x: 25, y: 6 } },
+  park: { x: 31, y: 5, w: 9, h: 2, door: { x: 35, y: 6 } },
   blocked(x, y) {
     if (x < 0 || y < 0 || x >= this.w || y >= this.h) return true;
     if (this.doors.some(d => d.x === x && d.y === y)) return false;
     if (y === 0 || y === 9) return true;
     for (const b of this.blds) if (x >= b.x && x < b.x + 3 && y >= b.y && y < b.y + 2) return true;
-    if ((y === 5 || y === 6) && x === 31) return true;   // beira do lago
+    if ((y === 5 || y === 6) && x === 42) return true;   // beira do lago
     const p = this.park; if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h) return true;
     return false;
   }
 };
+TOWN.ligas = [4, 10, 16, 22, 28, 40, 47, 52];   // travessas entre as duas ruas
 TOWN.blds.forEach(b => TOWN.doors.push({ id: b.id, x: b.x + 1, y: b.y + 1, label: b.label }));
 TOWN.doors.push({ id: 'parque', x: TOWN.park.door.x, y: TOWN.park.door.y, label: 'Parquinho (Henry e Lívia)' });
 
@@ -57,18 +58,18 @@ function townBackground() {
   for (let y = 0; y < 160; y += 8) for (let x = 0; x < WW; x += 8) { const h = (x * 7 + y * 13) % 23; if (h < 4) R(c, x + h, y + 3, 2, 1, '#96dcae'); }
   // caminhos de areia com borda
   const rua = (x, y, w, h) => { R(c, x - 2, y - 2, w + 4, h + 4, '#a8d890'); R(c, x - 1, y - 1, w + 2, h + 2, '#cdbb72'); R(c, x, y, w, h, '#ecdc9c'); };
-  const ligas = [3, 7, 11, 15, 19, 20, 30, 35];
+  const ligas = TOWN.ligas;
   rua(0, 50, WW, 28); rua(0, 114, WW, 13); ligas.forEach(tx => rua(tx * 16 + 1, 80, 14, 32));
   R(c, 0, 50, WW, 28, '#ecdc9c'); R(c, 0, 114, WW, 13, '#ecdc9c'); ligas.forEach(tx => R(c, tx * 16 + 1, 76, 14, 40, '#ecdc9c'));
   for (let y = 52; y < 126; y += 5) for (let x = 2; x < WW; x += 7) if ((y < 76 || y > 114) && (x * 3 + y * 5) % 11 < 4) R(c, x + (y % 3), y, 2, 1, '#d8c47c');
   // capim
   const tufo = (x, y) => { [[0, 2, 4], [3, 0, 6], [6, 2, 4]].forEach(([dx, dy, h]) => { R(c, x + dx, y + dy, 2, h, '#3f9c6c'); R(c, x + dx, y + dy, 1, 2, '#66bc88'); }); R(c, x - 1, y + 6, 10, 1, '#5cb484'); };
   for (let x = 2; x < WW - 10; x += 26) { tufo(x + (x % 7), 135); tufo(x + 12, 18 + (x % 3) * 3); if (!ligas.includes((x / 16) | 0) && !ligas.includes(((x + 10) / 16) | 0)) tufo(x + 3, 84 + (x % 2) * 16); }
-  [[56, 86], [200, 90], [210, 100], [100, 90], [130, 100], [40, 132], [220, 132], [300, 96], [420, 132], [360, 90], [500, 134], [590, 96]].forEach(([x, y], i) => { const cor = ['#f68ab4', '#ffffff', '#f8d95e'][i % 3]; R(c, x + 1, y, 2, 4, cor); R(c, x, y + 1, 4, 2, cor); R(c, x + 1, y + 1, 2, 2, '#e8a020'); });
+  for (let i = 0, x = 56; x < WW - 8; i++, x += 74) { const cor = ['#f68ab4', '#ffffff', '#f8d95e'][i % 3], y = i % 2 ? 132 : 90 + (i % 3) * 5; if (y < 110 && ligas.includes((x / 16) | 0)) continue; R(c, x + 1, y, 2, 4, cor); R(c, x, y + 1, 4, 2, cor); R(c, x + 1, y + 1, 2, 2, '#e8a020'); }
   const pedra = (x, y) => { disc(c, x, y, 7, 6, '#7a5a50'); disc(c, x, y - 1, 6, 5, '#b89a88'); disc(c, x - 2, y - 3, 3, 2, '#d8c0b0'); };
-  [[108, 133], [262, 134], [452, 133], [556, 134]].forEach(([x, y]) => pedra(x, y));
+  for (let x = 108; x < WW; x += 170) pedra(x, 133 + (x % 2));
   for (let x = 0; x <= TOWN.w * 16; x += 17) { arvoreGBA(c, x, 14); arvoreGBA(c, x + 6, 160); }
-  [3, 7, 11, 15, 19, 23, 27, 31, 35].forEach(x => { arvoreGBA(c, x * 16 + 8, 34); arvoreGBA(c, x * 16 + 7, 48); });
+  for (let x = 3; x < TOWN.w - 3; x += 6) { arvoreGBA(c, x * 16 + 24, 34); arvoreGBA(c, x * 16 + 23, 48); }
   TOWN.blds.forEach(b => PREDIOS[b.id](c, b.x * 16, b.y * 16));
   drawParque(c);
   _townCv = cv;
