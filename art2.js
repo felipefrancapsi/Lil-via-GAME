@@ -85,6 +85,7 @@ function jobDeco(c, cx, torsoTop, htop, d, job, t) {
 
 // ---------- interiores novos ----------
 function drawInterior2(c, kind, t) {
+  if (typeof CENAS !== 'undefined' && (CENAS[kind] || CIDADES[kind])) return drawCidadeCena(c, kind, t);
   if (typeof PONTOS !== 'undefined' && PONTOS[kind]) return drawTurismo(c, kind, t);
   if (kind === 'pizzaria') return drawPizzaria(c, t);
   if (kind === 'saopedro' || kind === 'missa' || kind === 'praca') return drawIgreja(c, kind, t);
