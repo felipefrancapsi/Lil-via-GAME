@@ -28,6 +28,8 @@ const TOWN = {
     { id: 'tur_paraguacu', x: 166, y: 47, label: 'Passear em Paraguaçu' }, { id: 'tur_pocos', x: 198, y: 11, label: 'Passear em Poços de Caldas' }, { id: 'tur_pouso', x: 230, y: 47, label: 'Passear em Pouso Alegre' },
     { id: 'tur_sp', x: 294, y: 47, label: 'Passear em São Paulo' }, { id: 'tur_franca', x: 262, y: 11, label: 'Passear em Franca' }, { id: 'laranjais', x: 326, y: 11, label: 'Thermas dos Laranjais (Olímpia)' }, { id: 'cemiterio_fr', x: 262, y: 20, label: 'Cemitério de Franca' }, { id: 'casaro', x: 281, y: 20, label: 'Casa da Tia Rô e do Tio Ju (Franca)' }, { id: 'pedrocao', x: 281, y: 2, label: 'Ginásio Pedrocão (Franca)' }, { id: 'tur_uber', x: 358, y: 47, label: 'Passear em Uberlândia' }
   ],
+  // as prefeituras, só de enfeite: [cidade, coluna, linha, largura em pixels] (o desenho está em prefeituras.js)
+  prefeituras: [['alfenas', 66, 20, 80], ['paraguacu', 161, 38, 80], ['pocos', 204, 11, 80], ['pouso', 235, 47, 88], ['franca', 267, 11, 90], ['sp', 299, 38, 64], ['olimpia', 309, 11, 80], ['uber', 353, 56, 104]],
   // casas de enfeite, sem placa: [coluna, linha, parede, telhado]
   vizinhas: [[12, 2, '#e8f0e4', '#6a8a9a'], [40, 2, '#f8ecd4', '#7a8a5a'], [66, 2, '#fbe4e4', '#a86a6a'], [115, 2, '#fbeee0', '#5a7a9a'], [25, 11, '#fbeee0', '#a86a6a'], [40, 11, '#e4ecf6', '#5a7a9a'], [52, 11, '#f8ecd4', '#a8683c'], [78, 11, '#fbe4e4', '#6a8a9a'], [104, 11, '#f8ecd4', '#6a8a9a'], [112, 11, '#eef0f6', '#a86a6a'],
     [25, 20, '#eef0f6', '#7a8a5a'], [90, 20, '#e8f0e4', '#a8683c'], [13, 29, '#e4ecf6', '#7a6a9a'], [38, 29, '#fbeee0', '#6a8a9a'], [104, 29, '#fbe4e4', '#7a8a5a'], 
@@ -46,6 +48,7 @@ const TOWN = {
     if (x < 0 || y < 0 || x >= this.fim || y >= FILA * this.filas) return true;
     if (this.doors.some(d => d.x === x && d.y === y)) return false;
     for (const b of this.blds) { const e = b.id === 'lago' ? 1 : 0; if (x >= b.x - e && x < b.x + 3 + e && y >= b.y - 1 && y < b.y + 2) return true; }
+    if (this.prefeituras.some(([, u, v, w]) => x >= u && x < u + Math.ceil(w / 16) && y >= v - 1 && y < v + 2)) return true;
     if (this.vizinhas.some(v => x >= v[0] && x < v[0] + 3 && y >= v[1] - 1 && y < v[1] + 2)) return true;
     const p = this.park; if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h) return true;
     const m = this.praca; if (y >= m.y && y < m.y + 2 && x > m.x && x < m.x + 4) return true; if (y === m.y + 1 && x >= m.x + 6 && x < m.x + 9) return true;   // igreja e fonte da praça
@@ -58,6 +61,7 @@ const noMapa = id => TOWN.doors.find(d => d.id === id) || TOWN.pontos.find(d => 
 // em cada cidade: a praça do centro e as casas espalhadas pelos quarteirões (o miolo fica livre para a praça)
 TOWN.pracinhas = [];
 (function povoar() {
+  TOWN.prefeituras.forEach(([, x, y, w]) => { const q = [x - 1, y - 2, x + Math.ceil(w / 16) + 1, y + 3]; TOWN.ocupado.push(q); TOWN.livres.push([q[0], q[1] - 2, q[2], q[3]]); });
   const paredes = ['#e8f0e4', '#f8ecd4', '#fbe4e4', '#fbeee0', '#e4ecf6', '#eef0f6'], telhados = ['#6a8a9a', '#7a8a5a', '#a86a6a', '#5a7a9a', '#a8683c', '#7a6a9a'];
   TOWN.areas.forEach(([, x0, x1, r0, r1, s1, s2], n) => {
     const meio = { x: s1 + 8, y: (r0 + 1) * 9 + 2 }; TOWN.pracinhas.push(meio); TOWN.livres.push([meio.x - 4, meio.y - 2, meio.x + 7, meio.y + 3]);
