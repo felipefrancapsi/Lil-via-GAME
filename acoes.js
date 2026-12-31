@@ -513,6 +513,29 @@ PLACES.simone = async function () {
   place.lx = 190;
 };
 
+// ---------- Tio Binho e Tia Carla ----------
+PLACES.binho = async function () {
+  place.actors = [actor('binho', 55), actor('carla', 112)]; place.lx = 185;
+  await say('Vem cá, meu amor! Que saudade desse abraço.', { who: 'TIO BINHO' });
+  await say('Chegou a escorpiana mais linda do zodíaco! Pode sentar que a casa é sua.', { who: 'TIA CARLA' });
+  await comQuem([
+    { t: 'Tio Binho', who: 'TIO BINHO', a: [
+      ['Abraço apertado', 'O Tio Binho encheu a Lilívia de carinho e de beijinho na testa. Ela nem queria sair do colo.', 'C'],
+      ['Robozinho', 'O robozinho acendeu as luzes e andou. A Lilívia bateu palma e quis de novo.', 'B', 'h'],
+      ['Programar', 'A Lilívia apertou todas as teclas. "Primeiro programa dela!", comemorou o tio.', 'S'],
+      ['Videochamada', 'Ligaram para a família: a Lilívia deu tchauzinho para a tela e tentou beijar a câmera.', 'B'],
+      ['Foto no relógio', 'O Tio Binho tirou uma foto e mostrou no relógio. Ela achou que era outro bebê!', 'S']] },
+    { t: 'Tia Carla', who: 'TIA CARLA', a: [
+      ['Mapa astral', '"Sol em Escorpião: observadora, intensa e dona de um olhar que já diz tudo." A Lilívia encarou a tia, confirmando.', 'S'],
+      ['Horóscopo do dia', '"Hoje os astros pedem colo, lanche e uma soneca." Previsão certeira!|"Mercúrio avisou: vai ter fralda." E teve mesmo.', 'B'],
+      ['Ver as estrelas', 'Na janela, a Tia Carla apontou a lua e as estrelas. A Lilívia apontou o poste.', 'S'],
+      ['Gargalhada', 'A Tia Carla fez uma imitação tão boa que a Lilívia riu até soluçar.', 'B', 'h'],
+      ['Dançar', 'Música alta e alto astral: as duas dançaram pela sala inteira.', 'A', 'hm'],
+      ['Lanchinho', 'A Tia Carla preparou frutinhas em forma de lua e estrela.', 'F', 'f']] }
+  ]);
+  place.lx = 190;
+};
+
 // ---------- hospital ----------
 PLACES.hospital = async function () {
   place.actors = [actor('lele', 50), actor('leone', 112)];

@@ -24,7 +24,8 @@ const TOWN = {
     { id: 'lago', x: 43, y: 5, roof: '#3a9ac8', wall: '#e0f2fa', sign: 'LAGO', label: 'Pesqueiro' }
 ,
     { id: 'vovosil', x: 101, y: 1, roof: '#3f8a6a', wall: '#fff6e0', sign: 'VOVÓ SIL', label: 'Casa da Vovó Sil e do Vovô Ivo' },
-    { id: 'simone', x: 83, y: 5, roof: '#8a5ac8', wall: '#fdf0f6', sign: 'SIMONE', label: 'Casa da Tia Simone' }
+    { id: 'simone', x: 83, y: 5, roof: '#8a5ac8', wall: '#fdf0f6', sign: 'SIMONE', label: 'Casa da Tia Simone' },
+    { id: 'binho', x: 101, y: 5, roof: '#4a5a78', wall: '#eef2f8', sign: 'BINHO', label: 'Casa do Tio Binho e da Tia Carla' }
   ],
   doors: [],
   park: { x: 31, y: 5, w: 9, h: 2, door: { x: 35, y: 6 } },
@@ -195,6 +196,21 @@ function drawInterior2(c, kind, t) {
     R(c, 120, 70, 110, 8, '#b88858'); R(c, 124, 78, 6, 28, '#8a6038'); R(c, 220, 78, 6, 28, '#8a6038');
     [['#6a2a8a', 140], ['#8a4ab0', 170], ['#6a2a8a', 200]].forEach(([cl, x]) => { disc(c, x, 66, 9, 5, cl); R(c, x - 9, 64, 18, 4, '#f4f4f4'); });
     disc(c, 60, 98, 52, 7, '#c8a0e0'); disc(c, 60, 98, 42, 5, '#e0c8f0');
+    return;
+  }
+  if (kind === 'binho') {
+    R(c, 0, 0, 240, 112, '#e4e8f0'); R(c, 0, 62, 240, 50, '#9a7a62'); R(c, 0, 62, 240, 3, '#6a4a38');
+    for (let y = 72; y < 112; y += 10) R(c, 0, y, 240, 1, '#8a6a54');
+    // janela com a cidade de São Paulo
+    R(c, 78, 4, 84, 44, '#383848'); R(c, 81, 7, 78, 38, '#9ac8ea');
+    [[83, 22], [95, 30], [107, 16], [121, 34], [133, 24], [146, 28]].forEach(([x, h], i) => { R(c, x, 45 - h, 11, h, i % 2 ? '#5a6a8a' : '#77849e'); for (let j = 48 - h; j < 43; j += 5) [2, 7].forEach(k => R(c, x + k, j, 2, 2, '#ffe890')); });
+    // cantinho da tecnologia
+    R(c, 6, 46, 58, 4, '#6a4a38'); R(c, 10, 50, 3, 14, '#6a4a38'); R(c, 57, 50, 3, 14, '#6a4a38'); R(c, 16, 22, 36, 22, '#24242c'); R(c, 18, 24, 32, 18, '#16324a');
+    [['#58e088', 20, 27, 14], ['#48c8e8', 24, 31, 20], ['#f8d048', 24, 35, 12], ['#58e088', 20, 39, 18]].forEach(([k, x, y, w]) => R(c, x, y, w, 2, k)); R(c, 31, 44, 6, 2, '#24242c');
+    // mapa do céu da Tia Carla
+    disc(c, 204, 28, 24, 24, '#20204a'); disc(c, 204, 28, 20, 20, '#2c2c64');
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; R(c, Math.round(204 + Math.cos(a) * 17), Math.round(28 + Math.sin(a) * 17), 2, 2, '#f8d048'); }
+    disc(c, 201, 26, 6, 6, '#f4ecc0'); disc(c, 204, 24, 5, 5, '#2c2c64'); R(c, 212, 34, 1, 5, '#fff'); R(c, 210, 36, 5, 1, '#fff');
     return;
   }
   if (kind === 'simone') {

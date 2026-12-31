@@ -359,6 +359,7 @@ function drawPerson(c, cx, fy, o) {
   else if (o.face === 'feliz') { R(c, cx - 2, ey + 3, 5, 1, P.mouth); R(c, cx - 1, ey + 4, 3, 2, P.mouth); }
   if (o.arms === 'hold') { R(c, cx - hw, torsoTop + 5, hw * 2, 3, o.muscle ? skin : top); R(c, cx - 3, torsoTop + 5, 6, 3, skin); }
   if (o.arms === 'face') [cx - 7, cx + 1].forEach(ax => { R(c, ax, ey - 2, 6, 6, skin); R(c, ax, ey - 2, 6, 1, P.skinSh); });
+  if (o.scarf) { R(c, cx - 6, torsoTop + 1, 12, 3, o.scarf); R(c, cx + 2, torsoTop + 3, 4, 10, o.scarf); [-4, 0, 4].forEach(k => R(c, cx + k, torsoTop + 1, 1, 3, '#c8784a')); [6, 10].forEach(k => R(c, cx + 2, torsoTop + k, 4, 1, '#c8784a')); }
   if (o.cosplay) drawCosplay(c, cx, fy, headTop, torsoTop, legTop, o.cosplay);
   return { top: headTop - (o.cosplay ? 14 : 4) };
 }

@@ -21,6 +21,13 @@ const toldo = (c, x, y, a, b) => { for (let i = 0; i < 12; i++) { R(c, x + i * 4
 const florzinhas = (c, x, y) => ['#f68ab4', '#f8d95e', '#ffffff', '#f68ab4'].forEach((cl, i) => { R(c, x + i * 3, y, 2, 2, cl); R(c, x + i * 3, y + 2, 2, 2, '#3f9c6c'); });
 
 const PREDIOS = {
+  binho(c, x, y) { // prédio em São Paulo, com antena e estrela
+    R(c, x + 3, y - 14, 42, 46, '#24243a'); R(c, x + 4, y - 13, 40, 45, '#eef2f8'); R(c, x + 4, y - 13, 40, 4, '#4a5a78');
+    for (let j = y - 5; j < y + 18; j += 8) [8, 18, 26, 36].forEach(a => R(c, x + a, j, 5, 5, (a + j) % 3 ? '#7ab8e0' : '#ffe890'));
+    R(c, x + 19, y + 19, 10, 13, '#24243a'); R(c, x + 20, y + 20, 8, 12, '#5a86b0');
+    R(c, x + 12, y - 22, 1, 9, '#24243a'); R(c, x + 9, y - 20, 7, 1, '#24243a'); R(c, x + 34, y - 21, 1, 7, '#f8d048'); R(c, x + 31, y - 18, 7, 1, '#f8d048');
+    placa(c, x, y + 7, 'BINHO E\nCARLA');
+  },
   simone(c, x, y) { // casa das primas veterinárias, com patinha e botão de costura
     casaBase(c, x, y, '#fdf0f6', '#8a5ac8');
     disc(c, x + 24, y - 1, 4, 3, '#24243a'); [-6, -2, 3, 7].forEach((a, i) => disc(c, x + 24 + a, y - (i % 3 ? 7 : 5), 2, 2, '#24243a'));
@@ -206,9 +213,12 @@ function drawEstrada(c, WW) {
   // serra de Poços de Caldas, com o bondinho
   for (const [mx, w, h, cor] of [[xp - 8, 46, 26, '#5a9a7a'], [xp + 26, 40, 34, '#4a8a6a'], [xp + 90, 40, 30, '#5a9a7a']]) for (let i = 0; i < h; i++) { const l = Math.round(w * (i + 3) / (h + 3)); R(c, mx - (l >> 1) + 20, 112 - h + i, l, 1, i < 4 ? '#8ac0a0' : cor); }
   R(c, xp - 4, 90, 66, 1, '#383848'); R(c, xp + 8, 91, 1, 4, '#383848'); R(c, xp + 4, 95, 10, 8, '#e84a4a'); R(c, xp + 6, 97, 6, 3, '#bfe4f8');
-  estrada(c, x0, 52, WW); estrada(c, x0, 112, xp + 250);   // a estrada de Poços acaba na serra
+  estrada(c, x0, 52, WW); estrada(c, x0, 112, WW);   // passa pela serra de Poços e segue até São Paulo   // a estrada de Poços acaba na serra
   for (let x = x0 + 20; x < xu - 20; x += 62) { arvoreGBA(c, x, 42); arvoreGBA(c, x + 30, 156); }
-  for (let x = xp + 280; x < WW; x += 34) { arvoreGBA(c, x, 112 + (x % 3) * 8); arvoreGBA(c, x + 17, 142); }
+  // chegando em São Paulo: muitos prédios e a placa
+  [[xp + 372, 30, '#8a96b0'], [xp + 390, 44, '#77849e'], [xu + 66, 36, '#8a96b0'], [xu + 84, 48, '#6a7690'], [xu + 112, 32, '#a0aac0']].forEach(([x, h, cor]) => { R(c, x, 110 - h, 16, h, '#24243a'); R(c, x + 1, 111 - h, 14, h - 1, cor); for (let j = 114 - h; j < 106; j += 6) [3, 9].forEach(i => R(c, x + i, j, 3, 3, '#ffe890')); });
+  for (let x = xp + 280; x < WW; x += 34) arvoreGBA(c, x, 142 + (x % 3) * 6);
+  placaEstrada(c, xp + 290, 84, 'SÃO PAULO');
   [[x0 + 150, 96], [x0 + 186, 100]].forEach(([x, y]) => { R(c, x, y, 18, 8, '#fff'); R(c, x + 4, y + 2, 5, 4, '#24242c'); R(c, x + 15, y - 4, 8, 7, '#fff'); R(c, x + 21, y - 2, 3, 3, '#f8b0b8'); [1, 6, 11, 15].forEach(a => R(c, x + a, y + 8, 2, 3, '#24242c')); });
   // prédios de Uberlândia
   [[xu + 6, 34, '#c8d4e0'], [xu + 26, 26, '#e8c8a8'], [WW - 34, 30, '#b8d8d0']].forEach(([x, h, cor]) => { R(c, x, 48 - h, 18, h, '#24243a'); R(c, x + 1, 49 - h, 16, h - 1, cor); for (let j = 52 - h; j < 44; j += 6) [3, 10].forEach(i => R(c, x + i, j, 4, 3, '#5a86b0')); });
