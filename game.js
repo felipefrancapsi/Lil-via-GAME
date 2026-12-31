@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO='v66';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO='v67';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -32,7 +32,8 @@ const defaults = () => ({
   stars: 0, bow: 'verde', bows: ['verde'], nails: null, sweets: [], ach: {}, seenStage: 0, seenYear: 0, seenMonth: 0, sick: false, wakeDay: null, dormiu: null, comeu: null, vacina: null,
   music: true, sfx: true, cool: {}, age0: 0, t0: Date.now(), rate: 1, hair: 'pig', dress: 'verde', job: null, coins: 0, dia: 1, min: 420, feito: {}, vac: {}, consulta: null, ultMamada: null, beliscou: null, lessons: {}, read: {}, fast: 0, contrast: 0, visited: {}, poop: false, fish: {}, presentes: [],
   sac: {}, vez: {}, amigo: {}, amigoDia: {}, gosto: {}, desejo: null, surpresa: null,
-  itens: {}, usa: {}, festas: {}, niver: {}, lojaAberta: 0, bkp: 0, bkpDepois: 0, secou: null, diaVisto: ''
+  itens: {}, usa: {}, festas: {}, niver: {}, lojaAberta: 0, bkp: 0, bkpDepois: 0, secou: null, diaVisto: '',
+  jeito: {}, jeitoVisto: null, ano: { n: {}, l: {}, g: {}, m0: 0 }, livro: {}, missao: null, missoes: {}, missaoDia: 0
 });
 const COPIA = 'lilivia.copia';   // cópia da última noite, para o caso de o save principal se estragar
 function arrumarSave(cru) {   // completa o que falta e conserta números inválidos
@@ -40,8 +41,9 @@ function arrumarSave(cru) {   // completa o que falta e conserta números invál
   o.needs = Object.assign(d.needs, cru.needs);
   for (const k in o.needs) if (!Number.isFinite(o.needs[k])) o.needs[k] = 60;
   for (const k of ['min', 'dia', 'age0', 'stars', 'coins']) if (!Number.isFinite(o[k])) o[k] = d[k];
-  for (const k of ['feito', 'vac', 'ach', 'cool', 'lessons', 'read', 'visited', 'fish', 'sac', 'vez', 'amigo', 'amigoDia', 'gosto', 'itens', 'usa', 'festas', 'niver']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
+  for (const k of ['feito', 'vac', 'ach', 'cool', 'lessons', 'read', 'visited', 'fish', 'sac', 'vez', 'amigo', 'amigoDia', 'gosto', 'itens', 'usa', 'festas', 'niver', 'jeito', 'livro', 'missoes']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
   if (!Array.isArray(o.presentes)) o.presentes = [];
+  if (!o.ano || !o.ano.n) o.ano = { n: {}, l: {}, g: {}, m0: Math.floor(o.age0 || 0) };
   if (!cru.t0) { o.t0 = o.born; o.age0 = 0; }
   if (cru.dia === undefined) { o.age0 = Math.floor((o.age0 || 0) + (Date.now() - (o.t0 || o.born)) / MONTH_MS * (o.rate || 1)); o.min = 480; o.wakeDay = 'd1'; o.migrar = true; }
   return o;
@@ -639,7 +641,7 @@ async function enterPlace(d) {
   await fadeTo(1);
   place.bg = d.id; place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false;
   mode = 'place';
-  await fadeTo(0); await chegouComChuva(d.id);
+  await fadeTo(0); await chegouComChuva(d.id); await chegadaVida(d.id);
   try { await PLACES[d.id](); } catch (e) { limparTela(e); }
   await flushAch();
   save();
@@ -678,7 +680,7 @@ async function cookMenu(list, who, verb, ach, starId, fx) {
   const i = await choose(list.map(r => r.n).concat(['Voltar']), { cols: 2, prompt: 'O que vamos ' + verb + '?' });
   if (i < 0 || i >= list.length) return;
   const r = list[i];
-  await say('Vamos lá! Primeiro os ingredientes: ' + r.i.length + ' passos. Aperte A quando a barrinha estiver no verde!', { who });
+  marcar('cozinha'); await say('Vamos lá! Primeiro os ingredientes: ' + r.i.length + ' passos. Aperte A quando a barrinha estiver no verde!', { who });
   const hits = await timing({ theme: 'bolo', title: r.n.toUpperCase(), ings: r.i });
   add(Object.assign({ fome: 10 + hits * 4, diversao: 12 + hits * 3, carinho: 8 }, fx || {})); grant(ach); grant('cozinha'); burst('heart', 4, place.lx, 70);
   await say(hits >= r.i.length - 1 ? r.n + ' ficou uma delícia! Todo mundo quis repetir.' : hits >= 1 ? r.n + ' ficou gostoso, só um pouquinho bagunçado!' : 'Ops, caiu tudo no chão! Mas foi muito divertido, e a gente limpa juntos.', { who });
@@ -929,6 +931,7 @@ async function brincar(k) {
   if (k === 'contraste') { await contraste(); return; }
   if (k === 'j') { const op = [['Cadê? Achou!', 'esconde'], ['Estourar bolhas', 'bolhas'], ['Cosquinha', 'cosquinha'], ['No ritmo', 'ritmo']].concat(ageM() >= 12 ? [['Pega-pega', 'pega']] : []), i = await choose(op.map(x => x[0]).concat(['Voltar']), { cols: 2, prompt: 'Jogar o quê?' }); if (i < 0 || i >= op.length) return; passar(20); const n = await jogarTipo(op[i][1]); burst('heart', 5, 150, 70); await say(sortear('fimjogo', ['Que farra! A Lilívia não parava de rir.', 'Mais uma? Ela topa todas!', 'Ufa! Hora de respirar... e brincar de novo.', 'A casa ficou cheia de risada.', 'Foi o melhor pedaço da tarde!', 'Ela pediu bis com o olhar.']) + (n ? '  (' + n + (n === 1 ? ' ponto)' : ' pontos)') : '')); return; }
   passar(30); if (k === 'livro') { marcar('leitura'); marcar('historia'); }
+  if (k === 'danca' || k === 'bola' || k === 'radio') marcar(k);
   if (k === 'livro') {
     const b = pick(BOOKS); A = { pose: 'front', prop: 'book' };
     await say('Lilívia folheia o livro: "' + b.t + '"');
@@ -1044,7 +1047,7 @@ async function pescaria() {
       await wait(1900);
     } else { pesca.state = 'late'; pesca.log[r] = 0; pesca.msg = 'Ih, o peixe escapou! Fica pra próxima.'; sfx('miss'); await wait(1300); }
   }
-  overlay = null; pesca = null;
+  overlay = null; pesca = null; marcar('pesca');
   return caught;
 }
 async function cuidar(k) {
@@ -1126,7 +1129,7 @@ async function dormir() {
 }
 async function escolherProfissao() {
   const JK = Object.keys(JOBS);
-  const i = await choose(JK.map(k => JOBS[k].name).concat(['Voltar']), { cols: 2, prompt: 'Qual profissão?' });
+  const i = await choose(JK.map(k => JOBS[k].name + (combina(k) ? ' ★' : '')).concat(['Voltar']), { cols: 2, rows: 4, prompt: S.jeitoVisto ? 'Qual profissão? ★ é a cara dela' : 'Qual profissão?' });
   if (i < 0 || i >= JK.length) return false;
   S.job = JK[i]; save();
   await say('A Lilívia agora é ' + JOBS[JK[i]].name.toLowerCase() + '! Cada profissão tem sua responsabilidade.');
@@ -1214,7 +1217,7 @@ async function carPasseio(alvo) {
   add({ carinho: 10, diversao: 8, sono: 4 }); if (!vizinho) grant('carro'); S.visited = S.visited || {}; S.visited[id] = 1; marcar('v_' + id);
   await fadeTo(1);
   place.bg = id; place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false; mode = 'place';
-  await fadeTo(0); await chegouComChuva(id);
+  await fadeTo(0); await chegouComChuva(id); await chegadaVida(id);
   try { await PLACES[id](); } catch (e) { limparTela(e); }
   await flushAch(); save();
   if (vizinho) { const f = sortear('cv:' + id, CAR_VOLTA[id]); await fadeTo(1); mode = 'home'; place.novos = []; await fadeTo(0); await say(f[1], { who: f[0] }); await conferirDesejo(); return; }
@@ -1277,8 +1280,8 @@ async function albumScreen() {
 }
 async function statusScreen() {
   tapHandler = () => press('a');
-  await pageScreen(c => {
-    R(c, 0, 0, W, H, '#f6ecdc'); box(c, 4, 4, 232, 152, { fill: '#fffaf0' });
+  await pageScreen((c, pg) => {
+    R(c, 0, 0, W, H, '#f6ecdc'); box(c, 4, 4, 232, 152, { fill: '#fffaf0' }); if (pg) { drawJeito(c); return; }
     const m = ageM(), st = curStage(), next = STAGE_AT[st + 1];
     Font.draw(c, 'LILÍVIA', 12, 12, '#303040');
     [['Idade', ageLong()], ['Fase', STAGES[st]], ['Hoje', hojeCurto() + ' (dia ' + S.dia + ' no jogo)'], ['Estrelinhas', S.stars + ' ★'], ['Marcos', Object.keys(S.ach).length + ' de ' + ACH.length]].forEach((r, i) => {
@@ -1287,7 +1290,7 @@ async function statusScreen() {
     if (next) { const n = Math.max(1, Math.ceil(next - m)); Font.draw(c, 'Próxima fase em ' + n + (n > 1 ? ' noites' : ' noite') + ' de sono', 12, 96, '#6a6a88'); }
     Font.wrap('Ela gosta de: o Alfenas Tênis Clube, música, natação, livros, Teletubbies, Minnie, Mickey, docinhos, açaí, bolo da Voinha e de brincar com Benício e Pérola.', 214).forEach((l, i) => Font.draw(c, l, 12, 112 + i * 11, '#8a5a6a'));
     c.drawImage(ICON.heart, 218, 12);
-  });
+  }, 2);
   tapHandler = null;
 }
 const PLACE_NAMES = { clube: 'Alfenas Tênis Clube', binho: 'Tio Binho e Tia Carla (São Paulo)', rayssa: 'Casa do Benício', simone: 'Casa da Tia Simone (Poços de Caldas)', vovosil: 'Casa da Vovó Sil (Uberlândia)', consultorio: 'Consultório do Papaleco', voinha: 'Casa da Voinha', bisavo: 'Casa da Bisa', bar: 'Bar do Zé Soldado', edilene: 'Coxinha da Rafa e Miguel', thamirez: 'Doce Sonho', jhow: 'Casa dos Padrinhos', nany: 'Açaí Doce Sonho', nana: 'Casa Naná e Silas (Poços de Caldas)', tia_te: 'Casa da Tia Tê', piscina: 'Aula de natação', musica: 'Aula de música', ingles: 'Aula de inglês', parque: 'Parque', distrib: 'Distribuidora do Edson', hospital: 'Hospital', lago: 'Pesqueiro' };
@@ -1322,7 +1325,7 @@ async function ajustesMenu() {
 }
 async function maisMenu() {
   for (let sel = 0; ;) {
-    const op = [['Lojinha ★', lojinha], ['Datas especiais', datasMenu], ['Nossa família', familiaScreen], ['Videochamada', videochamada], ['Tirar foto', tirarFoto], ['Agenda', async () => fazerCompromisso(await agendaScreen())], ['Álbum', albumScreen], ['Metas', metasScreen], ['Status', statusScreen], ['Ajustes', ajustesMenu], ['Como jogar', tutorial], ['Backup', backupMenu], ['Voltar']];
+    const op = [['Lojinha ★', lojinha], ['Datas especiais', datasMenu], ['Missões', missoesMenu], ['Livro da vida', livroDaVida], ['Nossa família', familiaScreen], ['Videochamada', videochamada], ['Tirar foto', tirarFoto], ['Agenda', async () => fazerCompromisso(await agendaScreen())], ['Álbum', albumScreen], ['Metas', metasScreen], ['Status', statusScreen], ['Ajustes', ajustesMenu], ['Como jogar', tutorial], ['Backup', backupMenu], ['Voltar']];
     sel = await choose(op.map(x => x[0]), { cols: 2, rows: 4, start: sel });
     if (sel < 0 || !op[sel][1]) return;
     const r = await op[sel][1](); await flushAch(); await conferirDesejo(); if (r === 'restart') return 'restart'; if (r === 'restore') return;
@@ -1340,7 +1343,7 @@ async function checkGrowth() {
   const m = Math.floor(ageM()), y = Math.floor(m / 12);
   if (y > S.seenYear) {
     while (S.seenYear < y) { S.seenYear++; S.stars += 3; grant('aniv' + S.seenYear); }
-    S.seenMonth = m; await festaAniversario(y); save();
+    S.seenMonth = m; await festaAniversario(y); await escreverLivro(y); save();
   } else if (m > (S.seenMonth || 0)) { S.seenMonth = m; await festaMesversario(m); save(); }
 }
 
@@ -1352,6 +1355,7 @@ function promptText() {
   if (S.poop && ageM() < 36) return 'Lilívia fez cocô! Hora de trocar a fralda.';
   const w = worst(), m = mood();
   if (w) return { fome: 'Lilívia está com fome!', sono: 'Lilívia está com soninho...', higiene: 'Lilívia precisa de um banho!', diversao: 'Lilívia quer brincar!', carinho: 'Lilívia quer colo!' }[w];
+  const pm = passoAtual(); if (pm && (T >> 9) % 8 === 3) return pm.dica; const fj = (T >> 9) % 8 === 6 && falaDoJeito(); if (fj) return fj;
   const f = festasDeHoje()[0], ft = FALA_TEMPO[tempoAgora()]; if ((T >> 9) % 4 === 0) return f ? f.oi : FALA_SEMANA[hojeDela().getDay()]; if ((T >> 9) % 4 === 2 && !(isNight() && tempoAgora() !== 'chuva' && tempoAgora() !== 'frio')) return ft[S.dia % ft.length];
   const d = desejoDeHoje(); if (!d.ok && (T >> 9) & 1) return 'Desejo de hoje: ' + d.t + '!';
   return m === 'happy' ? 'Lilívia está radiante!' : 'O que a Lilívia vai fazer?';
@@ -1364,7 +1368,7 @@ async function homeVolta() {
   mode = 'home'; vestir();
   for (; ;) {
     if (S.min >= 23 * 60) await dormirNoite(true);
-    await checkGrowth(); await acordar(); await diaNovo(); await convidarFesta(); await lembrarBackup(); await flushAch(); save();
+    await checkGrowth(); await acordar(); await diaNovo(); await convidarFesta(); await missaoEmCasa(); await jeitoNovo(); await convidarMissao(); await lembrarBackup(); await flushAch(); save();
     const st = curStage();
     const items = ['COMER', 'BRINCAR', 'CUIDAR', 'DORMIR', 'PASSEAR', 'MAIS'];
     const c = await choose(items, {
@@ -1410,7 +1414,7 @@ async function tutorial() {
 async function newGame() {
   S = defaults(); if (_niver) S.niver = _niver;
   if (QS.has('meses')) setAgeM(parseFloat(QS.get('meses')));
-  S.seenStage = curStage(); S.seenYear = Math.floor(ageM() / 12); S.seenMonth = Math.floor(ageM()); S.wakeDay = diaDe(); vacinasEmDia(mesAtual());
+  S.ano = anoNovo(); S.seenStage = curStage(); S.seenYear = Math.floor(ageM() / 12); S.seenMonth = Math.floor(ageM()); S.wakeDay = diaDe(); vacinasEmDia(mesAtual());
   mode = 'title'; save();   // já fica salvo, mesmo se sair no meio da abertura
   if (!QS.has('meses')) { await cenaNascimento(); mode = 'title'; fadeA = 0; }
   await say('O relógio é o dela. Cada noite de sono é um mês de vida: o que vocês fazem de dia muda a noite e a manhã.');

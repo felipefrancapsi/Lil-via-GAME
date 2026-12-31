@@ -106,7 +106,7 @@ function drawCarrinho(c, x, y, sentido) {
 async function escolherNoMapa() {
   const lugares = destinosDeCarro().map(id => { const d = TOWN.doors.find(p => p.id === id); return d && { id, x: d.x * 16 + 8, y: d.y * 16 }; }).filter(Boolean);
   const casa = TOWN.doors.find(d => d.id === 'casa');
-  let sel = lugares.find(l => l.id === 'voinha') || lugares[0];
+  const pm = passoAtual(); let sel = lugares.find(l => pm && l.id === pm.em) || lugares.find(l => l.id === 'voinha') || lugares[0];
   const marcar = l => { sel = l; viagem.x = l.x; viagem.y = l.y; viagem.fim = [l.x, l.y]; viagem.titulo = PLACE_NAMES[l.id]; };
   viagem = { escolhe: true, carro: [casa.x * 16 + 8, casa.y * 16 + 16], cam: camDoMapa(sel.x), camY: camYDe(sel.y + 16, 112) };
   marcar(sel);

@@ -67,6 +67,15 @@ function jobDeco(c, cx, torsoTop, htop, d, job, t) {
   } else if (job === 'psicologa') {
     paintTorso(c, cx, torsoTop + 1, d, '#b89ad8', '#9873cc'); R(c, cx - 1, torsoTop + 1, 2, d.torso - 2, '#9873cc'); glasses();
     R(c, cx + 6, torsoTop + 7, 6, 8, '#fff8e8'); R(c, cx + 6, torsoTop + 7, 6, 1, '#9873cc'); R(c, cx + 7, torsoTop + 10, 4, 1, '#c8c0b0'); R(c, cx + 7, torsoTop + 12, 4, 1, '#c8c0b0');
+  } else if (job === 'artista') {
+    paintTorso(c, cx, torsoTop + 1, d, '#c05ab0', '#9a4090'); R(c, cx - 5, torsoTop + 5, 10, d.torso - 5, '#fff8ee'); [['#e8505a', -4, 7], ['#4a9ae8', 1, 9], ['#f8c830', -1, 12]].forEach(([k, a, b]) => R(c, cx + a, torsoTop + b, 2, 2, k));
+    R(c, cx - 8, htop - 1, 15, 3, '#c83a5a'); R(c, cx - 7, htop - 3, 12, 2, '#e8506a'); R(c, cx - 1, htop - 4, 2, 1, '#8a2a3a'); R(c, cx + 9, torsoTop + 4, 1, 9, '#8a5a38'); R(c, cx + 8, torsoTop + 2, 3, 3, '#4a9ae8');
+  } else if (job === 'atleta') {
+    paintTorso(c, cx, torsoTop + 1, d, '#f2c230', '#3a8a4a'); R(c, cx - 1, torsoTop + 1, 2, 4, '#3a8a4a'); R(c, cx - 3, torsoTop + 5, 1, 3, '#e8505a'); R(c, cx + 2, torsoTop + 5, 1, 3, '#e8505a'); disc(c, cx, torsoTop + 9, 2, 2, '#fff0a0');
+    R(c, cx - 7, htop + 1, 14, 2, '#3a8a4a'); R(c, cx - 1, htop + 1, 2, 2, '#f2c230');
+  } else if (job === 'biologa') {
+    paintTorso(c, cx, torsoTop + 1, d, '#8a9a5a', '#6a7a40'); R(c, cx - 5, torsoTop + 5, 3, 3, '#6a7a40'); R(c, cx + 2, torsoTop + 5, 3, 3, '#6a7a40'); R(c, cx, torsoTop + 1, 1, d.torso - 2, '#5a6a34');
+    R(c, cx - 10, htop + 1, 20, 2, '#c8b078'); R(c, cx - 6, htop - 4, 12, 5, '#dcc890'); R(c, cx - 6, htop - 1, 12, 1, '#6a7a40'); R(c, cx + 3, htop - 6, 3, 3, '#5ab85a');
   } else if (job === 'comerciante') {
     R(c, cx - 5, torsoTop + 4, 10, d.torso - 4, '#5aa86a'); R(c, cx - 5, torsoTop + 4, 10, 1, '#fff'); R(c, cx - 3, torsoTop + 9, 6, 4, '#3a8a4a');
     R(c, cx + 1, torsoTop + 2, 5, 3, '#fffaf0'); R(c, cx + 2, torsoTop + 3, 3, 1, '#383848');

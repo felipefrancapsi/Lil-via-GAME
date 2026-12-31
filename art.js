@@ -111,7 +111,10 @@ function drawHead(c, cx, top, o) {
       bowAt(px + (pw >> 1), py + 1);
     });
   }
-  if (o.style === 'long') { R(c, L - 2, top + 3, w + 4, h + 9, P.hair); R(c, L - 1, top + 8, 1, h + 3, P.hairHi); R(c, Rr, top + 10, 1, h, P.hairD); }
+  if (o.style === 'long') {   // solto: duas mechas caem pela frente dos ombros e o vestido aparece no meio
+    R(c, L - 2, top + 3, w + 4, h - 4, P.hair); [[L - 2, 0], [Rr - 3, 1]].forEach(([x, d]) => { const b = top + h - 1; R(c, x, b, 5, 7, P.hair); R(c, x + (d ? 1 : 0), b + 7, 4, 3, P.hair); R(c, x + (d ? 2 : 0), b + 10, 3, 1, P.hairD); R(c, x + (d ? 3 : 1), b + 1, 1, 7, d ? P.hairD : P.hairHi); });
+    R(c, L - 1, top + 8, 1, h - 9, P.hairHi); R(c, Rr, top + 10, 1, h - 11, P.hairD);
+  }
   if (o.style === 'tail') { R(c, Rr - 1, top + 4, 5, h + 6, P.hair); R(c, Rr + 1, top + 8, 1, 8, P.hairHi); R(c, Rr, top + h + 5, 3, 2, P.hair); }
   // cabelo (calota) e rosto
   R(c, L + 1, top + 1, w - 2, 1, P.hair); R(c, L, top + 2, w, 5, P.hair); R(c, L + 3, top, w - 6, 1, P.hair);

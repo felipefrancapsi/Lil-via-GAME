@@ -97,7 +97,7 @@ const NIVEIS = [2, 7, 14, 24, 36];   // pontos de cada coração
 const coracoes = who => { const p = S.amigo[who] || 0; return NIVEIS.filter(n => p >= n).length; };
 async function ganharAmizade(who, pts) {
   if (!QUEM[who]) return;
-  const antes = coracoes(who); S.amigo[who] = (S.amigo[who] || 0) + pts;
+  contarGente(who, pts); const antes = coracoes(who); S.amigo[who] = (S.amigo[who] || 0) + pts;
   const n = coracoes(who); if (n <= antes) return;
   sfx('grow'); burst('heart', 8, mode === 'place' ? place.lx : 150, 60);
   await say(comNome('A amizade com {o} cresceu: ' + n + ' de 5 corações!', who));
@@ -110,7 +110,8 @@ async function conversar(p) {
   if (naVisita) comecarAnim('perto', p.who);
   await say(falaDe(who), { who });
   const lista = REACOES[m < 6 ? 0 : m < 18 ? 1 : m < 96 ? 2 : 3];
-  const op = ['carinho', 'riso', 'papo'].map(j => pick(lista.filter(r => r[1] === j))).sort(() => Math.random() - 0.5);
+  const meu = m >= 12 && JEITOS[S.jeitoVisto] ? JEITOS[S.jeitoVisto].r : null;   // o jeito dela aparece nas respostas
+  const op = ['carinho', 'riso', 'papo'].map(j => meu && meu[1] === j ? meu : pick(lista.filter(r => r[1] === j))).sort(() => Math.random() - 0.5);
   const i = await choose(op.map(r => r[0]), { cols: 1, rows: 3, prompt: 'E a Lilívia?' });
   if (i < 0) { place.anim = null; return; }
   const [, jeito, textos] = op[i], gosta = QUEM[who] && QUEM[who][2] === jeito;
@@ -200,11 +201,7 @@ async function tirarFoto() {
     marcar('foto'); grant('foto'); S.fotos = (S.fotos || 0) + 1; add({ diversao: 6, carinho: 8 }); save();
     const i = await choose(['Compartilhar', 'Salvar no celular', 'Continuar'], { cols: 1, prompt: 'Que foto linda!' });
     if (i === 0 || i === 1) {
-      await wait(250);   // espera o dedo sair da tela: o celular exige isso para compartilhar
-      const blob = await new Promise(r => foto.toBlob(r, 'image/png')), nome = 'lilivia-' + diaReal(hojeDela()) + '-' + S.fotos + '.png', arq = new File([blob], nome, { type: 'image/png' });
-      if (i === 0 && navigator.canShare && navigator.canShare({ files: [arq] })) { try { await navigator.share({ files: [arq] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-      await say('Foto salva nos downloads do celular!');
+      await entregarImagem(foto, 'lilivia-' + diaReal(hojeDela()) + '-' + S.fotos + '.png', i === 0);
     }
   } finally { overlay = null; }
 }
@@ -262,9 +259,9 @@ async function trabalhar() {
     if (op[i][1]) { ok++; sfx('good'); burst('star', 4, 120, 60); await say(s[2]); } else { sfx('miss'); await say(s[5]); }
   }
   const hits = await timing({ theme: S.job === 'chef' || S.job === 'confeiteira' ? 'bolo' : 'danca', title: 'FIM DO EXPEDIENTE', rounds: 4 });
-  const pay = 5 + ok * 4 + hits * 2; S.coins = (S.coins || 0) + pay; S.stars += Math.floor(pay / 5);
+  const voc = combina(S.job), pay = 5 + ok * 4 + hits * 2 + (voc ? 5 : 0); S.coins = (S.coins || 0) + pay; S.stars += Math.floor(pay / 5);
   passar(240); add({ sono: -14, fome: -14, diversao: -6, carinho: 4 }); grant('trabalho'); if (S.coins >= 20) grant('salario');
-  place.working = false; await say('Fim do turno! ' + ok + ' de 3 boas decisões. Ganhou ' + pay + ' moedas (total ' + S.coins + ').');
+  place.working = false; await say('Fim do turno! ' + ok + ' de 3 boas decisões. Ganhou ' + pay + ' moedas (total ' + S.coins + ').' + (voc ? ' Essa profissão é a cara dela!' : ''));
   await fadeTo(1); mode = 'home'; await fadeTo(0);
 }
 ACH.push(['loja', 'Primeira compra na Lojinha'], ['b_piano', 'Pianista'], ['b_foguete', 'Astronauta'], ['b_cavalo', 'Pocotó até o castelo'], ['b_piscina', 'Mergulho nas bolinhas'], ['t_chuva', 'Dia de chuva'], ['t_frio', 'Dia de cobertinha'], ['t_arcoiris', 'Viu o arco-íris'], ['achuva', 'A CHUVA! do Biso'], ['festa', 'Primeira data especial'], ['f_natal', 'Natal em família'], ['f_anonovo', 'Virada de ano'], ['f_junina', 'Arraiá da Lilívia'], ['f_niver', 'Aniversário de quem ama'], ['backup', 'Progresso bem guardado'], ['rayssa', 'Estrela da Tia Rayssa'], ['phelipe', 'Gol com o Tio Phelipe'], ['boloLindo', 'Confeiteira de bolos'], ['conversa', 'Primeira conversa'], ['melhor', 'Amizade completa'], ['desejo', 'Desejo realizado'], ['foto', 'Primeira foto'], ['video', 'Videochamada em família']);

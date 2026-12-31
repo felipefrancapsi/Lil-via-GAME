@@ -29,7 +29,7 @@ const postoAberto = () => S.min >= 8 * 60 && S.min < 17 * 60;
 
 const hhmm = min => String(Math.floor(min / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(min % 60)).padStart(2, '0');
 const feito = k => S.feito[k] || 0;
-function marcar(k) { S.feito[k] = feito(k) + 1; }
+function marcar(k) { S.feito[k] = feito(k) + 1; contarVida(k); }
 // gasta tempo do dia dela (e as barrinhas acompanham)
 function passar(min) { if (!S) return; S.min = Math.min(1439, S.min + min); decay(min, 0); relogio(); }
 
