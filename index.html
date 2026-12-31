@@ -84,9 +84,13 @@
 <script src="objetos.js"></script>
 <script src="cenas.js"></script>
 <script src="agenda.js"></script>
+<script src="jogos.js"></script>
+<script src="falas.js"></script>
+<script src="conversas.js"></script>
 <script>
   ['gesturestart','gesturechange','dblclick'].forEach(function (e) { document.addEventListener(e, function (ev) { ev.preventDefault(); }, { passive: false }); });
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});   // pede para o celular não apagar o progresso
 </script>
 </body>
 </html>

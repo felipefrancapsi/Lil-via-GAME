@@ -99,6 +99,13 @@ const PREDIOS = {
     disc(c, x + 8, y + 28, 4, 4, '#24243a'); disc(c, x + 8, y + 28, 3, 3, '#4a86d0'); R(c, x + 7, y + 25, 2, 6, '#fff');
     placa(c, x, y + 7, 'CASA NANÁ\nE SILAS');
   },
+  rayssa(c, x, y) { // casa do Benício: gol, bola e balões
+    casaBase(c, x, y, '#fdf4e8', '#e8803a');
+    R(c, x + 34, y + 21, 13, 1, '#ffffff'); R(c, x + 34, y + 21, 1, 11, '#ffffff'); R(c, x + 46, y + 21, 1, 11, '#ffffff'); for (let i = 1; i < 4; i++) { R(c, x + 34 + i * 3, y + 22, 1, 10, 'rgba(255,255,255,.55)'); R(c, x + 35, y + 21 + i * 3, 11, 1, 'rgba(255,255,255,.55)'); }
+    disc(c, x + 40, y + 29, 3, 3, '#24243a'); disc(c, x + 40, y + 29, 2, 2, '#ffffff');
+    [[4, -3, '#8ec4f0'], [9, -6, '#f6a04a'], [13, -2, '#f8d95e']].forEach(([a, b, k]) => { R(c, x + a, y + b + 3, 1, 8, '#ffffff'); disc(c, x + a, y + b, 4, 4, '#24243a'); disc(c, x + a, y + b, 3, 3, k); });
+    placa(c, x, y + 7, 'CASA DO\nBENÍCIO');
+  },
   jhow(c, x, y) { // casa da família: coração, cerca e jardim
     casaBase(c, x, y, '#fdeee0', '#d86a4a');
     c.drawImage(ICON.heart, x + 20, y - 2);

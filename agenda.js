@@ -204,7 +204,7 @@ async function dormirNoite(apagou) {
   S.dia++; setAgeM(m + 1); S.min = acorda; S.feito = {}; S.ultMamada = null; S.beliscou = null; S.poop = m + 1 < 36 && Math.random() < 0.5;
   S.needs.sono = Math.max(30, 100 - Math.max(0, deitou_ - 1230) / 3 - (fomeDeNoite ? 30 : 0));
   S.needs.fome = fomeDeNoite ? 15 : 45; S.needs.higiene = Math.max(45, S.needs.higiene - 10); S.needs.carinho = Math.max(55, S.needs.carinho); S.needs.diversao = Math.max(55, S.needs.diversao);
-  save(); await fadeTo(0); sfx('good');
+  save(); guardarCopia(); await fadeTo(0); sfx('good');
   await say('Ontem: ' + ok + ' de ' + total + ' compromissos.' + (estrelas ? ' Ganharam ' + estrelas + (estrelas > 1 ? ' estrelinhas!' : ' estrelinha!') : ' Hoje dá para fazer melhor.'), { who: 'AGENDA' });
   if (fomeDeNoite) await say('Ela foi dormir sem comer direito: acordou de madrugada chorando de fome e levantou só às ' + hhmm(acorda) + '.', { who: 'MAMALECA' });
   else if (!cedo) await say('Dormiu tarde, acordou tarde: ' + hhmm(acorda) + ', ainda com sono.', { who: 'MAMALECA' });

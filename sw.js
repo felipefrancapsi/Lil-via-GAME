@@ -1,4 +1,11 @@
-const C='lilivia-v60';const F=['./','index.html','font.js','art.js','art2.js','predios.js','stories.js','game.js','acoes.js','rotina.js','anim.js','objetos.js','cenas.js','agenda.js','icon.svg','icon-180.png','icon-512.png','manifest.webmanifest'];
+const C='lilivia-v61';const F=['./','index.html','font.js','art.js','art2.js','predios.js','stories.js','game.js','acoes.js','rotina.js','anim.js','objetos.js','cenas.js','agenda.js','jogos.js','falas.js','conversas.js','icon.svg','icon-180.png','icon-512.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
-self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r;}).catch(()=>caches.match(e.request)));});
+// rede primeiro; sem rede (ou com rede muito lenta) usa a cópia. Só guarda resposta boa do próprio jogo.
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+  const copia=()=>caches.match(e.request,{ignoreSearch:true});
+  const rede=fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));}return r;});
+  const lento=new Promise(ok=>setTimeout(ok,5000)).then(copia).then(r=>r||rede);
+  e.respondWith(Promise.race([rede,lento]).then(r=>r.ok?r:copia().then(c=>c||r)).catch(()=>copia().then(c=>c||Response.error())));
+});

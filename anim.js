@@ -28,7 +28,7 @@ function comecarAnim(tipo, who) {
   const i = atorDe(who), a = place.actors[i], st = curStage();
   // quem é criança não carrega no colo; e menina grande não é jogada pra cima
   if (['alto', 'colo', 'ombro', 'aviao', 'cavalinho'].includes(tipo)) {
-    if (a.peer || a.kid) tipo = 'abraco';
+    if (a.peer || a.kid || a.id === 'lessi' || a.id === 'laika') tipo = 'abraco';
     else if (st >= 5) tipo = tipo === 'colo' ? 'abraco' : 'danca';
   }
   place.anim = { tipo, i, t0: T };
@@ -44,7 +44,7 @@ function animAtor(a, i) {
   const t = T - an.t0, s = Math.sin(t / 14), o = { x: a.x, y: 0, look: {} };
   if (an.tipo === 'alto') { const noAlto = Math.abs(s) > 0.45; o.look = { arms: noAlto ? 'up' : 'hold', face: noAlto ? 'uau' : 'feliz' }; o.y = noAlto ? 0 : 2; }
   if (an.tipo === 'cavalinho') { o.x = 120 + Math.sin(t / 55) * 58; o.horse = Math.cos(t / 55) >= 0 ? 1 : -1; o.y = -Math.abs(Math.sin(t / 7)) * 5; }
-  if (an.tipo === 'aviao') { o.x = 120 + Math.sin(t / 50) * 66; o.look = { arms: 'up', face: 'feliz' }; o.y = (t >> 3) & 1 ? -1 : 0; }
+  if (an.tipo === 'aviao') { o.x = 120 + Math.sin(t / 50) * 66; o.look = { arms: 'hold', face: 'feliz' }; o.y = (t >> 3) & 1 ? -1 : 0; }
   if (an.tipo === 'ombro') { o.look = { arms: 'up', face: 'feliz' }; o.y = -Math.abs(s) * 3; }
   if (an.tipo === 'colo') { o.x = a.x + Math.sin(t / 26) * 4; o.look = { arms: 'hold', face: 'feliz' }; }
   if (an.tipo === 'careta') { const f = (t >> 5) % 3; o.look = { face: f === 2 ? 'uau' : 'careta', arms: f === 0 ? 'up' : null }; o.y = f === 1 ? -((t >> 2) & 1) * 2 : 0; }
@@ -68,7 +68,8 @@ function animLili(st) {
   const o = { x: Math.max(18, Math.min(222, a.x + d * 30)), y: 108, rot: 0, mood: 'happy', pose: undefined };
   if (an.tipo === 'alto') { const k = Math.abs(s); o.x = a.x + d * 4; o.y = 74 - k * Math.max(8, 74 - h - 4); o.pose = k > 0.45 ? 'up' : undefined; }
   if (an.tipo === 'cavalinho') { o.x = p.x - p.horse * 2; o.y = 80 + p.y; o.pose = 'up'; }
-  if (an.tipo === 'aviao') { o.x = p.x; o.y = Math.max(h + 4, 34) + Math.sin(t / 9) * 4; o.rot = (Math.cos(t / 50) >= 0 ? 1 : -1) * Math.PI / 2; o.pose = 'up'; }
+  if (an.tipo === 'aviao') { o.x = p.x; o.y = 68 + h / 2 + Math.sin(t / 9) * 4;   // na altura do peito, para não tapar o rosto de quem segura
+    o.rot = (Math.cos(t / 50) >= 0 ? 1 : -1) * Math.PI / 2; o.pose = 'up'; }
   if (an.tipo === 'ombro') { o.x = a.x; o.y = Math.max(h, 34) + p.y; o.pose = 'up'; }
   if (an.tipo === 'colo') { o.x = p.x + d * 8; o.y = 78 + Math.sin(t / 26) * 1.5; }
   if (an.tipo === 'careta') { o.y = 108 - ((t >> 5) % 3 !== 0 ? Math.abs(Math.sin(t / 5)) * 6 : 0); }

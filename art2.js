@@ -6,11 +6,11 @@ const TOWN = {
   w: 124, h: 10, fim: 58,   // depois da coluna 'fim' são as estradas para Uberlândia (em cima) e Poços de Caldas (embaixo): só de carro
   blds: [
     { id: 'voinha', x: 0, y: 1, roof: '#e87fa0', wall: '#fff0d8', sign: 'VOINHA', label: 'Casa da Voinha' },
-    { id: 'bisavo', x: 6, y: 1, roof: '#6a8fd8', wall: '#f4f0e0', sign: 'BISA', label: 'Casa da Bisa' },
-    { id: 'bar', x: 12, y: 1, roof: '#b8402a', wall: '#f8e2b8', sign: 'BAR', label: 'Bar do Zé Soldado' },
-    { id: 'edilene', x: 18, y: 1, roof: '#c07ad8', wall: '#fbe8f2', sign: 'EDILENE', label: 'Coxinha da Rafa e Miguel' },
-    { id: 'thamirez', x: 24, y: 1, roof: '#e8b83c', wall: '#fbe8f2', sign: 'THAMI', label: 'Doce Sonho' },
-    { id: 'tia_te', x: 30, y: 1, roof: '#5aa86a', wall: '#f6ecd0', sign: 'LIVROS', label: 'Casa da Tia Tê' },
+    { id: 'bisavo', x: 4, y: 1, roof: '#6a8fd8', wall: '#f4f0e0', sign: 'BISA', label: 'Casa da Bisa' },
+    { id: 'bar', x: 8, y: 1, roof: '#b8402a', wall: '#f8e2b8', sign: 'BAR', label: 'Bar do Zé Soldado' },
+    { id: 'edilene', x: 20, y: 1, roof: '#c07ad8', wall: '#fbe8f2', sign: 'EDILENE', label: 'Coxinha da Rafa e Miguel' },
+    { id: 'thamirez', x: 12, y: 1, roof: '#e8b83c', wall: '#fbe8f2', sign: 'THAMI', label: 'Doce Sonho' },
+    { id: 'tia_te', x: 28, y: 1, roof: '#5aa86a', wall: '#f6ecd0', sign: 'LIVROS', label: 'Casa da Tia Tê' },
     { id: 'distrib', x: 36, y: 1, roof: '#4a6a8a', wall: '#dfe6ec', sign: 'BEBIDAS', label: 'Distribuidora do Edson' },
     { id: 'nany', x: 42, y: 1, roof: '#8a52d8', wall: '#f2e6fa', sign: 'NANY', label: 'Açaí Doce Sonho' },
     { id: 'nana', x: 75, y: 5, roof: '#40b8a0', wall: '#e6f8f2', sign: 'NANÁ', label: 'Casa Naná e Silas (Poços de Caldas)' },
@@ -19,11 +19,12 @@ const TOWN = {
     { id: 'musica', x: 6, y: 5, roof: '#8a52d8', wall: '#f2eafc', sign: 'MÚSICA', label: 'Aula de música' },
     { id: 'ingles', x: 12, y: 5, roof: '#d03a4a', wall: '#eef0fa', sign: 'ENGLISH', label: 'Aula de inglês' },
     { id: 'casa', x: 18, y: 5, roof: '#d05a4a', wall: '#fff0d8', sign: 'CASA', label: 'Nossa Casa' },
-    { id: 'hospital', x: 24, y: 5, roof: '#f2f2f2', wall: '#f6fafc', sign: 'HOSP.', label: 'Hospital' },
+    { id: 'hospital', x: 49, y: 5, roof: '#f2f2f2', wall: '#f6fafc', sign: 'HOSP.', label: 'Hospital' },
     { id: 'consultorio', x: 54, y: 5, roof: '#4a7a6a', wall: '#f0ead8', sign: 'PSICO', label: 'Consultório do Papaleco' },
     { id: 'lago', x: 43, y: 5, roof: '#3a9ac8', wall: '#e0f2fa', sign: 'LAGO', label: 'Pesqueiro' }
 ,
     { id: 'clube', x: 48, y: 1, roof: '#2a9ad8', wall: '#e8f8ff', sign: 'ATC', label: 'Alfenas Tênis Clube' },
+    { id: 'rayssa', x: 23, y: 5, roof: '#e8803a', wall: '#fdf4e8', sign: 'BENÍCIO', label: 'Casa do Benício e da Tia Rayssa' },
     { id: 'vovosil', x: 117, y: 1, roof: '#3f8a6a', wall: '#fff6e0', sign: 'VOVÓ SIL', label: 'Casa da Vovó Sil e do Vovô Ivo' },
     { id: 'simone', x: 83, y: 5, roof: '#8a5ac8', wall: '#fdf0f6', sign: 'SIMONE', label: 'Casa da Tia Simone' },
     { id: 'binho', x: 101, y: 5, roof: '#4a5a78', wall: '#eef2f8', sign: 'BINHO', label: 'Casa do Tio Binho e da Tia Carla' }
@@ -40,7 +41,7 @@ const TOWN = {
     return false;
   }
 };
-TOWN.ligas = [4, 10, 16, 22, 28, 40, 47, 52];   // travessas entre as duas ruas
+TOWN.ligas = [4, 10, 16, 28, 40, 47, 52];   // travessas entre as duas ruas
 TOWN.blds.forEach(b => TOWN.doors.push({ id: b.id, x: b.x + 1, y: b.y + 1, label: b.label }));
 TOWN.doors.push({ id: 'parque', x: TOWN.park.door.x, y: TOWN.park.door.y, label: 'Parquinho (Henry e Lívia)' });
 
@@ -79,11 +80,11 @@ function townBackground() {
   const pedra = (x, y) => { disc(c, x, y, 7, 6, '#7a5a50'); disc(c, x, y - 1, 6, 5, '#b89a88'); disc(c, x - 2, y - 3, 3, 2, '#d8c0b0'); };
   for (let x = 108; x < WW; x += 170) pedra(x, 133 + (x % 2));
   for (let x = 0; x <= TOWN.w * 16; x += 17) { arvoreGBA(c, x, 14); arvoreGBA(c, x + 6, 160); }
-  for (let x = 3; x < TOWN.w - 3; x += 6) { arvoreGBA(c, x * 16 + 24, 34); arvoreGBA(c, x * 16 + 23, 48); }
+  for (let x = 3; x < TOWN.w - 3; x += 6) { const a = x * 16 + 24; if (TOWN.blds.some(b => b.y === 1 && a > b.x * 16 - 14 && a < b.x * 16 + 62)) continue; arvoreGBA(c, a, 34); arvoreGBA(c, a - 1, 48); }   // não planta árvore em cima de casa
   drawEstrada(c, WW);
   TOWN.blds.forEach(b => PREDIOS[b.id](c, b.x * 16, b.y * 16));
   drawParque(c);
-  placaEstrada(c, 776, 86, 'ALFENAS');
+  placaEstrada(c, 922, 20, 'ALFENAS');
   _townCv = cv;
   return cv;
 }
@@ -178,7 +179,7 @@ function drawInterior2(c, kind, t) {
     return;
   }
   if (kind === 'clube') {   // piscina, toboágua, guarda-sol e coqueiro
-    R(c, 0, 0, 240, 60, '#bfe6fa'); disc(c, 212, 2, 9, 9, '#ffe066'); [[80, 14], [150, 10]].forEach(([x, y]) => { const xx = x + Math.sin(t / 90 + x) * 5; disc(c, xx, y, 11, 5, '#fff'); disc(c, xx + 9, y + 2, 8, 4, '#fff'); });
+    R(c, 0, 0, 240, 60, '#bfe6fa'); disc(c, 116, 14, 8, 8, '#ffe066'); [[80, 14], [150, 10]].forEach(([x, y]) => { const xx = x + Math.sin(t / 90 + x) * 5; disc(c, xx, y, 11, 5, '#fff'); disc(c, xx + 9, y + 2, 8, 4, '#fff'); });
     R(c, 0, 40, 240, 72, '#86cf62'); R(c, 138, 34, 66, 19, '#c8683a'); R(c, 140, 36, 62, 1, '#fff'); R(c, 140, 50, 62, 1, '#fff'); R(c, 170, 34, 1, 19, '#fff'); for (let x = 140; x < 202; x += 4) R(c, x, 40, 1, 6, '#e8e8f0'); R(c, 138, 40, 66, 1, '#fff'); R(c, 0, 52, 240, 34, '#f4f0e4'); R(c, 6, 56, 190, 26, '#2a9ad8'); R(c, 9, 59, 184, 20, '#52c4ee');
     for (let i = 0; i < 14; i++) R(c, 14 + i * 13 + Math.round(Math.sin(t / 20 + i) * 3), 63 + (i % 3) * 6, 7, 1, '#c8f0ff');
     R(c, 0, 86, 240, 26, '#f0dcae'); for (let i = 0; i < 240; i += 16) R(c, i, 86, 1, 26, '#dcc690');
@@ -307,6 +308,15 @@ function drawInterior2(c, kind, t) {
     });
     // mesinha com lenços e tapete
     disc(c, 120, 104, 66, 6, '#d8b8a0'); R(c, 113, 90, 14, 3, '#8a5a38'); R(c, 118, 93, 4, 11, '#6a4428'); R(c, 116, 84, 8, 6, '#cfe0f0'); R(c, 118, 81, 4, 3, '#ffffff');
+    return;
+  }
+  if (kind === 'rayssa') {   // sala clara, com foto da festa do Benício, espelho e luz de gravar vídeo
+    R(c, 0, 0, 240, 112, '#f7ece0'); R(c, 0, 60, 240, 52, '#dcb48c'); R(c, 0, 60, 240, 3, '#b98a60'); for (let x = 0; x < 240; x += 30) R(c, x, 63, 1, 49, '#cfa27a');
+    R(c, 20, 8, 46, 34, '#ffffff'); R(c, 23, 11, 40, 28, '#e86a2a'); disc(c, 48, 24, 13, 13, '#eef4ff'); disc(c, 28, 14, 4, 4, '#8ec4f0'); disc(c, 34, 13, 4, 4, '#f6a04a'); disc(c, 58, 14, 4, 4, '#8ec4f0'); R(c, 40, 27, 14, 10, '#ffffff'); R(c, 42, 23, 10, 5, '#ffffff'); R(c, 46, 20, 2, 3, '#f2c230'); c.drawImage(ICON.note, 28, 24);
+    R(c, 92, 6, 26, 50, '#c89a5a'); R(c, 94, 8, 22, 46, '#d4ecf6'); R(c, 97, 11, 3, 24, '#f4fcff'); R(c, 102, 11, 1, 18, '#f4fcff');
+    R(c, 226, 34, 2, 62, '#3a3a48'); disc(c, 227, 24, 11, 11, '#ffffff'); disc(c, 227, 24, 8, 8, '#fff4d0'); disc(c, 227, 24, 6, 6, '#f7ece0'); R(c, 225, 19, 4, 9, '#202028'); R(c, 220, 96, 14, 2, '#3a3a48');
+    R(c, 138, 42, 74, 24, '#8fb0c8'); R(c, 133, 50, 12, 26, '#7494ac'); R(c, 205, 50, 12, 26, '#7494ac'); R(c, 145, 54, 60, 14, '#a8c4d8'); R(c, 150, 36, 11, 10, '#f29a4a'); R(c, 164, 38, 10, 8, '#ffffff');
+    disc(c, 110, 100, 74, 8, '#f0c49a'); disc(c, 110, 100, 62, 6, '#fbe2c4'); disc(c, 78, 104, 5, 5, '#ffffff'); R(c, 76, 102, 3, 3, '#2a2a34'); R(c, 81, 105, 2, 2, '#2a2a34');
     return;
   }
   if (kind === 'jhow') {

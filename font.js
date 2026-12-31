@@ -109,13 +109,17 @@ const Font = (() => {
     c.i = { r, w, adv: w + 1, tall: r.off < 2 };
     return c.i;
   };
+  const guardados = new Map();   // a mesma frase é desenhada 60 vezes por segundo: quebra só uma vez
   const clusters = (str) => {
+    const ja = guardados.get(str); if (ja) return ja;
     const out = [];
     for (const ch of String(str).normalize('NFD')) {
       const cp = ch.codePointAt(0);
       if (cp >= 0x300 && cp <= 0x36f && out.length) out[out.length - 1].a = cp;
       else out.push({ b: ch, a: 0 });
     }
+    if (guardados.size > 600) guardados.clear();
+    guardados.set(str, out);
     return out;
   };
   const cache = {};

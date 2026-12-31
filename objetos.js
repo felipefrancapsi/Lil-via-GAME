@@ -32,7 +32,7 @@ const CENA_REGRAS = [
   [/água é|suquinho|brindar|água de coco|tomar água/, { obj: 'copo' }],
   [/chá/, { obj: 'cha' }], [/coxinha/, { obj: 'coxinha' }], [/massa/, { obj: 'massinha' }],
   [/fruta|uva/, { obj: 'fruta' }], [/doce|enfeitar bolo/, { obj: 'doce' }], [/lanch|servir|açaí/, { obj: 'prato' }],
-  [/caixa registrad/, { obj: 'registradora' }], [/caixas/, { obj: 'caixas' }],
+  [/caixa do bar/, { obj: 'registradora' }], [/caixas/, { obj: 'caixas' }],
   [/blocos|torre/, { obj: 'blocos' }], [/boneca|bonecos|ninar/, { obj: 'boneca' }], [/brinquedos|casinha/, { obj: 'casinha' }],
   [/chocalho|batucar|colher/, { obj: 'chocalho' }], [/tambor/, { obj: 'tambor' }], [/piano/, { obj: 'piano' }],
   [/bolh/, { obj: 'bolhas' }], [/pato|patinho/, { obj: 'pato' }], [/barquinho/, { obj: 'barco' }], [/passarinho/, { obj: 'passaro' }],

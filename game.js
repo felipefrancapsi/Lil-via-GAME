@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v60';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v61';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -30,9 +30,30 @@ const defaults = () => ({
   v: 1, born: Date.now(), last: Date.now(),
   needs: { fome: 78, sono: 90, higiene: 85, diversao: 70, carinho: 75 },
   stars: 0, bow: 'verde', bows: ['verde'], nails: null, sweets: [], ach: {}, seenStage: 0, seenYear: 0, seenMonth: 0, sick: false, wakeDay: null, dormiu: null, comeu: null, vacina: null,
-  music: true, sfx: true, cool: {}, age0: 0, t0: Date.now(), rate: 1, hair: 'pig', dress: 'verde', job: null, coins: 0, dia: 1, min: 420, feito: {}, vac: {}, consulta: null, ultMamada: null, beliscou: null, lessons: {}, read: {}, fast: 0, contrast: 0, visited: {}, poop: false, fish: {}, presentes: []
+  music: true, sfx: true, cool: {}, age0: 0, t0: Date.now(), rate: 1, hair: 'pig', dress: 'verde', job: null, coins: 0, dia: 1, min: 420, feito: {}, vac: {}, consulta: null, ultMamada: null, beliscou: null, lessons: {}, read: {}, fast: 0, contrast: 0, visited: {}, poop: false, fish: {}, presentes: [],
+  sac: {}, vez: {}, amigo: {}, amigoDia: {}, gosto: {}, desejo: null, surpresa: null
 });
-function load() { try { const j = localStorage.getItem(KEY) || localStorage.getItem(KEY_ANTIGA); if (j) { const o = Object.assign(defaults(), JSON.parse(j)); const cru = JSON.parse(j); if (!cru.t0) { o.t0 = o.born; o.age0 = 0; } if (cru.dia === undefined) { o.age0 = Math.floor((o.age0 || 0) + (Date.now() - (o.t0 || o.born)) / MONTH_MS * (o.rate || 1)); o.min = 480; o.wakeDay = 'd1'; o.migrar = true; } meuSave = o.last || 0; return o; } } catch (e) { } return null; }
+const COPIA = 'lilivia.copia';   // cópia da última noite, para o caso de o save principal se estragar
+function arrumarSave(cru) {   // completa o que falta e conserta números inválidos
+  const o = Object.assign(defaults(), cru), d = defaults();
+  o.needs = Object.assign(d.needs, cru.needs);
+  for (const k in o.needs) if (!Number.isFinite(o.needs[k])) o.needs[k] = 60;
+  for (const k of ['min', 'dia', 'age0', 'stars', 'coins']) if (!Number.isFinite(o[k])) o[k] = d[k];
+  for (const k of ['feito', 'vac', 'ach', 'cool', 'lessons', 'read', 'visited', 'fish', 'sac', 'vez', 'amigo', 'amigoDia', 'gosto']) if (!o[k] || typeof o[k] !== 'object') o[k] = {};
+  if (!Array.isArray(o.presentes)) o.presentes = [];
+  if (!cru.t0) { o.t0 = o.born; o.age0 = 0; }
+  if (cru.dia === undefined) { o.age0 = Math.floor((o.age0 || 0) + (Date.now() - (o.t0 || o.born)) / MONTH_MS * (o.rate || 1)); o.min = 480; o.wakeDay = 'd1'; o.migrar = true; }
+  return o;
+}
+function load() {
+  for (const k of [KEY, KEY_ANTIGA, COPIA]) try {
+    const cru = JSON.parse(localStorage.getItem(k));
+    if (!cru || !cru.needs) continue;
+    const o = arrumarSave(cru); meuSave = o.last || 0; return o;
+  } catch (e) { }
+  return null;
+}
+function guardarCopia() { try { localStorage.setItem(COPIA, JSON.stringify(S)); } catch (e) { } }
 // outra aba salvou depois de mim? então esta está atrasada e não pode gravar por cima
 function abaAtrasada() { try { const d = JSON.parse(localStorage.getItem(KEY)); return !!d && d.aba !== ABA && d.last > meuSave; } catch (e) { return false; } }
 function save() { if (!S || abaAtrasada()) return; try { S.aba = ABA; S.last = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); meuSave = S.last; } catch (e) { } }
@@ -137,18 +158,24 @@ const MEL = [329.6, 392, 440, 392, 329.6, 293.7, 261.6, 293.7, 329.6, 392, 440, 
 let melI = 0;
 function startMusic() {
   if (melodyOn) return; melodyOn = true;
+  let pausa = 0;
   setInterval(() => {
-    if (!AC || !S || !S.music || document.hidden) return;
+    if (!AC || !S || !S.music || document.hidden || tocando) return;
+    if (sleeping && (pausa ^= 1)) return;
     const f = MEL[melI++ % MEL.length];
     if (f) { const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.035, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.34); o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + 0.36); }
-  }, sleeping ? 520 : 380);
+  }, 380);
 }
 
 // ---------- entrada (teclado, toque, canvas) ----------
 const held = { up: 0, down: 0, left: 0, right: 0 };
 const waiters = [];
 let tapHandler = null;
-function press(k) { initAudio(); waiters.splice(0).forEach(f => f(k)); }
+function press(k) {
+  initAudio();
+  if (k === 'b' && mode === 'town' && !town.busy && !dlg && !menuUI) { askHome(); return; }
+  waiters.splice(0).forEach(f => f(k));
+}
 const nextPress = () => new Promise(r => waiters.push(r));
 // true se apertou dentro do prazo; false se o tempo acabou (sem deixar espera pendente)
 const pressWithin = ms => new Promise(res => { const w = () => { clearTimeout(t); res(true); }; const t = setTimeout(() => { const i = waiters.indexOf(w); if (i >= 0) waiters.splice(i, 1); res(false); }, ms); waiters.push(w); });
@@ -181,14 +208,17 @@ setInterval(() => { if (!document.hidden) save(); }, 8000);
 // ---------- diálogo e menus ----------
 let dlg = null, menuUI = null, overlay = null, mode = 'title', fadeA = 0;
 async function say(text, o = {}) {
+  if (S && typeof variar === 'function') text = variar(text);
   if (typeof porIdade === 'function' && S) text = porIdade(text);
+  let tecla = null;
   const lines = Font.wrap(text, 216), pages = [];
   for (let i = 0; i < lines.length; i += 3) pages.push(lines.slice(i, i + 3));
   for (const pg of pages) {
     dlg = { lines: pg, n: 0, total: pg.join('\n').length, who: o.who };
-    for (; ;) { await nextPress(); if (!dlg) return; if (dlg.n < dlg.total) { dlg.n = dlg.total; continue; } break; }
+    for (; ;) { tecla = await nextPress(); if (!dlg) return tecla; if (dlg.n < dlg.total) { dlg.n = dlg.total; continue; } break; }
   }
   dlg = null;
+  return tecla;
 }
 async function choose(items, o = {}) {
   const boxW = o.boxW || 240, lista = items.map(i => typeof i === 'string' ? { t: i } : i);
@@ -208,7 +238,7 @@ async function choose(items, o = {}) {
     }
     return -1;
   };
-  tapHandler = (x, y) => { const i = hit(x, y); if (i >= 0) { m.sel = i; press('a'); } else if (o.tap && o.tap(x, y)) { } };
+  tapHandler = (x, y) => { const i = hit(x, y); if (i >= 0) { m.sel = i; press('a'); } else if (o.tap) { const r = o.tap(x, y); if (typeof r === 'number') { m.sel = r; press('a'); } } };
   let res = -1;
   for (; ;) {
     const k = await nextPress(), n = m.items.length;
@@ -407,7 +437,6 @@ function walkTown() {
     fadeTo(0);
   });
 }
-addEventListener('keydown', e => { if (mode === 'town' && !town.busy && !dlg && !menuUI && (e.code === 'KeyX' || e.code === 'Escape')) askHome(); });
 async function askHome() {
   if (town.busy) return; town.busy = true;
   const i = await choose(['SIM', 'NÃO'], { cols: 2, boxW: 120, prompt: 'Voltar para casa?' });
@@ -418,50 +447,52 @@ async function askHome() {
 // ---------- visitas ----------
 const place = { bg: 'voinha', actors: [], hideLili: false, pose: 'idle', lx: 182, hop: false, pans: false, reading: false, working: false };
 const PEOPLE = {
-  papaleco: { skin: '#e0b090', hair: '#1a1210', style: 'short', top: '#a8c49a', bottom: '#5a5a70', glasses: true, beard: true, nm: 'PAPALECO', wave: true, sz: 1.1, broad: true },
-  mamaleca: { skin: '#f0cdb0', hair: '#1a1214', style: 'long', top: '#a8c49a', skirt: true, bottom: '#a8c49a', nm: 'MAMALECA', wave: true, sz: 0.95 },
+  papaleco: { skin: '#dba784', hair: '#1a1210', style: 'topete', top: '#a9c096', gola: 'polo', bottom: '#cfc4b0', shoe: '#6a4a36', glasses: true, beard: 'cheia', nm: 'PAPALECO', wave: true, sz: 1.1, broad: true },
+  mamaleca: { skin: '#f0cdb0', hair: '#1a1214', style: 'ondas', top: '#b4caa4', babado: true, gola: 'quadrada', perola: true, skirt: true, longo: true, bottom: '#a8c098', shoe: '#e8ddc8', nm: 'MAMALECA', wave: true, sz: 0.95 },
   voinha: { skin: '#f0c4a4', hair: '#5a3a2a', style: 'bob', top: '#fafafa', coat: true, chefhat: true, wide: true, bottom: '#7a6aa0', prop: 'whisk', wave: true, nm: 'VOINHA EDNA' },
-  wandinho: { skin: '#e8b494', hair: '#8a8a94', style: 'short', hat: '#2a3060', shades: true, top: '#d8e6f6', stripe: '#3a6ad0', bottom: '#2a4a9a', nm: 'VOINHO WANDINHO', wave: true },
-  bisavo: { skin: '#ecc8a8', hair: '#f4f4f4', style: 'short', top: '#8a2a3a', bottom: '#5a5a70', glasses: true, wave: true, nm: 'BISA' },
-  thamirez: { skin: '#f0cdb0', hair: '#1a1418', style: 'long', top: '#f0a0b8', apron: '#fff8e8', shades: true, prop: 'cake', nm: 'TITIA THAMIREZ' },
-  bruno: { skin: '#c28a62', hair: '#2a1a14', style: 'short', top: '#4a86d0', bottom: '#4a5a8a', sz: 1.14, wide: true, nm: 'TIO BRUNO', wave: true },
-  nany: { skin: '#eac4a4', hair: '#2a1a14', style: 'long', top: '#8a52d8', apron: '#f2e2dc', prop: 'acai', nm: 'TIA NANY' },
-  maciel: { skin: '#dfae88', hair: '#1c1412', style: 'short', top: '#d8884a', bottom: '#4a4a78', nm: 'TIO MACIEL', wave: true },
-  jhow: { skin: '#d8a07a', hair: '#1c1412', style: 'short', top: '#8c9aa0', bottom: '#3a4a68', glasses: true, beard: true, wave: true, nm: 'PADRINHO JHOW', sz: 1.1 },
-  marina: { skin: '#f0cdb0', hair: '#2a1a16', style: 'bob', top: '#7a4a38', bottom: '#4a4a68', glasses: true, wave: true, nm: 'MADRINHA MARINA', sz: 0.92 },
-  nana: { skin: '#e8c0a0', hair: '#1c1418', style: 'long', top: '#fafafa', bottom: '#4a4a78', wave: true, nm: 'MADRINHA NANÁ' , sz: 0.92 },
-  silas: { skin: '#d9a47e', hair: '#1c1418', style: 'short', top: '#25252c', bottom: '#7a5a3a', beard: true, nm: 'TIO SILAS', wave: true, sz: 1.2 },
-  aninha: { skin: '#e8c0a0', hair: '#7a4a2a', style: 'long', top: '#fbf3ee', skirt: true, bottom: '#f6a6c4', bow: '#f6a6c4', kid: true, peer: true, nm: 'ANINHA' },
-  malu: { skin: '#e2b896', hair: '#2a1a14', style: 'long', top: '#d4d4dc', skirt: true, bottom: '#c4c4ce', bow: '#ffffff', kid: true, peer: true, nm: 'MALU' },
-  vovo_sil: { skin: '#d6a47e', hair: '#241a1c', style: 'bob', top: '#2a2a36', bottom: '#4a4a68', nm: 'VOVÓ SIL', wave: true },
-  vovo_ivo: { skin: '#c99070', hair: '#8a8682', style: 'short', beard: true, top: '#1f2a5a', bottom: '#5a5a70', nm: 'VOVÔ IVO', wave: true },
+  wandinho: { skin: '#d8a280', hair: '#6a6a74', style: 'short', hat: '#2a3060', olhos: '#5a3018', top: '#eef4fb', ml: true, stripe: '#3a78d8', bottom: '#2a4a9a', nm: 'VOINHO WANDINHO', wave: true },
+  bisavo: { skin: '#e6bd9c', hair: '#e6e4ea', style: 'curto', top: '#8a2438', ml: true, gola: 'camisa', bottom: '#3a3a4a', glasses: '#8a7a8a', wave: true, nm: 'BISA', sz: 0.94 },
+  thamirez: { skin: '#f3d3ba', hair: '#141016', style: 'long', top: '#f0a0b8', skirt: true, bottom: '#2a5f86', apron: '#fff8e8', shades: true, prop: 'cake', nm: 'TITIA THAMIREZ', wide: true, sz: 0.98 },
+  bruno: { skin: '#cd9a72', hair: '#1a1210', style: 'cacho', beard: 'cheia', colar: true, top: '#2a5f86', bottom: '#23252f', shoe: '#e8e8ec', sz: 1.12, wide: true, nm: 'TIO BRUNO', wave: true },
+  nany: { skin: '#eac4a4', hair: '#1c1214', style: 'ondas', top: '#9a8f62', gola: 'v', bottom: '#4a4a68', apron: '#f2e2dc', prop: 'acai', nm: 'TIA NANY' },
+  maciel: { skin: '#dba684', hair: '#4a4444', style: 'topete', top: '#d2e8da', gola: 'camisa', bottom: '#4a4a78', nm: 'TIO MACIEL', wave: true, sz: 1.06 },
+  jhow: { skin: '#d8a07a', hair: '#1c1412', style: 'short', top: '#8c9a98', bottom: '#3a4a68', glasses: true, beard: 'rala', wave: true, nm: 'PADRINHO JHOW', sz: 1.1, broad: true },
+  marina: { skin: '#f3d3ba', hair: '#2a1a16', style: 'bob', top: '#5a3a30', gola: 'v', bottom: '#4a4a68', glasses: '#b8a8a4', wave: true, nm: 'MADRINHA MARINA', sz: 0.92, cheinha: true },
+  nana: { skin: '#e8bf9c', hair: '#1c1418', style: 'long', top: '#f6f6fa', ml: true, gola: 'camisa', cracha: true, bottom: '#2e3450', wave: true, nm: 'MADRINHA NANÁ', sz: 0.92 },
+  silas: { skin: '#d9a47e', hair: '#1c1418', style: 'topete', top: '#25252c', estampa: 'escrita', bottom: '#7a5a3a', shoe: '#c8c8d0', beard: 'rala', nm: 'TIO SILAS', wave: true, sz: 1.2, broad: true },
+  aninha: { skin: '#f0cdb0', hair: '#8a5a34', style: 'ondas', top: '#fbf3ee', skirt: true, bottom: '#f6a6c4', bow: '#f6a6c4', shoe: '#f6a6c4', kid: true, peer: true, nm: 'ANINHA' },
+  malu: { skin: '#e2b896', hair: '#20141a', style: 'ondas', top: '#e4e4ea', skirt: true, estampa: 'quadradinho', bottom: '#d8d8e0', bow: '#ffffff', shoe: '#2a2a34', kid: true, peer: true, nm: 'MALU' },
+  vovo_sil: { skin: '#c99672', hair: '#241a1c', style: 'bob', ondula: true, top: '#2a2a36', ml: true, bottom: '#4a4a68', nm: 'VOVÓ SIL', wave: true },
+  vovo_ivo: { skin: '#bf8866', hair: '#8a8682', style: 'short', beard: 'rala', top: '#1f2a5a', ml: true, bottom: '#5a5a70', nm: 'VOVÔ IVO', wave: true, sz: 1.04 },
   lessi: { custom: 'lessi', nm: 'LESSI' },
-  simone: { skin: '#d29a72', hair: '#2a1a16', style: 'long', top: '#7a828c', bottom: '#9a9aa4', wave: true, nm: 'TIA SIMONE' },
+  simone: { skin: '#d29a72', hair: '#2a1a16', style: 'bob', ondula: true, top: '#5e6e7c', gola: 'v', bottom: '#8e8e98', wave: true, nm: 'TIA SIMONE' },
   maira: { skin: '#d8a27a', hair: '#141014', style: 'long', top: '#7a4ac0', skirt: true, bottom: '#5a34a0', cosplay: 'maga', nm: 'MAÍRA' },
   maiara: { skin: '#d8a27a', hair: '#141014', style: 'long', top: '#e8782a', skirt: true, bottom: '#2a9a94', cosplay: 'raposa', nm: 'MAIARA' },
   laika: { custom: 'laika', nm: 'LAIKA' },
-  binho: { skin: '#e8b694', hair: '#7a6e66', style: 'bald', glasses: true, beard: true, top: '#1c1c22', bottom: '#5a86c0', nm: 'TIO BINHO', wave: true, sz: 1.12 },
-  carla: { skin: '#d8a078', hair: '#3a241a', style: 'long', top: '#f4f2ec', bottom: '#1c1c22', shoe: '#1c1c22', scarf: '#e8e0d0', nm: 'TIA CARLA', wave: true },
-  tia_te: { skin: '#dcaa84', hair: '#1c1418', style: 'short', top: '#25253a', hp: true, wave: false, bottom: '#2a2a30', prop: 'book', nm: 'TIA TÊ' },
-  fabio: { skin: '#f0cdb0', hair: '#7a7a82', style: 'short', top: '#fafafa', spfc: true, bottom: '#4a4a78', nm: 'TIO FÁBIO', wave: true },
-  debora: { skin: '#e0b090', hair: '#2a1a14', style: 'bun', top: '#e84a4a', bottom: '#e84a4a', wave: true, nm: 'PROFESSORA DÉBORA' },
-  grazy: { skin: '#dba988', hair: '#2e1c14', style: 'long', top: '#c0306a', bottom: '#2a2a3a', wave: true, nm: 'PROFESSORA GRAZY' },
-  luh: { skin: '#d49a74', hair: '#7a4a28', style: 'bob', top: '#2f7a5a', bottom: '#4a4a78', wave: true, nm: 'TEACHER LUH' },
-  henry: { skin: '#f2d2b8', hair: '#4a3022', style: 'short', top: '#f6f2ea', bottom: '#d8d4cc', kid: true, wave: true, nm: 'HENRY' },
-  benicio: { skin: '#f0cfb4', hair: '#6a4a30', style: 'short', top: '#f08a3c', bottom: '#d8d8dc', kid: true, wave: true, nm: 'BENÍCIO' },
-  perola: { skin: '#f0cdb0', hair: '#3a2418', style: 'bun', top: '#b8a8e8', skirt: true, bottom: '#8ec6e8', bow: '#f6a6c4', kid: true, nm: 'PÉROLA' },
+  binho: { skin: '#e8b694', hair: '#7a6e66', style: 'bald', olhos: '#4a9ae8', glasses: '#8a90a0', beard: 'cavanhaque', top: '#26262e', ml: true, bottom: '#5a86c0', nm: 'TIO BINHO', wave: true, sz: 1.12, broad: true },
+  carla: { skin: '#d8a078', hair: '#2e1c18', style: 'long', top: '#f4f2ec', ml: true, bottom: '#1c1c22', shoe: '#1c1c22', scarf: '#ead9c0', nm: 'TIA CARLA', wave: true },
+  tia_te: { skin: '#dcaa84', hair: '#1c1418', style: 'long', top: '#25253a', hp: true, wave: false, bottom: '#2a2a30', prop: 'book', nm: 'TIA TÊ', wide: true },
+  fabio: { skin: '#f0cdb0', hair: '#4a3a34', style: 'short', top: '#fafafa', spfc: true, bottom: '#2a2a3a', beard: 'rala', nm: 'TIO FÁBIO', wave: true },
+  debora: { skin: '#e0b090', hair: '#2a1a14', style: 'bun', top: '#e84a4a', gola: 'v', semManga: true, bottom: '#28406a', wave: true, nm: 'PROFESSORA DÉBORA' },
+  grazy: { skin: '#dba988', hair: '#24161a', style: 'ondas', top: '#c8307a', ml: true, gola: 'alta', bottom: '#2a2a3a', wave: true, nm: 'PROFESSORA GRAZY' },
+  luh: { skin: '#c98e68', hair: '#4a2e20', mecha: '#c08a4c', style: 'curly', top: '#2f7a5a', gola: 'ombro', semManga: true, bottom: '#4a4a78', wave: true, nm: 'TEACHER LUH' },
+  henry: { skin: '#f2d2b8', hair: '#5a3c2a', style: 'short', top: '#f8f5ee', gola: 'polo', bottom: '#d8d4cc', short: true, kid: true, wave: true, nm: 'HENRY' },
+  rayssa: { skin: '#f0c8aa', hair: '#b48a5e', style: 'ondas', top: '#1e2440', babado: true, bottom: '#6a9ad0', shoe: '#e8ddc8', colar: true, wave: true, nm: 'TIA RAYSSA' },
+  biso: { skin: '#d8b090', hair: '#b8b4b0', style: 'bald', clown: true, glasses: '#2a2228', top: '#22304a', ml: true, gola: 'camisa', bottom: '#4a4a54', nm: 'BISO' },   // aparece no quadro e nas lembranças
+  benicio: { skin: '#f0cfb4', hair: '#5a4030', style: 'topete', top: '#f0803c', estampa: 'xadrez', gola: 'camisa', bottom: '#eeeae2', short: true, shoe: '#2a2228', kid: true, wave: true, nm: 'BENÍCIO' },
+  perola: { skin: '#f0cdb0', hair: '#6a4630', style: 'bun', top: '#b8a8e8', estampa: 'escama', skirt: true, bottom: '#8ec6e8', bow: '#f6a6c4', kid: true, nm: 'PÉROLA' },
   pedro: { skin: '#f0cdb0', hair: '#3a2418', style: 'short', top: '#8ed0a8', bottom: '#d8d8dc', kid: true, wave: true, nm: 'PEDRO' },
-  livia: { skin: '#c98e68', hair: '#1c1418', style: 'pigtailsL', top: '#fbf3f0', skirt: true, bottom: '#e8484e', bow: '#ffffff', kid: true, nm: 'LÍVIA' },
-  edilene: { skin: '#e8b894', hair: '#4a2a1a', style: 'bob', top: '#8ab4e8', skirt: true, bottom: '#c08a60', apron: '#fff8e8', wave: true, nm: 'TIA EDILENE' },
+  livia: { skin: '#c98e68', hair: '#1c1418', style: 'pigtailsL', top: '#fbf3f0', estampa: 'cereja', skirt: true, bottom: '#fbf3f0', shoe: '#e02c3c', bow: '#ffffff', kid: true, nm: 'LÍVIA' },
+  edilene: { skin: '#e0ad88', hair: '#4a2a1a', style: 'bob', ondula: true, top: '#eaf2fb', estampa: 'floral', semManga: true, skirt: true, longo: true, bottom: '#c89a72', wave: true, nm: 'TIA EDILENE' },
   magal: { custom: 'magal', nm: 'MAGAL' },
-  miguel: { skin: '#f0cdb0', hair: '#4a3224', style: 'short', beard: true, top: '#4a4a30', bottom: '#b8aa98', nm: 'MIGUEL', wave: true },
-  rafa: { skin: '#e8bc98', hair: '#3a2418', style: 'long', top: '#1f5a46', skirt: true, bottom: '#1f5a46', nm: 'RAFA', wave: true },
-  edson: { skin: '#d89a6c', hair: '#4a4650', style: 'bald', clown: true, top: '#7a1a3a', bottom: '#2a2a48', glasses: true, wide: true, nm: 'TIO EDSON', wave: true },
-  edicao: { skin: '#e4b08c', hair: '#1a1210', style: 'short', top: '#1a1a24', bottom: '#2a2a40', beard: true, nm: 'EDINHO', wave: true },
-  nathalia: { skin: '#efc8a6', hair: '#120e12', style: 'long', top: '#1a1a24', skirt: true, bottom: '#8aa0c0', nm: 'NATHALIA', wave: true },
-  guilherme: { skin: '#e4b08c', hair: '#1a1210', style: 'short', top: '#1f2a44', bottom: '#9aa8c0', muscle: true, shades: true, beard: true, nm: 'GUILHERME' },
-  lele: { skin: '#f2d0b6', hair: '#3a2418', style: 'long', top: '#7aa8d8', coat: true, nm: 'LELÊ', wave: true },
-  leone: { skin: '#e6b890', hair: '#1c1412', style: 'short', top: '#7aa8d8', coat: true, beard: true, nm: 'LEONE', wave: true }
+  miguel: { skin: '#f0cdb0', hair: '#4a3224', style: 'topete', beard: 'cheia', top: '#4a4a34', ml: true, gola: 'camisa', bottom: '#c4b6a2', shoe: '#e8e8ec', nm: 'MIGUEL', wave: true, sz: 1.06 },
+  rafa: { skin: '#e8bc98', hair: '#2a1a14', style: 'ondas', top: '#1f5a4a', gola: 'ombro', semManga: true, skirt: true, longo: true, bottom: '#1f5a4a', nm: 'RAFA', wave: true },
+  edson: { skin: '#d89a6c', hair: '#4a4650', style: 'bald', clown: true, top: '#7a1a3a', gola: 'camisa', bottom: '#2a2a48', glasses: '#7a7a8a', wide: true, nm: 'TIO EDSON', wave: true },
+  edicao: { skin: '#e4b08c', hair: '#1a1210', style: 'topete', top: '#1e1e28', gola: 'camisa', bottom: '#3a3a4a', beard: 'rala', nm: 'EDINHO', wave: true, sz: 1.06 },
+  nathalia: { skin: '#efc8a6', hair: '#120e12', style: 'long', top: '#26222c', ml: true, belly: true, bottom: '#9ab0cc', nm: 'NATHALIA', wave: true },
+  guilherme: { skin: '#e4b08c', hair: '#1a1210', style: 'topete', top: '#1f2a44', estampa: 'escrita', bottom: '#a4b4cc', shoe: '#e8e8ec', muscle: true, oculosEscuros: '#1c1c26', beard: 'rala', nm: 'GUILHERME', sz: 1.1 },
+  lele: { skin: '#f2d0b6', hair: '#3a2418', style: 'ondas', top: '#7aa8d8', coat: true, bottom: '#4a5a80', nm: 'LELÊ', wave: true },
+  leone: { skin: '#dba784', hair: '#1c1412', style: 'topete', top: '#7aa8d8', coat: true, beard: 'rala', bottom: '#3a4460', nm: 'LEONE', wave: true, sz: 1.06 }
 };
 
 // ---------- modelos dos amiguinhos (bebê, engatinhando e crescendo junto com a Lilívia) ----------
@@ -485,7 +516,7 @@ const _fundo = document.createElement('canvas'); _fundo.width = 240; _fundo.heig
 function larguraDe(a) {
   if (a.custom) return 34;
   if (a.peer) return 36;
-  return (a.skirt && !a.kid ? 42 : 36 + (a.wide ? 10 : 0) + (a.broad || a.muscle ? 6 : 0) + (a.cosplay ? 4 : 0)) * (a.sz || 1);
+  return (a.skirt && !a.kid ? 42 : 36 + (a.wide ? 8 : 0) + (a.broad || a.muscle ? 6 : 0) + (a.cosplay ? 4 : 0)) * (a.sz || 1);
 }
 function espacar(lista) {
   lista._ok = true;
@@ -511,7 +542,7 @@ function drawPlace(c) {
     const an = typeof animAtor === 'function' ? animAtor(a, ai) : null;
     if (an && an.horse) { drawSized(c, an.x, 108 + an.y, 2 * (a.sz || 1), cc => drawCavalo(cc, a, an.horse)); return; }
     if (an) a = Object.assign({}, a, an.look, { x: an.x });
-    const pm = a.peer ? PEER_MODEL[a.id] : null, pst = pm ? stageOf(ageM() + pm.dage) : 0, SCP = pm ? PSC[pst] : 2 * (a.sz || 1);
+    const pm = a.peer ? PEER_MODEL[a.id] : null, pst = pm ? stageOf(ageM() + pm.dage) : 0, SCP = pm ? PSP[pst] : 2 * (a.sz || 1);
     const ay = 108 + (an ? an.y : Math.sin(T / 14 + a.x) > 0.75 ? -1 : 0);
     drawSized(c, a.x, ay, SCP, (cc) => {
       if (a.custom === 'magal') drawMagal(cc, 0, 0, T);
@@ -563,7 +594,7 @@ async function casaDoce(d) {
   const i = await choose(['Entrar em casa', 'Ficar na rua'], { cols: 1, prompt: 'Minha casa' });
   if (i === 0) {
     await fadeTo(1); place.bg = 'casa'; place.actors = [actor('papaleco', 40), actor('mamaleca', 100)]; place.hideLili = false; place.working = false; place.lx = 190; mode = 'place'; await fadeTo(0);
-    try { await PLACES.casa(); } catch (e) { console.error(e); }
+    try { await PLACES.casa(); } catch (e) { limparTela(e); }
     await flushAch(); save();
     await fadeTo(1); mode = 'town'; await fadeTo(0); town.busy = false;
     await askHome(); return;
@@ -572,11 +603,11 @@ async function casaDoce(d) {
 }
 async function visitInside(id) {
   const keep = { bg: place.bg, actors: place.actors, lx: place.lx };
-  S.visited = S.visited || {}; S.visited[id] = 1;
+  S.visited = S.visited || {}; S.visited[id] = 1; marcar('v_' + id);
   await fadeTo(1);
   place.bg = id; place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false; mode = 'place';
   await fadeTo(0);
-  try { await PLACES[id](); } catch (e) { console.error(e); }
+  try { await PLACES[id](); } catch (e) { limparTela(e); }
   await flushAch(); save();
   await fadeTo(1);
   place.bg = keep.bg; place.actors = keep.actors; place.lx = keep.lx; place.hop = false; mode = 'place';
@@ -592,16 +623,17 @@ function drawSized(c, x, y, k, fn) {
   c.imageSmoothingEnabled = sm;
 }
 // escala da Lilívia (e dos amigos da idade dela) nos lugares: cresce até o tamanho dos adultos
-const PSC = [1.0, 1.1, 1.5, 1.6, 1.8, 1.9, 2, 2];
+const PSC = [1.0, 1.1, 1.5, 1.6, 1.5, 1.48, 1.7, 1.66];   // ela cresce, mas não passa dos adultos
+const PSP = [1.0, 1.1, 1.5, 1.6, 1.8, 1.9, 2, 2];   // amigos
 async function enterPlace(d) {
   town.busy = true;
   if (d.id === 'casa') { town.busy = false; await casaDoce(d); return; }
-  grant('passeio'); if (S) { S.visited = S.visited || {}; S.visited[d.id] = 1; }
+  grant('passeio'); if (S) { S.visited = S.visited || {}; S.visited[d.id] = 1; marcar('v_' + d.id); }
   await fadeTo(1);
   place.bg = d.id; place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false;
   mode = 'place';
   await fadeTo(0);
-  try { await PLACES[d.id](); } catch (e) { console.error(e); }
+  try { await PLACES[d.id](); } catch (e) { limparTela(e); }
   await flushAch();
   save();
   await fadeTo(1);
@@ -650,7 +682,8 @@ const PAI_NOSSO = 'Pai nosso, que estais no céu, santificado seja o vosso nome;
 const AVE_MARIA = 'Ave Maria, cheia de graça, o Senhor é convosco; bendita sois vós entre as mulheres e bendito é o fruto do vosso ventre, Jesus. Santa Maria, Mãe de Deus, rogai por nós, pecadores, agora e na hora de nossa morte. Amém.';
 const GLORIA = 'Glória ao Pai, ao Filho e ao Espírito Santo. Como era no princípio, agora e sempre. Amém.';
 const MELODIA = [392, 392, 440, 494, 494, 440, 392, 330, 294, 330, 392, 392, 330, 294, 262, 0, 330, 330, 392, 440, 440, 392, 330, 294, 262, 294, 330, 294, 262, 196, 262, 0];
-async function playMelody(notes, step = 0.3) { notes.forEach((f, i) => { if (f) tone(f, step * 0.95, 'square', 0.045, i * step); }); await wait(notes.length * step * 1000); }
+let tocando = 0;   // enquanto alguém canta, a música de fundo espera
+async function playMelody(notes, step = 0.3) { tocando++; notes.forEach((f, i) => { if (f) tone(f, step * 0.95, 'square', 0.045, i * step); }); await wait(notes.length * step * 1000); tocando--; }
 function drawRosary(c, n) {
   box(c, 76, 4, 88, 86, { fill: '#fffaf0' });
   for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 10, x = 120 + Math.cos(a) * 28, y = 34 + Math.sin(a) * 24; disc(c, x, y, 3, 3, i < n ? '#e8c050' : '#a8a8c0'); R(c, x - 1, y - 1, 1, 1, '#fff'); }
@@ -677,15 +710,17 @@ async function rezar() {
   }
 }
 // ----- histórias da Tia Tê -----
-async function contarHistoria(story) {
-  place.reading = true;
-  await say('"' + story[0] + '"', { who: 'TIA TÊ LENDO' });
-  await say(story[1], { who: 'TIA TÊ LENDO' });
+// história surpresa: primeiro as que ela ainda não ouviu
+function novaHistoria() { const t = STORY_SETS.flatMap(s => s.list), n = t.filter(x => !(S.read && S.read[x[0]])); return pick(n.length ? n : t); }
+async function contarHistoria(story, who = 'TIA TÊ') {
+  place.reading = true; marcar('historia');
+  await say('"' + story[0] + '"', { who: who + ' LENDO' });
+  await say(story[1], { who: who + ' LENDO' });
   place.reading = false;
   S.read = S.read || {}; S.read[story[0]] = 1;
   add({ diversao: 18, carinho: 12, sono: -2 }); grant('tia_te'); burst('heart', 3, place.lx, 70);
   const n = Object.keys(S.read).length; if (n >= 10) grant('leitora10'); if (n >= 50) grant('leitora50'); if (n >= 100) grant('leitora100');
-  await say('Lilívia bateu palminhas! "De novo, de novo!"  (' + n + ' de ' + STORY_TOTAL + ' histórias)');
+  await say(sortear('fimhist' + (ageM() < 12 ? 0 : ageM() < 84 ? 1 : 2), ageM() < 12 ? ['Lilívia ouviu tudo, de olhinhos arregalados!', 'Ela quis pegar a página com a mãozinha.', 'Um bocejo, um sorriso e fim da história.'] : ageM() < 84 ? ['Lilívia bateu palminhas! "De novo, de novo!"', '"E depois?" Ela sempre quer saber o que vem depois.', 'Ela virou a última página e fez "ahhh!"', '"Agora outra!" E já foi puxando o próximo livro.'] : ['"Eu adoro esse final", disse a Lilívia.', 'Ela ficou um tempo pensando na história.', '"Um dia eu escrevo a minha", disse ela.']) + '  (' + n + ' de ' + STORY_TOTAL + ' histórias)');
 }
 async function escolherHistoria() {
   for (; ;) {
@@ -741,9 +776,8 @@ const PLACES = {
         await say('Pula, pula, pula! A Lilívia pulou na sala toda, e a Bisa só pediu: "Cuidado com a cabecinha!"', { who: 'BISA' });
       } else if (i === 2) await rezar();
       else if (i === 3) {
-        await say('No quadro, o Biso sorri de óculos e suéter azul. A Lilívia deu um beijinho no vidro.');
-        await say('A Bisa suspirou: "O seu Biso era trabalhador e adorava ver a família reunida. O coração dele está sempre aqui."', { who: 'BISA' });
-        await say('O Biso trabalhou muitos anos no Bar do Zé Soldado, aqui do lado. Que tal visitar?', { who: 'BISA' });
+        await say(sortear('quadro', ['No quadro, o Biso sorri de óculos e suéter azul. A Lilívia deu um beijinho no vidro.', 'A Bisa acendeu a velinha e ajeitou o quadro com carinho.', 'A Lilívia mandou um beijo para o quadro. Parecia que o Biso ia piscar.']));
+        await lembrarBiso('BISA');
         add({ carinho: 24 }); grant('biso'); burst('heart', 5, place.lx, 60);
       } else if (i === 4) { add({ carinho: 42, sono: 4 }); burst('heart', 6, place.lx, 70); grant('bisa'); comecarAnim('colo', 'BISA'); await say('A Bisa abraçou a Lilívia e cantou uma musiquinha bem baixinho.', { who: 'BISA' }); place.anim = null; }
       else if (i === 5) { add({ fome: 26, diversao: 6 }); sfx('eat'); await say('A Bisa trouxe pãozinho quentinho, um suquinho e uma frutinha picada.', { who: 'BISA' }); }
@@ -759,8 +793,8 @@ function markerPos(now) { const x = ((now - mini.t0) * mini.speed) % 2; return x
 async function timing({ theme, rounds = 4, title, ings }) {
   if (ings) rounds = ings.length;
   const st = curStage();
-  const zw = [0.24, 0.22, 0.2, 0.17, 0.14, 0.12][st];
-  mini = { theme, title, ings, rounds, round: 0, hits: 0, zone: 0.5, zw, speed: 0.0008 + st * 0.00012, t0: performance.now(), res: null, done: false, color: theme === 'unhas' ? NAILS[S._nailPick] : null };
+  const zw = [0.24, 0.22, 0.2, 0.17, 0.15, 0.14, 0.13, 0.13][st];
+  mini = { theme, title, ings, rounds, round: 0, hits: 0, zone: 0.5, zw, speed: 0.0008 + Math.min(st, 5) * 0.0001, t0: performance.now(), res: null, done: false, color: theme === 'unhas' ? NAILS[S._nailPick] : null };
   overlay = drawMini;
   for (let r = 0; r < rounds; r++) {
     mini.round = r; mini.res = null; mini.zone = 0.22 + Math.random() * 0.56; mini.t0 = performance.now();
@@ -876,7 +910,7 @@ async function comer(k) {
 async function comerMenu() {
   const m = mesAtual();
   const it = m < 6 ? [['Mamar no peito', 'peito'], ['Mamadeira', 'bottle']]
-    : (m < 24 ? [['Mamar no peito', 'peito']] : []).concat([['Comidinha', 'comida'], ['Mamadeira', 'bottle'], ['Maçã', 'apple'], ['Uvinhas', 'grapes'], ['Açaí', 'acai'], ['Docinho', 'sweet']]);
+    : (m < 24 ? [['Mamar no peito', 'peito']] : []).concat([['Comidinha', 'comida']], m < 36 ? [['Mamadeira', 'bottle']] : [], [['Maçã', 'apple'], ['Uvinhas', 'grapes'], ['Açaí', 'acai'], ['Docinho', 'sweet']]);
   const i = await choose(it.map(x => x[0]), { cols: m < 6 ? 1 : 2 });
   if (i >= 0) await comer(it[i][1]);
 }
@@ -884,7 +918,8 @@ async function brincar(k) {
   const st = curStage();
   if (k === 'tummy') { await tummyTime(); return; }
   if (k === 'contraste') { await contraste(); return; }
-  passar(30); if (k === 'livro') marcar('leitura');
+  if (k === 'j') { const op = [['Cadê? Achou!', 'esconde'], ['Estourar bolhas', 'bolhas'], ['Cosquinha', 'cosquinha'], ['No ritmo', 'ritmo']].concat(ageM() >= 12 ? [['Pega-pega', 'pega']] : []), i = await choose(op.map(x => x[0]).concat(['Voltar']), { cols: 2, prompt: 'Jogar o quê?' }); if (i < 0 || i >= op.length) return; passar(20); const n = await jogarTipo(op[i][1]); burst('heart', 5, 150, 70); await say(sortear('fimjogo', ['Que farra! A Lilívia não parava de rir.', 'Mais uma? Ela topa todas!', 'Ufa! Hora de respirar... e brincar de novo.', 'A casa ficou cheia de risada.', 'Foi o melhor pedaço da tarde!', 'Ela pediu bis com o olhar.']) + (n ? '  (' + n + (n === 1 ? ' ponto)' : ' pontos)') : '')); return; }
+  passar(30); if (k === 'livro') { marcar('leitura'); marcar('historia'); }
   if (k === 'livro') {
     const b = pick(BOOKS); A = { pose: 'front', prop: 'book' };
     await say('Lilívia folheia o livro: "' + b.t + '"');
@@ -932,8 +967,8 @@ async function brincar(k) {
 }
 async function brincarMenu() {
   const st = curStage();
-  const it = [...(mesAtual() < 6 ? [['Tummy time', 'tummy']] : []), ...(mesAtual() < 4 ? [['Contraste', 'contraste']] : []), ['Ler livro', 'livro'], ['Dançar', 'danca'], ['Papaleco violão', 'violao'], ['Ouvir música', 'radio'], st >= 1 ? ['Bola', 'bola'] : ['Bola', 'x'], st >= 1 ? ['Blocos', 'blocos'] : ['Blocos', 'x'], st >= 2 ? ['Boneca', 'boneca'] : ['Boneca', 'x'], st >= 1 ? ['Teletubbies', 'tele'] : ['Teletubbies', 'x'], st >= 1 ? ['Minnie e Mickey', 'mm'] : ['Minnie e Mickey', 'x'], ['Bolhas de sabão', 'bolhas']];
-  const i = await choose(it.map(x => ({ t: x[0], off: x[1] === 'x' })), { cols: 2 });
+  const it = [['Minijogos', 'j'], ...(mesAtual() < 6 ? [['Tummy time', 'tummy']] : []), ...(mesAtual() < 4 ? [['Contraste', 'contraste']] : []), ['Ler livro', 'livro'], ['Dançar', 'danca'], ['Papaleco violão', 'violao'], ['Ouvir música', 'radio'], st >= 1 ? ['Bola', 'bola'] : ['Bola', 'x'], st >= 1 ? ['Blocos', 'blocos'] : ['Blocos', 'x'], st >= 2 ? ['Boneca', 'boneca'] : ['Boneca', 'x'], st >= 1 ? ['Teletubbies', 'tele'] : ['Teletubbies', 'x'], st >= 1 ? ['Minnie e Mickey', 'mm'] : ['Minnie e Mickey', 'x'], ['Bolhas de sabão', 'bolhas']].filter(x => x[1] !== 'x');
+  const i = await choose(it.map(x => x[0]), { cols: 2, rows: 4 });
   if (i >= 0) await brincar(it[i][1]);
 }
 // ----- violão do Papaleco -----
@@ -951,7 +986,7 @@ async function violao() {
   const j = await choose(['Estrelinha', 'Canção da Lilívia', 'Voltar'], { cols: 1, prompt: 'Qual música?' });
   if (j < 0 || j > 1) return;
   const song = SONGS[j === 0 ? 'estrelinha' : 'lilivia'];
-  A = { prop: 'violao', nopanel: true, pose: st === 0 ? undefined : 'dance' };
+  marcar('violao'); A = { prop: 'violao', nopanel: true, pose: st === 0 ? undefined : 'dance' };
   await say(pick(['O Papaleco pegou o violão, afinou as cordas e sorriu: "Essa é pra você, Lilívia."', 'Plim, plom, plim... O Papaleco sentou com o violão e começou a cantar bem baixinho.']), { who: 'PAPALECO' });
   for (const [txt, notes] of song.parts) { lyric(txt); burst('note', 2, 80, 60); await playMelody(notes, 0.3); }
   dlg = null; burst('heart', 6, 150, 70); sfx('heart');
@@ -1052,14 +1087,15 @@ async function cuidar(k) {
   }
 }
 const HAIRS = [['pig', 'Maria-chiquinha'], ['tail', 'Rabo de cavalo'], ['long', 'Solto'], ['bun', 'Coque']];
-const DRESSES = { verde: 'Verde', rosa: 'Rosa', azul: 'Azul', roxo: 'Roxo', amarelo: 'Amarelo' };
 async function visual() {
-  const st = curStage();
-  if (st < 5) { await say(st < 3 ? 'Ainda é cedo pra penteados. Um laçarote já ajuda!' : 'Hoje o penteado é de maria-chiquinha. Quando virar mocinha, ela escolhe o visual!'); return; }
-  const i = await choose(HAIRS.map(h => h[1]).concat(['Cor do laço', 'Voltar']), { cols: 2, prompt: 'Visual da Lilívia' });
-  if (i < 0 || i === HAIRS.length + 1) return;
-  if (i < HAIRS.length) { S.hair = HAIRS[i][0]; add({ diversao: 8, carinho: 6 }); grant('cabelo'); burst('heart', 3, 150, 70); await say('Penteado novo! Lilívia se olhou no espelho toda orgulhosa.'); }
-  else { const k = Object.keys(BOWS || {}); if (k.length) { const j = await choose(k.map(x => x[0].toUpperCase() + x.slice(1)), { cols: 2, prompt: 'Cor do laço' }); if (j >= 0) { S.bow = k[j]; add({ diversao: 6 }); } } }
+  const st = curStage(), op = (st >= 5 ? HAIRS.map(h => [h[1], 'h', h[0]]) : []).concat([['Cor do laço', 'l'], ['Cor do vestido', 'v'], ['Voltar', '']]);
+  const i = await choose(op.map(x => x[0]), { cols: 2, prompt: 'Visual da Lilívia' }), o = op[i]; if (!o || !o[1]) return;
+  if (o[1] === 'h') { S.hair = o[2]; add({ diversao: 8, carinho: 6 }); grant('cabelo'); burst('heart', 3, 150, 70); await say('Penteado novo! Lilívia se olhou no espelho toda orgulhosa.'); return; }
+  const laco = o[1] === 'l', k = Object.keys(laco ? BOWS : VESTIDOS), nome = x => laco ? x[0].toUpperCase() + x.slice(1) : VESTIDOS[x][0];
+  const c = await choose(k.map(nome), { cols: 2, prompt: laco ? 'Cor do laço' : 'Cor do vestido' }); if (c < 0) return;
+  if (laco) S.bow = k[c]; else { S.dress = k[c]; vestir(); }
+  add({ diversao: 6, carinho: 4 }); burst('star', 4, 150, 70); sfx('good'); save();
+  await say(sortear('visual', ['Prontinha! Está uma belezura.', 'Uma voltinha para mostrar... linda!', 'A Mamaleca aprovou e já tirou foto.', 'Combinou direitinho com o sorriso dela.', 'O espelho até piscou para a Lilívia.', '"Essa puxou o bom gosto da mãe", disse o Papaleco.']));
 }
 async function cuidarMenu() {
   const st = curStage();
@@ -1079,24 +1115,6 @@ async function dormir() {
   await fadeTo(1); sleeping = false; passar(90); S.needs.sono = clamp(S.needs.sono + 60, 0, 100); add({ carinho: 6 }); await fadeTo(0);
   sfx('good'); await acordar(true);
 }
-const JOB_TASKS = {
-  chef: ['O pedido chegou: risoto para a mesa 5!', 'Você precisa decidir: o molho está salgado demais. O que faz?', 'O fornecedor atrasou. Como resolve o cardápio?'],
-  confeiteira: ['A noiva quer o bolo mais alto do que a receita comporta.', 'A cliente é alérgica a nozes. O que você confere?', 'A encomenda de 100 brigadeiros está pronta quase na hora.'],
-  advogada: ['O cliente pede que você esconda um documento.', 'Um acordo justo está na mesa, mas a outra parte está nervosa.', 'Você descobre um erro no seu próprio parecer.'],
-  professora: ['Um aluno está com dificuldade e a turma está agitada.', 'Dois alunos brigaram no recreio.', 'A prova ficou longa demais para o tempo da aula.'],
-  medica: ['O paciente chegou com dor, mas há uma fila longa.', 'Um exame veio com resultado duvidoso.', 'Um paciente tem medo de tomar a vacina.'],
-  psicologa: ['Uma paciente conta algo muito difícil. O que priorizar?', 'Um amigo pede para você atender a esposa dele.', 'Você percebe que está cansada depois de muitas sessões.'],
-  comerciante: ['O estoque do produto mais vendido está acabando.', 'Um cliente reclama do atendimento.', 'Chegou a hora de fechar o caixa, mas falta um troco.']
-};
-const JOB_CHOICES = {
-  chef: [['Provo, corrijo e refaço', 1], ['Mando assim mesmo', 0], ['Culpo o ajudante', 0]],
-  confeiteira: [['Explico e proponho um bolo possível', 1], ['Prometo e torço', 0], ['Escondo o problema', 0]],
-  advogada: [['Recuso e oriento com ética', 1], ['Escondo mesmo assim', 0], ['Finjo que não vi', 0]],
-  professora: [['Escuto, acolho e organizo a turma', 1], ['Ignoro e sigo a aula', 0], ['Grito pra todos calarem', 0]],
-  medica: [['Triagem cuidadosa e explico com calma', 1], ['Apresso o atendimento', 0], ['Dispenso o paciente', 0]],
-  psicologa: [['Sigo o sigilo e a ética, encaminho se preciso', 1], ['Aceito o pedido', 0], ['Conto para outros', 0]],
-  comerciante: [['Planejo a reposição e dou atenção ao cliente', 1], ['Deixo pra depois', 0], ['Ignoro a reclamação', 0]]
-};
 async function escolherProfissao() {
   const JK = Object.keys(JOBS);
   const i = await choose(JK.map(k => JOBS[k].name).concat(['Voltar']), { cols: 2, prompt: 'Qual profissão?' });
@@ -1104,30 +1122,7 @@ async function escolherProfissao() {
   S.job = JK[i]; save();
   await say('A Lilívia agora é ' + JOBS[JK[i]].name.toLowerCase() + '! Cada profissão tem sua responsabilidade.');
   return true;
-}
-async function trabalhar() {
-  if (!S.job) { if (!(await escolherProfissao())) return; }
-  if (S.needs.sono < 25 || S.needs.fome < 25) { await say('Ela está cansada ou com fome demais para trabalhar com atenção. Cuide dela primeiro!'); return; }
-  const j = JOBS[S.job];
-  await fadeTo(1); place.bg = 'casa'; place.actors = []; place.hideLili = false; place.working = true; place.lx = 120; mode = 'place'; await fadeTo(0);
-  await say('Primeiro dia de trabalho como ' + j.name.toLowerCase() + '!');
-  let ok = 0;
-  const tasks = JOB_TASKS[S.job].slice().sort(() => Math.random() - 0.5);
-  for (const t of tasks) {
-    await say(t);
-    const ch = JOB_CHOICES[S.job].map(x => x).sort(() => Math.random() - 0.5);
-    const i = await choose(ch.map(x => x[0]), { cols: 1, cancel: false, prompt: 'O que a Lilívia faz?' });
-    if (ch[i][1]) { ok++; sfx('good'); await say('Boa decisão, com responsabilidade!'); } else { sfx('miss'); await say('Hmm... isso causou um probleminha. Da próxima vez, pense nas pessoas envolvidas.'); }
-  }
-  const hits = await timing({ theme: 'bolo', title: 'TURNO DE TRABALHO', rounds: 4 });
-  const pay = 5 + ok * 4 + hits * 2;
-  S.coins = (S.coins || 0) + pay; S.stars += Math.floor(pay / 5);
-  add({ sono: -14, fome: -14, diversao: -6, carinho: 4 }); grant('trabalho'); if (S.coins >= 20) grant('salario');
-  place.working = false;
-  await say('Fim do turno! Ganhou ' + pay + ' moedas (total ' + S.coins + ').');
-  await fadeTo(1); mode = 'home'; await fadeTo(0);
-}
-const CAR_FALAS = [
+}const CAR_FALAS = [
   ['PAPALECO', 'Olha, Lilívia, uma vaquinha! Muuuu!'], ['MAMALECA', 'Veja só: uma nuvem em forma de coelhinho!'], ['PAPALECO', 'Sinal vermelho: o carro para. Sinal verde: o carro vai!'],
   ['MAMALECA', 'Quem quer cantar? "O sapo não lava o pé..."'], ['PAPALECO', 'Cinto afivelado, cadeirinha firme. Segurança em primeiro lugar!'], ['MAMALECA', 'Olha o cachorrinho passeando lá fora. Au au!'],
   ['PAPALECO', 'Aquele ônibus amarelo é enorme, não é? Fom, fom!'], ['MAMALECA', 'Respira o ventinho da janela. Que cheirinho de mato!'], ['PAPALECO', 'Já, já a gente chega. Falta só uma curvinha.'],
@@ -1156,14 +1151,15 @@ const CAR_DEST = {
   nany: [['PAPALECO', 'Vamos no açaí da Nany! Hoje tem Tia Nany e Tio Maciel.'], ['MAMALECA', 'Quem sabe a Lilívia prova um pouquinho de fruta.']],
   consultorio: [['PAPALECO', 'Hoje você vai conhecer onde o Papaleco trabalha: o consultório!'], ['MAMALECA', 'Cheio de livros... só não vale puxar todos da estante, viu?']],
   jhow: [['PAPALECO', 'Vamos na casa dos padrinhos: o Jhow e a Marina! A Pérola também mora lá.'], ['MAMALECA', 'Eles mal podem esperar pra apertar a afilhada.']],
-  nana: [['PAPALECO', 'Hoje a viagem é para Poços de Caldas, ver a Madrinha Naná e o Tio Silas!'], ['MAMALECA', 'Olha a serra pela janela, filha. As primas estão esperando!']],
+  nana: [['PAPALECO', 'Hoje a viagem é para Poços de Caldas, ver a Madrinha Naná e o Tio Silas!'], ['MAMALECA', 'Olha a serra pela janela, filha. Tomara que as primas estejam lá!']],
   vovosil: [['PAPALECO', 'Pé na estrada: hoje é viagem longa, até Uberlândia, ver a Vovó Sil e o Vovô Ivo!'], ['PAPALECO', 'Vacas na estrada! "Olha o pé de churrasco!", como diz o Vovô Ivo.'], ['MAMALECA', 'Levei lanche e paninho. A viagem é longa!']],
+  rayssa: [['PAPALECO', 'A casa do Benício é aqui do lado. Vamos a pé mesmo, é só passar pelo portão!'], ['MAMALECA', 'Vizinho bom é assim: a gente nem precisa ligar o carro.'], ['PAPALECO', 'Toc, toc! Será que os vizinhos estão em casa? A Tia Rayssa sempre está de braços abertos.']],
   simone: [['PAPALECO', 'Vamos a Poços ver a Tia Simone, a gêmea da minha mãe, e as primas!'], ['MAMALECA', 'Maíra e Maiara, gêmeas também. Cuidado para não trocar o nome delas!']],
   binho: [['PAPALECO', 'Rumo a São Paulo, visitar o Tio Binho e a Tia Carla!'], ['PAPALECO', 'Olha quanto prédio! Daqui a pouco a gente chega.'], ['MAMALECA', 'A Tia Carla já deve ter olhado o horóscopo da Lilívia de hoje.']],
   tia_te: [['PAPALECO', 'Vamos na Tia Tê, a bruxinha da Grifinória!'], ['MAMALECA', 'Ela guardou uma história só pra Lilívia.']],
   parque: [['PAPALECO', 'Vamos ao parque brincar com os amiguinhos!'], ['MAMALECA', 'Levei o paninho e a garrafinha. Tudo pronto pro parque.']],
   hospital: [['PAPALECO', 'Hoje é consulta com a Tia Lelê. Ela é médica e cuida da Lilívia.'], ['MAMALECA', 'Vai ser rapidinho, e a gente volta pra casa.']],
-  distrib: [['PAPALECO', 'Vamos passar no distribuidor da família.'], ['MAMALECA', 'Lilívia, olha quantas caixas e paletes!']],
+  distrib: [['PAPALECO', 'Vamos passar na Distribuidora do Edson!'], ['MAMALECA', 'Lilívia, olha quantas caixas e paletes!']],
   clube: [['PAPALECO', 'Hoje é dia de Alfenas Tênis Clube! Piscina, toboágua, quadra e picolé.'], ['MAMALECA', 'Protetor solar, chapéu e boia na bolsa. Ela ama!']],
   piscina: [['PAPALECO', 'Hoje tem natação com a Tia Débora! Ploc, ploc na água.'], ['MAMALECA', 'Toalhinha e fraldinha de água na bolsa. Tudo certo!']],
   musica: [['PAPALECO', 'Vamos para a aula de música! Vai ter chocalho e tambor.'], ['MAMALECA', 'A Lilívia gosta tanto de bater palminhas no ritmo.']],
@@ -1177,23 +1173,9 @@ const CAR_NIGHT = [
   ['PAPALECO', 'Olha as luzinhas das janelas das casas. Cada uma é uma família jantando.'], ['MAMALECA', 'Shh, vamos de mansinho: a noite é de ninar.']
 ];
 const CAR_CHEGADA = { clube: 'Chegamos no Alfenas Tênis Clube! A Lilívia já viu a água e começou a bater as perninhas de alegria.', binho: 'Chegamos em São Paulo! O Tio Binho desceu para ajudar com as bolsas e a Tia Carla já veio rindo.', simone: 'Chegamos na Tia Simone! A Laika veio abanando o rabo, e a Maíra e a Maiara logo atrás.', vovosil: 'Chegamos em Uberlândia! A Lessi já veio latindo e a Vovó Sil abriu o portão.', consultorio: 'Chegamos no consultório do Papaleco! Fala baixinho: aqui é lugar de escutar.', jhow: 'Chegamos na casa dos padrinhos! A Marina já abriu a porta e o Jhow acenou da sala.', voinha: 'Chegamos na casa da Voinha! Já dá pra sentir o cheirinho de bolo.', bisavo: 'Chegamos na casa da Bisa. A porta já está aberta, ela nos viu da janela.', bar: 'Olha o Bar do Zé Soldado! A Tia Edilene já acenou da porta.', edilene: 'Chegamos na casa do Miguel e da Rafa, e o cheirinho de coxinha vem lá de dentro.', thamirez: 'Chegamos na casa da Thamirez e do Bruno! Que cheiro bom de brigadeiro.', nany: 'Chegamos na casa da Nany e do Maciel! O açaí está na geladeira, geladinho.', nana: 'Chegamos em Poços de Caldas! A Madrinha Naná, o Tio Silas e as primas já estão no portão.', tia_te: 'Chegamos no cantinho da Tia Tê. Tem muitos livros esperando a Lilívia.', parque: 'Chegamos ao parquinho! Os amiguinhos já estão lá.', hospital: 'Chegamos ao hospital, só para visitar a Lelê e o Leone.', distrib: 'Chegamos na distribuidora do Tio Edson! Ouço a risada dele daqui.', piscina: 'Chegamos na piscina! A professora Débora está esperando.', musica: 'Chegamos na aula de música! A professora Grazy já afinou o violão.', ingles: 'Chegamos na aula de inglês, a Teacher Luh já está na porta.', lago: 'Chegamos ao pesqueiro! O Voinho Wandinho já está com as varas prontas.' };
-function carFalas(n, id) {
-  const night = isNight();
-  S.carBag = (S.carBag || []).filter(i => i < CAR_FALAS.length);
-  const out = (CAR_DEST[id] || []).slice(0, 3);
-  if (night) out.push(pick(CAR_NIGHT));
-  let guard = 0;
-  while (out.length < n && guard++ < 200) {
-    if (!S.carBag.length) { S.carBag = CAR_FALAS.map((_, i) => i); for (let i = S.carBag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [S.carBag[i], S.carBag[j]] = [S.carBag[j], S.carBag[i]]; } }
-    const f = CAR_FALAS[S.carBag.pop()];
-    if (night && CAR_DAY_ONLY.test(f[1])) continue;
-    out.push(f);
-  }
-  return out;
-}
 function destinosDeCarro() {
   const st = curStage();
-  const dest = ['voinha', 'vovosil', 'simone', 'binho', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'piscina', 'musica', 'lago', 'clube'];
+  const dest = ['voinha', 'vovosil', 'simone', 'binho', 'bisavo', 'bar', 'edilene', 'thamirez', 'jhow', 'rayssa', 'consultorio', 'nany', 'nana', 'tia_te', 'parque', 'hospital', 'distrib', 'piscina', 'musica', 'lago', 'clube'];
   if (st >= 3) dest.push('ingles');
   return dest;
 }
@@ -1207,27 +1189,33 @@ async function carPasseio(alvo) {
   const i = alvo ? dest.indexOf(alvo) : await choose(dest.map(d => PLACE_NAMES[d]).concat(['Voltar']), { cols: 1, rows: 8, prompt: 'Passeio de carro: para onde?' });
   if (i < 0 || i >= dest.length) return;
   const id = dest[i];
-  const carro = async (n, intro) => {
+  const carro = async (n, intro, volta) => {
     await fadeTo(1); place.mood = null; place.anim = null; place.curativo = false; place.bg = 'carro'; place.actors = []; place.hideLili = false; place.working = false; place.reading = false; place.lx = 120; place.hop = false; place.pans = false; mode = 'place'; await fadeTo(0);
     if (intro) await say(intro, { who: 'PAPALECO' });
-    for (const [who, txt] of carFalas(n, id)) { for (let k = 0; k < 3; k++) { tone(180 + k * 6, .5, 'triangle', .02); await wait(300); } await say(txt, { who }); }
+    for (const [who, txt] of carFalas(n, id, volta)) { for (let k = 0; k < 3; k++) { tone(180 + k * 6, .5, 'triangle', .02); await wait(300); } await say(txt, { who }); }
   };
+  const vizinho = id === 'rayssa';   // a casa do Benício é ao lado: vai a pé, sem carro
+  if (vizinho) { marcar('passeio'); const f = sortear('cd:' + id, CAR_DEST[id]); await say(f[1], { who: f[0] }); }
+  else {
   marcar('passeio'); viajar(id);
-  await carro(4, pick(['Cadeirinha afivelada, cinto conferido! Vamos passear de carro, Lilívia?', 'Todo mundo no carro! Hoje o destino é surpresa... brincadeira, é ' + PLACE_NAMES[id] + '!', 'Motor ligado, janela fechada, bebê feliz: pé na estrada!']));
+  await carro(4, sortear('ida' + (st < 5), (st < 5 ? ['Cadeirinha afivelada, cinto conferido! Vamos passear de carro, Lilívia?', 'Motor ligado, janela fechada, Lilívia feliz: pé na estrada!', 'Cadeirinha: certo. Paninho: certo. Lilívia: certíssima!'] : ['Cinto afivelado? Então vamos, Lilívia!', 'Quem escolhe a música hoje é a Lilívia. Até a segunda curva!']).concat(['Todo mundo no carro! Hoje o destino é surpresa... brincadeira, é ' + PLACE_NAMES[id] + '!', 'Tanque cheio e família completa. Partiu!'])));
   await mapaViagem(id);
   await say(CAR_CHEGADA[id] || 'Chegamos!', { who: 'MAMALECA' });
-  add({ carinho: 10, diversao: 8, sono: 4 }); grant('carro'); S.visited = S.visited || {}; S.visited[id] = 1;
+  }
+  add({ carinho: 10, diversao: 8, sono: 4 }); if (!vizinho) grant('carro'); S.visited = S.visited || {}; S.visited[id] = 1; marcar('v_' + id);
   await fadeTo(1);
   place.bg = id; place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false; mode = 'place';
   await fadeTo(0);
-  try { await PLACES[id](); } catch (e) { console.error(e); }
+  try { await PLACES[id](); } catch (e) { limparTela(e); }
   await flushAch(); save();
+  if (vizinho) { const f = sortear('cv:' + id, CAR_VOLTA[id]); await fadeTo(1); mode = 'home'; place.novos = []; await fadeTo(0); await say(f[1], { who: f[0] }); await conferirDesejo(); return; }
   if (place.novos.length) { place.bg = 'carro'; }
-  await carro(2, place.novos.length ? 'Cinto conferido! E olha quem vai no banco com ela: ' + place.novos.map(id => PRESENTE_NOME[id]).join(' e ') + '.' : pick(['Todo mundo no carro de novo! Hora de voltar para casa.', 'Passeio feito, cinto de volta! Vamos pra casa?', 'Foi lindo! Agora é voltar pro lar doce lar.']));
+  await carro(2, place.novos.length ? 'Cinto conferido! E olha quem vai no banco com ela: ' + place.novos.map(id => PRESENTE_NOME[id]).join(' e ') + '.' : sortear('volta', ['Todo mundo no carro de novo! Hora de voltar para casa.', 'Passeio feito, cinto de volta! Vamos pra casa?', 'Foi lindo! Agora é voltar pro lar doce lar.', 'Tchau, tchau, pessoal! Quem deu o último beijo ganhou.', 'Bolsa, mamadeira, Lilívia... tudo aqui. Simbora!', 'Já deu saudade! Mas a nossa casinha está esperando.']), true);
   place.novos = [];
   await mapaViagem(id, true); viajar(id);
   await fadeTo(1); mode = 'home'; await fadeTo(0);
-  await say(pick(['De volta ao lar! A Lilívia adorou o passeio de carro.', 'Em casa de novo! A Lilívia veio dormindo, cansada de tanto passeio.', 'Casinha! A Lilívia já quer passear de novo.']));
+  await conferirDesejo();
+  await say(sortear('chegou', ['De volta ao lar! A Lilívia adorou o passeio de carro.', 'Em casa de novo! A Lilívia veio dormindo, cansada de tanto passeio.', 'Casinha! A Lilívia já quer passear de novo.', 'Porta aberta, sapatos na entrada: lar, doce lar!', 'Chegamos! E a Lilívia trouxe um montão de história na cabeça.', 'Casa! O sofá até sorriu quando viu a gente chegar.']));
 }
 async function passear() {
   if (S.sick && await oferecerMedico('A Lilívia está dodói. Levar na Dra. Lelê antes de passear?')) return;
@@ -1287,13 +1275,13 @@ async function statusScreen() {
     [['Idade', ageLong()], ['Fase', STAGES[st]], ['Dia no jogo', String(S.dia)], ['Estrelinhas', S.stars + ' ★'], ['Marcos', Object.keys(S.ach).length + ' de ' + ACH.length]].forEach((r, i) => {
       Font.draw(c, r[0] + ':', 12, 28 + i * 13, '#6a6a88'); Font.draw(c, r[1], 12 + Font.width(r[0] + ': ') + 4, 28 + i * 13, '#303040');
     });
-    if (next) Font.draw(c, 'Próxima fase em ' + Math.max(1, Math.ceil((next - m) * MONTH_MS / 86400000)) + ' dia(s)', 12, 96, '#6a6a88');
+    if (next) { const n = Math.max(1, Math.ceil(next - m)); Font.draw(c, 'Próxima fase em ' + n + (n > 1 ? ' noites' : ' noite') + ' de sono', 12, 96, '#6a6a88'); }
     Font.wrap('Ela gosta de: o Alfenas Tênis Clube, música, natação, livros, Teletubbies, Minnie, Mickey, docinhos, açaí, bolo da Voinha e de brincar com Benício e Pérola.', 214).forEach((l, i) => Font.draw(c, l, 12, 112 + i * 11, '#8a5a6a'));
     c.drawImage(ICON.heart, 218, 12);
   });
   tapHandler = null;
 }
-const PLACE_NAMES = { clube: 'Alfenas Tênis Clube', binho: 'Tio Binho e Tia Carla (São Paulo)', simone: 'Casa da Tia Simone (Poços de Caldas)', vovosil: 'Casa da Vovó Sil (Uberlândia)', consultorio: 'Consultório do Papaleco', voinha: 'Casa da Voinha', bisavo: 'Casa da Bisa', bar: 'Bar do Zé Soldado', edilene: 'Coxinha da Rafa e Miguel', thamirez: 'Doce Sonho', jhow: 'Casa dos Padrinhos', nany: 'Açaí Doce Sonho', nana: 'Casa Naná e Silas (Poços de Caldas)', tia_te: 'Casa da Tia Tê', piscina: 'Aula de natação', musica: 'Aula de música', ingles: 'Aula de inglês', parque: 'Parque', distrib: 'Distribuidora do Edson', hospital: 'Hospital', lago: 'Pesqueiro' };
+const PLACE_NAMES = { clube: 'Alfenas Tênis Clube', binho: 'Tio Binho e Tia Carla (São Paulo)', rayssa: 'Casa do Benício', simone: 'Casa da Tia Simone (Poços de Caldas)', vovosil: 'Casa da Vovó Sil (Uberlândia)', consultorio: 'Consultório do Papaleco', voinha: 'Casa da Voinha', bisavo: 'Casa da Bisa', bar: 'Bar do Zé Soldado', edilene: 'Coxinha da Rafa e Miguel', thamirez: 'Doce Sonho', jhow: 'Casa dos Padrinhos', nany: 'Açaí Doce Sonho', nana: 'Casa Naná e Silas (Poços de Caldas)', tia_te: 'Casa da Tia Tê', piscina: 'Aula de natação', musica: 'Aula de música', ingles: 'Aula de inglês', parque: 'Parque', distrib: 'Distribuidora do Edson', hospital: 'Hospital', lago: 'Pesqueiro' };
 async function metasScreen() {
   tapHandler = () => press('a');
   await pageScreen(c => {
@@ -1320,11 +1308,11 @@ async function backupMenu() {
     } else if (i === 1) {
       let code = null; try { code = prompt('Cole aqui o código do backup:'); } catch (e) { }
       if (!code) continue;
-      try { const o = JSON.parse(decodeURIComponent(escape(atob(code.trim())))); if (!o || !o.needs || !o.born) throw 0; S = Object.assign(defaults(), o); save(); applyContrast(); await say('Backup restaurado! A Lilívia voltou.'); return 'restore'; }
+      try { const o = JSON.parse(decodeURIComponent(escape(atob(code.trim())))); if (!o || !o.needs || !o.born) throw 0; S = arrumarSave(o); if (S.migrar) { delete S.migrar; vacinasEmDia(mesAtual()); S.seenMonth = mesAtual(); } save(); guardarCopia(); applyContrast(); await say('Backup restaurado! A Lilívia voltou.'); return 'restore'; }
       catch (e) { await say('Esse código não parece certo. Copie de novo e tente outra vez.'); }
     } else if (i === 2) {
       const r = await choose(['NÃO', 'SIM'], { cols: 2, boxW: 120, prompt: 'Começar uma nova Lilívia do zero? O progresso atual será apagado.' });
-      if (r === 1) { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_ANTIGA); } catch (e) { } S = null; await newGame(); return 'restart'; }
+      if (r === 1) { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_ANTIGA); localStorage.removeItem(COPIA); } catch (e) { } S = null; await newGame(); return 'restart'; }
     } else return;
   }
 }
@@ -1342,16 +1330,11 @@ async function ajustesMenu() {
   }
 }
 async function maisMenu() {
-  for (; ;) {
-    const i = await choose(['Agenda', 'Álbum', 'Status', 'Metas', 'Ajustes', 'Como jogar', 'Backup'], { cols: 2 }) - 1;
-    if (i === -1) await fazerCompromisso(await agendaScreen());
-    else if (i === 0) await albumScreen();
-    else if (i === 1) await statusScreen();
-    else if (i === 2) await metasScreen();
-    else if (i === 3) await ajustesMenu();
-    else if (i === 4) await tutorial();
-    else if (i === 5) { const r = await backupMenu(); if (r === 'restart') return 'restart'; }
-    else return;
+  for (let sel = 0; ;) {
+    const op = [['Nossa família', familiaScreen], ['Videochamada', videochamada], ['Tirar foto', tirarFoto], ['Agenda', async () => fazerCompromisso(await agendaScreen())], ['Álbum', albumScreen], ['Metas', metasScreen], ['Status', statusScreen], ['Ajustes', ajustesMenu], ['Como jogar', tutorial], ['Backup', backupMenu], ['Voltar']];
+    sel = await choose(op.map(x => x[0]), { cols: 2, rows: 4, start: sel });
+    if (sel < 0 || !op[sel][1]) return;
+    const r = await op[sel][1](); await flushAch(); await conferirDesejo(); if (r === 'restart') return 'restart';
   }
 }
 
@@ -1378,10 +1361,15 @@ function promptText() {
   if (S.poop && ageM() < 36) return 'Lilívia fez cocô! Hora de trocar a fralda.';
   const w = worst(), m = mood();
   if (w) return { fome: 'Lilívia está com fome!', sono: 'Lilívia está com soninho...', higiene: 'Lilívia precisa de um banho!', diversao: 'Lilívia quer brincar!', carinho: 'Lilívia quer colo!' }[w];
+  const d = desejoDeHoje(); if (!d.ok && (T >> 9) & 1) return 'Desejo de hoje: ' + d.t + '!';
   return m === 'happy' ? 'Lilívia está radiante!' : 'O que a Lilívia vai fazer?';
 }
+function limparTela(e) { console.error(e); dlg = menuUI = overlay = tapHandler = mini = pesca = null; place.anim = place.cena = place.brinde = place.moto = null; place.hideLili = false; A = {}; sleeping = false; tocando = 0; }
 async function homeLoop() {
-  mode = 'home';
+  for (; ;) try { await homeVolta(); } catch (e) { limparTela(e); viagem = null; fadeA = 0; save(); }
+}
+async function homeVolta() {
+  mode = 'home'; vestir();
   for (; ;) {
     if (S.min >= 23 * 60) await dormirNoite(true);
     await checkGrowth(); await acordar(); await flushAch(); save();
@@ -1398,8 +1386,8 @@ async function homeLoop() {
     else if (c === 2) await cuidarMenu();
     else if (c === 3) await dormir();
     else if (c === 4) await passear();
-    else if (c === 5) { if (await maisMenu() === 'restart') return; }
-    await flushAch();
+    else if (c === 5) { await maisMenu(); }
+    await flushAch(); await conferirDesejo(); mode = 'home'; await alguemLigou();
   }
 }
 
@@ -1441,7 +1429,7 @@ async function newGame() {
   await fadeTo(1); mode = 'home'; await fadeTo(0);
 }
 async function boot() {
-  S = load(); applyContrast();
+  S = load(); applyContrast(); vestir();
   mode = 'title';
   tapHandler = null;
   for (; ;) {
@@ -1527,15 +1515,26 @@ function render() {
   if (mode !== 'title' && mode !== 'nasceu') { const h = horaAgora(), a = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) R(c, 0, 0, W, 112, 'rgba(24,20,70,' + a + ')'); }
   if (EX) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') { c.save(); c.beginPath(); c.rect(0, -EX, W, EX); c.clip(); drawMata(c, -EX, 0, camX()); c.restore(); } else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
   if (mode === 'home' && !A.nopanel && EX >= 70) { c.save(); c.translate(0, -68); drawPanel(c); c.restore(); }
-  if (typeof drawRelogio === 'function' && S && ((mode === 'home' && !A.nopanel) || (mode === 'place' && EX >= 70))) drawRelogio(c, EX >= 70 ? -65 : 3);
+  if (!semRelogio && S && ((mode === 'home' && !A.nopanel) || (mode === 'place' && EX >= 70))) drawRelogio(c, EX >= 70 ? -65 : 3);
   if (menuUI) drawMenu(c);
   if (dlg) drawDialog(c);
   if (fadeA > 0) R(c, 0, -EX, W, H + EX, 'rgba(14,10,30,' + fadeA.toFixed(3) + ')');
   c.setTransform(1, 0, 0, 1, 0, 0);
 }
-function frame() { update(); render(); requestAnimationFrame(frame); }
-requestAnimationFrame(frame);
-boot();
+const PASSO = 1000 / 60;
+let ultimoQuadro = 0, sobra = 0, erroVisto = '';
+function frame(agora) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(100, agora - (ultimoQuadro || agora - PASSO)); ultimoQuadro = agora; sobra += dt;
+  if (sobra < PASSO - 1) return;   // telas de 90 e 120 Hz: mesma velocidade e menos bateria
+  try {
+    for (let i = 0; i < 4 && sobra >= PASSO - 1; i++) { update(); sobra -= PASSO; }
+    if (sobra > PASSO) sobra = 0;
+    render();
+  } catch (e) { ctx.setTransform(1, 0, 0, 1, 0, 0); if (erroVisto !== String(e)) { erroVisto = String(e); console.error(e); } }
+}
+// só começa depois que todos os arquivos carregaram
+addEventListener('DOMContentLoaded', () => { requestAnimationFrame(frame); boot(); });
 
 // ajuda pra testes
 window.__dbg = {
