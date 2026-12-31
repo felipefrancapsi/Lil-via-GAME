@@ -106,6 +106,17 @@ const PREDIOS = {
     [[4, -3, '#8ec4f0'], [9, -6, '#f6a04a'], [13, -2, '#f8d95e']].forEach(([a, b, k]) => { R(c, x + a, y + b + 3, 1, 8, '#ffffff'); disc(c, x + a, y + b, 4, 4, '#24243a'); disc(c, x + a, y + b, 3, 3, k); });
     placa(c, x, y + 7, 'CASA DO\nBENÍCIO');
   },
+  kadu(c, x, y) { // casa da Dudinha: laço branco no telhado e bloquinhos no quintal
+    casaBase(c, x, y, '#f6f0e2', '#2f8a5c', '#a8683c');
+    R(c, x + 12, y - 5, 10, 9, '#24243a'); R(c, x + 26, y - 5, 10, 9, '#24243a'); R(c, x + 13, y - 4, 8, 7, '#ffffff'); R(c, x + 27, y - 4, 8, 7, '#ffffff'); R(c, x + 20, y - 3, 8, 5, '#24243a'); R(c, x + 21, y - 2, 6, 3, '#e4e4ee'); R(c, x + 15, y - 2, 3, 3, '#dcdce8'); R(c, x + 30, y - 2, 3, 3, '#dcdce8');
+    [['#e84a50', 34, 27], ['#f8c030', 40, 27], ['#4a86d0', 37, 22]].forEach(([k, a, b]) => { R(c, x + a, y + b, 6, 6, '#24243a'); R(c, x + a + 1, y + b + 1, 4, 4, k); }); florzinhas(c, x + 3, y + 28);
+    placa(c, x, y + 7, 'CASA DA\nDUDINHA');
+  },
+  casapetrous(c, x, y) { // casa do casal: coração no alto, tênis na porta e pesinho no jardim
+    casaBase(c, x, y, '#eaf0f8', '#3a5a9a', '#c8703a');
+    c.drawImage(ICON.heart, x + 20, y - 2); R(c, x + 3, y + 29, 9, 2, '#8a92a4'); [2, 11].forEach(a => { R(c, x + a, y + 26, 3, 7, '#24243a'); }); [33, 38].forEach((a, i) => { R(c, x + a, y + 29, 4, 3, i ? '#e86a9a' : '#4a86d0'); R(c, x + a, y + 31, 5, 1, '#ffffff'); });
+    placa(c, x, y + 7, 'PETROUS\nE ESTELA');
+  },
   academia(c, x, y) { // galpão da academia: halter gigante no alto e vitrine
     R(c, x, y + 6, 48, 27, '#24243a'); R(c, x + 1, y + 7, 46, 25, '#3a4a78'); R(c, x + 1, y + 7, 46, 4, '#2a3658'); R(c, x + 1, y + 11, 46, 2, '#f8c030'); R(c, x + 1, y + 30, 46, 2, 'rgba(0,0,0,.2)');
     R(c, x + 10, y - 2, 28, 4, '#24243a'); R(c, x + 11, y - 1, 26, 2, '#d8dce8'); [[6, 5, 14], [10, 4, 10], [34, 4, 10], [37, 5, 14]].forEach(([a, w, h]) => { R(c, x + a, y - (h >> 1), w, h, '#24243a'); R(c, x + a + 1, y - (h >> 1) + 1, w - 2, h - 2, h > 10 ? '#e84a50' : '#f8c030'); }); R(c, x + 15, y + 2, 1, 4, '#24243a'); R(c, x + 32, y + 2, 1, 4, '#24243a');

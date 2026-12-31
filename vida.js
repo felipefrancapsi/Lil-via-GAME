@@ -25,7 +25,7 @@ const JEITOS = {
     chega: ['A Lilívia entrou como quem sobe no palco.', 'Ela já chegou cantarolando a trilha sonora do passeio.'],
     r: ['Cantar', 'riso', ['Cantou uma música inventada na hora. O refrão era "lá lá pão de queijo".', 'Fez um show de dez segundos e agradeceu a plateia.']], livro: 'Transformou a sala em palco e a família em plateia.', livroB: 'Dormiu e acordou com música, e aprendeu a balançar antes de andar.' },
   carinhosa: { n: 'Carinhosa', cor: '#e8607a', ic: 'heart', faz: 'conversas, colo e visitas', jobs: ['psicologa', 'medica', 'professora'],
-    de: { conversa: 2, video: 2, cosquinha: 1, esconde: 1, v_bisavo: 2, v_voinha: 1, v_jhow: 1 },
+    de: { conversa: 2, video: 2, cosquinha: 1, esconde: 1, v_bisavo: 2, v_voinha: 1, v_jhow: 1, v_kadu: 2 },
     b: ['Ela encostou a bochecha e ficou ali, quietinha.', 'Hoje tem sorriso de graça para todo mundo.', 'A mãozinha dela procurou a sua.'], g: ['"Hoje eu vou dar vinte abraços. Já dei doze!"', 'Ela guardou o maior pedaço para dividir.', 'Fez um bilhete: "eu te amo daqui até a Bisa".'],
     chega: ['A Lilívia chegou distribuindo abraços, um para cada um.', 'Antes de entrar, ela já estava de braços abertos.'],
     r: ['Abraço apertado', 'carinho', ['Um abraço tão apertado que deu para ouvir dois corações.', 'Encostou a cabeça e disse baixinho: "que bom que é você".']], livro: 'Lembrou o nome de todo mundo e abraçou até quem estava com pressa.', livroB: 'Foi de colo em colo e deixou um sorriso em cada um.' },

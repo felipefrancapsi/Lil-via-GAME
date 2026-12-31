@@ -9,16 +9,16 @@ const TOWN = {
   blds: [
     { id: 'clube', x: 3, y: 2, label: 'Alfenas Tênis Clube' }, { id: 'piscina', x: 10, y: 2, label: 'Aula de natação' },
     { id: 'musica', x: 20, y: 2, label: 'Aula de música' }, { id: 'ingles', x: 27, y: 2, label: 'Aula de inglês' },
-    { id: 'lago', x: 41, y: 2, label: 'Pesqueiro' },
+    { id: 'kadu', x: 36, y: 2, label: 'Casa da Dudinha' }, { id: 'lago', x: 41, y: 2, label: 'Pesqueiro' },
     { id: 'voinha', x: 1, y: 11, label: 'Casa da Voinha' }, { id: 'bisavo', x: 5, y: 11, label: 'Casa da Bisa' }, { id: 'bar', x: 9, y: 11, label: 'Bar do Zé Soldado' }, { id: 'thamirez', x: 13, y: 11, label: 'Doce Sonho' },
     { id: 'hospital', x: 37, y: 11, label: 'Hospital' }, { id: 'consultorio', x: 45, y: 11, label: 'Consultório do Papaleco' },
     { id: 'edilene', x: 3, y: 20, label: 'Coxinha da Rafa e Miguel' }, { id: 'distrib', x: 11, y: 20, label: 'Distribuidora do Edson' },
     { id: 'casa', x: 21, y: 20, label: 'Nossa Casa' }, { id: 'rayssa', x: 26, y: 20, label: 'Casa do Benício e da Tia Rayssa' },
-    { id: 'jhow', x: 6, y: 29, label: 'Casa dos Padrinhos' }, { id: 'tia_te', x: 24, y: 29, label: 'Casa da Tia Tê' }, { id: 'nany', x: 41, y: 29, label: 'Açaí Doce Sonho' }, { id: 'academia', x: 46, y: 29, label: 'Academia do Tio Petrous' },
+    { id: 'jhow', x: 6, y: 29, label: 'Casa dos Padrinhos' }, { id: 'tia_te', x: 24, y: 29, label: 'Casa da Tia Tê' }, { id: 'casapetrous', x: 36, y: 29, label: 'Casa do Tio Petrous e da Tia Estela' }, { id: 'nany', x: 41, y: 29, label: 'Açaí Doce Sonho' }, { id: 'academia', x: 46, y: 29, label: 'Academia do Tio Petrous' },
     { id: 'nana', x: 64, y: 29, label: 'Casa Naná e Silas (Poços de Caldas)' }, { id: 'simone', x: 74, y: 29, label: 'Casa da Tia Simone' },
     { id: 'binho', x: 102, y: 38, label: 'Casa do Tio Binho e da Tia Carla' }, { id: 'vovosil', x: 114, y: 2, label: 'Casa da Vovó Sil e do Vovô Ivo' }
   ],
-  vizinhas: [[36, 2, '#f4ead8', '#a8745a'], [46, 2, '#e8f0e4', '#6a8a9a'], [12, 29, '#f8ecd4', '#7a8a5a'], [18, 29, '#eef0f6', '#a86a6a'], [30, 29, '#fbeee0', '#5a7a9a'], [36, 29, '#f0f4e8', '#b88a4a']],   // casas de enfeite, sem placa
+  vizinhas: [[46, 2, '#e8f0e4', '#6a8a9a'], [12, 29, '#f8ecd4', '#7a8a5a'], [18, 29, '#eef0f6', '#a86a6a'], [30, 29, '#fbeee0', '#5a7a9a']],   // casas de enfeite, sem placa
   doors: [], arvores: [],
   park: { x: 37, y: 20, w: 9, h: 2, door: { x: 41, y: 21 } },
   praca: { x: 19, y: 10, w: 13, h: 3 },

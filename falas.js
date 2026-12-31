@@ -14,6 +14,7 @@ const QUEM = {
   'TIO EDSON': ['o', 'Tio Edson', 'riso'], 'EDINHO': ['o', 'Edinho', 'papo'], 'GUILHERME': ['o', 'Guilherme', 'riso'], 'NATHALIA': ['a', 'Nathalia', 'carinho'],
   'VOVÓ SIL': ['a', 'Vovó Sil', 'carinho'], 'VOVÔ IVO': ['o', 'Vovô Ivo', 'riso'], 'TIA SIMONE': ['a', 'Tia Simone', 'carinho'], 'MAÍRA': ['a', 'Maíra', 'papo'], 'MAIARA': ['a', 'Maiara', 'riso'],
   'TIO BINHO': ['o', 'Tio Binho', 'carinho'], 'TIA CARLA': ['a', 'Tia Carla', 'riso'], 'LELÊ': ['a', 'Lelê', 'papo'], 'LEONE': ['o', 'Leone', 'riso'],
+  'TIO KADU': ['o', 'Tio KaDu', 'riso'], 'TIA CAROL': ['a', 'Tia Carol', 'carinho'], 'DUDINHA': ['a', 'Dudinha', 'riso'],
   'TIO PETROUS': ['o', 'Tio Petrous', 'riso'], 'TIA ESTELA': ['a', 'Tia Estela', 'carinho'], 'PIETRO': ['o', 'Pietro', 'riso'],
   'TIA RAYSSA': ['a', 'Tia Rayssa', 'papo'], 'TIO PHELIPE': ['o', 'Tio Phelipe', 'riso'], 'LÍVIA': ['a', 'Lívia', 'carinho'], 'BENÍCIO': ['o', 'Benício', 'riso'], 'HENRY': ['o', 'Henry', 'papo'], 'LESSI': ['a', 'Lessi', 'carinho'], 'LAIKA': ['a', 'Laika', 'riso']
 };
@@ -58,7 +59,10 @@ const SEGREDOS = {
   'LELÊ': 'Médica também tem coração mole. O meu bate mais rápido quando você vem.',
   'LEONE': 'Eu ganhei um curativo seu uma vez. Guardei na carteira.',
   'LÍVIA': 'A gente é amiga desde bebezinha. Isso é mais tempo que tudo!',
-  'TIO PETROUS': 'Eu levanto muito peso, mas o que me deixou forte de verdade foi segurar o Pietro pela primeira vez.',
+  'TIO KADU': 'Quando a Dudinha nasceu, eu virei o homem mais bobo da cidade. E acho ótimo!',
+  'TIA CAROL': 'Eu guardo um laço de cada fase da Dudinha. Agora tem um seu na caixinha também.',
+  'DUDINHA': 'Eu contei para a minha boneca que você é a minha melhor amiga. Ela concordou!',
+  'TIO PETROUS': 'Eu levanto muito peso, mas quem me deixa forte de verdade é a minha família.',
   'TIA ESTELA': 'O melhor treino da minha vida é esse aqui: a família inteira junta, rindo no tapete.',
   'PIETRO': 'Eu guardei um lugar para você no meu time. Pode ser a camisa dez!',
   'TIO PHELIPE': 'Eu entendo de carro, mas o meu passeio preferido é a pé: do portão da sua casa até o da nossa.',
@@ -848,6 +852,63 @@ Tem dia que eu só quero silêncio. Dura cinco minutos, e eu já sinto falta da 
 36+|Vocês brigam, fazem as pazes e pedem lanche. Tudo em dois minutos.
 132+|Eu piscava e vocês cresciam. Agora eu nem pisco mais.
 n|Já é de noite e vocês ligados no 220. De onde vem essa pilha?`,
+'TIO KADU': `Entra, entra! Aqui em casa visita não toca campainha, já ganha abraço.
+A Dudinha acordou perguntando de você. E dormiu perguntando também!
+Eu era sério. Aí nasceu a Dudinha e acabou a seriedade.
+Essa cortina já foi castelo, já foi nave e já foi capa de herói.
+Quer saber quem manda aqui em casa? Tem cachinhos e usa laço.
+Montei uma torre tão alta ontem que precisei de cadeira. A Dudinha derrubou com um sopro.
+Hoje eu faço o papel que você quiser: cavalo, príncipe ou sofá.
+A Carol escolhe a roupa de todo mundo. Eu só pergunto: pode ser essa?
+Sua risada parece aquela música que a gente não quer que acabe.
+Tem frutinha cortada na geladeira. A Dudinha comeu metade, mas sobrou!
+O seu pai e eu combinamos um churrasco. As meninas cuidam da sobremesa.
+Sofá branco e criança em casa: a gente gosta de viver perigosamente!
+Já perdi no jogo da memória três vezes hoje. Ela não me dá chance!
+Guardei um bloquinho azul para você. É o que dá sorte.
+Sabe o que é melhor do que uma menina bagunceira? Duas!
+-12|Você cabe no meu braço direitinho. Aproveita, que passa rápido!
+12+|Olha só vocês duas andando pela sala. Parece desfile!
+36+|As duas cochichando no canto... Lá vem ideia!
+132+|Vocês cresceram, e eu continuo sendo o cavalinho. Só que agora canso.
+n|Já escureceu, mas uma última torre a gente ainda monta.`,
+'TIA CAROL': `Que alegria ter você aqui! Vem cá, deixa eu ver esse rostinho.
+A Dudinha separou os brinquedos preferidos para dividir com você.
+Laço torto também é lindo. Aqui em casa a gente chama de estilo.
+Pode subir no sofá, sim. Casa é para ser vivida!
+O KaDu faz mais bagunça do que as crianças. Eu tenho provas!
+Eu sempre quis uma amiguinha assim para a Dudinha.
+Cada cachinho da Dudinha tem vida própria. De manhã é uma surpresa!
+Combinei com a sua mãe: roupa igual para vocês duas na próxima foto!
+Senta aqui pertinho. Me conta: como foi o seu dia?
+Casa cheia é a minha música preferida.
+Tenho uma caixa só de laços. Quer me ajudar a escolher?
+Abre a cortina para mim? Assim o sol entra para brincar também.
+Um dia vocês vão rir dessas fotos. Eu já rio hoje!
+Se a sala está quieta demais, eu vou lá ver o que aprontaram.
+Amizade boa começa assim: dividindo biscoito no tapete.
+-12|Que mãozinha mais pequenininha! Dá vontade de guardar no bolso.
+12+|A Dudinha quer ensinar você a dançar. Ela leva muito a sério!
+36+|Vocês inventaram uma língua só de vocês duas. Eu ainda vou aprender!
+132+|Eu lembro de vocês duas nesse mesmo tapete. Passou voando.
+n|Vou baixar a luz e contar uma história. Quem deita no meio?`,
+'DUDINHA': `Eu sou mais velha, então eu mostro primeiro. Depois é você!
+Meu cabelo faz boing! Quer ver? Boing!
+A gente é irmã de mentirinha. Mas é de verdade!
+Vamos brincar de casinha? Eu sou a mãe, você é a mãe também!
+Meu pai é o cavalo. Eu já avisei para ele.
+Olha o meu vestido rodando! Roda você também!
+Essa boneca está com sono. Fala baixinho... ACORDOU!
+Eu fiz um bolo de bloquinho. Tem sabor azul.
+Se você chorar, eu dou o meu laço. Mas só emprestado.
+Eu sei contar até dez: um, dois, três, oito, dez!
+A cortina é o meu esconderijo secreto. Não conta para ninguém!
+Quer ser minha dupla? A gente ganha de todo mundo!
+Eu guardei o biscoito maior para você. Só mordi um pouquinho.
+Vamos pular no sofá? A mamãe deixa. Eu acho!
+Hoje eu sou uma princesa que é bombeira. E você?
+Desenhei a gente! Você é a de cabeça grande.
+Amanhã você vem de novo? E depois de amanhã? E depois?`,
 'TIO PETROUS': `Sou baixinho, mas o abraço é tamanho gigante!
 Cabelo? Troquei tudo por músculo. Achei um bom negócio!
 Bora, campeã! Só mais uma! Eu sempre falo isso umas dez vezes.
@@ -865,7 +926,7 @@ Escuta essa música: não dá vontade de fazer polichinelo?
 Postura de campeã: queixo para cima e sorriso no rosto!
 Economizo tanto xampu que já dá para comprar outra barra.
 -12|Esse apertão no meu dedo tem nome: talento!
-6+|O Pietro engatinha pela academia como se fosse o dono. E é!
+20+|O Pietro manda na academia como se fosse o dono. E é!
 24+|Polichinelo é fácil: você vira uma estrelinha e desvira.
 84+|Você já ganha de mim na corrida. No braço de ferro, ainda não!
 156+|Quer treinar comigo de verdade? Primeiro a técnica, depois o peso.
@@ -879,7 +940,7 @@ Estica, respira, sorri. Pronto, já valeu o dia!
 Aqui em casa tem três coisas em todo canto: brinquedo, toalha e pesinho.
 Quem disse que dançar não é treino? É o meu preferido!
 Eu dou aula para muita gente, mas aluna fofa assim é só você.
-O Pietro nasceu flamenguista. Pelo menos é o que dizem por aqui!
+20+|O Pietro nasceu flamenguista. Pelo menos é o que dizem por aqui!
 Sua mãe e eu combinamos uma caminhada. Vai ter mais conversa que passo!
 Devagar também chega. E chega sem dor nas costas!
 Coloquei a bola gigante ali só porque sabia que você vinha.
@@ -887,7 +948,7 @@ Um dia bom começa com um copo de água e um bom-dia bem alto.
 Cansou? Senta aqui comigo. Pausa também faz parte.
 Olha no espelho: está vendo essa menina linda? É a minha aluna!
 -12|Essas perninhas não param! Já estão fazendo bicicleta.
-12+|Você e o Pietro correndo juntos valem por uma aula inteira.
+36+|Você e o Pietro correndo juntos valem por uma aula inteira.
 36+|Vamos fazer a ponte? Sua barriga vira o caminho dos carrinhos!
 132+|Ser forte é bonito. Ser gentil com o próprio corpo é mais ainda.
 n|Luz baixinha, música calma... Hora de alongar e descansar.`,
@@ -1035,7 +1096,9 @@ const CAR_VOLTA = {
   jhow: [['PAPALECO', 'Estou com "Bençabençoe, Migles" na cabeça e não sai mais!'], ['MAMALECA', 'Você e a Pérola não queriam se soltar. Que coisa mais linda.'], ['PAPALECO', 'A Marina e o Jhow são família escolhida a dedo.']],
   nana: [['MAMALECA', 'Tchau, Poços! Tchau, Dinda! A serra vai ficando para trás...'], ['PAPALECO', 'O Silas bateu a cabeça no lustre quando deu tchau. Coitado do lustre!'], ['MAMALECA', 'Uma hora e meia de estrada: dá tempo de um cochilo gostoso.']],
   vovosil: [['PAPALECO', 'A minha mãe chorou um pouquinho no portão. Eu também, mas não conta.'], ['MAMALECA', 'A Lessi correu atrás do carro até a esquina!'], ['PAPALECO', 'Sete horas até Alfenas. Quem conta as vacas do lado direito?']],
-  academia: [['PAPALECO', 'Amanhã eu não levanto nem o braço. O Tio Petrous não tem dó!'], ['MAMALECA', 'A Tia Estela me ensinou um alongamento. Preciso dormir bem hoje.'], ['PAPALECO', 'Viu como o Pietro ficou de olho em você? Já tem companheiro de treino.'], ['MAMALECA', 'Quem treinou mais foi a sua bochecha, de tanto rir.']],
+  casapetrous: [['PAPALECO', 'O Petrous me desafiou na queda de braço. Vamos mudar de assunto.'], ['MAMALECA', 'A Tia Estela me passou a receita da vitamina. Falta só o liquidificador!'], ['PAPALECO', 'Casa gostosa, né? A gente entra visita e sai família.']],
+  kadu: [['MAMALECA', 'A Dudinha deu tchau com as duas mãos. Que menina mais querida!'], ['PAPALECO', 'O KaDu e eu montamos uma torre. Quer dizer, tentamos.'], ['MAMALECA', 'Tem um laço branco na minha bolsa. Deve ser da Dudinha!'], ['PAPALECO', 'Visita boa é assim: a gente já sai com saudade.']],
+  academia: [['PAPALECO', 'Amanhã eu não levanto nem o braço. O Tio Petrous não tem dó!'], ['MAMALECA', 'A Tia Estela me ensinou um alongamento. Preciso dormir bem hoje.'], ['PAPALECO', 'A Tia Estela disse que você nasceu para a bola gigante!'], ['MAMALECA', 'Quem treinou mais foi a sua bochecha, de tanto rir.']],
   rayssa: [['MAMALECA', 'A Tia Rayssa ficou no portão dando tchau até a gente entrar.'], ['PAPALECO', 'A Tia Rayssa filmou tudo. Já, já o vídeo chega no celular.'], ['PAPALECO', 'Dez passinhos e já estamos em casa. Que sorte ter vizinho assim!'], ['MAMALECA', 'Esquecemos a mamadeira lá? Tudo bem, é só gritar no muro!']],
   simone: [['MAMALECA', 'Tem um botão e três lantejoulas no banco do carro. Foram as meninas!'], ['PAPALECO', 'Ainda me confundo: quem era a Maíra e quem era a Maiara?'], ['MAMALECA', 'A Laika queria vir junto. Ficou com a sua meia de lembrança.']],
   binho: [['PAPALECO', 'Adeus, prédios! Rumo ao nosso céu cheio de estrelas.'], ['MAMALECA', 'A gargalhada da Tia Carla ainda está ecoando no meu ouvido.'], ['PAPALECO', 'O Binho já mandou doze fotos. E a gente nem saiu de São Paulo!']],

@@ -8,7 +8,7 @@ const P = {
 };
 const BOWS = {
   verde: ['#9fbf9b', '#76986f'], rosa: ['#f6a6c4', '#d8709a'], amarelo: ['#f8d95e', '#d6b02c'],
-  azul: ['#8fc6f2', '#5c97d0'], vermelho: ['#e6484e', '#b02a32'], lilas: ['#c8a6ee', '#9873cc']
+  azul: ['#8fc6f2', '#5c97d0'], vermelho: ['#e6484e', '#b02a32'], lilas: ['#c8a6ee', '#9873cc'], branco: ['#ffffff', '#d4d4e0']
 };
 const NAILS = { rosa: '#f26aa6', vermelho: '#d6283a', azul: '#3a86e0', roxo: '#8a52d8', verde: '#3aa860', dourado: '#f2c230' };
 
@@ -124,6 +124,9 @@ function drawHead(c, cx, top, o) {
   R(c, L + 2, top + 5, w - 4, 1, P.hair);
   R(c, L + 2, top + 6, 4, 1, P.hair); R(c, Rr - 6, top + 6, 4, 1, P.hair);
   R(c, L + 5, top + 6, 1, 1, P.hairHi);
+  if (o.style === 'tuft' && P.cachos) {   // bebê de cabelo cacheado
+    [[L + 2, top], [L + 7, top - 1], [Rr - 7, top - 1], [Rr - 2, top], [L - 1, top + 5], [Rr + 1, top + 5], [L - 1, top + 10], [Rr + 1, top + 10]].forEach(([x, y], i) => { disc(c, x, y, 3, 3, P.hair); R(c, x - 1, y - 1, 2, 1, P.hairHi); if (i > 3) R(c, x, y + 2, 2, 1, P.hairD); });
+  }
   if (o.style === 'tuft') {
     R(c, cx - 2, top - 2, 4, 2, P.hair); R(c, cx - 1, top - 3, 2, 1, P.hair); R(c, cx + 1, top - 3, 1, 1, P.hairHi);
     bowAt(cx + 5, top + 3);
@@ -396,7 +399,8 @@ function drawPerson(c, cx, fy, o) {
   else solto(1);
   // jaleco
   if (o.coat) { linha(0, d.torso, '#fbfbfe'); R(c, cx - 7, legTop, 14, 3, '#fbfbfe'); R(c, cx + 5, torsoTop + 2, 2, d.torso + 1, '#dcdce8'); if (o.chefhat) { [2, 6, 10].forEach(y => { R(c, cx - 3, torsoTop + y, 1, 1, '#5a8ad0'); R(c, cx + 2, torsoTop + y, 1, 1, '#5a8ad0'); }); R(c, cx - 3, torsoTop, 6, 1, '#5a8ad0'); R(c, cx, torsoTop + 1, 1, d.torso + 1, '#e2e2ec'); } else { R(c, cx - 1, torsoTop, 2, d.torso + 2, top); R(c, cx - 3, torsoTop, 2, 4, '#e8e8f2'); R(c, cx + 1, torsoTop, 2, 4, '#e8e8f2'); R(c, cx + 3, torsoTop + 6, 3, 3, '#e8e8f2'); R(c, cx + 4, torsoTop + 5, 1, 2, '#3a6ad0'); R(c, cx - 4, torsoTop + 1, 1, 5, '#383848'); R(c, cx + 3, torsoTop + 1, 1, 3, '#383848'); R(c, cx - 4, torsoTop + 6, 2, 1, '#9a9aa8'); } }
-  if (o.belly) disc(c, cx, torsoTop + d.torso - 3, 6, 5, o.top || '#1a1a24');
+  if (o.gravida) { const by = torsoTop + d.torso - 3; disc(c, cx, by, 8, 6, tom(o.top, .8)); disc(c, cx, by - 1, 7, 5, o.top); R(c, cx - 4, by - 4, 3, 1, '#ffffff'); [[-2, 0], [1, 0]].forEach(([a, b]) => R(c, cx + a, by + b, 2, 2, '#fff0f4')); R(c, cx - 2, by + 1, 5, 1, '#fff0f4'); R(c, cx - 1, by + 2, 3, 1, '#fff0f4'); R(c, cx, by + 3, 1, 1, '#fff0f4'); }
+  else if (o.belly) disc(c, cx, torsoTop + d.torso - 3, 6, 5, o.top || '#1a1a24');
   // golas
   if (!o.swim && !o.coat && !o.hp && !o.regata) {
     if (o.gola === 'polo') { R(c, cx - 4, torsoTop, 3, 2, toL); R(c, cx + 1, torsoTop, 3, 2, toL); R(c, cx - 1, torsoTop, 2, 2, skin); R(c, cx, torsoTop + 2, 1, 4, toS); R(c, cx, torsoTop + 4, 1, 1, '#ffffff'); }
