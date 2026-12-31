@@ -393,6 +393,10 @@ PLACES.casa = async function () {
   await comQuem([
     { t: 'Papaleco', who: 'PAPALECO', ach: 'papaleco', a: [
       ['Aviãozinho', 'O Papaleco levantou a Lilívia nos ombros e fez aviãozinho.', 'A', 'h'],
+      ['Música nova', async () => { await violao('nova'); }],
+      ['O livro dele', async () => { place.cena = { obj: 'livro', t0: T }; marcar('historia'); passar(10); add({ carinho: 18, diversao: 10, sono: 4 }); await say(ageM() < 24 ? 'O Papaleco abriu o livro que ele mesmo escreveu e leu uma página bem baixinho. Ela fechou os olhos na segunda linha.' : 'O Papaleco abriu o livro que ele mesmo escreveu. Ela virou três páginas de uma vez e disse: "Acabou!"', { who: 'PAPALECO' }); place.cena = null; }],
+      ['Por quê?', async () => { passar(5); add({ carinho: 14, diversao: 12 }); await say(ageM() < 24 ? 'O Papaleco, que também é formado em Filosofia, perguntou o que é o tempo. Ela respondeu com um bocejo. Ele anotou.' : '"Por quê?" "Porque sim." "Por quê?" O Papaleco, formado em Filosofia, abriu um sorrisão: "Agora a conversa ficou boa!"', { who: 'PAPALECO' }); }],
+      ['A moto dele', async () => { const antes = place.lx; place.lx = 214; place.moto = { x: 153 }; sfx('ok'); passar(10); add({ diversao: 20, carinho: 10 }); await say(ageM() < 120 ? 'O Papaleco mostrou a moto, desligada. Ela apertou a buzina: bi-bi! Passear de moto, só quando crescer.' : 'Capacete afivelado, ela conferiu o farol e a buzina com o pai. Bi-bi!', { who: 'PAPALECO' }); place.moto = null; place.lx = antes; }],
       ['Colo', 'No colo do Papaleco dá pra ouvir o coração dele. A Lilívia ficou bem quietinha.', 'R'],
       ['Sentimentos', 'O Papaleco, que é psicólogo, perguntou: "Como você está se sentindo hoje?" A Lilívia apontou o coração e sorriu.|"Todo sentimento é bem-vindo: alegria, raiva, sono, saudade. A gente conversa sobre todos."', 'C'],
       ['Ouvir história', async () => { await contarHistoria(novaHistoria(), 'PAPALECO'); }],
@@ -779,11 +783,12 @@ PLACES.thamirez = async function () {
 // ---------- Nany e Maciel ----------
 PLACES.nany = async function () {
   place.actors = [actor('nany', 50), actor('maciel', 112)];
-  await say(pick(['Chegou a minha açaizeira favorita! Vamos montar o açaí? O Tio Maciel cuida das frutas.', 'Lilívia! O açaí está geladinho esperando você!']), { who: 'TIA NANY' });
+  await say(pick(['Chegou a minha açaizeira favorita! Vamos montar o açaí? O Tio Maciel cuida das frutas.', 'Lilívia! O açaí está geladinho esperando você!', 'Acabei de chegar da aula de Direito na Unifenas! Hora do açaí!']), { who: 'TIA NANY' });
   await comQuem([
     { t: 'Tia Nany', who: 'TIA NANY', a: [
       ['Fazer açaí', async () => { if (curStage() === 0) { add({ diversao: 12, carinho: 10 }); await say('Bebezinha ainda não toma açaí: ela só olhou a Tia Nany montar a tigela.', { who: 'TIA NANY' }); return; } await cookMenu(RECIPES_N, 'TIA NANY', 'montar', 'acai', 'nany', { higiene: -8, fome: 14 }); }],
       ['Colo da Tia', 'A Tia Nany deu um abraço de açaí: bem gostoso e meio grudento.', 'C'],
+      ['Estudar Direito', 'A Tia Nany estuda Direito na Unifenas. Abriu o caderno, explicou uma lei e a Lilívia "assinou" a página com um rabisco roxo.', 'S'],
       ['Escolher frutas', 'Banana, morango, uva... A Lilívia apontou tudo de uma vez.', 'S'],
       ['Penteado', 'A Tia Nany fez duas chuquinhas e deu um beijo em cada uma.', 'C'],
       ['Dançar', 'A Tia Nany ligou o som e as duas dançaram atrás do balcão.', 'A', 'hm'],

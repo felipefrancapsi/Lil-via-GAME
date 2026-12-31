@@ -143,7 +143,8 @@ const PONTOS = {
       ['Correr no gramado', animal('star', 'Ela correu no gramado, caiu de bumbum e levantou rindo.')],
       ['Piquenique', 'Toalha na grama, pão de queijo e suco. Um estudante deu tchau.', 'F', 'f'],
       ['Ver os estudantes', 'Um grupo de jaleco acenou. Ela quis um jaleco também.', 'S'],
-      ['Dar aula', 'Ela "deu aula" para o papai, que anotou tudo com muita atenção.', 'B']]
+      ['Dar aula', 'Ela "deu aula" para o papai, que anotou tudo com muita atenção.', 'B'],
+      ['Aula da Tia Nany', 'É aqui que a Tia Nany estuda Direito. Ela acenou para a janela da sala, por via das dúvidas.', 'S']]
   },
   feira: {
     nome: 'Feira Livre', min: 10, desejo: 'comer pastel na feira',

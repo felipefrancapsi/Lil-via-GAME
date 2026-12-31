@@ -93,6 +93,13 @@ Não precisa ser perfeita, filha. Precisa ser você.
 Me ensina uma coisa? Como é que você faz para todo mundo sorrir?
 Às vezes eu falo sério, às vezes eu viro bicho da cosquinha. Hoje eu ainda não decidi...
 Sua mãe disse que eu estou babando. Estou mesmo.
+Escrevi um livro inteiro, filha. Difícil mesmo é explicar o tanto que eu gosto de você.
+Peguei o violão e saiu uma música com o seu nome no meio. Sempre sai.
+Compor é assim: a gente cantarola no banho até a Mamaleca pedir para parar.
+Um dia você vai ler o meu livro. Pode pular as partes difíceis.
+Capacete no lugar, moto pronta... mas primeiro o meu beijo.
+Um filósofo disse que tudo muda. Olho o seu tamanho e vejo que ele tinha razão.
+24+|Na Filosofia eu aprendi a perguntar. Você aprendeu sozinha: é "por quê?" o dia todo.
 -6|Mãozinha fechada, soninho e cheirinho de leite: que fase boa, meu Deus.
 -12|Fala "papai"! Pa... pai... Tudo bem, eu espero o tempo que precisar.
 36+|Me conta uma coisa boa e uma chata do seu dia. As duas interessam.
@@ -365,6 +372,10 @@ Vim para a sala descansar, mas acho que hoje é dia de bagunça!
 36+|Me ensina esse passinho? Devagar, que o tio tem dois pés esquerdos.
 n|Já é noite? Então está na hora do lanchinho da noite!`,
 'TIA NANY': `Chegou a dona do açaí! Pode entrar que a casa é sua.
+Estudo Direito na Unifenas e faço açaí: prova de manhã, granola à tarde.
+Li tanta lei hoje que quase servi o açaí com artigo e parágrafo.
+Quando eu me formar, meu primeiro contrato é: um beijo por tigela.
+A Mamaleca é advogada e me ajuda a estudar. Eu pago em açaí.
 Minha língua está roxa? A sua vai ficar também!
 O segredo do açaí é bater bastante e provar mais ainda.
 O Maciel foi buscar banana e voltou com piada.

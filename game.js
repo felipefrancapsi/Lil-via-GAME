@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v80';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v81';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -567,7 +567,7 @@ function espacar(lista) {
 function drawPlace(c) {
   if (place.actors.length && !place.actors._ok) espacar(place.actors);
   drawInterior(c, place.bg, T); if (place.decor) drawDecor(c, place.decor);
-  if (place.moto && place.bg === 'quintal') drawMoto(c, place.moto.x, 108);
+  if (place.moto && (place.bg === 'quintal' || place.bg === 'casa')) drawMoto(c, place.moto.x, 108);
   _fundo.getContext('2d').drawImage(cv, 0, EX, W, 1, 0, 0, W, 1);
   if (place.bg === 'bar') drawFregueses(c);
   place.actors.forEach((a, ai) => {
@@ -1018,14 +1018,18 @@ const SONGS = {
     ['Lá no alto, no céu azul...', [392, 392, 349, 349, 330, 330, 294, 0]], ['Brilha, brilha, estrelinha...', [262, 262, 392, 392, 440, 440, 392, 0]]] },
   lilivia: { n: 'Canção da Lilívia', parts: [
     ['Lilívia, Lilívia, minha pequena flor...', [262, 330, 392, 330, 262, 294, 330, 0]], ['Cresce devagarinho, cheia de amor...', [349, 330, 294, 330, 392, 349, 330, 0]],
-    ['Papai e mamãe estão aqui...', [392, 440, 392, 349, 330, 294, 262, 0]], ['Dorme bem, meu bem, sonha com o céu.', [330, 294, 262, 294, 330, 392, 262, 0]]] }
+    ['Papai e mamãe estão aqui...', [392, 440, 392, 349, 330, 294, 262, 0]], ['Dorme bem, meu bem, sonha com o céu.', [330, 294, 262, 294, 330, 392, 262, 0]]] },
+  nova: { n: 'Música nova do Papaleco', parts: [
+    ['Olha quem chegou fazendo o dia clarear...', [330, 330, 392, 440, 392, 330, 294, 0]], ['Passinho no chão, riso solto pelo ar...', [294, 294, 349, 392, 349, 294, 262, 0]],
+    ['Se o mundo é grande, eu vou junto com você...', [392, 440, 494, 440, 392, 349, 392, 0]], ['Minha canção mais bonita é te ver.', [440, 392, 349, 330, 294, 330, 262, 0]]] }
 };
-async function violao() {
-  const st = curStage();
-  const j = await choose(['Estrelinha', 'Canção da Lilívia', 'Voltar'], { cols: 1, prompt: 'Qual música?' });
-  if (j < 0 || j > 1) return;
-  const song = SONGS[j === 0 ? 'estrelinha' : 'lilivia'];
+async function violao(qual) {
+  const st = curStage(), nomes = ['estrelinha', 'lilivia', 'nova'];
+  const j = qual ? nomes.indexOf(qual) : await choose(['Estrelinha', 'Canção da Lilívia', 'Música nova do Papaleco', 'Voltar'], { cols: 1, rows: 4, prompt: 'Qual música?' });
+  if (j < 0 || j > 2) return;
+  const song = SONGS[nomes[j]];
   marcar('violao'); A = { prop: 'violao', nopanel: true, pose: st === 0 ? undefined : 'dance' };
+  if (j === 2) await say('O Papaleco é cantor e compositor: está fazendo uma música nova, e a primeira a ouvir é ela.', { who: 'PAPALECO' });
   await say(pick(['O Papaleco pegou o violão, afinou as cordas e sorriu: "Essa é pra você, Lilívia."', 'Plim, plom, plim... O Papaleco sentou com o violão e começou a cantar bem baixinho.']), { who: 'PAPALECO' });
   for (const [txt, notes] of song.parts) { lyric(txt); burst('note', 2, 80, 60); await playMelody(notes, 0.3); }
   dlg = null; burst('heart', 6, 150, 70); sfx('heart');
