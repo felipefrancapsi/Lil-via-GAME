@@ -17,7 +17,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v90';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v91';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -811,30 +811,9 @@ const PLACES = {
   async bisavo() {
     place.actors = [actor('bisavo', 50)];
     await say('Ai, que alegria! A minha bisneta mais linda chegou! Olha o Biso ali no quadro, sorrindo pra você.', { who: 'BISA' });
-    for (; ;) {
-      const op = ['★ Quadro do Biso', '★ Rezar', '★ Cantar na igreja', 'Panelinhas', 'Pular na sala', 'Colo da Bisa', 'Lanchinho', 'Ir embora'];
-      const k = await choose(op, { cols: 2 }), i = k < 0 ? -1 : [3, 2, 7, 0, 1, 4, 5, 6][k];
-      if (i >= 0 && i < 6) selo('bisavo');
-      if (i === 0) {
-        place.pans = true; if (!(S.presentes || []).includes('panela')) S.presentes = (S.presentes || []).concat('panela'); await say('A Bisa abriu o armário e deu duas panelas e uma colher de pau. Bum, tchaca, bum!', { who: 'BISA' });
-        const hits = await timing({ theme: 'danca', rounds: 5, title: 'BATUCANDO NAS PANELAS' }); place.pans = false;
-        add({ diversao: 14 + hits * 5, carinho: 8, sono: -3 }); grant('panelas'); burst('star', 4, place.lx, 70);
-        await say(hits >= 4 ? 'Que batuqueira! A Bisa quase dançou junto.' : 'Barulho, risada e uma panela rolando pela sala!', { who: 'BISA' });
-      } else if (i === 1) {
-        place.hop = true; for (let k = 0; k < 6; k++) { tone(300 + k * 40, 0.12, 'triangle', 0.05); await wait(260); } place.hop = false;
-        add({ diversao: 22, sono: -6, carinho: 6 }); grant('pulo');
-        await say('Pula, pula, pula! A Lilívia pulou na sala toda, e a Bisa só pediu: "Cuidado com a cabecinha!"', { who: 'BISA' });
-      } else if (i === 2) await rezar();
-      else if (i === 3) {
-        await say(sortear('quadro', ['No quadro, o Biso sorri de óculos e suéter azul. A Lilívia deu um beijinho no vidro.', 'A Bisa acendeu a velinha e ajeitou o quadro com carinho.', 'A Lilívia mandou um beijo para o quadro. Parecia que o Biso ia piscar.']));
-        await lembrarBiso('BISA');
-        add({ carinho: 24 }); grant('biso'); burst('heart', 5, place.lx, 60);
-      } else if (i === 4) { add({ carinho: 42, sono: 4 }); burst('heart', 6, place.lx, 70); grant('bisa'); comecarAnim('colo', 'BISA'); await say('A Bisa abraçou a Lilívia e cantou uma musiquinha bem baixinho.', { who: 'BISA' }); place.anim = null; }
-      else if (i === 5) { add({ fome: 26, diversao: 6 }); sfx('eat'); await say('A Bisa trouxe pãozinho quentinho, um suquinho e uma frutinha picada.', { who: 'BISA' }); }
-      else if (i === 7) await cantarNaIgreja();
-      else break;
-    }
+    await casaDaBisa();
   }
+
 };
 var c; // evita erro de variável solta
 

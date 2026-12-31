@@ -3,6 +3,7 @@
 
 // quem brinca numa casa ganha o selo dela no álbum (conta um por dia)
 function selo(casa) {
+  if (String(casa).startsWith('bisa_')) casa = 'bisavo';   // a cozinha e a costura também são a casa da Bisa
   if (!S || !FAMILIAS.some(f => f.id === casa)) return;
   const L = S.selos || (S.selos = {}), v = L[casa] || (L[casa] = { n: 0, dia: -1 });
   if (v.dia !== S.dia) { v.n++; v.dia = S.dia; save(); }

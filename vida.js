@@ -115,7 +115,7 @@ const MISSOES = [
       emCenaCom(['TIA EDILENE', 'MAGAL']); await F('TIA EDILENE', 'O caderno de receitas? Guardei tão bem guardado que nem eu acho. Me ajuda a procurar!'); await procurar('O CADERNO DA BISA', 'book', 'Achou o caderno de receitas!');
       await F('MAGAL', 'Eu ia dizer que estava aí! Só que ninguém me perguntou.'); await say('Na página 12, com uma manchinha de manteiga: Bolo de fubá da Bisa.'); } },
     { em: 'bisavo', dica: 'Leve o caderno para a Bisa e façam o bolo juntas.', faz: async () => {
-      emCenaCom(['BISA']); await F('BISA', 'Meu caderninho! Achei que nunca mais ia ver. Agora põe o avental, que a gente vai fazer esse bolo juntas.'); const h = await timing({ theme: 'bolo', title: 'BOLO DE FUBÁ DA BISA', ings: ['flour', 'egg', 'milk', 'sweet'] }); marcar('cozinha');
+      emCenaCom(['BISA']); await F('BISA', 'Meu caderninho! Achei que nunca mais ia ver. Agora põe o avental, que a gente vai fazer esse bolo juntas.'); await irComodo('bisa_cozinha'); const h = await timing({ theme: 'bolo', title: 'BOLO DE FUBÁ DA BISA', ings: ['flour', 'egg', 'milk', 'sweet'] }); marcar('cozinha');
       await F('BISA', h >= 3 ? 'Cresceu dourado e fofinho! Igual ao de antigamente.' : 'Ficou meio torto, mas o gosto... ah, o gosto é de casa de vó!'); await say('Agora a receita tem duas guardiãs: a Bisa e a Lilívia.'); } }] },
   { id: 'urso', nome: 'O ursinho sumiu', de: 'MAMALECA', oi: 'Cadê o ursinho de dormir? Procurei no berço, na bolsa e até na geladeira! Vamos refazer o passeio de ontem?', passos: [
     { em: 'parque', dica: 'Procure o ursinho no Parque.', faz: async () => {
@@ -187,7 +187,7 @@ const MISSOES = [
       emCenaCom(['BISA', 'VOINHA EDNA', 'MAMALECA']); await say('As luzes acenderam. O parque inteiro ficou em silêncio.'); const h = await timing({ theme: 'danca', title: 'O GRANDE SHOW', rounds: 5 }); burst('star', 14, 120, 40); await say('A Lilívia ' + (S.missao.x || 'dançou') + (h >= 4 ? ' de um jeito que ninguém vai esquecer. Aplausos de pé!' : ', errou um pedacinho, sorriu e continuou. Foi a parte mais aplaudida!')); await F('BISA', 'Eu disse para a moça do lado: aquela ali é a minha bisneta.'); } }] },
   { id: 'capsula', nome: 'A cápsula do tempo', de: 'MADRINHA MARINA', min: 120, oi: 'Afilhada, tive uma ideia: uma caixinha de lembranças para abrir só daqui a muitos anos. Me ajuda a encher?', passos: [
     { em: 'bisavo', dica: 'Peça uma lembrança para a Bisa.', faz: async () => {
-      emCenaCom(['BISA']); await F('BISA', 'Leva este botão. É do vestido que eu usei no dia em que conheci você.'); await say('A Lilívia guardou o botão com muito cuidado.'); } },
+      emCenaCom(['BISA']); await irComodo('bisa_costura'); await F('BISA', 'Leva este botão. É do vestido que eu usei no dia em que conheci você.'); await say('A Lilívia guardou o botão com muito cuidado.'); } },
     { em: 'jhow', dica: 'Busque a caixinha na casa dos padrinhos.', faz: async () => {
       emCenaCom(['MADRINHA MARINA', 'PADRINHO JHOW', 'PÉROLA']); await F('MADRINHA MARINA', 'A caixinha está pronta. Só não lembro onde pus!'); await procurar('A CAIXINHA', 'heart', 'A caixinha de lembranças!'); await F('PÉROLA', 'Vou pôr uma foto nossa fazendo careta. A do futuro vai rir muito.'); } },
     { em: 'casa', dica: 'Escreva a sua carta em casa e feche a cápsula.', faz: async () => {
