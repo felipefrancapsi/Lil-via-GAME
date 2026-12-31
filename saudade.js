@@ -11,10 +11,10 @@ const SAUDADES = {
   adenilson: { nome: 'Adenilson', n: ['ADENILSON'], a: { skin: '#d49a78', hair: '#c4c0be', style: 'short', top: '#5a9ac8', gola: 'polo', corrente: '#d8c890', broad: true, bottom: '#3a4a6a' },
     diz: ['Este é o meu pai Adenilson. O seu vovô, filha.', 'Eu tive dois pais, Lilívia. Dois! Que sorte a minha.'] },
   biso: { nome: 'Biso', n: ['BISO'], a: null, diz: ['Este é o Biso. Ele está no quadro da sala da Bisa, lembra?', 'O Biso! Quando o céu escurece, a gente lembra dele: "A chuva!"'] },
-  marcao: { nome: 'Marcão', n: ['MARCÃO'], a: { skin: '#dca888', hair: '#a8a29e', style: 'bald', clown: true, beard: 'rala', top: '#c8202c', ml: true, gola: 'sueter', golaCor: '#2a6ab0', bottom: '#3a3a4a' },
-    diz: ['Este é o Marcão. Olha ele ali, de blusa vermelha.', 'Marcão, viemos te dar um oi! A Lilívia veio junto.'] },
+  marcao: { nome: 'Vovô Marcão', n: ['VOVÔ', 'MARCÃO'], a: { skin: '#dca888', hair: '#a8a29e', style: 'bald', clown: true, beard: 'rala', top: '#c8202c', ml: true, gola: 'sueter', golaCor: '#2a6ab0', bottom: '#3a3a4a' },
+    diz: ['Este é o seu vovô Marcão, filha. Olha ele ali, de blusa vermelha.', 'Vovô Marcão, olha quem veio te dar um oi: a sua neta!'] },
   bionda: { nome: 'Bisavó Bionda', n: ['BISAVÓ', 'BIONDA'], a: { skin: '#eac4a6', hair: '#f6f4f2', style: 'curto', top: '#9a86c0', gola: 'v', brinco: '#fffaf0', bottom: '#5a4a6a' },
-    diz: ['Esta é a bisavó Bionda, de cabelinho branco.', 'Bisavó Bionda, a Lilívia veio te visitar!'] }
+    diz: ['Esta é a sua bisavó Bionda, filha, de cabelinho branco.', 'Bisavó Bionda, a sua bisneta veio te visitar!'] }
 };
 const CEMITERIOS = { cemiterio: ['maria', 'wilson', 'ademir', 'adenilson', 'biso'], cemiterio_fr: ['marcao', 'bionda'] };
 const FLORES = [['Brancas', '#ffffff', 'brancas'], ['Amarelas', '#f8d040', 'amarelas'], ['Cor-de-rosa', '#f48ab8', 'cor-de-rosa'], ['Vermelhas', '#e0404a', 'vermelhas']];
