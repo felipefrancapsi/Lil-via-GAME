@@ -14,8 +14,10 @@ function fitCanvas() {
 fitCanvas(); addEventListener('resize', fitCanvas);
 const QS = new URLSearchParams(location.search);
 const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de verdade = 1 mês de vida
-const KEY = 'lilivia.v1';
-const VERSAO = 'v48';   // igual ao cache do sw.js; aparece na tela inicial
+const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
+const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
+let meuSave = 0;
+const VERSAO = 'v49';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -30,8 +32,10 @@ const defaults = () => ({
   stars: 0, bow: 'verde', bows: ['verde'], nails: null, sweets: [], ach: {}, seenStage: 0, seenYear: 0, seenMonth: 0, sick: false, wakeDay: null, dormiu: null, comeu: null, vacina: null,
   music: true, sfx: true, cool: {}, age0: 0, t0: Date.now(), rate: 1, hair: 'pig', dress: 'verde', job: null, coins: 0, dia: 1, min: 420, feito: {}, vac: {}, consulta: null, ultMamada: null, beliscou: null, lessons: {}, read: {}, fast: 0, contrast: 0, visited: {}, poop: false, fish: {}
 });
-function load() { try { const j = localStorage.getItem(KEY); if (j) { const o = Object.assign(defaults(), JSON.parse(j)); const cru = JSON.parse(j); if (!cru.t0) { o.t0 = o.born; o.age0 = 0; } if (cru.dia === undefined) { o.age0 = Math.floor((o.age0 || 0) + (Date.now() - (o.t0 || o.born)) / MONTH_MS * (o.rate || 1)); o.min = 480; o.wakeDay = 'd1'; o.migrar = true; } return o; } } catch (e) { } return null; }
-function save() { if (!S) return; try { S.last = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+function load() { try { const j = localStorage.getItem(KEY) || localStorage.getItem(KEY_ANTIGA); if (j) { const o = Object.assign(defaults(), JSON.parse(j)); const cru = JSON.parse(j); if (!cru.t0) { o.t0 = o.born; o.age0 = 0; } if (cru.dia === undefined) { o.age0 = Math.floor((o.age0 || 0) + (Date.now() - (o.t0 || o.born)) / MONTH_MS * (o.rate || 1)); o.min = 480; o.wakeDay = 'd1'; o.migrar = true; } meuSave = o.last || 0; return o; } } catch (e) { } return null; }
+// outra aba salvou depois de mim? então esta está atrasada e não pode gravar por cima
+function abaAtrasada() { try { const d = JSON.parse(localStorage.getItem(KEY)); return !!d && d.aba !== ABA && d.last > meuSave; } catch (e) { return false; } }
+function save() { if (!S || abaAtrasada()) return; try { S.aba = ABA; S.last = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); meuSave = S.last; } catch (e) { } }
 const ageM = () => S.age0 || 0;   // cresce um mês a cada noite de sono
 function setAgeM(m) { S.age0 = m; }
 const stageOf = m => m < 6 ? 0 : m < 12 ? 1 : m < 24 ? 2 : m < 48 ? 3 : m < 84 ? 4 : m < 156 ? 5 : m < 216 ? 6 : 7;
@@ -58,6 +62,7 @@ function decay(min, floor) {
 }
 function maybePoop(min) {
   if (!S || S.poop || sleeping || ageM() >= 36) return;
+  if ((S.dia || 1) * 1440 + S.min - (S.trocou || 0) < 240) return;   // trocou há pouco: 4 horas de folga
   if (Math.random() < Math.min(0.9, min / 45)) { S.poop = true; sfx('miss'); if (menuUI && menuUI.prompt !== undefined && mode === 'home') menuUI.prompt = promptText(); }
 }
 let beliscando = false;
@@ -163,13 +168,15 @@ cv.addEventListener('pointerdown', e => {
 });
 // Ao sair e voltar, o celular pode apagar as imagens prontas (letras, ícones, cidade): refaz tudo
 function refazerImagens() { Font.reset(); REPINTAR.forEach(f => f()); if (typeof esquecerCidade === 'function') esquecerCidade(); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else refazerImagens(); });
-addEventListener('pageshow', refazerImagens);
-addEventListener('focus', refazerImagens);
+// ao voltar para uma aba antiga, recarrega com o progresso mais novo
+function retomar() { if (S && abaAtrasada()) { location.reload(); return; } refazerImagens(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else retomar(); });
+addEventListener('pageshow', retomar);
+addEventListener('focus', retomar);
 setInterval(() => {   // garantia: se um ícone ficou em branco sem aviso, refaz
   if (!document.hidden && !ICON.apple.getContext('2d').getImageData(0, 0, ICON.apple.width, ICON.apple.height).data.some(v => v)) refazerImagens();
 }, 1500);
-setInterval(() => save(), 8000);
+setInterval(() => { if (!document.hidden) save(); }, 8000);
 
 // ---------- diálogo e menus ----------
 let dlg = null, menuUI = null, overlay = null, mode = 'title', fadeA = 0;
@@ -976,7 +983,7 @@ async function cuidar(k) {
     } else {
       await say('Eita! Que cheirinho... A Lilívia chorou e levantou as perninhas. Hora de trocar!');
       A = { pose: 'front' }; sfx('ok'); await wait(900); sfx('splash'); await wait(900); A = {};
-      S.poop = false; add({ higiene: 55, carinho: 8, diversao: 4 }); burst('heart', 4, 150, 70); grant('fralda');
+      S.poop = false; S.trocou = (S.dia || 1) * 1440 + S.min; save(); add({ higiene: 55, carinho: 8, diversao: 4 }); burst('heart', 4, 150, 70); grant('fralda');
       await say(pick(['Fralda nova, lencinho e pomadinha: trocada! Agora é só sorriso.', 'Prontinho! Bumbum limpinho e cheiroso. A Lilívia parou de chorar na hora.', 'Missão cumprida! O Papaleco jogou a fralda fora e fez cócegas na barriguinha.']));
     }
   } else if (k === 'colo') {
@@ -1266,7 +1273,7 @@ async function backupMenu() {
       catch (e) { await say('Esse código não parece certo. Copie de novo e tente outra vez.'); }
     } else if (i === 2) {
       const r = await choose(['NÃO', 'SIM'], { cols: 2, boxW: 120, prompt: 'Começar uma nova Lilívia do zero? O progresso atual será apagado.' });
-      if (r === 1) { try { localStorage.removeItem(KEY); } catch (e) { } S = null; await newGame(); return 'restart'; }
+      if (r === 1) { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_ANTIGA); } catch (e) { } S = null; await newGame(); return 'restart'; }
     } else return;
   }
 }
@@ -1392,6 +1399,7 @@ async function boot() {
       const i = await choose(['CONTINUAR', 'NOVO JOGO'], { cols: 1, boxW: 120, cancel: false, prompt: 'Bem-vinda de volta!' });
       if (i === 1) { const r = await choose(['NÃO', 'SIM'], { cols: 2, boxW: 120, prompt: 'Apagar tudo e começar do zero?' }); if (r !== 1) continue; S = null; await newGame(); }
       else {
+        S = load() || S;   // pega o que estiver salvo de mais novo
         if (QS.has('meses')) { setAgeM(parseFloat(QS.get('meses'))); S.seenStage = curStage(); S.seenYear = Math.floor(ageM() / 12); S.seenMonth = Math.floor(ageM()); S.wakeDay = diaDe(); S.vac = {}; vacinasEmDia(mesAtual()); }
         if (S.migrar) { delete S.migrar; vacinasEmDia(mesAtual()); S.seenMonth = mesAtual(); }
         const mins = (Date.now() - S.last) / 60000;
@@ -1414,7 +1422,7 @@ function update() {
     const dt = (now - lastTick) / 60000; lastTick = now;
     if (typeof relogio === 'function') relogio();
     // 1 segundo parado = meio minuto do dia dela; o tempo espera enquanto há conversa ou jogo na tela
-    if (!sleeping && !dlg && !overlay && dt > 0 && dt < 5 && (mode === 'home' || mode === 'town' || mode === 'place')) {
+    if (!sleeping && !dlg && !overlay && dt > 0 && dt < 0.05 /* fora do jogo o relógio não anda */ && (mode === 'home' || mode === 'town' || mode === 'place')) {
       const min = dt * 30 * (S.rate || 1); S.min = Math.min(1439, S.min + min); decay(min, 0); if (mode === 'home') maybePoop(min / 2);
     }
   } else lastTick = now;
