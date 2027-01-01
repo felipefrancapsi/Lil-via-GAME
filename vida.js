@@ -194,9 +194,9 @@ const MISSOES = [
       emCenaCom(['PAPALECO', 'MAMALECA']); const L = ['Continue curiosa', 'Ligue para a família', 'Coma mais brigadeiro'], i = await choose(L, { cols: 1, cancel: false, prompt: 'Recado para a Lilívia do futuro:' }); await say('"' + L[i] + '. Com amor, eu mesma."'); await F('MAMALECA', 'A gente pôs um bilhete também. Mas esse você só lê quando abrir.'); await say('A cápsula foi enterrada no quintal, embaixo da árvore. O futuro já sabe onde procurar.'); burst('heart', 10, 110, 60); } }] }
 ];
 // missão começada cedo demais é guardada para quando ela tiver idade
-const missaoAtual = () => { const m = S.missao && MISSOES.find(m => m.id === S.missao.id); if (m && ageM() < (m.min || 0)) { S.missao = null; return null; } return m; };
+const missaoAtual = () => { const m = S.missao && MISSOES.find(m => m.id === S.missao.id); if (m && ageM() < (m.min || 0)) { (S.guardadas = S.guardadas || {})[m.id] = S.missao; S.missao = null; return null; } return m; };
 const passoAtual = () => { const m = missaoAtual(); return m ? passoNoSabado(m.passos[S.missao.p], S.missao.id + ':' + S.missao.p) : null; };
-async function comecarMissao(m) { S.missao = { id: m.id, p: 0 }; save(); sfx('good'); await say('Missão: ' + m.nome + '!\n' + passoAtual().dica); }
+async function comecarMissao(m) { const g = S.guardadas || {}; S.missao = g[m.id] || { id: m.id, p: 0 }; delete g[m.id]; save(); sfx('good'); await say('Missão: ' + m.nome + '!\n' + passoAtual().dica); }
 async function fazerPasso() {
   const m = missaoAtual(), p = passoAtual(); if (!p) return;
   const antes = { actors: place.actors, lx: place.lx, bg: place.bg }; await p.faz(); Object.assign(place, antes); place.hop = false; passar(20); add({ diversao: 14, carinho: 10 });
