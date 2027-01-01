@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v198';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v199';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -171,17 +171,26 @@ function sfx(n) {
   if (!seq) return;
   let w = 0; seq.forEach(([f, d, ty]) => { tone(f, d, ty || 'square', 0.05, w); w += d; });
 }
-const MEL = [329.6, 392, 440, 392, 329.6, 293.7, 261.6, 293.7, 329.6, 392, 440, 523.3, 440, 392, 329.6, 0];
+// a música do jogo: alegre e saltitante, em dó maior, com um baixinho por baixo (composta para o jogo)
+const NOTA = { c: 523.3, d: 587.3, e: 659.3, f: 698.5, g: 784, a: 880, b: 987.8, C: 1046.5 };
+const MEL = ('e g C . g e g . a a g e d . . . ' + 'f a C a g e c . d e f d c . . . ' + 'g g e g C . b a a f a C b . g . ' + 'e f g e a g f d c e g e C . . .').split(' ').map(n => NOTA[n] || 0);
+const BAIXO = [130.8, 130.8, 174.6, 196, 174.6, 130.8, 196, 130.8, 130.8, 130.8, 174.6, 196, 130.8, 174.6, 196, 130.8];   // um acorde a cada 4 passos
 let melI = 0;
+function nota(f, dur, tipo, vol, quando = 0) {
+  const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + quando;
+  o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+}
 function startMusic() {
   if (melodyOn) return; melodyOn = true;
   let pausa = 0;
   setInterval(() => {
     if (!AC || !S || !S.music || document.hidden || tocando) return;
-    if (sleeping && (pausa ^= 1)) return;
-    const f = MEL[melI++ % MEL.length];
-    if (f) { const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.035, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.34); o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + 0.36); }
-  }, 380);
+    if (sleeping && (pausa ^= 1)) return;   // dormindo, vira caixinha de música: devagar, suave e sem baixo
+    const i = melI++ % MEL.length, f = MEL[i];
+    if (f) { if (sleeping) nota(f / 2, 0.6, 'sine', 0.03); else { nota(f, 0.24, 'triangle', 0.032); nota(f * 2, 0.09, 'sine', 0.008); } }
+    if (!sleeping && i % 2 === 0) { const raiz = BAIXO[Math.floor(i / 4) % BAIXO.length]; nota(i % 4 ? raiz * 1.5 : raiz, 0.2, 'sine', 0.035); }
+  }, 240);
 }
 
 // ---------- entrada (teclado, toque, canvas) ----------

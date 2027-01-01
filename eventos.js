@@ -1,0 +1,95 @@
+'use strict';
+// ===== Churrasco, almoço, jantar e festa de aniversário na casa de amigos e familiares =====
+// quem recebe em cada casa
+const ANFITRIOES = {
+  voinha: ['voinha', 'wandinho'], bisavo: ['bisavo'], thamirez: ['thamirez', 'bruno'], edilene: ['rafa', 'miguel'], rayssa: ['rayssa', 'phelipe', 'benicio'], jhow: ['jhow', 'marina', 'perola'],
+  nany: ['nany', 'maciel'], nana: ['nana', 'silas', 'aninha'], tia_te: ['tia_te', 'fabio'], kadu: ['kadu', 'carol', 'dudinha'], casapetrous: ['petrous', 'estela', 'pietro'], casaedson: ['edson', 'iraides'],
+  casaamalia: ['amalia', 'matheus', 'mary'], simone: ['simone', 'maira', 'maiara'], vovosil: ['vovo_sil', 'vovo_ivo'], binho: ['binho', 'carla'], pouso: ['anaalice', 'regiane'], casaro: ['ro', 'ju', 'pedrao'],
+  napoliana: ['napoliana', 'marcio', 'leticia'], casa_livia: ['livia'], casa_henry: ['henry']
+};
+const NOME_EVENTO = { churrasco: 'Churrasco', almoco: 'Almoço', jantar: 'Jantar', niver: 'Aniversário' };
+const CHAMADO = { churrasco: 'Hoje tem churrasco aqui! Venham com fome.', almoco: 'O almoço está no fogo. Venham almoçar com a gente!', jantar: 'Hoje o jantar é aqui em casa. Venham!', niver: 'Hoje tem festa de aniversário! Não pode faltar.' };
+const PRATO = { churrasco: ['A picanha saiu chiando e o pão de alho acabou primeiro.', 'O Papaleco pegou a viola enquanto a carne assava.', 'Teve farofa, vinagrete e muita risada em volta da churrasqueira.'],
+  almoco: ['Arroz, feijão, frango com quiabo e angu, do jeito mineiro.', 'Macarronada de domingo: sujou até a ponta do nariz.', 'Comida de fogão, prato cheio e conversa que não acabava.'],
+  jantar: ['Caldo quentinho, pão fresco e conversa baixinha.', 'Saiu uma sopa de mandioquinha cheirosa.', 'Pizza feita em casa: cada um escolheu um pedaço.'] };
+// antes dos 6 meses ela só olha e sente o cheiro; depois vai experimentando
+const pratoDela = tipo => ageM() < 6 ? 'A Lilívia só olhou, sentiu o cheirinho e mamou no colo.' : ageM() < 12 ? 'Para a Lilívia teve frutinha amassada. Ela pediu mais batendo a mão.' : tipo === 'churrasco' ? 'A Lilívia comeu arroz, banana e um pedacinho bem picadinho.' : 'A Lilívia comeu o pratinho dela quase sozinha, com a colher.';
+
+// a mesa fica na frente do pessoal, como mesa de verdade; a churrasqueira, na ponta dela
+function mesaDoEvento(c, tipo) {
+  const O = '#24243a', chur = tipo === 'churrasco', x = chur ? 46 : 8, w = chur ? 132 : 172, y = 92;
+  R(c, x, y, w, 8, O); R(c, x + 1, y + 1, w - 2, 6, '#f4e8d8'); for (let i = 4; i < w - 6; i += 12) R(c, x + i, y + 1, 6, 6, tipo === 'niver' ? '#f8c0d8' : '#e8707a'); R(c, x + 8, y + 8, 4, 12, '#6a4428'); R(c, x + w - 12, y + 8, 4, 12, '#6a4428');
+  const prato = (px, comida) => { disc(c, px, y, 9, 3, O); disc(c, px, y - 1, 8, 2, '#f4f4f8'); disc(c, px, y - 3, 5, 2, comida); };
+  const copo = px => { R(c, px, y - 9, 5, 9, O); R(c, px + 1, y - 8, 3, 7, '#f8a838'); };
+  if (tipo === 'niver') {   // o bolo com a vela, os docinhos e os balões
+    R(c, 78, y - 14, 30, 15, O); R(c, 79, y - 13, 28, 13, '#f090b8'); R(c, 79, y - 8, 28, 3, '#fffaf0'); R(c, 92, y - 22, 2, 8, '#58a8d8'); disc(c, 93, y - 24, 2, 3, (T >> 3) % 2 ? '#f8d048' : '#f8a030');
+    [24, 44, 138, 158].forEach((px, i) => prato(px, i % 2 ? '#6a3a24' : '#f8e0a0'));
+    [[10, '#e8404a'], [188, '#f8c838'], [206, '#58a8d8'], [228, '#5aa86a']].forEach(([px, k], i) => { const by = 20 + Math.round(Math.sin(T / 20 + i * 2) * 3); disc(c, px, by, 7, 9, k); R(c, px, by + 9, 1, 14, O); });
+    return;
+  }
+  (chur ? [64, 94, 128, 160] : [28, 68, 108, 148]).forEach((px, i) => prato(px, tipo === 'churrasco' ? ['#8a3a2a', '#f4e0a0', '#8a3a2a', '#d84a3a'][i] : ['#f8f0d8', '#8a4a2a', '#5aa052', '#e8a838'][i])); (chur ? [78, 142] : [46, 126]).forEach(copo);
+  if (tipo !== 'churrasco') { R(c, 80, y - 10, 18, 10, O); R(c, 81, y - 9, 16, 8, '#8a8a98'); R(c, 78, y - 12, 22, 2, O); return; }   // a panela no meio
+  const g = 8; R(c, g, 80, 34, 30, O); R(c, g + 1, 81, 32, 28, '#a8543c'); for (let j = 90; j < 108; j += 6) R(c, g + 1, j, 32, 1, '#d89878');
+  R(c, g + 3, 82, 28, 8, '#2a2a34'); for (let i = 0; i < 8; i++) R(c, g + 5 + i * 3, 86 + ((T >> 4) + i) % 2, 2, 2, i % 2 ? '#f8a030' : '#e84a30');
+  [6, 18].forEach(a => { R(c, g + a, 81, 9, 4, '#8a3a2a'); R(c, g + a - 2, 83, 13, 1, '#c8ccd8'); });
+  for (let i = 0; i < 4; i++) { const q = (T / 70 + i / 4) % 1; disc(c, g + 17 + Math.sin(q * 8 + i) * 5, 76 - q * 40, 3 + q * 5, 3 + q * 3, 'rgba(150,150,160,' + (.65 - q * .55) + ')'); }
+}
+
+{ const _lugarSemMesa = drawPlace; drawPlace = function (c) { _lugarSemMesa(c); if (place.mesa) mesaDoEvento(c, place.mesa); }; }
+
+async function viverEvento(id, tipo) {
+  const casa = ANFITRIOES[id].filter(nasceu), marcado = festasDeHoje().map(x => x.id.slice(6)).find(p => casa.includes(p)), aniversariante = marcado || casa[(S.nEv || 0) % casa.length];
+  // na festa, quem faz anos está sempre à mesa
+  const donos = tipo === 'niver' && casa.indexOf(aniversariante) > 1 ? [casa[0], aniversariante] : casa.slice(0, 2), keep = { bg: place.bg, actors: place.actors, lx: place.lx, mood: place.mood };
+  const atores = [actor('papaleco', 18), actor('mamaleca', 50)].concat(donos.map((p, i) => PEER_MODEL[p] ? par(p, 82 + i * 32) : actor(p, 82 + i * 32)));
+  const quem = PEOPLE[donos[0]].nm;
+  S.min = Math.max(S.min, tipo === 'jantar' ? 18 * 60 + 30 : tipo === 'niver' ? 15 * 60 : 12 * 60);
+  await cena(tipo === 'churrasco' ? 'quintal' : id, atores, 212, async () => {
+    place.mesa = tipo; sfx('good');
+    if (tipo === 'niver') {
+      const dono = PEOPLE[aniversariante].nm;
+      await say('Surpresa! Hoje é aniversário: ' + dono + '!', { who: quem === dono ? 'MAMALECA' : quem });
+      place.hop = true; await playMelody(PARABENS, .26); place.hop = false; burst('heart', 8, 110, 60); burst('star', 8, 160, 50);
+      await say(ageM() < 12 ? 'Ela bateu as mãozinhas e quis pegar a vela.' : 'Ela cantou junto do jeito dela e ajudou a soprar a vela.', { who: 'MAMALECA' });
+      await say(ageM() < 12 ? 'Bolo, só com os olhos. Ela ganhou um balão!' : 'Um pedacinho de bolo e um balão para levar.', { who: 'PAPALECO' });
+    } else {
+      await say(sortear('prato_' + tipo, PRATO[tipo]), { who: quem });
+      burst('note', 6, 100, 45); await say(pratoDela(tipo), { who: 'MAMALECA' });
+    }
+  });
+  place.mesa = null; Object.assign(place, keep);
+  if (ageM() >= 6) add({ fome: 18 });
+  add({ diversao: 18, carinho: 18 }); marcar('ev_' + tipo); save();
+}
+// o que dá para viver nesta casa agora: o convite do dia, um aniversário cadastrado ou a hora da refeição
+function eventoAgora(id) {
+  if (S.evento && S.evento.id === id && S.evento.dia === S.dia && !S.evento.feito) return S.evento.tipo;
+  if (S.mesaDia === S.dia) return null;
+  if (festasDeHoje().some(f => f.id.startsWith('niver:') && ANFITRIOES[id].includes(f.id.slice(6)))) return 'niver';
+  const h = S.min / 60;
+  if (h >= 10 && h < 15 && fimDeSemana()) return 'churrasco';
+  if (h >= 11 && h < 14) return 'almoco';
+  if (h >= 18 && h < 22) return 'jantar';
+  return null;
+}
+Object.keys(ANFITRIOES).forEach(id => {
+  const visita = PLACES[id]; if (!visita) return;
+  PLACES[id] = async function () {
+    const tipo = eventoAgora(id);
+    if (tipo) {
+      const convidada = S.evento && S.evento.id === id && S.evento.dia === S.dia && !S.evento.feito;
+      const r = convidada ? 0 : await choose([tipo === 'niver' ? 'Ir à festa' : 'Sentar à mesa', 'Só visitar'], { cols: 1, prompt: NOME_EVENTO[tipo] + '!' });
+      if (r === 0) { S.mesaDia = S.dia; if (convidada) S.evento.feito = true; await viverEvento(id, tipo); }
+    }
+    return visita.apply(this, arguments);
+  };
+});
+// o convite de hoje, dia sim dia não, vira um evento na casa de quem chamou
+{ const _conviteSemEvento = novoConvite; novoConvite = function () {
+  const v = _conviteSemEvento();
+  if (v.tipo === 'visita' && ANFITRIOES[v.id] && S.dia % 2 === 0) {
+    const tipo = ['almoco', 'churrasco', 'niver', 'jantar'][(S.nEv = (S.nEv || 0) + 1) % 4];
+    S.evento = { id: v.id, tipo, dia: S.dia }; v.texto = CHAMADO[tipo]; v.resumo = NOME_EVENTO[tipo] + ': ' + v.resumo;
+  }
+  return v;
+}; }
