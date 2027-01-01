@@ -254,8 +254,9 @@ function drawBaby(c, cx, fy, o) {
   if (!_amigo && !o.swim && typeof sapatoLili === 'function') sapatoLili(c, 'bebe', cx, fy, 0);
   if (o.swim) roupaDeBanho(c, cx, fy - 18, 13, 7, o.swim);
   else {
-  // body onesie
-  R(c, cx - 6, fy - 18, 12, 1, o.suit || '#f2f6ee'); R(c, cx - 7, fy - 17, 14, 11, o.suit || '#f2f6ee'); R(c, cx - 8, fy - 15, 16, 7, o.suit || '#f2f6ee'); R(c, cx - 6, fy - 6, 12, 1, o.suit || '#f2f6ee'); R(c, cx + 6, fy - 15, 2, 7, 'rgba(120,140,110,.18)');
+  // body onesie: na cor do vestido escolhido
+  const suit = o.suit || (_amigo ? '#f2f6ee' : P.dress);
+  R(c, cx - 6, fy - 18, 12, 1, suit); R(c, cx - 7, fy - 17, 14, 11, suit); R(c, cx - 8, fy - 15, 16, 7, suit); R(c, cx - 6, fy - 6, 12, 1, suit); R(c, cx + 6, fy - 15, 2, 7, 'rgba(120,140,110,.18)');
   if (!_amigo && typeof estampaLili === 'function') estampaLili(c, cx, fy - 17, 11, i => i < 2 || i > 8 ? 7 : 8);
   R(c, cx - 7, fy - 8, 14, 1, '#cfe0c8'); R(c, cx - 5, fy - 14, 2, 1, '#cfe0c8'); R(c, cx + 3, fy - 12, 2, 1, '#cfe0c8');
   }
@@ -277,7 +278,7 @@ function drawCrawler(c, cx, fy, o) {
   // engatinhando de frente, vindo na direção de quem olha: mãozinhas no chão e bumbum atrás
   const t = o.t || 0, hop = o.hop || 0, st = o.crawl ? (Math.floor(t / 14) & 1) : 0;
   fy += hop;
-  const suit = o.suit || '#f2f6ee';
+  const suit = o.suit || (_amigo ? '#f2f6ee' : P.dress);
   // joelhos e pezinhos atrás, dos lados
   [[-1, st], [1, 1 - st]].forEach(([d, s]) => {
     const x = cx + d * 10;
