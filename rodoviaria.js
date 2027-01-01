@@ -169,14 +169,6 @@ drawEstrada = function (c) {
   c.save(); c.beginPath(); c.rect(0, -EX + 30, W, EX + 82); c.clip(); passando.forEach(b => [-6, 6].forEach(a => feixe(c, b.x + a, b.y + b.d * 28, 0, b.d))); [-7, 7].forEach(a => { feixe(c, cx + a, base - 16 + d * 16, 0, d); disc(c, cx + a, base - 16 - d * 16, 2, 2, '#ff4040'); }); c.restore();
 };
 
-// no mapa da região, os ônibus vão e voltam pelas estradas
-const _regiaoAntesDoOnibus = drawRegiao;
-drawRegiao = function (c) {
-  _regiaoAntesDoOnibus(c);
-  Object.keys(ROTAS).forEach((i, n) => { const e = trechoRegiao(ROTAS[i][ROTAS[i].length - 2], +i); if (n % 2 || e.length < 8) return; const m = (Math.floor(T / 3) + n * 23) % (2 * e.length), [x, y] = e[m < e.length ? m : 2 * e.length - 1 - m];
-    const X = Math.round(x), Y = Math.round(y); R(c, X - 6, Y - 5, 13, 8, '#24243a'); R(c, X - 5, Y - 4, 11, 5, EMPRESAS[['sc', 'gar', 'com'][n % 3]][1]); for (let a = -4; a < 5; a += 3) R(c, X + a, Y - 3, 2, 2, '#bfe4f8'); R(c, X - 4, Y + 2, 2, 2, '#24243a'); R(c, X + 3, Y + 2, 2, 2, '#24243a'); });
-};
-
 // ---------- as rodoviárias, o terminal dos ônibus da cidade e o aterro ----------
 const ceuDaqui = c => R(c, 0, 0, 240, 60, isNight() ? '#2a2c5a' : '#bfe6fa');
 const letreiroRodo = (c, s, y, cor) => { const w = Font.width(s) + 10; R(c, 119 - (w >> 1), y, w + 2, 13, '#24243a'); R(c, 120 - (w >> 1), y + 1, w, 11, cor); Font.draw(c, s, 120 - (Font.width(s) >> 1), y + 3, '#ffffff'); };
@@ -321,8 +313,9 @@ const ACIDENTES = [];
 (function marcarAcidentes() {
   const cantos = [['ALFENAS', 8, TOWN.rio - 6, [1, 2, 3, 0], 60]].concat(TOWN.pedacos.filter((q, i, L) => L.findIndex(o => cidadeDoPedaco(o[0]) === cidadeDoPedaco(q[0])) === i).map(([n, x0, x1, r0, r1, s1]) => [n, x0, x1, [r1, r0, r0 + 1, r0 + 2], s1 + 10]));
   cantos.forEach(([nome, x0, x1, filas, perto], i) => {
-    const jardins = TOWN.quintais, livre = v => !jardins.some(q => v[0] * 16 < q.x + q.w && v[0] * 16 + 128 > q.x && v[1] * 16 - 8 < q.y + q.h && v[1] * 16 + 40 > q.y);
-    for (let s = perto; s > x0; s -= 9) { const v = loteVago(x0, x1, filas, s, 8); if (v && livre(v)) { ACIDENTES.push({ x: v[0] * 16, y: v[1] * 16, n: i }); TOWN.livres.push([v[0] - 1, v[1] - 1, v[0] + 8, v[1] + 3]); break; } }
+    const jardins = TOWN.quintais, livre = v => !TOWN.ruas.some(([t, a, b]) => t * 16 + 30 > v[0] * 16 - 16 && t * 16 + 2 < v[0] * 16 + 144 && meioAv(b) > v[1] * 16 - 40 && meioAv(a) < v[1] * 16 + 72) && !jardins.some(q => v[0] * 16 < q.x + q.w && v[0] * 16 + 128 > q.x && v[1] * 16 - 8 < q.y + q.h && v[1] * 16 + 40 > q.y);
+    // o canto livre mais perto; onde as casas ocupam tudo, vale uma quadra logo acima ou abaixo
+    procura: for (const linhas of [filas, [filas[1] - 1, filas[0] + 1]]) for (const s of Array.from({ length: x1 - x0 }, (_, k) => x0 + k + 1).sort((p, q) => Math.abs(p - perto) - Math.abs(q - perto))) { const v = loteVago(x0, x1, linhas, s, 8); if (v && livre(v)) { ACIDENTES.push({ x: v[0] * 16, y: v[1] * 16, n: i }); TOWN.livres.push([v[0] - 1, v[1] - 1, v[0] + 8, v[1] + 3]); break procura; } }
   });
 })();
 function drawAcidente(c, a) {
@@ -349,12 +342,21 @@ drawRuaViva = function (c, left, top, frente = false) {
   _ruaVivaSemAcidente(c, left, top, frente);
 };
 
-// ---------- na saída da cidade, o carro passa pelo aterro e só então abre o mapa ----------
+// ---------- na saída da cidade, o carro passa por uma paisagem (o aterro de vez em quando) e só então abre o mapa ----------
 let _saindo = 0;
-function cenaDaSaida(c) {
-  const f = Math.min(1, (performance.now() - _saindo) / 3600), noite = isNight();
-  R(c, 0, -EX, W, EX + 112, noite ? '#2a2c5a' : '#bfe6fa'); nuvens(c, -EX + 8, .1, .7);
+const PAISAGENS = { cafezal: ['CAFEZAL', 'O cafezal vai até o morro!'], fazenda: ['FAZENDA', 'Olha as vaquinhas: muuu!'], lago: ['FURNAS', 'Quanta água! É o lago.'], girassol: ['GIRASSÓIS', 'Um mar de girassóis!'], aterro: ['ATERRO', 'Olha o aterro: é grandão!'] };
+const ORDEM_DA_SAIDA = ['cafezal', 'fazenda', 'lago', 'girassol', 'aterro'];
+function paisagemDaSaida(c, qual) {
   disc(c, 30, 40, 90, 34, '#6aaa6a'); disc(c, 220, 44, 100, 38, '#5a9a5a'); R(c, 0, 40, W, 72, '#8ac870');
+  if (qual === 'cafezal') for (let l = 0; l < 4; l++) { const y = 36 + l * 11; R(c, 0, y + 6, W, 4, '#a87a52'); for (let x = -4 + (l % 2) * 7; x < W; x += 15) { disc(c, x, y + 3, 7, 6, '#24563a'); disc(c, x - 1, y + 1, 5, 4, '#337a4a'); R(c, x - 3, y + 2, 2, 2, '#d8303a'); R(c, x + 2, y + 5, 2, 2, '#d8303a'); } }
+  else if (qual === 'fazenda') {
+    R(c, 160, 22, 44, 28, '#c8503a'); R(c, 156, 16, 52, 8, '#8a3428'); R(c, 176, 32, 13, 18, '#5a2a20');
+    [[34, 52], [86, 62], [128, 48]].forEach(([x, y], i) => { const m = Math.round(Math.sin(T / 30 + i) * 2); R(c, x - 11, y - 8, 22, 13, '#24243a'); R(c, x - 10, y - 7, 20, 11, '#f4f4f0'); R(c, x - 6, y - 6, 6, 6, '#3a3a48'); R(c, x + 5, y - 1, 4, 5, '#3a3a48'); R(c, x + 9, y - 13 + m, 10, 10, '#24243a'); R(c, x + 10, y - 12 + m, 8, 8, '#f4f4f0'); R(c, x + 12, y - 7 + m, 6, 3, '#f0a8b0'); [-8, -4, 4, 8].forEach(a => R(c, x + a, y + 5, 2, 6, '#24243a')); });
+  } else if (qual === 'lago') {
+    R(c, 0, 36, W, 38, '#4aa8e0'); for (let i = 0; i < 20; i++) R(c, (i * 47 + (T >> 2)) % 250 - 6, 40 + (i * 11) % 30, 9, 1, '#bfe8fa');
+    const bx = (T * .35) % 300 - 30; R(c, bx, 52, 30, 6, '#8a4a2a'); R(c, bx + 14, 32, 2, 20, '#5a3a20'); for (let i = 0; i < 17; i++) R(c, bx + 16, 34 + i, 2 + (i >> 1) + (i >> 2), 1, '#ffffff');
+  } else if (qual === 'girassol') for (let l = 0; l < 3; l++) for (let x = 4 + (l % 2) * 8; x < W; x += 17) { const y = 42 + l * 13 + ((x * 7) % 5); R(c, x, y, 2, 12, '#3a7a3a'); disc(c, x + 1, y - 1, 6, 6, '#f8c820'); disc(c, x + 1, y - 1, 3, 3, '#6a3a18'); }
+  else {
   // o aterro grande: os degraus gramados, os drenos e a célula do dia
   [[236, 52], [204, 40], [170, 28], [134, 16], [96, 4]].forEach(([w, y], n) => { R(c, 118 - w / 2 - 5, y + 8, w + 10, 6, '#3f7a42'); R(c, 118 - w / 2, y - 4, w, 13, n % 2 ? '#6ab85a' : '#7ac862'); });
   [70, 104, 140, 170].forEach(x => { R(c, x, -14, 2, 18, '#c8ccd8'); R(c, x - 2, -15, 6, 2, '#5a6270'); });
@@ -362,19 +364,26 @@ function cenaDaSaida(c) {
   const m = Math.sin(T / 20) * 10; R(c, 196 + m, 52, 16, 9, '#f2c230'); R(c, 200 + m, 45, 8, 8, '#24243a'); R(c, 201 + m, 46, 6, 6, '#bfe4f8'); R(c, 192 + m, 55, 3, 10, '#5a6270'); R(c, 196 + m, 61, 18, 4, '#24243a');
   caminhaoDeLixo(c, { p: 150 - m, fixo: 66, sentido: 1, len: 38, vert: false });
   for (let i = 0; i < 5; i++) { const x = (T * (.4 + i * .1) + i * 53) % 260 - 10, y = -24 + i * 7 + Math.sin(T / 20 + i) * 3; R(c, x - 3, y, 3, 1, '#24243a'); R(c, x, y + 1, 1, 1, '#24243a'); R(c, x + 1, y, 3, 1, '#24243a'); }
+  }
+}
+function cenaDaSaida(c) {
+  const f = Math.min(1, (performance.now() - _saindo) / 3600), noite = isNight();
+  R(c, 0, -EX, W, EX + 112, noite ? '#2a2c5a' : '#bfe6fa'); nuvens(c, -EX + 8, .1, .7);
+  const qual = ORDEM_DA_SAIDA[(S.saidas || 0) % ORDEM_DA_SAIDA.length], P5 = PAISAGENS[qual];
+  paisagemDaSaida(c, qual);
   for (let x = 4; x < W; x += 12) R(c, x, 70, 2, 12, '#5a6270'); R(c, 0, 72, W, 1, '#5a6270'); R(c, 0, 77, W, 1, '#5a6270');
   R(c, 0, 82, W, 30, '#6a6e7a'); R(c, 0, 82, W, 2, '#d8d0c0'); for (let x = 0; x < W; x += 30) R(c, x, 97, 16, 2, '#f8d95e');
-  placaEstrada(c, 44, 66, 'ATERRO');
+  placaEstrada(c, 44, 66, P5[0]);
   c.save(); c.translate(Math.round(-40 + f * (W + 80)), 100); c.scale(1.5, 1.5); drawCarrinho(c, 0, 0, 'lado'); c.restore();
   if (noite) R(c, 0, -EX, W, EX + 112, 'rgba(8,12,48,.4)');
-  R(c, 0, 112, W, 48, '#24243a'); R(c, 2, 114, W - 4, 44, '#fffaf0'); Font.draw(c, 'Saindo da cidade...', 10, 121, '#303040'); Font.draw(c, 'Olha o aterro: é grandão!', 10, 134, '#6a6a88');
+  R(c, 0, 112, W, 48, '#24243a'); R(c, 2, 114, W - 4, 44, '#fffaf0'); Font.draw(c, 'Saindo da cidade...', 10, 121, '#303040'); Font.draw(c, P5[1], 10, 134, '#6a6a88');
 }
 const _mapaSemSaida = drawMapaEscolha;
 drawMapaEscolha = function (c) { if (viagem.tela === 'saida') cenaDaSaida(c); else _mapaSemSaida(c); };
 async function passarPeloAterro() {
   const v = viagem, toque = tapHandler; if (v.viuAterro) return; v.viuAterro = true;   // uma vez por passeio: repetir a cada saída parecia defeito
   v.tela = 'saida'; v.rota = null; tapHandler = null; _saindo = performance.now(); sfx('ok');
-  await wait(3600); tapHandler = toque;
+  await wait(3600); S.saidas = (S.saidas || 0) + 1; save(); tapHandler = toque;
 }
 
 // ---------- Fama, a cidade vizinha, na beira do lago de Furnas ----------
