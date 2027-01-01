@@ -17,7 +17,7 @@ const TOWN = {
   blds: [
     { id: 'clube', x: 39, y: 2, label: 'Alfenas Tênis Clube' }, { id: 'piscina', x: 33, y: 2, label: 'Aula de natação' }, { id: 'cemiterio', x: 52, y: 2, label: 'Cemitério de Alfenas' }, { id: 'musica', x: 59, y: 2, label: 'Aula de música' }, { id: 'lago', x: 84, y: 2, label: 'Pesqueiro' }, { id: 'ingles', x: 108, y: 2, label: 'Aula de inglês' },
     { id: 'voinha', x: 6, y: 11, label: 'Casa da Voinha' }, { id: 'bisavo', x: 11, y: 11, label: 'Casa da Bisa' }, { id: 'bar', x: 15, y: 11, label: 'Bar do Zé Soldado' }, { id: 'thamirez', x: 1, y: 11, label: 'Doce Sonho' },   // vizinhos, um colado no outro
-    { id: 'estudio', x: 31, y: 11, label: 'Estúdio do Papaleco' }, { id: 'nilson', x: 67, y: 29, label: 'Casa do Tio Nilson e da Tia Fran' }, { id: 'casa_henry', x: 63, y: 29, label: 'Casa do Henry' }, { id: 'casa_livia', x: 51, y: 29, label: 'Casa da Lívia' }, { id: 'consultorio', x: 49, y: 20, label: 'Consultório do Papaleco' }, { id: 'dentista', x: 24, y: 20, label: 'Consultório da Tia Jessikinha' }, { id: 'es_alfenense', x: 14, y: 2, label: 'Estádio do Alfenense' }, { id: 'kadu', x: 85, y: 11, label: 'Casa da Dudinha' },
+    { id: 'estudio', x: 31, y: 11, label: 'Estúdio do Papaleco' }, { id: 'nilson', x: 67, y: 29, label: 'Casa do Tio Nilson e da Tia Fran' }, { id: 'casa_henry', x: 63, y: 29, label: 'Casa do Henry' }, { id: 'casa_livia', x: 51, y: 29, label: 'Casa da Lívia' }, { id: 'consultorio', x: 49, y: 20, label: 'Consultório do Papaleco' }, { id: 'teatro_alf', x: 68, y: 11, label: 'Teatro Municipal de Alfenas' }, { id: 'dentista', x: 75, y: 20, label: 'Consultório da Tia Jessikinha' }, { id: 'es_alfenense', x: 14, y: 2, label: 'Estádio do Alfenense' }, { id: 'kadu', x: 85, y: 11, label: 'Casa da Dudinha' },
     { id: 'edilene', x: 11, y: 47, label: 'Coxinha da Rafa e Miguel' }, { id: 'academia', x: 108, y: 20, label: 'Academia do Tio Petrous' },
     { id: 'tia_te', x: 6, y: 29, label: 'Casa da Tia Tê' }, { id: 'distrib', x: 25, y: 11, label: 'Distribuidora do Edson' }, { id: 'casa', x: 55, y: 29, label: 'Nossa Casa' }, { id: 'rayssa', x: 59, y: 29, label: 'Casa do Benício e da Tia Rayssa' },
     { id: 'jhow', x: 11, y: 38, label: 'Casa dos Padrinhos' }, { id: 'casaedson', x: 33, y: 38, label: 'Casa do Tio Edson e da Tia Iraídes' }, { id: 'nany', x: 107, y: 38, label: 'Açaí Doce Sonho' }, { id: 'napoliana', x: 92, y: 29, label: 'Casa da Tia Napoliana' }, { id: 'casaamalia', x: 33, y: 29, label: 'Casa do Tio Matheus e da Tia Amália' },
@@ -45,7 +45,7 @@ const TOWN = {
   // os outros pontos turísticos das cidades: [lugar, coluna, linha]
   marcos: [['aviao', 185, 38], ['teatro_pg', 145, 56], ['relogio', 177, 20], ['fonte_pa', 209, 56], ['mercadao_pa', 249, 56], ['relogiosol', 241, 2], ['sapato', 241, 20], ['ibira', 273, 38], ['tubal', 337, 38], ['mercado', 337, 56], ['teatro', 377, 38],
     // o comércio de cada cidade (desenho e falas em lojas.js)
-    ['pad_alf', 42, 20], ['pos_alf', 76, 2], ['rou_alf', 75, 20], ['mus_alf', 33, 20],
+    ['pad_alf', 42, 20], ['pos_alf', 76, 2], ['rou_alf', 24, 20], ['mus_alf', 33, 20],
     ['pad_pg', 171, 47], ['pos_pg', 170, 38], ['rou_pg', 182, 47], ['mus_pg', 152, 47],
     ['pad_pc', 193, 11], ['pos_pc', 214, 20], ['rou_pc', 214, 11], ['mus_pc', 193, 20],
     ['pad_pa', 225, 47], ['pos_pa', 232, 56], ['rou_pa', 246, 47], ['mus_pa', 225, 38],

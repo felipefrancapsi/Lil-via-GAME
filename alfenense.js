@@ -45,7 +45,7 @@ CENAS.es_alfenense = cenaEstadio('#d8e4d8', '#14683c', { aneis: 2, placa: 'ALFEN
 Object.assign(NOMES_CURTOS, { dentista: 'DENTISTA', es_alfenense: 'ALFENENSE' });
 Object.assign(PLACE_NAMES, { dentista: 'Consultório da Tia Jessikinha', dentista_sala: 'Consultório da Tia Jessikinha', es_alfenense: 'Estádio do Alfenense' });
 Object.assign(CAR_DEST, {
-  dentista: [['MAMALECA', 'Hoje é dia de mostrar o sorriso para a Tia Jessikinha!'], ['PAPALECO', 'Ela é dentista só de criança. Eu até pedi, mas não deixou eu marcar.']],
+  dentista: [['MAMALECA', 'A Tia Jessikinha é pertinho da prefeitura, descendo a rua do teatro!'], ['PAPALECO', 'Ela é dentista só de criança. Eu até pedi, mas não deixou eu marcar.']],
   es_alfenense: [['PAPALECO', 'Vamos ao estádio do Alfenense, o time antigo da nossa cidade!'], ['MAMALECA', 'Verde e branco, filha. Fica pertinho do Bar do Zé Soldado.']]
 });
 Object.assign(CAR_VOLTA, {
@@ -135,4 +135,30 @@ PLACES.es_alfenense = async function () {
     ['Fazer a ola', () => jogoOla()],
     ['Gritar Alfenense', passo('Gritou "NENSE!" com os dois braços para cima. O papai quase chorou.', 'note')],
     ['Contar histórias', 'O Papaleco contou que o time nasceu em 1945. Ela quis saber se o time já usa bengala.', 'C']] }); place.lx = 190;
+};
+
+// ---------- o Teatro Municipal, na praça da prefeitura ----------
+PREDIOS.teatro_alf = (c, x, y) => {
+  R(c, x - 1, y + 7, 50, 26, '#24243a'); R(c, x, y + 8, 48, 24, '#f0e4cc'); R(c, x - 2, y + 5, 52, 4, '#24243a'); R(c, x - 1, y + 6, 50, 2, '#a83a4a');
+  [3, 41].forEach(a => { R(c, x + a, y + 13, 4, 19, '#d8c8a8'); R(c, x + a - 1, y + 12, 6, 2, '#ffffff'); }); [11, 32].forEach(a => { R(c, x + a, y + 13, 6, 9, '#24243a'); R(c, x + a + 1, y + 14, 4, 7, '#c8384a'); });
+  R(c, x + 18, y + 18, 13, 15, '#24243a'); R(c, x + 19, y + 19, 5, 13, '#a83a4a'); R(c, x + 25, y + 19, 5, 13, '#a83a4a'); R(c, x + 16, y + 32, 17, 2, '#d8d0c0'); disc(c, x + 24, y + 12, 4, 3, '#f8dc4a'); R(c, x + 22, y + 11, 1, 1, '#24243a'); R(c, x + 25, y + 11, 1, 1, '#24243a'); R(c, x + 23, y + 13, 2, 1, '#24243a'); placa(c, x, y, 'TEATRO\nMUNICIPAL');
+};
+NOMES_CURTOS.teatro_alf = 'TEATRO'; PLACE_NAMES.teatro_alf = 'Teatro Municipal de Alfenas'; COBERTOS.push('teatro_alf');
+CAR_DEST.teatro_alf = [['MAMALECA', 'Hoje tem passeio no Teatro Municipal, na praça da prefeitura!'], ['PAPALECO', 'No teatro a gente fala baixinho. Vou treinar desde já.']];
+CAR_VOLTA.teatro_alf = [['PAPALECO', 'Bravo! Bis! Agora, para casa.'], ['MAMALECA', 'Ela ainda está agradecendo ao público, olha.']];
+CAR_CHEGADA.teatro_alf = 'Chegamos no Teatro Municipal! Deu para ver a prefeitura ali na praça.';
+CENAS.teatro_alf = (c, t) => {   // o palco, com a cortina e os refletores
+  R(c, 0, 0, 240, 112, '#3a1a2a'); R(c, 20, 12, 200, 68, '#24243a'); R(c, 24, 16, 192, 64, '#f0c878'); disc(c, 120, 40, 20, 18, '#f8dc90'); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + t / 200; R(c, Math.round(120 + Math.cos(a) * 28), Math.round(40 + Math.sin(a) * 22), 3, 3, '#f8dc90'); }
+  const f = Math.round(Math.sin(t / 40) * 2); [0, 1].forEach(l => { for (let i = 0; i < 7; i++) { const x = l ? 210 - i * 8 - f : 22 + i * 8 + f; R(c, x, 14, 8, 66, i % 2 ? '#a82a3c' : '#c8384a'); } }); for (let x = 20; x < 220; x += 20) { R(c, x, 12, 20, 9, '#c8384a'); disc(c, x + 10, 21, 9, 4, '#c8384a'); R(c, x, 12, 20, 2, '#f0c030'); }
+  R(c, 10, 80, 220, 6, '#a8683c'); R(c, 10, 80, 220, 1, '#d89a60'); R(c, 0, 86, 240, 26, '#5a2434'); for (let x = 20; x < 230; x += 28) { disc(c, x, 84, 4, 3, '#24243a'); disc(c, x, 83, 3, 2, '#fff6a0'); } for (let x = 4; x < 240; x += 22) { R(c, x, 98, 18, 14, '#24243a'); R(c, x + 1, 99, 16, 13, '#8a2a3c'); R(c, x + 2, 100, 14, 2, '#a84a5a'); }
+  faixaNome(c, 'TEATRO MUNICIPAL', '#a83a4a');
+};
+PLACES.teatro_alf = async function () {
+  place.lx = 196; place.actors = [actor('papaleco', 30), actor('mamaleca', 84)];
+  await say('O Teatro Municipal, na praça da prefeitura. Psiu, que a cortina vai abrir!', { who: 'MAMALECA' });
+  await noPonto({ curto: 'Teatro', nome: PLACE_NAMES.teatro_alf, acoes: [
+    ['Subir no palco', passo('Subiu, olhou a plateia e acenou com as duas mãos. Aplausos de pé!', 'star')],
+    ['Espiar a cortina', 'Um olhinho de um lado, um olhinho do outro. "Cadê? Achou!", disse a cortina.', 'B'],
+    ['Bater palma', passo('Bateu palma tão animada que começou o espetáculo sozinha.', 'note')],
+    ['Fazer careta', 'Cara alegre, cara triste, cara de quem quer lanche. Uma grande artista.', 'B']] }); place.lx = 190;
 };

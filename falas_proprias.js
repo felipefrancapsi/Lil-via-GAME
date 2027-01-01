@@ -160,6 +160,13 @@ jessikinha: Primeira visita é só para conhecer, sem pressa nenhuma.
 L Posso escolher dois adesivos?
 jessikinha: Um para você e um para a testa do papai.
 P Eu sabia que ia sobrar para mim.
+#teatro_alf
+P O teatro da nossa praça! Quantas histórias já passaram por esse palco.
+L Elas ainda moram aí dentro?
+M Moram atrás da cortina. Saem quando a luz apaga.
+L Cortina, pode sair! Sou eu!
+P Um dia quem vai subir nesse palco é você.
+L Um dia é hoje? Eu já estou de sapato.
 #es_alfenense
 P O muro verde! Quando eu vejo essa cor, já escuto a torcida.
 L Eu só escuto o passarinho.
@@ -1034,7 +1041,7 @@ Object.entries({
   igreja: 'saopedro saofrancisco tur_pouso tur_franca sp_se pa_santuario fr_capelinha ol_matriz ol_santuario ub_espirito ub_rosario vg_matriz',
   museu: 'museu museu_vg memorial_et fd_museu fd_casa luz_pina tur_sp sp_ipiranga sp_pacaembu pa_museu fr_museu ol_cera ol_folclore ol_sacra',
   praca: 'praca aviao pg_praca fonte_pa relogio praca_et tur_varginha tubal relogiosol fd_praca lib_torii jo_praca pa_joao fr_fonte ol_praca sp_monumento pc_2 pc_3 pc_4 pc_5 pc_6 pc_7 pc_8 pc_9 pc_10 pc_11 pc_13',
-  teatro: 'cultura teatro_pg teatro luz_teatro vg_capitolio vg_concha pa_teatro fr_teatro',
+  teatro: 'teatro_alf cultura teatro_pg teatro luz_teatro vg_capitolio vg_concha pa_teatro fr_teatro',
   estacao: 'luz_estacao vg_estacao fr_estacao ol_estacao',
   mercado: 'feira mercadao_pa mercado mercadao lib_feira vg_mercado',
   estadio: 'es_alfenense campo futsal pedrocao jo_manduzao es_ronaldao es_melao es_lanchao es_morumbi es_terezabreda es_sabia es_sabiazinho',
