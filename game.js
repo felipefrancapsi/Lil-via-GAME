@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v132';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v133';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -854,11 +854,11 @@ var c; // evita erro de variável solta
 // ---------- minijogo de timing ----------
 let mini = null;
 function markerPos(now) { const x = ((now - mini.t0) * mini.speed) % 2; return x < 1 ? x : 2 - x; }
-async function timing({ theme, rounds = 4, title, ings }) {
+async function timing({ theme, rounds = 4, title, ings, inst }) {
   if (ings) rounds = ings.length;
   const st = curStage();
-  const calma = !S.desafio, zw = [0.24, 0.22, 0.2, 0.17, 0.15, 0.14, 0.13, 0.13][st] * (calma ? 1.4 : 1);
-  mini = { theme, title, ings, rounds, round: 0, hits: 0, zone: 0.5, zw, speed: (0.0008 + Math.min(st, 5) * 0.0001) * (calma ? 0.65 : 1), t0: performance.now(), res: null, done: false, color: theme === 'unhas' ? NAILS[S._nailPick] : null };
+  const calma = !S.desafio, zw = [0.15, 0.14, 0.13, 0.12, 0.11, 0.1, 0.095, 0.095][st] * (calma ? 1.15 : 1);
+  mini = { theme, title, ings, inst, rounds, round: 0, hits: 0, zone: 0.5, zw, speed: (0.0008 + Math.min(st, 5) * 0.0001) * (calma ? 0.65 : 1), t0: performance.now(), res: null, done: false, color: theme === 'unhas' ? NAILS[S._nailPick] : null };
   overlay = drawMini;
   for (let r = 0; r < rounds; r++) {
     mini.round = r; mini.res = null; mini.zone = mini.zw + Math.random() * (1 - 2 * mini.zw);   // o verde cabe inteiro dentro da barra mini.t0 = performance.now();
@@ -870,6 +870,34 @@ async function timing({ theme, rounds = 4, title, ings }) {
   }
   mini.done = true; const h = mini.hits; await wait(200); overlay = null; mini = null;
   return h;
+}
+// a aula de música de perto: a professora e a Lilívia com o instrumento escolhido nas mãos
+function aulaDeMusica(c, m) {
+  const toca = m.res === 'ok' || m.done, b = (T >> (toca ? 2 : 4)) & 1, X = 142, mao = (x, y) => { disc(c, x, y, 5, 4, P.skin); R(c, x - 4, y + 3, 9, 1, P.skinSh); };
+  R(c, 0, 0, W, 112, '#efe2fa'); R(c, 0, 86, W, 26, '#b898d8'); R(c, 0, 84, W, 3, '#8a68b0');
+  retrato(c, 'grazy', 36, 110, 1.6, { wave: toca });
+  disc(c, X, 108, 46, 7, '#fbe3ea');
+  R(c, X - 18, 62, 36, 30, '#f7f4ee'); R(c, X - 18, 62, 36, 3, '#cfe0cc'); [-18, 6].forEach(a => { R(c, X + a, 92, 12, 14, P.skin); R(c, X + a - 1, 103, 14, 5, P.skinSh); });
+  c.save(); c.translate(X, 14); c.scale(3, 3); drawHead(c, 0, 0, { w: 16, h: 17, style: 'pig', pw: 4, ph: 6, mood: m.res === 'miss' ? 'sad' : 'happy', bow: S.bow, t: T }); c.restore();
+  const i = m.inst;
+  if (i === 'FLAUTA') {   // atravessada na boca, com os furinhos e as duas mãos
+    R(c, X - 6, 53, 62, 9, '#24243a'); R(c, X - 5, 54, 60, 7, '#d8a860'); R(c, X - 5, 54, 60, 2, '#f8d898'); R(c, X + 50, 52, 7, 11, '#a87838');
+    for (let k = 0; k < 5; k++) disc(c, X + 10 + k * 8, 57, 2, 2, '#5a3a1a'); mao(X + 14, 63 + b); mao(X + 36, 63 + (1 - b));
+  } else if (i === 'VIOL\u00c3O') {
+    disc(c, X - 8, 82, 24, 20, '#24243a'); disc(c, X - 8, 82, 22, 18, '#c88a48'); disc(c, X + 12, 74, 15, 13, '#c88a48'); disc(c, X - 2, 79, 7, 7, '#3a2414');
+    for (let k = 0; k < 40; k++) R(c, X + 20 + k, 70 - Math.round(k * .55), 2, 7, '#7a4a24'); R(c, X + 58, 44, 11, 11, '#5a3418');
+    for (let k = 0; k < 3; k++) for (let j = 0; j < 70; j += 2) R(c, X - 24 + j, 88 - Math.round(j * .45) + k * 2, 2, 1, '#f8f0d8');
+    mao(X - 2, 80 + b * 5); mao(X + 44, 57);
+  } else if (i === 'TAMBOR') {
+    disc(c, X, 100, 30, 9, '#a8242c'); R(c, X - 30, 78, 61, 22, '#d8343c'); disc(c, X, 78, 30, 9, '#24243a'); disc(c, X, 78, 28, 8, '#f8f0dc');
+    for (let k = -3; k <= 3; k++) R(c, X + k * 9, 88, 2, 12, '#f8d040');
+    [[-1, b], [1, 1 - b]].forEach(([l, v]) => { const hx = X + l * 30, hy = 62 + v * 8; for (let k = 0; k < 18; k++) R(c, hx - l * k, hy + Math.round(k * (v ? .85 : .35)), 3, 3, '#8a5a34'); disc(c, hx - l * 19, hy + (v ? 16 : 7), 4, 4, '#f8d040'); mao(hx, hy); });
+  } else {   // piano (teclado de brinquedo)
+    R(c, X - 52, 72, 105, 30, '#24243a'); R(c, X - 50, 74, 101, 7, '#e8506a'); R(c, X - 50, 81, 101, 19, '#ffffff');
+    for (let k = 1; k < 10; k++) R(c, X - 50 + k * 10, 81, 1, 19, '#9a9aac'); [1, 2, 4, 5, 6, 8, 9].forEach(k => R(c, X - 53 + k * 10, 81, 6, 11, '#1c1c28'));
+    mao(X - 24 + (toca ? ((T >> 3) % 3) * 6 : 0), 82 + b * 6); mao(X + 26 - (toca ? ((T >> 3) % 3) * 6 : 0), 82 + (1 - b) * 6);
+  }
+  for (let k = 0; k < (toca ? 6 : 2); k++) c.drawImage(ICON.note, 72 + ((k * 31 + T) % 150), Math.round(44 - ((T + k * 17) % 44)), 11, 11);
 }
 function drawMini(c) {
   const m = mini; if (!m) return;
@@ -903,6 +931,7 @@ function drawMini(c) {
     if (forte) Font.draw(c, 'CHUÁ!', Math.max(4, x - 54), y - 22, '#ffffff');
     R(c, 214, 70, 3, 40, '#fff'); R(c, 214, 70, 12, 6, '#e84a4a');
   }
+  if (m.theme === 'musica') aulaDeMusica(c, m);
   if (m.theme === 'danca') {
     for (let i = 0; i < 5; i++) { const yy = 14 + ((T * 0.8 + i * 22) % 70), xx = 40 + i * 36; c.drawImage(ICON.note, xx, Math.round(yy), 12, 12); }
   }

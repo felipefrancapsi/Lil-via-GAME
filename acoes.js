@@ -953,7 +953,9 @@ PLACES.musica = async function () {
   place.actors = [actor('grazy', 60)];
   await say('Que bom te ver! Eu sou a professora Grazy. Hoje vamos fazer música juntas!', { who: 'PROFESSORA GRAZY' });
   const aula = nm => async () => {
-    const hits = await timing({ theme: 'danca', rounds: 5, title: 'AULA DE ' + nm });
+    place.hideLili = true;
+    const hits = await timing({ theme: 'musica', inst: nm, rounds: 5, title: 'AULA DE ' + nm });
+    place.hideLili = false;
     add({ diversao: 14 + hits * 4, carinho: 8, sono: -4 }); grant('musica');
     await lessonDone('musica', ['Primeiros sons', 'Ritmo', 'Melodia', 'Pequena artista', 'Musicista'], hits >= 4 ? 'Que ritmo! A professora Grazy bateu palmas.' : 'Uns sons desafinados, mas muito carinho!');
     await rewardStars('musica', 1 + hits);
