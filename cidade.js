@@ -17,10 +17,10 @@ const TOWN = {
   blds: [
     { id: 'clube', x: 4, y: 2, label: 'Alfenas Tênis Clube' }, { id: 'piscina', x: 33, y: 2, label: 'Aula de natação' }, { id: 'cemiterio', x: 52, y: 2, label: 'Cemitério de Alfenas' }, { id: 'musica', x: 59, y: 2, label: 'Aula de música' }, { id: 'lago', x: 84, y: 2, label: 'Pesqueiro' }, { id: 'ingles', x: 108, y: 2, label: 'Aula de inglês' },
     { id: 'voinha', x: 3, y: 11, label: 'Casa da Voinha' }, { id: 'bisavo', x: 7, y: 11, label: 'Casa da Bisa' }, { id: 'bar', x: 11, y: 11, label: 'Bar do Zé Soldado' }, { id: 'thamirez', x: 15, y: 11, label: 'Doce Sonho' },   // vizinhos, um colado no outro
-    { id: 'estudio', x: 31, y: 11, label: 'Estúdio do Papaleco' }, { id: 'casa_henry', x: 33, y: 29, label: 'Casa do Henry' }, { id: 'casa_livia', x: 63, y: 29, label: 'Casa da Lívia' }, { id: 'consultorio', x: 49, y: 20, label: 'Consultório do Papaleco' }, { id: 'kadu', x: 85, y: 11, label: 'Casa da Dudinha' },
+    { id: 'estudio', x: 31, y: 11, label: 'Estúdio do Papaleco' }, { id: 'casa_henry', x: 63, y: 29, label: 'Casa do Henry' }, { id: 'casa_livia', x: 51, y: 29, label: 'Casa da Lívia' }, { id: 'consultorio', x: 49, y: 20, label: 'Consultório do Papaleco' }, { id: 'kadu', x: 85, y: 11, label: 'Casa da Dudinha' },
     { id: 'edilene', x: 8, y: 20, label: 'Coxinha da Rafa e Miguel' }, { id: 'academia', x: 108, y: 20, label: 'Academia do Tio Petrous' },
-    { id: 'tia_te', x: 6, y: 29, label: 'Casa da Tia Tê' }, { id: 'distrib', x: 28, y: 29, label: 'Distribuidora do Edson' }, { id: 'casa', x: 51, y: 29, label: 'Nossa Casa' }, { id: 'rayssa', x: 55, y: 29, label: 'Casa do Benício e da Tia Rayssa' },
-    { id: 'jhow', x: 11, y: 38, label: 'Casa dos Padrinhos' }, { id: 'casaedson', x: 33, y: 38, label: 'Casa do Tio Edson e da Tia Iraídes' }, { id: 'nany', x: 107, y: 38, label: 'Açaí Doce Sonho' }, { id: 'napoliana', x: 92, y: 29, label: 'Casa da Tia Napoliana' }, { id: 'casaamalia', x: 52, y: 11, label: 'Casa do Tio Matheus e da Tia Amália' },
+    { id: 'tia_te', x: 6, y: 29, label: 'Casa da Tia Tê' }, { id: 'distrib', x: 28, y: 29, label: 'Distribuidora do Edson' }, { id: 'casa', x: 55, y: 29, label: 'Nossa Casa' }, { id: 'rayssa', x: 59, y: 29, label: 'Casa do Benício e da Tia Rayssa' },
+    { id: 'jhow', x: 11, y: 38, label: 'Casa dos Padrinhos' }, { id: 'casaedson', x: 33, y: 38, label: 'Casa do Tio Edson e da Tia Iraídes' }, { id: 'nany', x: 107, y: 38, label: 'Açaí Doce Sonho' }, { id: 'napoliana', x: 92, y: 29, label: 'Casa da Tia Napoliana' }, { id: 'casaamalia', x: 33, y: 29, label: 'Casa do Tio Matheus e da Tia Amália' },
     { id: 'decor', x: 9, y: 47, label: 'Iraídes Decor' }, { id: 'casapetrous', x: 32, y: 47, label: 'Casa do Tio Petrous e da Tia Estela' }, { id: 'pizzaria', x: 40, y: 38, label: 'Bacana Pizzaria' }, { id: 'museu', x: 63, y: 11, label: 'Museu da Memória' }, { id: 'cultura', x: 37, y: 20, label: 'Casa de Cultura' }, { id: 'feira', x: 79, y: 20, label: 'Feira Livre' }, { id: 'unifenas', x: 121, y: 29, label: 'Unifenas' }, { id: 'campo', x: 58, y: 47, label: 'Campo do América' }, { id: 'zoo', x: 88, y: 47, label: 'Parque e Zoológico' }, { id: 'furnas', x: 125, y: 38, label: 'Lago de Furnas' }, { id: 'saopedro', x: 75, y: 29, label: 'Igreja São Pedro' }, { id: 'hospital', x: 108, y: 47, label: 'Hospital' },
     { id: 'agnaldo', x: 145, y: 38, label: 'Loja do Tio Agnaldo (Paraguaçu)' },
     { id: 'dede', x: 139, y: 38, label: 'Trilha do Tio Dedê' },
@@ -36,7 +36,7 @@ const TOWN = {
   prefeituras: [['alfenas', 53, 20, 80], ['paraguacu', 161, 38, 80], ['pocos', 204, 11, 80], ['pouso', 235, 47, 88], ['franca', 267, 11, 90], ['sp', 299, 38, 64], ['olimpia', 309, 11, 80], ['uber', 353, 56, 104], ['varginha', 428, 20, 96]],
   // casas de enfeite, sem placa: [coluna, linha, parede, telhado]
   vizinhas: [[12, 2, '#e8f0e4', '#6a8a9a'], [40, 2, '#f8ecd4', '#7a8a5a'], [66, 2, '#fbe4e4', '#a86a6a'], [115, 2, '#fbeee0', '#5a7a9a'], [25, 11, '#fbeee0', '#a86a6a'], [40, 11, '#e4ecf6', '#5a7a9a'], [84, 20, '#f8ecd4', '#a8683c'], [78, 11, '#fbe4e4', '#6a8a9a'], [104, 11, '#f8ecd4', '#6a8a9a'], [112, 11, '#eef0f6', '#a86a6a'],
-    [25, 20, '#eef0f6', '#7a8a5a'], [90, 20, '#e8f0e4', '#a8683c'], [13, 29, '#e4ecf6', '#7a6a9a'], [37, 29, '#fbeee0', '#6a8a9a'], [41, 29, '#f8ecd4', '#7a6a9a'], [59, 29, '#eef0f6', '#7a8a5a'], [101, 47, '#e4ecf6', '#a86a6a'], [104, 29, '#fbe4e4', '#7a8a5a'], 
+    [25, 20, '#eef0f6', '#7a8a5a'], [90, 20, '#e8f0e4', '#a8683c'], [13, 29, '#e4ecf6', '#7a6a9a'], [37, 29, '#fbeee0', '#6a8a9a'], [41, 29, '#f8ecd4', '#7a6a9a'], [52, 11, '#eef0f6', '#7a8a5a'], [101, 47, '#e4ecf6', '#a86a6a'], [104, 29, '#fbe4e4', '#7a8a5a'], 
     [3, 38, '#fbeee0', '#5a7a9a'], [25, 38, '#e8f0e4', '#a86a6a'], [52, 38, '#eef0f6', '#6a8a9a'], [64, 38, '#f8ecd4', '#7a6a9a'], [78, 38, '#fbeee0', '#7a8a5a'], [90, 38, '#e4ecf6', '#a86a6a'], [40, 47, '#fbe4e4', '#7a8a5a'], [78, 47, '#e8f0e4', '#5a7a9a'], ],
   doors: [], arvores: [],
   park: { x: 80, y: 29, w: 9, h: 2, door: { x: 84, y: 30 } },
@@ -77,7 +77,7 @@ const TOWN = {
     if (this.prefeituras.some(([, u, v, w]) => x >= u && x < u + Math.ceil(w / 16) && y >= v - 1 && y < v + 2)) return true;
     if (this.vizinhas.some(v => x >= v[0] && x < v[0] + 3 && y >= v[1] - 1 && y < v[1] + 2)) return true;
     const p = this.park; if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h) return true;
-    const m = this.praca; if (y >= m.y && y < m.y + 2 && x >= m.x + 5 && x < m.x + 8) return true; if (y === m.y + 1 && x >= m.x + 2 && x < m.x + 5) return true;   // igreja e fonte da praça
+    const m = this.praca; if (y >= m.y && y < m.y + 2 && x >= m.x + 9 && x < m.x + 13) return true; if (y === m.y + 1 && x >= m.x + 4 && x < m.x + 7) return true;   // igreja e fonte da praça
     return this.arv.has(x + ',' + y);
   }
 };
@@ -243,15 +243,21 @@ function drawCampo(c) {
 function drawPraca(c) {
   const x = TOWN.praca.x * 16, y = TOWN.praca.y * 16 - 14, w = TOWN.praca.w * 16, h = 62;
   R(c, x - 2, y - 2, w + 4, h + 4, '#b8ac90'); R(c, x, y, w, h, '#e8dcc0'); for (let j = 0; j < h; j += 8) for (let i = (j / 8 & 1) * 8; i < w; i += 16) R(c, x + i, y + j, 8, 8, '#dccdac');
-  // a Matriz de Alfenas: amarela com detalhes vermelhos, duas torres com cúpula, relógio e cruz
-  const ix = x + 86, iy = y + 48; R(c, ix + 10, iy - 34, 28, 35, '#24243a'); R(c, ix + 11, iy - 33, 26, 33, '#f2d488'); R(c, ix + 15, iy - 38, 18, 5, '#f2d488'); R(c, ix + 19, iy - 41, 10, 3, '#b8503a'); R(c, ix + 23, iy - 48, 2, 8, '#8a6a30'); R(c, ix + 21, iy - 46, 6, 2, '#8a6a30');
-  [0, 34].forEach(a => { R(c, ix + a, iy - 46, 14, 47, '#24243a'); R(c, ix + a + 1, iy - 45, 12, 45, '#f6dc94'); R(c, ix + a + 1, iy - 45, 12, 2, '#b8503a'); R(c, ix + a + 1, iy - 27, 12, 2, '#b8503a'); R(c, ix + a + 4, iy - 40, 6, 9, '#b8503a'); R(c, ix + a + 4, iy - 17, 6, 9, '#b8503a'); disc(c, ix + a + 7, iy - 49, 6, 4, '#7a9a8a'); R(c, ix + a + 6, iy - 57, 2, 5, '#7a9a8a'); R(c, ix + a + 1, iy - 48, 12, 3, '#b8503a'); });
-  disc(c, ix + 24, iy - 27, 4, 4, '#b8503a'); disc(c, ix + 24, iy - 27, 3, 3, '#ffffff'); R(c, ix + 24, iy - 29, 1, 3, '#24243a'); R(c, ix + 19, iy - 15, 10, 15, '#b8503a'); R(c, ix + 20, iy - 13, 8, 13, '#6a3a22');
-  // fonte, bancos e canteiros
-  const fx_ = x + 56, fy = y + 38; disc(c, fx_, fy, 24, 10, '#8a94a4'); disc(c, fx_, fy - 1, 22, 8, '#c8d0da'); disc(c, fx_, fy - 1, 19, 6, '#5ab4e8'); R(c, fx_ - 3, fy - 16, 7, 15, '#e8e4c8'); disc(c, fx_, fy - 10, 14, 4, '#4a9a6a'); disc(c, fx_, fy - 19, 9, 4, '#4a9a6a'); [['#e8c030', -7], ['#d8403a', -2], ['#3a6ac0', 3]].forEach(([k, a]) => R(c, fx_ + a, fy - 20, 5, 3, k)); [[-7, -12], [7, -12], [-9, -6], [9, -6]].forEach(([a, b]) => R(c, fx_ + a, fy + b, 1, 5, '#e8f8ff'));
-  [[5, 16], [5, 34], [5, 52]].forEach(([a, b]) => { R(c, x + a, y + b - 5, 22, 2, '#c8955a'); R(c, x + a, y + b, 22, 3, '#a87a50'); [2, 18].forEach(k => R(c, x + a + k, y + b + 3, 2, 4, '#5a3a2a')); }); [[144, 6], [184, 44], [166, 10]].forEach(([a, b]) => { disc(c, x + a + 6, y + b + 3, 10, 5, '#4a9a5a'); florzinhas(c, x + a, y + b); });
+  // como na praça de verdade: árvores e bancos, a fonte entre palmeiras e a Matriz na ponta
+  const palmeira = (px, py) => { R(c, px, py - 30, 3, 31, '#8a6a4a'); [[-9, -30, 10], [2, -30, 10], [-6, -34, 7], [2, -34, 7], [-1, -37, 5]].forEach(([dx, dy, l]) => R(c, px + dx, py + dy, l, 3, '#3f8a4a')); [[-10, -27], [10, -27]].forEach(([dx, dy]) => R(c, px + dx, py + dy, 3, 4, '#2f6a3a')); };
+  const arvore = (px, py) => { R(c, px - 2, py - 10, 4, 11, '#6a4a32'); disc(c, px, py - 18, 13, 11, '#2f6a3a'); disc(c, px - 4, py - 21, 8, 7, '#3f8a4a'); disc(c, px + 5, py - 17, 7, 6, '#4a9a5a'); };
+  [[126, 28], [140, 50], [204, 46]].forEach(([a, b]) => palmeira(x + a, y + b));
+  const ix = x + 153, iy = y + 48; R(c, ix + 10, iy - 38, 28, 39, '#24243a'); R(c, ix + 11, iy - 37, 26, 37, '#f6e2bc'); R(c, ix + 14, iy - 41, 20, 4, '#f6e2bc'); R(c, ix + 18, iy - 44, 12, 3, '#b86a50'); R(c, ix + 23, iy - 51, 2, 8, '#8a6a30'); R(c, ix + 21, iy - 49, 6, 2, '#8a6a30');
+  [0, 34].forEach(a => { R(c, ix + a, iy - 48, 14, 49, '#24243a'); R(c, ix + a + 1, iy - 47, 12, 47, '#f6e2bc'); [-47, -31, -17].forEach(d => R(c, ix + a + 1, iy + d, 12, 2, '#c87a5a')); R(c, ix + a + 4, iy - 42, 6, 9, '#b86a50'); R(c, ix + a + 4, iy - 13, 6, 9, '#b86a50'); disc(c, ix + a + 7, iy - 51, 6, 5, '#a8b4b8'); R(c, ix + a + 6, iy - 59, 2, 5, '#a8b4b8'); R(c, ix + a + 1, iy - 49, 12, 2, '#c87a5a'); });
+  disc(c, ix + 24, iy - 30, 5, 5, '#b86a50'); disc(c, ix + 24, iy - 30, 3, 3, '#f6e2bc'); R(c, ix + 23, iy - 31, 3, 3, '#b86a50'); [17, 28].forEach(a => R(c, ix + a, iy - 23, 3, 6, '#b86a50')); disc(c, ix + 24, iy - 13, 5, 4, '#b86a50'); R(c, ix + 19, iy - 13, 11, 13, '#b86a50'); R(c, ix + 20, iy - 12, 9, 12, '#5a3222');
+  // a fonte e as palmeiras em volta
+  [[52, 34], [106, 34]].forEach(([a, b]) => palmeira(x + a, y + b));
+  const fx_ = x + 80, fy = y + 40; disc(c, fx_, fy, 24, 10, '#8a94a4'); disc(c, fx_, fy - 1, 22, 8, '#c8d0da'); disc(c, fx_, fy - 1, 19, 6, '#5ab4e8'); R(c, fx_ - 3, fy - 16, 7, 15, '#e8e4c8'); disc(c, fx_, fy - 10, 14, 4, '#4a9a6a'); disc(c, fx_, fy - 19, 9, 4, '#4a9a6a'); [['#e8c030', -7], ['#d8403a', -2], ['#3a6ac0', 3]].forEach(([k, a]) => R(c, fx_ + a, fy - 20, 5, 3, k)); [[-7, -12], [7, -12], [-9, -6], [9, -6]].forEach(([a, b]) => R(c, fx_ + a, fy + b, 1, 5, '#e8f8ff'));
+  // árvores grandes e bancos na outra ponta, canteiros no que sobra
+  [[16, 24], [36, 40], [14, 54]].forEach(([a, b]) => arvore(x + a, y + b));
+  [[24, 55], [50, 55], [110, 55]].forEach(([a, b]) => { R(c, x + a, y + b - 5, 18, 2, '#c8955a'); R(c, x + a, y + b, 18, 3, '#a87a50'); [2, 14].forEach(k => R(c, x + a + k, y + b + 3, 2, 3, '#5a3a2a')); }); [[60, 6], [180, 52], [114, 10]].forEach(([a, b]) => { disc(c, x + a + 6, y + b + 3, 9, 4, '#4a9a5a'); florzinhas(c, x + a, y + b); });
   const ef = typeof enfeiteDaEpoca === 'function' && S ? enfeiteDaEpoca() : null;
-  if (ef === 'natal' || ef === 'anonovo') drawPinheiro(c, x + 190, y + 58, 1.2);
+  if (ef === 'natal' || ef === 'anonovo') drawPinheiro(c, x + 44, y + 58, 1.2);
   if (ef === 'junina' || ef === 'carnaval') for (let i = 0; i < 16; i++) { const px = x + 70 + i * 8, py = y + 4 + Math.round(Math.sin(i / 15 * Math.PI) * 6), k = ['#e84a5a', '#f8c830', '#3a8ae0', '#3ab070'][i % 4]; R(c, px, py, 8, 1, '#8a7a6a'); R(c, px + 1, py + 1, 5, 4, k); }
   const t = 'PRAÇA DE ALFENAS', tw = Font.width(t) + 4; R(c, x + 104 - (tw >> 1) - 1, y + h + 1, tw + 2, 11, '#24243a'); R(c, x + 104 - (tw >> 1), y + h + 2, tw, 9, '#fffaf0'); Font.draw(c, t, x + 106 - (tw >> 1), y + h + 3, '#303040');
 }
