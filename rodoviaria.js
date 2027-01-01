@@ -471,3 +471,12 @@ montarViagem = function (id, volta, trecho) {
   v.placas = [[60, volta ? L.nome : 'ALFENAS', -1], [250, volta ? 'ALFENAS' : L.nome, 1]];
   return v;
 };
+
+// o aviso do sinal vermelho, no meio do alto da tela
+const _viagemSemSinal = drawViagem;
+drawViagem = function (c) {
+  _viagemSemSinal(c);
+  const v = viagem; if (!v || v.tela !== 'cidade' || v.estrada || !v.vermelho || T - v.vermelho > 5) return;
+  const s = 'SINAL VERMELHO', w = Font.width(s) + 22, x = 120 - (w >> 1), y = 30;
+  R(c, x - 1, y - 1, w + 2, 16, '#24243a'); R(c, x, y, w, 14, '#d8202c'); disc(c, x + 8, y + 7, 5, 5, '#24243a'); disc(c, x + 8, y + 7, 4, 4, '#ff6a70'); Font.draw(c, s, x + 16, y + 3, '#ffffff');
+};

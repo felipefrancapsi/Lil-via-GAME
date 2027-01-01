@@ -183,6 +183,18 @@ function andarPara(car, x, y) {
   if (!transito().some(q => entra(caixaDoVeiculo(q))) && !genteDaRua().some(g => entra(caixaDaPessoa(g)))) car.s = s;
 }
 // a cada quadro: as setas seguradas dirigem; sem elas, o carro segue o caminho escolhido com o toque
+// sinal vermelho: o carro da família para sozinho antes da faixa (a avenida fecha na fase 0; a rua de cima para baixo só abre nela)
+function sinalFechado(car, dx, dy) {
+  if (!dx && !dy) return false;
+  const vert = !dx, dir = Math.sign(vert ? dy : dx), frente = (vert ? car.y : car.x) + dir * 13;
+  const fechou = cruzamentos().some(([x, y, n]) => {
+    if (Math.abs(vert ? car.x - x : car.y - y) > 13) return false;
+    const d = ((vert ? y : x) - frente) * dir, fase = Math.floor(T / 150 + n) % 3;
+    return d >= 19 && d < 26 && (vert ? fase !== 0 : fase === 0);
+  });
+  if (fechou) { if (!viagem.vermelho || T - viagem.vermelho > 30) tone(330, .12, 'square', .04); viagem.vermelho = T; }
+  return fechou;
+}
 function dirigir(dt) {
   const v = viagem, car = v.car;
   if (v.tela !== 'cidade' || v.parado || dlg || menuUI) return;
@@ -191,6 +203,7 @@ function dirigir(dt) {
     v.rota = null; v.chegarEm = null;
     const n = Math.hypot(dx, dy), mx = dx / n * dt * .12 * lento(), my = dy / n * dt * .12 * lento(), [x0, y0, x1, y1] = limitesDaCidade();
     andarPara(car, car.x + mx, car.y + my);
+    if (sinalFechado(car, mx, my)) { v.travado = 0; return; }
     let barrou = null;
     if (mx && !bloqueado(car.x + mx, car.y, car) && !(barrou = noCaminho(car.x + mx, car.y, car))) car.x = clamp(car.x + mx, x0, x1);
     if (my && !bloqueado(car.x, car.y + my, car)) { const q = noCaminho(car.x, car.y + my, car); if (q) barrou = q; else car.y = clamp(car.y + my, y0, y1); }
@@ -211,6 +224,7 @@ function dirigir(dt) {
       andarPara(car, tx, ty);
       const chega = d <= passo, nx = chega ? tx : car.x + (tx - car.x) / d * passo, ny = chega ? ty : car.y + (ty - car.y) / d * passo, q = noCaminho(nx, ny, car);
       if (q) { esperarPassar(v, q); break; }
+      if (sinalFechado(car, nx - car.x, ny - car.y)) break;
       v.travado = 0; car.x = nx; car.y = ny; if (chega) { passo -= d; v.rota.shift(); } else passo = 0;
     }
     if (!v.rota.length) { v.rota = null; v.parado = true; press('chegou'); }
