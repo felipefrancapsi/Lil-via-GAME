@@ -159,6 +159,7 @@ function drawHead(c, cx, top, o) {
   else if (mood === 'sad') { R(c, cx - 1, my - 1, 3, 1, P.mouth); R(c, cx - 2, my, 1, 1, P.mouth); R(c, cx + 2, my, 1, 1, P.mouth); }
   else if (mood === 'sleepy') { R(c, cx - 1, my, 3, 2, P.mouthIn); }
   else { R(c, cx - 1, my, 3, 1, P.mouth); }
+  if (!_amigo && !o.job && typeof S !== 'undefined' && S && S.age0 >= 6 && (o.eating || mood === 'happy' || mood === 'cry')) { const dy = o.eating ? my + 1 : mood === 'cry' ? my - 1 : my + 1; R(c, cx - 1, dy, 1, 1, '#ffffff'); R(c, cx + 1, dy, 1, 1, '#ffffff'); }   // os primeiros dentinhos
   R(c, L, top + h - 4, 1, 1, P.gold); R(c, Rr - 1, top + h - 4, 1, 1, P.gold);
   if (!_amigo && !o.swim && !o.job && typeof adornoLili === 'function') adornoLili(c, cx, top, { w, h, eyeY: o.eyeY, eyeDx: o.eyeDx, closed: o.closed, style: o.style });
 }

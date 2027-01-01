@@ -21,8 +21,9 @@ async function fazer(a, who) {
 async function fazerAqui(a, who) {
   const [, fala, tipo, flags = ''] = a;
   if (typeof fala === 'function') { await fala(); await amigar(who); return; }
-  if (jogoDe(a[0]) && !(flags.includes('f') && curStage() === 0)) { place.anim = null; const cena = place.cena; place.cena = null; await jogarAntes(a[0], who); place.cena = cena; }
-  if (flags.includes('f') && curStage() === 0) {
+  const soMama = flags.includes('f') && curStage() === 0 && !(ageM() >= 4 && /zero/i.test(a[0]));
+  if (jogoDe(a[0]) && !soMama) { place.anim = null; const cena = place.cena; place.cena = null; await jogarAntes(a[0], who); place.cena = cena; }
+  if (soMama) {
     add({ fome: 45, carinho: 6 }); sfx('eat');   // mamadeira de verdade: mata a fome
     comecarAnim(tipoAnim(a[0], tipo, flags), who);
     await say('A Lilívia ainda é bebezinha: cheirou, fez carinha de curiosa e ganhou a mamadeira.', { who });

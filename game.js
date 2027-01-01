@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v141';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v142';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -764,25 +764,32 @@ async function cookMenu(list, who, verb, ach, starId, fx) {
   const r = list[i];
   marcar('cozinha'); await say('Vamos lá! Primeiro os ingredientes: ' + r.i.length + ' passos. Aperte A quando a barrinha estiver no verde!', { who });
   const hits = await timing({ theme: 'bolo', title: r.n.toUpperCase(), ings: r.i });
-  add(Object.assign({ fome: 10 + hits * 4, diversao: 12 + hits * 3, carinho: 8 }, fx || {})); grant(ach); grant('cozinha'); burst('heart', 4, place.lx, 70);
+  add(Object.assign({ fome: 10 + hits * 4, diversao: 12 + hits * 3, carinho: 8 }, fx || {}, podeProvar(r.n) ? {} : { fome: 0, higiene: 0 })); grant(ach); grant('cozinha'); burst('heart', 4, place.lx, 70);
   await say(hits >= r.i.length - 1 ? r.n + ' ficou uma delícia! Todo mundo quis repetir.' : hits >= 1 ? r.n + ' ficou gostoso, só um pouquinho bagunçado!' : 'Ops, caiu tudo no chão! Mas foi muito divertido, e a gente limpa juntos.', { who });
   if (hits >= 1) await provar(r, who);
   const nota = hits >= r.i.length ? 3 : hits >= r.i.length / 2 ? 2 : 1, tinha = S.col.receita[r.n] || 0; if (nota > tinha) S.col.receita[r.n] = nota; if (!tinha) await say('Receita nova no caderno: ' + r.n + '! ' + '★'.repeat(nota));
   await rewardStars(starId, 1 + hits); await conferirColecao('receita');
   return hits >= 1 ? r.n : null;
 }
-// o prato pronto na mesa e a Lilívia provando, de colherada
+// a idade manda na comida: até 4 meses só cheira; sem açúcar a partir dos 4; introdução alimentar aos 6; fritura com 1 ano; açúcar aos 2
+const idadeDoPrato = n => /salada de frutas|sopinha|sorvete de frutas|zero|maçã/i.test(n) ? 4 : /bolo|pudim|brigadeiro|beijinho|cupcake|biscoit|torta|mousse|leite ninho|na tigela/i.test(n) ? 24 : /coxinha|pizza/i.test(n) ? 12 : 6;
+const podeProvar = n => ageM() >= idadeDoPrato(n);
+// o prato pronto na mesa e a Lilívia provando, de colherada (ou só cheirando)
 async function provar(r, who) {
   const t0 = T; overlay = c => pratoPronto(c, r, T - t0);
+  if (!podeProvar(r.n)) {
+    try { sfx('good'); await say('Prontinho: ' + r.n.toLowerCase() + '! A Lilívia ainda não pode comer: só olhou e sentiu o cheirinho. Huuum!', { who }); } finally { overlay = null; }
+    return;
+  }
   const nham = setInterval(() => sfx('eat'), 900);
   try { sfx('good'); burst('heart', 4, 120, 40); await say('Prontinho: ' + r.n.toLowerCase() + '! A Lilívia ' + (/coxinha|queijo|brigadeiro|pizza|beijinho|biscoit|cupcake/i.test(r.n) ? 'pegou um pedacinho com a mãozinha' : 'pegou a colher') + '. Nham, nham!', { who }); }
   finally { clearInterval(nham); overlay = null; }
 }
 function pratoPronto(c, r, t) {
-  const X = 120, vai = (t % 48) / 48, sobe = vai < .5 ? vai * 2 : 2 - vai * 2, falta = Math.max(.25, 1 - t / 500);
+  const come = podeProvar(r.n), X = 120, vai = (t % 48) / 48, sobe = vai < .5 ? vai * 2 : 2 - vai * 2, falta = come ? Math.max(.25, 1 - t / 500) : 1;
   R(c, 0, 0, W, 112, '#f9e6b0'); R(c, 0, 80, W, 32, '#c89858'); R(c, 0, 80, W, 3, '#a87838');
   R(c, X - 18, 58, 36, 30, '#f7f4ee'); R(c, X - 18, 58, 36, 3, '#cfe0cc');
-  c.save(); c.translate(X, 8); c.scale(3, 3); drawHead(c, 0, 0, { w: 16, h: 17, style: 'pig', pw: 4, ph: 6, mood: 'happy', bow: S.bow, eating: sobe > .7, t: T }); c.restore();
+  c.save(); c.translate(X, 8); c.scale(3, 3); drawHead(c, 0, 0, { w: 16, h: 17, style: 'pig', pw: 4, ph: 6, mood: 'happy', bow: S.bow, eating: come && sobe > .7, closed: !come && (t % 90) > 45, t: T }); c.restore();
   const salada = r.n === 'Salada de frutas', acai = r.ic === 'acai', cores = salada ? ['#e8404a', '#f8c830', '#8a48b8', '#78c848', '#f88a30'] : ['#5a2a68', '#e8404a', '#f8f0d8', '#78c848'];
   if (salada || acai || r.ic === 'drop') {   // na tigela
     const q = Math.round(26 * falta); disc(c, X, 90, 34, 7, '#24243a'); disc(c, X, 90, 32, 6, acai ? '#4a1a58' : salada ? '#ffe8a0' : '#e8a848');
@@ -798,6 +805,10 @@ function pratoPronto(c, r, t) {
       for (let k = 0; k < 7; k++) R(c, X - 25 + k * 8, 83, 4, 3 + (k % 3) * 2, '#4a2414');
       disc(c, X, 78, 28, 5, '#5a2e1a'); [-16, 0, 16].forEach(a => { disc(c, X + a, 74, 4, 4, '#e8303a'); R(c, X + a - 1, 69, 3, 2, '#48a848'); });
     } else big(c, r.ic, X - 16, 74, 4);
+  }
+  if (!come) {   // sem colher: só o cheirinho subindo até o nariz
+    [-14, 2, 16].forEach((a, i) => { for (let k = 0; k < 20; k++) { const y = 74 - k - (t / 3 + i * 7) % 10; R(c, Math.round(X + a + Math.sin((k + t / 4) / 3 + i) * 3), Math.round(y), 2, 1, 'rgba(255,255,255,.9)'); } });
+    return;
   }
   const hx = X + 30 - sobe * 28, hy = 86 - sobe * 38;   // a colher: da tigela até a boca
   for (let k = 0; k < 18; k++) R(c, Math.round(hx + k), Math.round(hy + k * .5), 3, 3, '#c8c8d8'); disc(c, hx, hy, 5, 3, '#e8e8f4'); if (vai < .55) disc(c, hx, hy - 2, 3, 2, cores[(t / 48 | 0) % cores.length]);
@@ -1052,12 +1063,13 @@ async function comer(k) {
   const st = curStage(), n = S.needs;
   if (k === 'peito' || k === 'bottle') { await mamar(k === 'peito'); return; }
   if (k === 'agua') {
-    if (mesAtual() < 6) { await say('Antes dos 6 meses, bebê que mama não precisa de água: o leite já mata a sede. Na sede, é o peito.', { who: 'LELÊ' }); return; }
+    if (mesAtual() < 4) { await say('Ainda não é hora de água: o leite já mata a sede. Na sede, é o peito.', { who: 'LELÊ' }); return; }
     A = { pose: 'front', prop: 'bottle', eating: true }; sfx('splash'); await wait(500); sfx('eat'); await wait(600); A = {};
     bebeuAgora(); add({ carinho: 4 }); passar(5); burst('bubble', 4, liliRect.x + 22, liliRect.y + 8); save();
     await say(pick(['Glub, glub! Água fresquinha. Passou a sede!', 'A Lilívia tomou a aguinha toda e fez "ah!".'])); return;
   }
-  if (st === 0) { await say('Lilívia ainda é bebezinha: por enquanto, só mamadeira!'); return; }
+  if (ageM() < 4) { await say('A Lilívia ainda não pode: só olha e sente o cheirinho. Por enquanto, é leitinho!'); return; }
+  if (st === 0 && k !== 'apple') { await say('Por enquanto, só coisinha sem açúcar, como uma maçã raspadinha. A comidinha começa aos 6 meses.'); return; }
   if (k === 'grapes' && st < 2) { await say('As uvinhas precisam ser cortadinhas e ela ainda é pequena. Vamos esperar crescer!'); return; }
   if (k === 'sweet' && st < 2) { await say('Docinho só quando ela estiver maiorzinha, tá?'); return; }
   if (n.fome >= 97) { await say('Lilívia está de barriguinha cheia, não quer comer agora.'); return; }
@@ -1082,7 +1094,7 @@ async function comer(k) {
 }
 async function comerMenu() {
   const m = mesAtual();
-  const it = m < 6 ? [['Mamar no peito', 'peito'], ['Mamadeira', 'bottle'], ['Água', 'agua']]
+  const it = m < 6 ? [['Mamar no peito', 'peito'], ['Mamadeira', 'bottle'], ['Água', 'agua']].concat(m >= 4 ? [['Maçã', 'apple']] : [])
     : (m < 24 ? [['Mamar no peito', 'peito']] : []).concat([['Água', 'agua'], ['Comidinha', 'comida']], m < 36 ? [['Mamadeira', 'bottle']] : [], [['Maçã', 'apple'], ['Uvinhas', 'grapes'], ['Açaí', 'acai'], ['Docinho', 'sweet']]);
   const i = await choose(it.map(x => x[0]), { cols: m < 6 ? 1 : 2 });
   if (i >= 0) await comer(it[i][1]);
@@ -1566,6 +1578,7 @@ async function checkGrowth() {
     const t = ['', 'Lilívia está engatinhando! Cuidado com os cantinhos da casa.', 'Primeiros passinhos! Agora ela passeia a pé pela cidade e visita a família.', 'Lilívia chegou na idade de hoje: 2 aninhos! Vaidosa, esperta e cheia de graça. Agora ela até pinta as unhas!', 'Menina grande! Ela corre, canta e quer fazer tudo sozinha.', 'Mocinha! Como o tempo passa rápido...', 'Adolescente! Agora ela escolhe penteado e tem opinião sobre tudo.', 'Adulta! Hora de escolher uma profissão: PASSEAR > Trabalhar.'][S.seenStage];
     await say('A Lilívia cresceu!\nFase: ' + STAGES[S.seenStage]); await say(t);
   }
+  if (!S.dentinho && ageM() >= 6) { S.dentinho = 1; save(); if (ageM() < 10) { sfx('grow'); burst('star', 8, 150, 70); await say('Nasceram os primeiros dentinhos! Agora tem escovação, e começa a introdução alimentar: frutinhas!', { who: 'MAMALECA' }); } }
   const m = Math.floor(ageM()), y = Math.floor(m / 12);
   if (y > S.seenYear) {
     while (S.seenYear < y) { S.seenYear++; S.stars += 3; grant('aniv' + S.seenYear); }
