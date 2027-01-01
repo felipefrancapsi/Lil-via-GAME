@@ -3,9 +3,9 @@
 
 // ---------- as pessoas ----------
 Object.assign(PEOPLE, {
-  matheus: { skin: '#d9a27e', hair: '#241a16', style: 'short', beard: 'rala', top: '#9fb5a6', gola: 'polo', bottom: '#46506a', shoe: '#4a3a30', gordo: true, nm: 'TIO MATHEUS', wave: true, sz: 1.08 },
+  matheus: { skin: '#d9a27e', hair: '#241a16', style: 'short', beard: 'rala', top: '#9fb5a6', gola: 'polo', bottom: '#46506a', shoe: '#4a3a30', gordo: true, nm: 'TIO MATHEUS', wave: true, sz: 1.18 },
   amalia: { skin: '#f0c6ac', hair: '#8a6440', mecha: '#c49a66', style: 'bob', top: '#eeece8', estampa: 'piedepoule', ml: true, gola: 'v', bottom: '#2c2c36', shoe: '#3a2a30', glasses: '#9fb4c8', gordo: true, nm: 'TIA AMÁLIA', wave: true, sz: 0.86 },
-  mary: { skin: '#eec3a6', hair: '#2a1b18', style: 'long', top: '#b0a290', estampa: 'cobra', jaqueta: '#1c1a22', ml: true, bottom: '#2a2a38', shoe: '#e8e8ec', glasses: '#5a3420', gordo: true, nm: 'MARY', wave: true, sz: 1.04 },
+  mary: { skin: '#eec3a6', hair: '#2a1b18', style: 'long', top: '#b0a290', estampa: 'cobra', jaqueta: '#1c1a22', ml: true, bottom: '#2a2a38', shoe: '#e8e8ec', glasses: '#5a3420', gordo: true, nm: 'MARY', wave: true, sz: 0.96 },
   luna: { custom: 'luna', nm: 'LUNA' },
   napoliana: { skin: '#c8906a', hair: '#231814', style: 'bun', top: '#8cb4e4', gola: 'quadrada', semManga: true, skirt: true, longo: true, bottom: '#8cb4e4', shoe: '#c89a70', wave: true, nm: 'TIA NAPOLIANA', sz: 0.95 },
   marcio: { skin: '#bc825c', hair: '#66666c', style: 'short', top: '#c4d6ee', gola: 'polo', bottom: '#1e1e24', bermuda: true, gordo: true, shoe: '#3a2a22', nm: 'TIO MÁRCIO', sz: 1.14 },
