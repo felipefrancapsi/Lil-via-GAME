@@ -27,19 +27,19 @@ function onibusDeLado(c, x, y, s, emp) {   // (x, y) = meio, no chão
 function onibusEmPe(c, x, y, s, cor, faixa) {
   const O = '#24243a', J = '#bfe4f8', topo = y - 16;
   disc(c, x, y + 16, 8, 2, 'rgba(0,0,0,.2)');
-  R(c, x - 7, topo, 15, 31, O); R(c, x - 6, topo + 1, 13, 14, cor); R(c, x - 3, topo + 4, 7, 8, faixa); R(c, x - 2, topo + 6, 5, 4, '#c8ccd8');   // teto
-  R(c, x - 6, topo + 16, 13, 14, cor); R(c, x - 5, topo + 17, 11, 7, J); R(c, x, topo + 17, 1, 7, O); R(c, x - 6, topo + 25, 13, 2, faixa);   // a face, com o vidro
-  const luz = s > 0 ? '#fff6a0' : '#e83838'; R(c, x - 5, topo + 28, 3, 2, luz); R(c, x + 3, topo + 28, 3, 2, luz);
-  R(c, x - 6, topo + 31, 3, 2, O); R(c, x + 4, topo + 31, 3, 2, O);
-  R(c, x - 8, topo + 18, 1, 4, O); R(c, x + 8, topo + 18, 1, 4, O);   // retrovisores
+  R(c, x - 6, topo, 13, 31, O); R(c, x - 5, topo + 1, 11, 14, cor); R(c, x - 3, topo + 4, 7, 8, faixa); R(c, x - 2, topo + 6, 5, 4, '#c8ccd8');   // teto
+  R(c, x - 5, topo + 16, 11, 14, cor); R(c, x - 4, topo + 17, 9, 7, J); R(c, x, topo + 17, 1, 7, O); R(c, x - 5, topo + 25, 11, 2, faixa);   // a face, com o vidro
+  const luz = s > 0 ? '#fff6a0' : '#e83838'; R(c, x - 4, topo + 28, 3, 2, luz); R(c, x + 2, topo + 28, 3, 2, luz);
+  R(c, x - 5, topo + 31, 3, 2, O); R(c, x + 3, topo + 31, 3, 2, O);
+  R(c, x - 7, topo + 18, 1, 4, O); R(c, x + 7, topo + 18, 1, 4, O);   // retrovisores
 }
 function caminhaoEmPe(c, x, y, s, cor, bau) {
   const O = '#24243a', J = '#bfe4f8', topo = y - 15;
   disc(c, x, y + 15, 8, 2, 'rgba(0,0,0,.2)');
-  R(c, x - 7, topo, 15, 29, O); R(c, x - 6, topo + 1, 13, 13, bau); R(c, x - 4, topo + 3, 9, 9, tom(bau, .85));   // a carroceria
-  R(c, x - 6, topo + 15, 13, 13, cor); R(c, x - 5, topo + 16, 11, 6, s > 0 ? J : tom(cor, .75));
-  const luz = s > 0 ? '#fff6a0' : '#e83838'; R(c, x - 5, topo + 25, 3, 2, luz); R(c, x + 3, topo + 25, 3, 2, luz);
-  R(c, x - 6, topo + 29, 3, 2, O); R(c, x + 4, topo + 29, 3, 2, O);
+  R(c, x - 6, topo, 13, 29, O); R(c, x - 5, topo + 1, 11, 13, bau); R(c, x - 3, topo + 3, 7, 9, tom(bau, .85));   // a carroceria
+  R(c, x - 5, topo + 15, 11, 13, cor); R(c, x - 4, topo + 16, 9, 6, s > 0 ? J : tom(cor, .75));
+  const luz = s > 0 ? '#fff6a0' : '#e83838'; R(c, x - 4, topo + 25, 3, 2, luz); R(c, x + 2, topo + 25, 3, 2, luz);
+  R(c, x - 5, topo + 29, 3, 2, O); R(c, x + 3, topo + 29, 3, 2, O);
 }
 const _veiculoAntesDoOnibus = veiculo;
 veiculo = function (c, q) {

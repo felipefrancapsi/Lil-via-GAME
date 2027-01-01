@@ -135,6 +135,14 @@ const faseDoSinal = n => { const t = (T + n * 200) % 600; return t < 300 ? 0 : t
 function semaforo(c, x, y, n) {
   const fase = faseDoSinal(n);
   [['#ff4050', '#5a2a30'], ['#ffd840', '#5a5030'], ['#48e878', '#2a5038']].forEach(([aceso, apagado], i) => R(c, x + 16, y - 42 + i * 4, 4, 3, i === (fase === 0 ? 0 : fase === 1 ? 2 : 1) ? aceso : apagado));
+  R(c, x + 13, y - 51, 11, 8, '#fffaf0'); R(c, x + 15, y - 47, 7, 1, '#24243a'); [1, 2].forEach(d => { R(c, x + 15 + d, y - 47 - d, 1, 1, '#24243a'); R(c, x + 15 + d, y - 47 + d, 1, 1, '#24243a'); R(c, x + 21 - d, y - 47 - d, 1, 1, '#24243a'); R(c, x + 21 - d, y - 47 + d, 1, 1, '#24243a'); });   // seta ↔
+}
+// a rua de cima para baixo tem o sinal dela, num braço por cima da pista: sempre o contrário do da avenida
+function semaforoDaRua(c, x, y, n) {
+  const t = (T + n * 200) % 600, aceso = t < 210 ? 2 : t < 300 ? 1 : 0, O = '#24243a';   // 0 vermelho, 1 amarelo, 2 verde
+  R(c, x + 10, y - 27, 8, 2, '#4a5060'); R(c, x - 9, y - 31, 20, 9, O);
+  [['#ff4050', '#5a2a30'], ['#ffd840', '#5a5030'], ['#48e878', '#2a5038']].forEach(([a, b], i) => R(c, x - 7 + i * 6, y - 29, 4, 5, i === aceso ? a : b));
+  R(c, x - 5, y - 40, 11, 9, '#fffaf0'); R(c, x, y - 39, 1, 7, O); [1, 2].forEach(d => { R(c, x - d, y - 39 + d, 1, 1, O); R(c, x + d, y - 39 + d, 1, 1, O); R(c, x - d, y - 33 - d, 1, 1, O); R(c, x + d, y - 33 - d, 1, 1, O); });   // seta ↕
 }
 // quem anda pelas calçadas: gente de todas as idades, cores e jeitos, sorteada sempre do mesmo jeito
 const PELES = ['#f8d8c0', '#eabf9c', '#d29a6e', '#ae7446', '#85522f', '#57341f'];
@@ -206,6 +214,7 @@ function drawRuaViva(c, left, top, frente = false) {
   const andando = atras => genteDaRua().forEach(g => { const y = Math.round(yDaPessoa(g)); if (g.atras !== atras || (y > corte) !== frente) return; const x = Math.round(xDaPessoa(g)); if (vis(x, y)) pessoinha(c, g, x, y); });
   andando(true); drawTransito(c, left, top, frente, corte); andando(false);
   if (!frente) cruzamentos().forEach(([x, y, n]) => { if (vis(x, y)) semaforo(c, x, y, n); });
+  else cruzamentos().forEach(([x, y, n]) => { if (vis(x, y)) semaforoDaRua(c, x, y, n); });
 }
 
 // ---------- o trânsito: carros, ônibus, motos e caminhões, parando no sinal vermelho ----------
