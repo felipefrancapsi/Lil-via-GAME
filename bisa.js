@@ -15,6 +15,7 @@ async function panelinhas() {
 async function boloDeFuba() {
   await falaDaBisa('Avental posto! Farinha, ovo, leite e um tiquinho de açúcar. Vamos?');
   const h = await timing({ theme: 'bolo', title: 'BOLO DE FUBÁ DA BISA', ings: ['flour', 'egg', 'milk', 'sweet'] }); marcar('cozinha');
+  if (h) await provar({ n: 'Bolo de fubá', i: [], ic: 'sweet' }, 'BISA');
   await falaDaBisa(h >= 3 ? 'Cresceu dourado e fofinho! O cheiro tomou a casa toda.' : 'Ficou meio torto, mas o gosto... ah, o gosto é de casa de Bisa!');
   await depoisDeBrincar({ diversao: 14, carinho: 12, fome: 10 }); await rewardStars('fuba', 3);
 }

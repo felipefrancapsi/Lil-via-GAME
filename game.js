@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v139';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v141';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -775,7 +775,7 @@ async function cookMenu(list, who, verb, ach, starId, fx) {
 async function provar(r, who) {
   const t0 = T; overlay = c => pratoPronto(c, r, T - t0);
   const nham = setInterval(() => sfx('eat'), 900);
-  try { sfx('good'); burst('heart', 4, 120, 40); await say('Prontinho: ' + r.n.toLowerCase() + '! A Lilívia pegou a colher. Nham, nham!', { who }); }
+  try { sfx('good'); burst('heart', 4, 120, 40); await say('Prontinho: ' + r.n.toLowerCase() + '! A Lilívia ' + (/coxinha|queijo|brigadeiro|pizza|beijinho|biscoit|cupcake/i.test(r.n) ? 'pegou um pedacinho com a mãozinha' : 'pegou a colher') + '. Nham, nham!', { who }); }
   finally { clearInterval(nham); overlay = null; }
 }
 function pratoPronto(c, r, t) {
@@ -790,7 +790,10 @@ function pratoPronto(c, r, t) {
     for (let k = 0; k < 16; k++) { const m = 34 - Math.round(k * k / 14); R(c, X - m, 92 + k, m * 2 + 1, 1, k < 2 ? '#8ad0f0' : '#4a90d0'); }
   } else {   // no prato
     disc(c, X, 100, 40, 9, '#24243a'); disc(c, X, 100, 38, 8, '#ffffff'); disc(c, X, 99, 28, 5, '#e8f0f4');
-    if (/^Bolo/.test(r.n)) {   // bolo inteiro, com cobertura escorrendo e morango
+    if (/pizza/i.test(r.n)) { disc(c, X, 90, 34, 12, '#24243a'); disc(c, X, 90, 32, 11, '#d8903c'); disc(c, X, 89, 27, 8, '#f8d870'); [[-16, -2], [-4, 3], [9, -3], [18, 2], [0, -5]].forEach(([a, b]) => disc(c, X + a, 89 + b, 4, 2, '#d8303a')); }
+    else if (/coxinha/i.test(r.n)) { [-22, 0, 22].forEach(a => { for (let k = 0; k < 20; k++) { const m = Math.round(Math.min(11, 1 + k * .7) - Math.max(0, k - 16) * 2); R(c, X + a - m - 1, 80 + k, m * 2 + 2, 1, '#24243a'); R(c, X + a - m, 80 + k, m * 2, 1, k > 13 ? '#c87820' : '#e8a030'); } }); }
+    else if (/queijo|brigadeiro|beijinho/i.test(r.n)) { const cor = /queijo/i.test(r.n) ? '#f0c050' : /briga/i.test(r.n) ? '#5a2e1a' : '#f8f4e8'; [[-20, 96], [0, 97], [20, 96], [-10, 86], [10, 86]].forEach(([a, y]) => { disc(c, X + a, y, 10, 8, '#24243a'); disc(c, X + a, y, 9, 7, cor); disc(c, X + a - 3, y - 3, 2, 2, '#ffffff'); }); }
+    else if (/^Bolo/.test(r.n)) {   // bolo inteiro, com cobertura escorrendo e morango
       R(c, X - 29, 77, 58, 23, '#24243a'); R(c, X - 28, 78, 56, 21, '#8a5030'); R(c, X - 28, 87, 56, 3, '#f8d898'); R(c, X - 28, 78, 56, 6, '#4a2414');
       for (let k = 0; k < 7; k++) R(c, X - 25 + k * 8, 83, 4, 3 + (k % 3) * 2, '#4a2414');
       disc(c, X, 78, 28, 5, '#5a2e1a'); [-16, 0, 16].forEach(a => { disc(c, X + a, 74, 4, 4, '#e8303a'); R(c, X + a - 1, 69, 3, 2, '#48a848'); });

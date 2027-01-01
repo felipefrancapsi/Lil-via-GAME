@@ -25,8 +25,8 @@ CIDADE_LOJA.forEach((k, i) => {
   VENDE['pos_' + k.s] = [['Água geladinha', 1, 'Gole, gole... aaah! Ela imitou o barulho depois.', 'F'], ['Picolé', 2, 'Gelado! Ela fez careta e pediu mais.', 'F']];
   VENDE['rou_' + k.s] = ROUPAS[i];
   VENDE['mus_' + k.s] = SONS[i];
-  VENDE['sor_' + k.s] = [['Picolé de fruta', 1, 'Gelado na língua! Fez careta e quis mais.', 'F'], ['Casquinha', 2, 'Lambeu de um lado, pingou do outro.', 'F'], ['Copinho de creme', 2, 'Colherzinha na boca, olhos fechados.', 'F']];
-  VENDE['gel_' + k.s] = [['Gelato de morango', 2, 'Ficou de bigode cor-de-rosa.', 'F'], ['Gelato de chocolate', 2, 'Chocolate até na orelha. Não se sabe como.', 'F'], ['Gelato de pistache', 3, 'Verde! Ela olhou desconfiada, provou e aprovou.', 'F']];
+  VENDE['sor_' + k.s] = [['Picolé zero de fruta', 1, 'Gelado na língua! Fez careta e quis mais.', 'F'], ['Sorvete zero na casquinha', 2, 'Lambeu de um lado, pingou do outro.', 'F'], ['Sorvete zero no copinho', 2, 'Colherzinha na boca, olhos fechados.', 'F']];
+  VENDE['gel_' + k.s] = [['Gelato zero de morango', 2, 'Ficou de bigode cor-de-rosa.', 'F'], ['Gelato zero de chocolate', 2, 'Chocolate até na orelha. Não se sabe como.', 'F'], ['Gelato zero de pistache', 3, 'Verde! Ela olhou desconfiada, provou e aprovou.', 'F']];
   VENDE['nut_' + k.s] = [['Vitamina de banana', 2, 'Bebeu tudo e fez bigode branco.', 'F'], ['Água de coco', 1, 'Puxou o canudinho até fazer barulho.', 'F'], ['Barrinha de fruta', 1, 'Mastigou uma ponta e guardou a outra na mão.', 'F']];
   VENDE['fit_' + k.s] = ROUPAS[(i + 4) % ROUPAS.length];
   VENDE['ham_' + k.s] = [['Mini hambúrguer', 3, 'Deu uma mordida gigante para uma boca tão pequena.', 'F'], ['Batata assada', 2, 'Assoprou e comeu uma por uma.', 'F'], ['Suco de laranja', 1, 'Azedinho! Piscou os dois olhos.', 'F']];
@@ -36,6 +36,8 @@ VENDE.baraviao = [['Mandioca cozida', 2, 'Macia e quentinha, olhando o avião pe
 
 async function comprarNaLoja(id) {
   const estoque = VENDE[id], nome = PLACE_NAMES[id].replace(/ \(.*/, '');
+  // sorveteria e gelateria: só o zero, e só quando ela já puder tomar
+  if (/^(sor|gel)_/.test(id) && ageM() < 24) { await say('Gelato e sorvete zero só a partir dos 2 anos. Por enquanto, a Lilívia fica só olhando a vitrine!', { who: 'MAMALECA' }); return; }
   for (let sel = 0; ;) {
     const lista = estoque.map(v => typeof v === 'string' ? (tem(v) ? { t: itemDe(v).nome + ' (já é seu)', off: true } : itemDe(v).nome + ': ' + itemDe(v).preco + ' ★') : v[0] + ': ' + v[1] + ' ★');
     const i = await choose(lista.concat('Voltar'), { cols: 1, rows: Math.min(5, lista.length + 1), start: sel, prompt: 'Você tem ' + S.stars + ' ★' });
@@ -105,7 +107,7 @@ const interiorSemSuper = drawInterior;
 drawInterior = function (c, kind, t) { return SUPER_DE[kind] !== undefined ? cenaSuper(c, SUPER_DE[kind], t) : interiorSemSuper(c, kind, t); };
 
 // ---------- as missões de receita: comprar os ingredientes e cozinhar ----------
-const cozinhar = async (title, ings, bom, ruim, quem) => { const h = await timing({ theme: 'bolo', title, ings }); marcar('cozinha'); add({ fome: 18, diversao: 10 }); await F(quem, h >= 3 ? bom : ruim); };
+const cozinhar = async (title, ings, bom, ruim, quem) => { const h = await timing({ theme: 'bolo', title, ings }); marcar('cozinha'); add({ fome: 18, diversao: 10 }); await F(quem, h >= 3 ? bom : ruim); if (h) await provar({ n: title === 'NOITE DA PIZZA' ? 'Pizza' : title[0] + title.slice(1).toLowerCase(), i: [], ic: 'sweet' }, quem); };
 const noSuper = (chaves, abre) => async () => { emCenaCom(['PAPALECO', 'MAMALECA', 'SEU NONATO']); await F('SEU NONATO', abre); await fazerCompras(chaves, 'SEU NONATO'); };
 MISSOES.unshift(
   { id: 'paodequeijo', nome: 'Pão de queijo quentinho', de: 'VOINHA EDNA', oi: 'Alô? É a Voinha! Bateu vontade de pão de queijo, mas a despensa está vazia. Vocês fazem as compras para mim?', passos: [

@@ -27,6 +27,7 @@ async function montarPizza() {
   try { sfx('good'); await wait(2200); } finally { overlay = null; }
   marcar('cozinha'); add({ diversao: 18, carinho: 8 }); if (!bebezinha()) add({ fome: 40 }); burst('star', 6, place.lx, 60);
   await say(bebezinha() ? 'Que cheiro bom! A Lilívia ficou só olhando, e o papai "provou por ela". Três pedaços.' : (h >= 2 ? 'Bela pizza! Vou até colocar no cardápio: "Especial da Lilívia".' : 'Ficou torta, com o recheio todo de um lado. Deliciosa!'), bebezinha() ? {} : { who: 'PIZZAIOLO' });
+  if (h && !bebezinha()) await provar({ n: 'Pizza', i: [], ic: 'sweet' }, 'PIZZAIOLO');
   grant('pizza'); await rewardStars('pizza', 1 + h);
 }
 async function girarMassa() {

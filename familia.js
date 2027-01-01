@@ -472,6 +472,7 @@ async function pedidoChegando() {
   marcar('cozinha'); add({ diversao: 16, carinho: 10 }); burst('star', 6, place.lx, 60);
   await say(h >= 3 ? 'Bolo prontinho e cheiroso! Vai ganhar cinco estrelas.' : 'Ficou meio tortinho, mas com cobertura ninguém nota!', { who: 'VOINHA EDNA' });
   grant('pedido'); await rewardStars('pedido', 1 + h);
+  if (h) { await provar({ n: 'Bolo', i: [], ic: 'sweet' }, 'VOINHA EDNA'); await entrega('bolo', 'bruno', 'VOINHA EDNA'); }
 }
 
 // ---------- as trapalhadas do Miguel (a Rafa pede socorro) ----------
@@ -484,6 +485,7 @@ async function fornadaQueimada() {
   await say('Eu só fui ali rapidinho... e o rapidinho cresceu!', { who: 'MIGUEL' });
   await say('Socorro, Lilívia! Vamos fazer outra fornada antes do cliente chegar!', { who: 'RAFA' });
   const h = await timing({ theme: 'bolo', title: 'NOVA FORNADA', ings: ['flour', 'milk', 'egg', 'cookie'] });
+  if (h) await provar({ n: 'Coxinha', i: [], ic: 'sweet' }, 'RAFA');
   await say(h >= 3 ? 'Salvou a fornada! Douradinha, do jeito certo.' : 'Umas ficaram tortas, mas nenhuma queimou. Vitória!', { who: 'RAFA' });
   await say('As queimadinhas eu como. É o meu castigo... quer dizer, o meu lanche!', { who: 'MIGUEL' });
   return h;
@@ -745,6 +747,7 @@ async function boloDaRo() {
   await say('Hoje tem bolo de nozes. Guarda a receita e me ajuda a separar.', { who: 'TIA RÔ' });
   const r = await lembrarPedido('TIA RÔ', ['Farinha', 'Ovo', 'Leite', 'Açúcar', 'Nozes', 'Manteiga'], 'O que vai no bolo?');
   marcar('cozinha'); add({ diversao: 18, carinho: 10, fome: 8 });
+  if (r.certos) await provar({ n: 'Bolo de nozes', i: [], ic: 'sweet' }, 'TIA RÔ');
   await say(r.certos === r.n ? 'Receita perfeita! O cheiro já está tomando a casa.' : r.certos ? 'Quase tudo! O resto a tia põe, e ninguém percebe.' : 'Trocamos tudo! Vai sair um bolo de surpresa.', { who: 'TIA RÔ' });
   await rewardStars('bolo_ro', 1 + r.certos);
 }

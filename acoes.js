@@ -507,7 +507,7 @@ PLACES.edilene = async function () {
       ['Aviãozinho', 'Nheeeom! O Miguel fez a Lilívia voar pela cozinha.', 'A', 'h'],
       ['Toca aqui!', '"Toca aqui, prima!" Ela bateu a mãozinha e o Miguel fingiu que doeu muito.', 'B']] },
     { t: 'Rafa', who: 'RAFA', a: [
-      ['Enrolar coxinha', async () => { await jogo({ theme: 'bolo', title: 'ENROLANDO COXINHAS', ings: ['flour', 'milk', 'egg', 'cookie'] }, { diversao: 20, carinho: 8, fome: 6 }, 'Coxinhas perfeitinhas! A Rafa tirou foto da bandeja.', 'Umas ficaram meio tortinhas, mas essas viram a merenda da casa.', 'RAFA', 'edilene'); grant('cozinha'); }],
+      ['Enrolar coxinha', async () => { await jogo({ theme: 'bolo', title: 'ENROLANDO COXINHAS', ings: ['flour', 'milk', 'egg', 'cookie'] }, { diversao: 20, carinho: 8, fome: 6 }, 'Coxinhas perfeitinhas! A Rafa tirou foto da bandeja.', 'Umas ficaram meio tortinhas, mas essas viram a merenda da casa.', 'RAFA', 'edilene'); grant('cozinha'); await provar({ n: 'Coxinha', i: [], ic: 'sweet' }, 'RAFA'); }],
       ['Brincar na massa', 'A Rafa deu um pedacinho de massa. A Lilívia amassou, puxou e sujou o nariz.', 'B'],
       ['Colo da Rafa', 'A Rafa pegou no colo e encheu as bochechas de beijinho.', 'C'],
       ['Tirar foto', 'Xis! A Rafa fez uma foto da Lilívia com a touca de cozinheira.', 'B'],
