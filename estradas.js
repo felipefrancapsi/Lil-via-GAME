@@ -259,6 +259,7 @@ function drawCidadeTela(c) {
     if (S && S.visited && S.visited[l.id]) estrelinha(c, l.x + 27, l.y + 4);
     if (v.convite === l.id) aviso(c, l.x - 31, l.y + 4 - Math.round(Math.abs(Math.sin(T / 14)) * 4));
   });
+  drawEstrelasDaRua(c);
   { const p = posDoCarro(v.car.x, v.car.y, v.car.s); v.ox = (v.ox || 0) * .7 + (p.x - v.car.x) * .3; v.oy = (v.oy || 0) * .7 + (p.y - v.car.y) * .3; }   // muda de faixa sem pulo
   drawCarrinho(c, Math.round(v.car.x + v.ox), Math.round(v.car.y + v.oy), v.car.s);
   drawRuaViva(c, left, top, true);
@@ -291,6 +292,7 @@ function drawCidadeTela(c) {
   if (v.car.x - x0 < 60) saida(sx, sy - 44, 'esquerda');
   else if (x1 - v.car.x < 60) saida(sx, sy - 44, 'direita');
   drawBotaoMapa(c); drawTanque(c);
+  drawContaDaRua(c);
   const nome = nomeDaCidade(v.cidade), w = Font.width(nome) + 10, x = W - w - 4;
   R(c, x - 1, -EX + 4, w + 2, 15, '#24243a'); R(c, x, -EX + 5, w, 13, '#2a7a4a'); Font.draw(c, nome, x + 5, -EX + 8, '#ffffff');
   if (bairrosDe(v.cidade).length) {   // em que bairro o carro está

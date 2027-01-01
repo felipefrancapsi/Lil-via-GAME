@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v145';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v146';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -291,7 +291,12 @@ async function choose(items, o = {}) {
   menuUI = null; tapHandler = null;
   return res;
 }
-async function fadeTo(v) { while (Math.abs(fadeA - v) > 0.001) { fadeA += Math.sign(v - fadeA) * Math.min(0.09, Math.abs(v - fadeA)); await nextFrame(); } fadeA = v; }
+let fadeVez = 0;   // se outra transição começa no meio, só a mais nova continua: duas juntas travavam a tela
+async function fadeTo(v) {
+  const vez = ++fadeVez;
+  while (Math.abs(fadeA - v) > 0.001) { fadeA += Math.sign(v - fadeA) * Math.min(0.09, Math.abs(v - fadeA)); await nextFrame(); if (vez !== fadeVez) return; }
+  fadeA = v;
+}
 
 // ---------- animações e partículas ----------
 let A = {};
@@ -342,7 +347,7 @@ function drawHome(c) {
     R(c, 0, 0, 240, 112, 'rgba(10,12,50,0.38)');
   } else {
     const m = mood(), SC = 2;
-    const o = { stage, mood: m, t: T, bow: S.bow, nails: S.nails, hair: S.hair, pose: A.pose, eating: A.eating, hop: 0, crawl: false, tapete: !banheiro, swim: banheiro ? 'banho' : undefined };
+    const o = { stage, mood: mao ? 'happy' : m, t: T, bow: S.bow, nails: S.nails, hair: S.hair, pose: A.pose, eating: A.eating, hop: 0, crawl: false, tapete: !banheiro, swim: banheiro ? 'banho' : undefined };
     if (m === 'happy' && T % 300 < 26) o.hop = -Math.round(Math.abs(Math.sin(T / 4)) * 3);
     if (A.hop) o.hop = -Math.round(Math.abs(Math.sin(T / 5)) * 4);
     let cx = 150, fy = 106, r;
@@ -358,7 +363,7 @@ function drawHome(c) {
     if (stage === 0 && !banheiro) cribPart(c, cx, fy, true);
     const hh = r.h * SC;
     liliRect = { x: cx - 40, y: fy - hh, w: 80, h: hh };
-    const mxp = cx + r.mx * SC, myp = fy + r.my * SC;
+    const mxp = cx + r.mx * SC, myp = fy + r.my * SC; bocaLili.x = mxp; bocaLili.y = myp;
     // adereços
     if (A.prop && ICON[A.prop] && A.eating) big(c, A.prop, mxp + 12, myp - 12 - (((T >> 4) & 1) ? 2 : 0), 3);
     const chest = fy - SC * (stage <= 1 ? 8 : DIMS[stage].leg + 2 + Math.floor(DIMS[stage].torso * 0.5));
@@ -1082,8 +1087,7 @@ async function comer(k) {
     marcar('doce');
   }
   const eff = { comida: { fome: 45, carinho: 6, higiene: -6 }, bottle: { fome: 32, carinho: 8 }, apple: { fome: 22, higiene: -2 }, grapes: { fome: 18, diversao: 4, higiene: -3 }, acai: { fome: 28, diversao: 12, higiene: -9 }, sweet: { fome: 6, diversao: 24, carinho: 4, higiene: -5 } }[k];
-  A = { pose: 'front', prop: comida ? 'apple' : k, eating: true }; sfx('eat');
-  await wait(450); sfx('eat'); await wait(450); sfx('eat'); await wait(500);
+  await aviaozinho(comida ? 'apple' : k); sfx('eat');
   // fora do lanche, fruta, açaí e doce são beliscada: não contam como refeição e tiram a fome
   beliscando = !comida && !(hora && hora[0] === 'lanche');
   add(eff); beliscando = false; if (!comida && !(hora && hora[0] === 'lanche')) S.beliscou = S.min;
@@ -1138,21 +1142,19 @@ async function brincar(k) {
     add({ diversao: 20, carinho: 6 }); grant('danca'); burst('heart', 3, 150, 70);
     await say(st === 0 ? 'A bebê abriu um sorrisão e mexeu os pezinhos!' : 'Lilívia pediu bis: "De novo, de novo!"');
   } else if (k === 'bola') {
-    A = { prop: 'bola', pose: 'up' }; sfx('good');
-    await say(pick(['A bolinha pula, pula, pula! A Lilívia corre atrás, rindo.', 'Pof, pof, pof! Lilívia chutou a bola e ela quicou pela sala toda.']));
-    A = {}; add({ diversao: 22, sono: -4, carinho: 4 }); burst('star', 4, 150, 70);
+    const n = await bolaComAMao();
+    add({ diversao: 18 + n, sono: -4, carinho: 4 }); burst('star', 4, 150, 70);
+    await say(n >= 10 ? pick(['Dez toques sem deixar a bola quieta! Craque da família!', 'Pof, pof, pof! A bola quicou pela sala toda e a Lilívia gargalhou.']) : pick(['A bolinha pula, pula, pula! A Lilívia quer mais.', 'Pof, pof, pof! Lilívia foi buscar a bola atrás do sofá.']));
   } else if (k === 'blocos') {
-    A = { prop: 'blocos', pose: 'front' };
-    await say('Lilívia empilhou os blocos coloridos... um, dois, três, quatro... Uuuui, a torre caiu! Vamos de novo?');
-    A = {}; add({ diversao: 20, carinho: 4 }); burst('star', 4, 150, 70);
+    await jogoTorre(true);
   } else if (k === 'boneca') {
     A = { prop: 'boneca', pose: 'hug' }; sfx('heart');
+    await comAMao({ dica: 'Embale a boneca com carinho!', area: () => ({ x: 40, y: 36, w: 170, h: 74 }), meta: 320, cor: '#f48ab4', som: 'heart', passo: (x, y) => { if (Math.random() < .12) burst('heart', 1, x, y - 6); }, desenho: (c, m) => desenhaMao(c, m.x, m.y) });
     await say(pick(['Lilívia fez cafuné na boneca e deu mamadeira de mentirinha. Shhh, a neném está dormindo.', 'A bonequinha ganhou um laçarote igual ao da Lilívia! "Mamãe", disse ela, bem baixinho.']));
     A = {}; add({ diversao: 22, carinho: 14 }); burst('heart', 4, 150, 70);
   } else if (k === 'bolhas') {
-    A = { prop: 'bolhas', pose: 'up' }; sfx('splash');
-    await say('Bolinhas de sabão! Lilívia tenta pegar uma por uma.');
-    A = {}; add({ diversao: 20, carinho: 4 }); burst('star', 4, 150, 70);
+    const n = await jogoBolhas(); add({ diversao: 20, carinho: 4 }); burst('star', 4, 150, 70);
+    await say(n >= 10 ? n + ' bolhas estouradas! A sala ficou cheirando a sabão.' : 'Bolinhas de sabão! A Lilívia quer pegar uma por uma.');
   }
 }
 async function brincarMenu() {
@@ -1245,7 +1247,7 @@ async function cuidar(k) {
     await fadeTo(1); A = { tub: true }; await fadeTo(0);
     await say(sujou ? 'Fez cocô? Então vai direto para o banho! A água está morninha.' : st < 2 ? 'Hora do banho! A água está morninha.' : 'Hora do banho de espuma!');
     A = { tub: true, pose: 'up' }; sfx('splash'); burst('bubble', 6, liliRect.x + 22, 60);
-    await wait(1200); sfx('splash'); await wait(1200); A = { tub: true }; await wait(600);
+    await banhoComAMao(); A = { tub: true }; await wait(400);
     if (sujou) { S.poop = false; S.trocou = (S.dia || 1) * 1440 + S.min; grant('fralda'); }   // banho também limpa o cocô
     add({ higiene: 65, carinho: 6, diversao: 6 }); grant('banho'); burst('heart', 4, 150, 70); save();
     await say(sujou ? 'Cocô limpo, banho tomado e fralda nova. Lilívia está cheirosinha!' : 'Que banho gostoso! Lilívia está cheirosinha e limpinha.');
@@ -1256,22 +1258,22 @@ async function cuidar(k) {
       add({ higiene: 28, carinho: 4 }); await say('Roupinha trocada! Lilívia gira pra mostrar o vestido novo.');
     } else if (!S.poop && S.xixi) {
       await say('A fralda está pesadinha: muito xixi! Sinal de que mamou bem.');
-      A = { pose: 'front' }; sfx('ok'); await wait(900); A = {}; S.xixi = false; save(); add({ higiene: 30, carinho: 6 }); burst('heart', 3, 150, 70); grant('fralda');
+      A = { pose: 'front' }; sfx('ok'); await fraldaComAMao(false); A = {}; S.xixi = false; save(); add({ higiene: 30, carinho: 6 }); burst('heart', 3, 150, 70); grant('fralda');
       await say('Fralda seca e limpinha! Xixi resolvido.');
     } else if (!S.poop) {
       add({ carinho: 3 }); await say(pick(['A fralda ainda está sequinha e limpinha! Só um cheirinho de bebê.', 'Papaleco conferiu: fralda seca. Nada de cocô por enquanto!', 'Fralda limpa! Quando a Lilívia fizer cocô, ela vai chorar e avisar.']));
     } else {
       await say('Eita! Que cheirinho... A Lilívia chorou e levantou as perninhas. Hora de trocar!');
-      A = { pose: 'front' }; sfx('ok'); await wait(900); sfx('splash'); await wait(900); A = {};
+      A = { pose: 'front' }; sfx('ok'); await fraldaComAMao(true); A = {};
       S.poop = S.xixi = false; S.trocou = (S.dia || 1) * 1440 + S.min; save(); add({ higiene: 55, carinho: 8, diversao: 4 }); burst('heart', 4, 150, 70); grant('fralda');
       await say(pick(['Fralda nova, lencinho e pomadinha: trocada! Agora é só sorriso.', 'Prontinho! Bumbum limpinho e cheiroso. A Lilívia parou de chorar na hora.', 'Missão cumprida! O Papaleco jogou a fralda fora e fez cócegas na barriguinha.']));
     }
   } else if (k === 'colo') {
-    A = { pose: 'hug', hop: false }; burst('heart', 6, liliRect.x + 22, liliRect.y); sfx('heart'); await wait(900); burst('heart', 6, liliRect.x + 22, liliRect.y); await wait(900); A = {};
+    A = { pose: 'hug', hop: false }; burst('heart', 4, liliRect.x + 22, liliRect.y); sfx('heart'); await carinhoComAMao(); burst('heart', 6, liliRect.x + 22, liliRect.y); await wait(500); A = {};
     add({ carinho: 38, sono: 3 }); await say('Um abraço bem apertado! Lilívia suspirou de felicidade.');
   } else if (k === 'dentes') {
     if (st < 1) { await say('Ainda não tem dentinhos pra escovar. Só gengivinha!'); return; }
-    A = { pose: 'front' }; sfx('ok'); await wait(1200); A = {};
+    await escovarComAMao();
     add({ higiene: 12, carinho: 3 }); await say('Dentinhos limpos! Lilívia mostrou o sorrisão.');
   } else if (k === 'cabelo') {
     await visual();
@@ -1602,7 +1604,7 @@ function promptText() {
   const f = festasDaSemana()[0], ft = FALA_TEMPO[tempoAgora()]; if ((T >> 9) % 4 === 0) return f ? f.oi : FALA_SEMANA[S.dia % 7]; if ((T >> 9) % 4 === 2 && !(isNight() && tempoAgora() !== 'chuva' && tempoAgora() !== 'frio')) return ft[S.dia % ft.length];
   return m === 'happy' ? 'Lilívia está radiante!' : 'O que a Lilívia vai fazer?';
 }
-function limparTela(e) { console.error(e); dlg = menuUI = overlay = tapHandler = mini = pesca = null; place.anim = place.cena = place.brinde = place.moto = null; place.hideLili = false; A = {}; sleeping = false; tocando = 0; }
+function limparTela(e) { console.error(e); mao = dlg = menuUI = overlay = tapHandler = mini = pesca = null; place.anim = place.cena = place.brinde = place.moto = null; place.hideLili = false; A = {}; sleeping = false; tocando = 0; }
 async function homeLoop() {
   for (; ;) try { await homeVolta(); } catch (e) { limparTela(e); viagem = null; fadeA = 0; save(); await wait(400); }
 }
@@ -1617,7 +1619,7 @@ async function homeVolta() {
     naCasa = true;
     const c = await choose(items, {
       cols: 2, boxW: 120, cancel: false, prompt: promptText(), live: true,
-      tap: (x, y) => { if (tocouNoSalvar(x, y)) { press('salvar'); return true; } if (tocouNaAjuda(x, y)) { press('ajuda'); return true; } if (tocouNoConvite(x, y)) { press('convite'); return true; } const q = relogioCaixa; if (x >= q.x - 4 && x <= q.x + q.w + 4 && y >= q.y - 4 && y <= q.y + q.h + 4) { press('agenda'); return true; } if (tocarBicho(x, y)) return true; if (x >= liliRect.x && x <= liliRect.x + liliRect.w && y >= liliRect.y && y <= liliRect.y + liliRect.h) { add({ carinho: 2 }); burst('heart', 1, x, y - 8); sfx('heart'); return true; } return false; }
+      tap: (x, y) => { if (tocouNoSalvar(x, y)) { press('salvar'); return true; } if (tocouNaAjuda(x, y)) { press('ajuda'); return true; } if (tocouNoConvite(x, y)) { press('convite'); return true; } const q = relogioCaixa; if (x >= q.x - 4 && x <= q.x + q.w + 4 && y >= q.y - 4 && y <= q.y + q.h + 4) { press('agenda'); return true; } if (tocarVisita(x, y)) return true; if (tocarBicho(x, y)) return true; if (naCaixa(liliRect, x, y)) { tocarLili(x, y); return true; } return false; }
     });
     naCasa = false; mode = 'home';
     if (c === -5) { await salvarPeloBotao(); continue; }
@@ -1703,13 +1705,13 @@ async function boot() {
 // ---------- ciclo de quadros ----------
 let lastTick = Date.now();
 function update() {
-  T++;
+  T++; cuidarVisita();
   const now = Date.now();
   if (S && mode !== 'title') {
     const dt = (now - lastTick) / 60000; lastTick = now;
     if (typeof relogio === 'function') relogio();
     // 1 segundo parado = pouco mais de 1 minuto do dia dela (um dia leva uns 12 minutos); o tempo espera enquanto há conversa ou jogo na tela
-    if (!sleeping && !dlg && !overlay && dt > 0 && dt < 0.05 /* fora do jogo o relógio não anda */ && (mode === 'home' || mode === 'town' || mode === 'place')) {
+    if (!sleeping && !dlg && !overlay && !mao && dt > 0 && dt < 0.05 /* fora do jogo o relógio não anda */ && (mode === 'home' || mode === 'town' || mode === 'place')) {
       const min = dt * 72 * (S.rate || 1); S.min = Math.min(1439, S.min + min); decay(min * 0.45, 0); conferirXixi(); if (mode === 'home') maybePoop(min / 4);
     }
   } else lastTick = now;
@@ -1762,6 +1764,8 @@ function render() {
   else if (mode === 'mapa') drawViagem(c);
   else if (mode === 'place') drawPlace(c);
   if (overlay) overlay(c);
+  if (mode === 'home' && !overlay) { drawVisita(c); drawMao(c); }
+  if (!overlay) drawFalinha(c);
   drawFx(c);
   if (mode !== 'title' && mode !== 'nasceu' && !(overlay && overlay.cheia)) { const h = horaAgora(), a = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) { const rua = mode === 'mapa' || mode === 'town'; R(c, 0, rua ? -EX : 0, W, rua ? EX + (mode === 'town' ? 160 : 112) : 112, 'rgba(24,20,70,' + a + ')'); } }
   if (EX && !(overlay && overlay.cheia)) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') { /* a cidade também */ } else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') { c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); if (CEU_ALTO[place.bg]) CEU_ALTO[place.bg](c, T); if (aoArLivre(place.bg)) drawTempoRua(c, 0, -EX, W, EX); } else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }

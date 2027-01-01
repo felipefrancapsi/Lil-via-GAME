@@ -362,7 +362,7 @@ async function comQuem(pessoas) {
       tap: (x, y) => {   // tocar na pessoa abre o menu dela; tocar na Lilívia dá carinho
         if (y < 0 || y > 108) return;
         let k = -1, d = 24; pessoas.forEach((p, j) => { const a = place.actors.find(q => (q.nm || '').toUpperCase() === p.who); if (a && Math.abs(a.x - x) < d) { d = Math.abs(a.x - x); k = j; } });
-        if (Math.abs(place.lx - x) < Math.min(d, 24)) { add({ carinho: 2 }); burst('heart', 2, x, Math.max(10, y - 8)); sfx('heart'); return; }
+        if (Math.abs(place.lx - x) < Math.min(d, 24)) { gracaNoLugar(x, y); return; }
         if (k >= 0) return antes + k;
       } });
     if (i === n) { await tirarFoto(); await flushAch(); await conferirDesejo(); continue; }
@@ -391,8 +391,8 @@ const cantar = async (fala, who) => {
 const doces = async () => {
   if (curStage() === 0) { add({ diversao: 12, carinho: 10 }); comecarAnim('bolo', 'TITIA THAMIREZ'); await say('A Lilívia ainda é bebezinha: só assistiu a titia mexer a panela, de olhos bem abertos.', { who: 'TITIA THAMIREZ' }); place.anim = null; return; }
   if (feito('doce') >= 2) { add({ fome: 14, carinho: 12 }); await say('Hoje já teve bastante docinho! Vamos guardar esses pra depois e comer uma fruta.', { who: 'TITIA THAMIREZ' }); return; }
-  marcar('doce'); S.beliscou = S.min; const feito = await cookMenu(RECIPES_T, 'TITIA THAMIREZ', 'fazer', 'titia', 'titia', { diversao: 10 });
-  if (feito) await entrega(feito, 'bruno', 'TITIA THAMIREZ');
+  marcar('doce'); S.beliscou = S.min; const prato = await cookMenu(RECIPES_T, 'TITIA THAMIREZ', 'fazer', 'titia', 'titia', { diversao: 10 });
+  if (prato) await entrega(prato, 'bruno', 'TITIA THAMIREZ');
 };
 const pescar = async () => {
   await say('O Wandinho amarrou a isca, jogou a linha e entregou a varinha: "Quando a boia afundar, puxa!"', { who: 'VOINHO WANDINHO' });
@@ -646,8 +646,8 @@ PLACES.kadu = async function () {
   { t: 'Dudinha', who: 'DUDINHA', ach: 'dudinha', a: AMIGOS.dudinha }]);
 };
 // torre de blocos: o bloco passa de um lado para o outro; toque para soltar em cima da torre
-async function jogoTorre() {
-  const CB = ['#e84a50', '#f8c030', '#4a86d0', '#5ac07a', '#e878b0', '#8a5ac8'], A2 = 10, L0 = 58, torre = [{ x: 120, w: L0 }]; let x = 60, v = 1, n = 0, perf = -99, cai = null, ultimo = T, fim = 0;
+async function jogoTorre(emCasa) {
+  const CB = ['#e84a50', '#f8c030', '#4a86d0', '#5ac07a', '#e878b0', '#8a5ac8'], A2 = 10, L0 = 58, torre = [{ x: 120, w: L0 }]; let x = 60, v = 1, n = 0, perf = -99, cai = null, ultimo = T, fim = 0, vidas = S.desafio ? 1 : 3;   // no modo calmo, três chances
   await partida(60, c => {
     const dt = Math.min(5, T - ultimo), topo = torre[torre.length - 1], sobe = Math.max(0, torre.length - 6) * A2; ultimo = T;
     if (!fim) { x += v * dt * (1 + n * .09); if (x > 186) { x = 186; v = -1; } if (x < 54) { x = 54; v = 1; } }
@@ -656,16 +656,17 @@ async function jogoTorre() {
     torre.forEach((b, i) => { const y = 100 - (i + 1) * A2 + sobe; if (y > 112 || y < -A2) return; const k = i ? CB[(i - 1) % 6] : '#8a6a4a'; R(c, b.x - b.w / 2, y, b.w, A2 - 1, k); R(c, b.x - b.w / 2, y, b.w, 2, 'rgba(255,255,255,.4)'); R(c, b.x - b.w / 2, y + A2 - 2, b.w, 1, 'rgba(0,0,0,.2)'); });
     if (!fim) { const y = 100 - (torre.length + 1) * A2 + sobe - 5, k = CB[(torre.length - 1) % 6]; R(c, x - topo.w / 2, y, topo.w, A2 - 1, k); R(c, x - topo.w / 2, y, topo.w, 2, 'rgba(255,255,255,.4)'); }
     if (cai && cai.y < 120) { cai.y += dt * 2; R(c, cai.x - cai.w / 2, cai.y, cai.w, A2 - 1, cai.k); }
-    if (sobe < 40) { lili(c, 24, 108 + sobe, 1.1, { pose: T - perf < 40 ? 'up' : undefined }); retrato(c, 'dudinha', 216, 108 + sobe, 1.2); }
+    if (sobe < 40) { lili(c, 24, 108 + sobe, 1.1, { pose: T - perf < 40 ? 'up' : undefined }); retrato(c, emCasa ? 'papaleco' : 'dudinha', 216, 108 + sobe, emCasa ? 1 : 1.2); }
     Font.draw(c, 'Altura: ' + n, 8, 6, n > 11 ? '#ffffff' : '#303040'); { const t = 'Recorde: ' + Math.max(S.torre || 0, n); Font.draw(c, t, 232 - Font.width(t), 6, n > 11 ? '#ffffff' : '#303040'); }
-    if (T - perf < 40) Font.draw(c, 'PERFEITO!', 120 - (Font.width('PERFEITO!') >> 1), 20, '#e8407a', '#ffffff'); faixa(c, 'Toque para soltar o bloco!');
+    if (T - perf < 40) Font.draw(c, 'PERFEITO!', 120 - (Font.width('PERFEITO!') >> 1), 20, '#e8407a', '#ffffff'); faixa(c, vidas > 1 ? 'Toque para soltar o bloco! Chances: ' + vidas : 'Toque para soltar o bloco! Última chance!');
   }, e => {
     if (e.k && e.k !== 'a') return; const b = torre[torre.length - 1], d = x - b.x, k = CB[(torre.length - 1) % 6], y = 100 - (torre.length + 1) * A2 + Math.max(0, torre.length - 6) * A2;
     if (Math.abs(d) <= 4) { torre.push({ x: b.x, w: b.w }); n++; perf = T; sfx('good'); burst('star', 3, b.x, y); }
-    else { const w = b.w - Math.abs(d); if (w < 5) { fim = 1; sfx('miss'); return true; } const nx = b.x + d / 2; torre.push({ x: nx, w }); cai = { x: d > 0 ? nx + w / 2 + Math.abs(d) / 2 : nx - w / 2 - Math.abs(d) / 2, w: Math.abs(d), y, k }; n++; tone(300 + n * 24, .08, 'triangle', .06); }
+    else { const w = b.w - Math.abs(d); if (w < 5) { sfx('miss'); cai = { x, w: b.w, y, k }; if (--vidas <= 0) { fim = 1; return true; } x = v > 0 ? 54 : 186; return; } const nx = b.x + d / 2; torre.push({ x: nx, w }); cai = { x: d > 0 ? nx + w / 2 + Math.abs(d) / 2 : nx - w / 2 - Math.abs(d) / 2, w: Math.abs(d), y, k }; n++; tone(300 + n * 24, .08, 'triangle', .06); }
     x = v > 0 ? 54 : 186;
   });
   const rec = n > (S.torre || 0) && S.torre; S.torre = Math.max(S.torre || 0, n); passar(10); add({ diversao: 12 + Math.min(18, n * 2), carinho: 6 }); if (n >= 10) grant('torre');
+  if (emCasa) { await say((n >= 10 ? n + ' blocos! A torre passou da altura do Papaleco!' : n >= 4 ? 'Torre de ' + n + ' blocos! Uuuui... a Lilívia derrubou tudo e riu.' : 'Ploft! A torre deitou para descansar. Bora construir outra?') + (rec ? ' Novo recorde!' : ''), { who: 'PAPALECO' }); return; }
   await say((n >= 10 ? n + ' blocos! A torre passou da altura do Tio KaDu!' : n >= 4 ? 'Torre de ' + n + ' blocos! A Dudinha bateu palma e depois derrubou tudo.' : 'Ploft! A torre deitou para descansar. Bora construir outra?') + (rec ? ' Novo recorde!' : ''), { who: 'TIO KADU' });
   await rewardStars('torre', Math.min(5, n >> 1));
 }
