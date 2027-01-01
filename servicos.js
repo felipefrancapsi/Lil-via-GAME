@@ -53,6 +53,21 @@ function cenaQuartel(c) {
   c.save(); c.translate(106, 0); R(c, 24, 60, 38, 22, '#d8302a'); R(c, 46, 52, 16, 12, '#d8302a'); R(c, 49, 55, 10, 7, '#bfe4f8'); for (let a = 26; a < 44; a += 5) R(c, a, 55, 2, 5, '#c8ccd8'); R(c, 26, 55, 18, 1, '#c8ccd8'); disc(c, 32, 84, 6, 6, '#14101c'); disc(c, 54, 84, 6, 6, '#14101c'); disc(c, 32, 84, 2, 2, '#c8ccd8'); disc(c, 54, 84, 2, 2, '#c8ccd8'); luzes(c, 47, 49, 14); c.restore();
   [82, 94, 106].forEach(x => { R(c, x, 52, 8, 14, '#c8302a'); disc(c, x + 4, 50, 5, 4, '#f2c230'); }); disc(c, 149, 38, 6, 6, '#f2c230'); disc(c, 149, 38, 3, 3, '#c8382c'); disc(c, 149, 38, 1, 1, '#f2c230');
   faixaNome(c, 'CORPO DE BOMBEIROS', '#a02820'); rua_de_frente(c);
+  if (place.noCaminhao) caminhaoComLili(c, T);
+}
+// o caminhão de perto, com a Lilívia de verdade no banco do motorista
+function caminhaoComLili(c, t) {
+  const b = (t >> 2) & 1, y = b;   // o motor ligado balança um pouquinho
+  R(c, 132, 46 + y, 108, 48, '#24243a'); R(c, 134, 48 + y, 106, 44, '#d8302a'); R(c, 134, 78 + y, 106, 5, '#f4f0e8');
+  R(c, 140, 26 + y, 68, 22, '#24243a'); R(c, 142, 28 + y, 64, 22, '#d8302a');
+  R(c, 148, 30 + y, 50, 42, '#24243a'); R(c, 150, 32 + y, 46, 38, '#bfe4f8');
+  c.save(); c.beginPath(); c.rect(150, 32 + y, 46, 38); c.clip(); const st = curStage(); lili(c, 173, y + (st === 0 ? 60 + 18 * PSC[0] : 29 + alturaLili(st)), PSC[st], { pose: 'front' }); c.restore();
+  const g = Math.round(Math.sin(t / 8) * 3);   // o volante enorme girando
+  for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283; R(c, Math.round(173 + Math.cos(a) * 15) - 1, Math.round(72 + y + Math.sin(a) * 7) - 1, 3, 3, '#14101c'); }
+  R(c, 158, 71 + y - g, 14, 2, '#14101c'); R(c, 174, 71 + y + g, 14, 2, '#14101c'); disc(c, 173, 72 + y, 3, 3, '#4a4a5a'); disc(c, 162, 72 + y - g, 3, 3, '#e8b896'); disc(c, 184, 72 + y + g, 3, 3, '#e8b896');
+  for (let x = 210; x < 238; x += 6) R(c, x, 52 + y, 2, 18, '#c8ccd8'); R(c, 210, 52 + y, 26, 2, '#c8ccd8'); R(c, 210, 68 + y, 26, 2, '#c8ccd8');
+  disc(c, 154, 94, 11, 11, '#14101c'); disc(c, 154, 94, 4, 4, '#c8ccd8'); disc(c, 218, 94, 11, 11, '#14101c'); disc(c, 218, 94, 4, 4, '#c8ccd8');
+  luzes(c, 160, 22 + y, 28);
 }
 function cenaDelegacia(c) {
   fundo(c, '#d8d4cc'); R(c, 20, 30, 150, 58, '#24243a'); R(c, 21, 31, 148, 57, '#eef2f8'); R(c, 21, 52, 148, 7, '#2a3a6a');
@@ -214,7 +229,10 @@ TOWN.servicos.forEach(([cidade, tipo, x, y]) => {
   CENAS[id] = { bomb: cenaQuartel, deleg: cenaDelegacia, hosp: cenaHospital }[tipo];
   const acoes = tipo === 'bomb' ? [
     ['Atender chamado', async () => { const n = S.chamadoN = (S.chamadoN || 0) + 1; await [() => chamadoGato(quem, T0.gato), () => chamadoFogo(quem), () => chamadoRio(quem)][n % 3](); }],
-    ['Subir no caminhão', 'Sentou no banco do motorista e girou o volante enorme. Vruuum!', 'B'],
+    ['Subir no caminhão', async () => {
+      place.noCaminhao = true; place.hideLili = true; sfx('good');
+      try { await say('Sentou no banco do motorista e girou o volante enorme. Vruuum!'); add({ diversao: 14, carinho: 4 }); } finally { place.noCaminhao = false; place.hideLili = false; }
+    }],
     ['Usar o capacete', 'O capacete cobriu até o nariz. Ela bateu continência mesmo sem enxergar.', 'C'],
     ['Tocar a sirene', async () => { sirene(); burst('note', 5, 120, 40); await say('UIII-UIII! Ela tapou os ouvidos e pediu de novo.'); add({ diversao: 10 }); }]
   ] : tipo === 'deleg' ? [
