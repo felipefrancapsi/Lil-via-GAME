@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v127';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v128';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -555,7 +555,7 @@ const PEER_MODEL = {
   malu: { dage: 36, from: 0 },     // três anos mais velha
   perola: { dage: 12, from: 0, bow: 'lilas', suit: '#e6dcf8', pal: { skin: '#f0cdb0', skinSh: '#d8b090', hair: '#3a2418', hairHi: '#5a3a2a', hairD: '#24140c', dress: '#b8a8e8', dressL: '#cabef0', dressD: '#9484c8' } },
   livia: { dage: 0, from: 4, bow: 'rosa', suit: '#fbe6ec', pal: { skin: '#c98e68', skinSh: '#b07650', hair: '#1c1418', hairHi: '#3a2c34', hairD: '#100a0e', dress: '#e8707a', dressL: '#f08a92', dressD: '#c4545e' } },
-  benicio: { dage: -6, from: 8, bow: 'none', suit: '#fadcb8', pal: { skin: '#f0cfb4', skinSh: '#d8b296', hair: '#6a4a30', hairHi: '#8a6848', hairD: '#44301e', dress: '#f08a3c', dressL: '#f4a45e', dressD: '#c86a24' } },
+  benicio: { dage: -6, from: 6, bow: 'none', suit: '#fadcb8', pal: { skin: '#f0cfb4', skinSh: '#d8b296', hair: '#6a4a30', hairHi: '#8a6848', hairD: '#44301e', dress: '#f08a3c', dressL: '#f4a45e', dressD: '#c86a24' } },
   pedro: { dage: -18, from: 18, bow: 'none', suit: '#d8f0e0', pal: { skin: '#f0cdb0', skinSh: '#d8b090', hair: '#3a2418', hairHi: '#5a3a2a', hairD: '#24140c', dress: '#8ed0a8', dressL: '#a8e0bc', dressD: '#6cb088' } },
   dudinha: { dage: 7, from: 0, bow: 'branco', suit: '#eafaf0', pal: { cachos: true, skin: '#eec6a8', skinSh: '#d4a88a', hair: '#7a5238', hairHi: '#a07450', hairD: '#543624', dress: '#2a9a5a', dressL: '#48b474', dressD: '#1f7a46' } },
   pietro: { dage: -20, from: 20, bow: 'none', suit: '#dfe3e8', pal: { skin: '#f0cdb0', skinSh: '#d8b090', hair: '#3a2820', hairHi: '#5e443a', hairD: '#241814', dress: '#d0202a', dressL: '#e04a50', dressD: '#a01820' } },
@@ -567,8 +567,8 @@ function withLook(pal, fn) {
   _amigo++; try { fn(); } finally { _amigo--; Object.keys(keep).forEach(k => { P[k] = keep[k]; }); }
 }
 const actor = (id, x) => Object.assign({ x, id }, PEOPLE[id]);
-// ninguém aparece antes de nascer; e quem ainda é bebê é desenhado como bebê (dage = meses a mais ou a menos que a Lilívia)
-const nasceu = id => !PEER_MODEL[id] || ageM() + PEER_MODEL[id].dage >= 0;
+// cada criança só aparece na idade que a família contou (from); quem ainda é bebê é desenhado como bebê
+const nasceu = id => !PEER_MODEL[id] || ageM() >= PEER_MODEL[id].from;
 { let _atores = place.actors; Object.defineProperty(place, 'actors', { enumerable: true, get: () => _atores, set: lista => {
   _atores = lista.filter(a => nasceu(a.id)); _atores.forEach(a => { if (PEER_MODEL[a.id] && stageOf(ageM() + PEER_MODEL[a.id].dage) < 2) a.peer = true; });
 } }); }
