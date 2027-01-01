@@ -85,8 +85,10 @@ TOWN.blds.forEach(b => TOWN.doors.push({ id: b.id, x: b.x + 1, y: b.y + 1, label
 TOWN.pontos = TOWN.marcos.map(([id, x, y]) => ({ id, x: x + 1, y: y + 1 }));   // cada ponto turístico abre ele mesmo
 const noMapa = id => TOWN.doors.find(d => d.id === id) || TOWN.pontos.find(d => d.id === id);
 // em cada cidade: a praça do centro e as casas espalhadas pelos quarteirões (o miolo fica livre para a praça)
-TOWN.pracinhas = [];
+TOWN.pracinhas = [];   // o largo em volta do ponto principal
+TOWN.lotes = [];       // a praça de brincar de cada pedaço (pracas.js)
 (function povoar() {
+  const FIXOS = TOWN.livres.slice();   // os desenhos grandes, que não podem ser tampados
   TOWN.prefeituras.forEach(([, x, y, w]) => { const q = [x - 1, y - 2, x + Math.ceil(w / 16) + 1, y + 3]; TOWN.ocupado.push(q); TOWN.livres.push([q[0], q[1] - 2, q[2], q[3]]); });
   // um supermercado em cada cidade, no primeiro espaço livre de cinco quadros
   const cabe = (x, y, larg) => !(PARQUES_SP.some(([u, v, p, z]) => x + larg > u && x < p + 1 && y + 2 > v && y < z + 1) || TOWN.blds.some(d => d.y === y && x + larg > d.x - 1 && x < d.x + 4) || TOWN.marcos.some(m => m[2] === y && x + larg > m[1] - 1 && x < m[1] + 4)
@@ -115,6 +117,16 @@ TOWN.pracinhas = [];
   }));
   TOWN.pedacos.forEach(([nome, x0, x1, r0, r1, s1, s2]) => {
     const meio = { x: s1 + 8, y: (r0 + 1) * 9 + 2 }; TOWN.pracinhas.push(meio); TOWN.livres.push([meio.x - 4, meio.y - 2, meio.x + 7, meio.y + 3]);
+    // a praça de brincar: o espaço livre de sete quadros mais perto do meio
+    // (nos bairros é o próprio largo; nas cidades com o centro cheio, cabe uma praça menor)
+    let lote = TOWN.areas.some(a => a[0] === nome) ? null : { x: meio.x, y: meio.y, w: 9 };
+    for (const w of [7, 6, 5, 4]) {
+      if (lote) break; const vagas = [];
+      for (const r of [r0, r0 + 1, r1]) for (let x = x0 + 1; x + w <= x1 + 1; x++) if (!(r === r0 + 1 && x + w > s1 + 3 && x < s2 - 1) && cabe(x, r * 9 + 2, w) && !TOWN.blds.some(d => d.y === r * 9 + 2 && x + w > d.x - 1 && x < d.x + 4)) vagas.push([x, r * 9 + 2, Math.abs(x + 3 - meio.x) + Math.abs(r - r0 - 1) * 4]);
+      const v = vagas.sort((a, b) => a[2] - b[2])[0]; if (v) lote = { x: v[0] + (w - 3 >> 1), y: v[1], w };
+    }
+    if (lote) { const e0 = lote.x - (lote.w - 3 >> 1); TOWN.ocupado.push([e0, lote.y - 1, e0 + lote.w, lote.y + 2]); TOWN.livres.push([e0 - 1, lote.y - 3, e0 + lote.w + 1, lote.y + 3]); }
+    TOWN.lotes.push(lote);
     const e = ESTILO[nome], sp = DE_SAMPA.includes(nome), passo = sp ? 3 : 4;
     [[x0, s1 - 2], [s1 + 3, s2 - 2], [s2 + 3, x1]].forEach(([a, b], col) => [r0, r0 + 1, r1].forEach((r, lin) => {
       if (col === 1 && lin === 1) return;
@@ -127,6 +139,19 @@ TOWN.pracinhas = [];
         TOWN.vizinhas.push([x, y, e.p[(x + y * 2) % e.p.length], e.t[(x * 3 + y) % e.t.length], e.mix[(x + y) % e.mix.length], e.teto]);
       }
     }));
+  });
+  // entre uma avenida e a casa de baixo: quintais, hortas, campinhos... (o desenho está em quintais.js)
+  TOWN.quintais = [];
+  const P = TOWN.praca, K = TOWN.park, G = TOWN.campo, ALTOS = ['teleferico', 'furnas', 'lago', 'clube', 'unifenas', 'tur_varginha'];
+  FIXOS.push([P.x - 1, P.y - 3, P.x + P.w, P.y + P.h], [K.x - 1, K.y - 2, K.x + K.w, K.y + K.h], [G.x - 1, G.y - 2, G.x + G.w, G.y + G.h]);
+  [['ALFENAS', 1, 118, 0, 5, 20]].concat(TOWN.pedacos).forEach(([nome, x0, x1, r0, r1, s1], b) => {
+    for (let r = r0; r <= r1; r++) for (let x = x0 + 1, n = b * 5 + r * 3; x + 5 <= x1;) {
+      const w = 5 + (n * 7 + r) % 2, topo = 9 * r + 7, placa = r === (b ? r0 + 1 : 2) && x < s1 + 11 && x + w > s1 + 1;
+      if (placa || TOWN.ruas.some(([t, a, z]) => r >= a && r <= z && x + w > t - 1 && x < t + 4) || FIXOS.some(([u, v, p, q]) => x + w > u && x < p + 1 && topo + 3 > v && topo < q + 1)
+        || TOWN.marcos.map(m => [m[0], m[1], m[2]]).concat(TOWN.blds.map(d => [d.id, d.x, d.y])).some(([id, u, v]) => ALTOS.includes(id) && Math.abs(v - topo) < 7 && x + w > u - 4 && x < u + 7)) { x++; continue; }
+      TOWN.quintais.push({ nome, x: x * 16, y: (9 * r + 6) * 16 + 27, w: w * 16, h: 28, n }); TOWN.livres.push([x - 1, topo, x + w, topo + 2]);
+      n++; x += w + 1 + (n * 5 + r) % 4;
+    }
   });
   // São Paulo quase sem árvore: só nos dois parques
   const q = TOWN.areas.find(a => a[0] === 'SÃO PAULO'); if (q) [[q[1] - 2, q[3] * 9 - 2, q[2] + 2, q[3] * 9 + 8], [q[1] - 2, q[3] * 9 + 9, q[2] + 2, q[4] * 9 - 1], [q[1] - 2, q[4] * 9, 309, q[4] * 9 + 8]].forEach(l => TOWN.livres.push(l));
@@ -253,7 +278,7 @@ function townBackground() {
   for (let r = 0; r < TOWN.avenidas.length; r++) for (const [a0, f] of trechos(r)) for (let x = a0 * 16 + 40; x < f * 16; x += 118) { if (cruza(x)) continue; const y = meioAv(r) + 20; R(c, x, y - 26, 2, 26, '#4a5060'); R(c, x - 5, y - 27, 9, 2, '#4a5060'); R(c, x - 6, y - 25, 4, 3, '#ffe890'); }
   // guarda-corpo das pontes
   TOWN.avenidas.forEach(([a, b], r) => { if (a < TOWN.rio && b > TOWN.rio) [-17, 14].forEach(d => { R(c, TOWN.rio * 16 - 14, meioAv(r) + d, 64, 3, '#8a94a4'); for (let i = 0; i < 9; i++) R(c, TOWN.rio * 16 - 14 + i * 8, meioAv(r) + d - 3, 2, 5, '#c8d0da'); }); });
-  drawPraca(c); drawCampo(c);
+  drawQuintais(c); drawPraca(c); drawCampo(c);
   fundoDeSaoPaulo(c);
   TOWN.vizinhas.forEach(v => desenharVizinha(c, v));
   TOWN.arvores.forEach(([x, y, n]) => arvoreGBA(c, x * 16 + 8, y * 16 + 14, n));

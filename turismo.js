@@ -5,7 +5,7 @@ const todosPontos = ['praca', 'furnas', 'zoo', 'museu', 'cultura', 'unifenas', '
 async function carimbar(id) {
   S.pontos = S.pontos || []; if (S.pontos.includes(id)) return;
   S.pontos.push(id); sfx('good'); burst('star', 4, 196, 60);
-  await say('Ponto turístico novo no passaporte: ' + S.pontos.length + ' de ' + todosPontos.length + '!');
+  await carimboDeViagem(id);
   if (todosPontos.every(p => S.pontos.includes(p))) grant('turista');
 }
 

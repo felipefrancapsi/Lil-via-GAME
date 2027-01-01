@@ -143,7 +143,8 @@ const avDe = y => meioAv(clamp(Math.floor(y / (FILA * 16)), 0, TOWN.avenidas.len
 const portaDe = l => [l.x, l.y + 30];
 // o carro não passa por cima das casas
 const sobreCasa = (d, x, y) => Math.abs(x - d.x * 16 - 8) < 28 && y > d.y * 16 - 30 && y < d.y * 16 + 18;
-const bloqueado = (x, y, car) => TOWN.doors.concat(TOWN.pontos).some(d => sobreCasa(d, x, y) && !sobreCasa(d, car.x, car.y));
+const noQuintal = (x, y) => TOWN.quintais.some(q => x > q.x - 6 && x < q.x + q.w + 6 && y > q.y - 2 && y < q.y + q.h + 8);
+const bloqueado = (x, y, car) => noQuintal(x, y) && !noQuintal(car.x, car.y) || TOWN.doors.concat(TOWN.pontos).some(d => sobreCasa(d, x, y) && !sobreCasa(d, car.x, car.y));
 // o caminho pelas ruas, para quando o carro vai sozinho
 function rotaDeCarro([ax, ay], [bx, by]) {
   const a0 = Math.floor(avDe(ay) / (FILA * 16)), a1 = Math.floor(avDe(by) / (FILA * 16)), nos = [[ax, a0], [bx, a1]];
@@ -204,6 +205,7 @@ function irParaOPonto(x, y) {
   const v = viagem, [x0, y0, x1, y1] = limitesDaCidade(); v.chegarEm = null; v.perto = null; v.parado = false;
   let px = clamp(x, x0 + 2, x1 - 2), py = clamp(y, y0 + 2, y1 - 2);
   if ((x < x0 || x > x1) && Math.abs(y - avDe(y)) <= 26) { const d = x < x0 ? -1 : 1; v.chegarEm = temVizinho(d) ? { muda: d } : 'saida'; px = d < 0 ? x0 : x1; py = avDe(y); }   // tocou na estrada além da beirada
+  if (noQuintal(px, py)) py = avDe(py);   // no quintal dos outros não se estaciona
   v.rota = rotaDeCarro([v.car.x, v.car.y], [px, py]); sfx('ok');
 }
 function irParaASaida() {   // VIAJAR: o carro vai pela avenida até o fim dela mais perto
@@ -253,7 +255,7 @@ function drawCidadeTela(c) {
   drawCarrinho(c, Math.round(v.car.x + v.ox), Math.round(v.car.y + v.oy), v.car.s);
   drawRuaViva(c, left, top, true);
   placasPorCima(c, left, top, v);
-  setaDestino(c, v.sel.x, topoDaPlaca(v.sel) - 2 - Math.round(Math.abs(Math.sin(T / 12)) * 6));
+  setaDestino(c, v.sel.x, topoDaPlaca(v.sel) - (festaNo(v.sel.id) ? 18 : 2) - Math.round(Math.abs(Math.sin(T / 12)) * 6));
   c.restore();
   drawTempoRua(c, 0, -EX, W, EX + 112);
   // o lugar marcado está fora da tela: uma bolinha na beirada aponta para lá (tocar nela leva)
@@ -261,7 +263,7 @@ function drawCidadeTela(c) {
   { const sx = v.sel.x - left, sy = v.sel.y - top - EX;
     if (sx < 6 || sx > W - 6 || sy < -EX + 16 || sy > 118) {
       // o canto de cima, à esquerda, é do VIAJAR e do tanque
-      const px = Math.round(clamp(sx, 14, W - 14)), py = Math.round(clamp(sy, -EX + (px < 80 ? 58 : 36), 92)), ang = Math.atan2(sy - py || sy - 40, sx - px || sx - 120);
+      const px = Math.round(clamp(sx, 14, W - 14)), py = Math.round(clamp(sy, -EX + (px < 80 ? 58 : px > 150 ? 82 : 36), 92)), ang = Math.atan2(sy - py || sy - 40, sx - px || sx - 120);
       disc(c, px, py, 12, 12, '#24243a'); disc(c, px, py, 11, 11, '#e8407a');
       for (let i = -5; i <= 6; i++) { const meia = Math.round((6 - i) * .6); for (let j = -meia; j <= meia; j++) R(c, Math.round(px + Math.cos(ang) * i - Math.sin(ang) * j), Math.round(py + Math.sin(ang) * i + Math.cos(ang) * j), 2, 2, '#ffffff'); }
       const emCima = py + 14 + 13 > 109;   // embaixo a caixa de texto esconderia o nome: ele vai para cima da bolinha

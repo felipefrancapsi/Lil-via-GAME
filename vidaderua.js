@@ -302,6 +302,7 @@ function andarTransito() {
 function andarGente() {
   const car = typeof viagem === 'object' && viagem && viagem.car && viagem.tela === 'cidade' ? viagem.car : null, eu = car && caixaDoCarro(car.x, car.y, car.s);
   genteDaRua().forEach(g => {
+    if (viagem && g === viagem.falando) return;   // parou para conversar
     if (g.desvio > 0 && eu) {
       g.desvio--;
       if (car.s === 'lado' || car.s === 'volta') g.oy = clamp((g.oy || 0) + .7 * (Math.sign(yDaPessoa(g) - 2 - eu[1]) || 1), -22, 22);

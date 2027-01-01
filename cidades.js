@@ -85,7 +85,7 @@ const lugaresDasCidades = Object.values(CIDADES).flatMap(k => k.lugares.map(l =>
 async function carimboCidade(k, l) {
   S.cidades = S.cidades || []; if (S.cidades.includes(l.id)) return;
   S.cidades.push(l.id); sfx('good'); burst('star', 4, 196, 60);
-  await say('Carimbo de ' + k.nome + ': ' + k.lugares.filter(q => S.cidades.includes(q.id)).length + ' de ' + k.lugares.length + '!');
+  await carimboDeViagem(place.bg);
   if (lugaresDasCidades.every(id => S.cidades.includes(id))) grant('viajante');
 }
 function drawCidadeCena(c, kind, t) {
