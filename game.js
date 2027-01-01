@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v152';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v153';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -72,6 +72,7 @@ const ageM = () => S.age0 || 0;   // idade em meses; cada noite de sono é uma s
 function setAgeM(m) { S.age0 = m; delete S.dias; }
 const stageOf = m => m < 6 ? 0 : m < 12 ? 1 : m < 24 ? 2 : m < 48 ? 3 : m < 84 ? 4 : m < 156 ? 5 : m < 216 ? 6 : 7;
 const curStage = () => stageOf(ageM());
+const bebeDeColo = () => ageM() < 12;   // antes dos primeiros passinhos
 const STAGES = ['Bebê', 'Engatinhando', 'Primeiros passinhos', 'Lilívia de hoje', 'Menina grande', 'Mocinha', 'Adolescente', 'Adulta'];
 const STAGE_AT = [0, 6, 12, 24, 48, 84, 156, 216];
 function ageLong() {

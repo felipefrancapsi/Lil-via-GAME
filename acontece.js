@@ -93,10 +93,10 @@ async function jogoOla() {
   await partida(50, (c, q) => {
     const dt = Math.min(4, T - ult); ult = T; onda += vel * dt; if (onda > 14) { onda = -3; valeu = false; vel = Math.min(.11, vel + .008); }
     R(c, 0, 0, W, 112, ceuDaCena()); R(c, 0, 28, W, 84, '#a8a8b0'); for (let f = 0; f < 3; f++) { R(c, 0, 48 + f * 22, W, 3, '#8a8a94'); for (let i = 0; i < 12; i++) { if (f === 1 && i === EU) continue; const alto = Math.max(0, 1 - Math.abs(onda - i) / 1.3), x = 10 + i * 20, y = 48 + f * 22 - Math.round(alto * 9), k = cores[(i * 3 + f) % 4], pele = PELES[(i * 5 + f * 3) % PELES.length]; R(c, x - 4, y - 10, 9, 10, k); R(c, x - 3, y - 17, 7, 7, pele); R(c, x - 3, y - 18, 7, 3, CABELOS[(i + f * 4) % CABELOS.length]); if (alto > .35) { R(c, x - 6, y - 20, 2, 11, pele); R(c, x + 5, y - 20, 2, 11, pele); } } }
-    const p = Math.max(0, 1 - (T - pulei) / 26); lili(c, 10 + EU * 20, 71 - Math.round(Math.sin(p * Math.PI) * 14), .72, { pose: p > 0 ? 'up' : undefined }); for (let i = 0; i < 4; i++) R(c, 10 + EU * 20 - 3 + i, 28 + i + Math.round(Math.sin(T / 8) * 2), 7 - i * 2, 1, '#e8407a');
+    const p = Math.max(0, 1 - (T - pulei) / 26); { const y = 71 - Math.round(Math.sin(p * Math.PI) * 14); if (bebeDeColo()) { retrato(c, 'mamaleca', 10 + EU * 20, y, .95, { wave: false, prop: null, arms: p > 0 ? 'up' : null }); torcedorLili(c, 30 + EU * 20, 72, .95, p > 0 ? 'maos' : null); } else lili(c, 10 + EU * 20, y, .72, { pose: p > 0 ? 'up' : undefined }); } for (let i = 0; i < 4; i++) R(c, 10 + EU * 20 - 3 + i, 28 + i + Math.round(Math.sin(T / 8) * 2), 7 - i * 2, 1, '#e8407a');
     if (T < ate) Font.draw(c, msg, 120 - (Font.width(msg) >> 1), 12, '#e8407a', '#ffffff'); faixa(c, 'Ola: ' + n + ' de ' + META + '. Toque quando chegar nela!'); barraTempo(c, q);
   }, () => { if (n >= META) return true; if (T - pulei < 20) return; pulei = T; const d = onda - EU; if (Math.abs(d) < 1.3 && !valeu) { valeu = true; n++; msg = pick(['Oooola!', 'Perfeito!', 'Na hora certa!']); sfx('good'); burst('star', 3, 150, 40); } else { msg = d < 0 ? 'Cedo!' : 'Passou!'; sfx('miss'); } ate = T + 34; });
-  await fimDaFesta('ola', n, META, 'A ola deu a volta no estádio inteiro por causa dela!', n ? 'A torcida aprendeu a ola com a Lilívia. Mais ou menos.' : 'Ela fez a ola dela, no tempo dela. O estádio que se ajeite.');
+  await fimDaFesta('ola', n, META, 'A ola deu a volta no estádio inteiro por causa dela!', n ? 'A torcida aprendeu a ola com a ' + (bebeDeColo() ? 'Mamaleca' : 'Lilívia') + '. Mais ou menos.' : 'Ela fez a ola dela, no tempo dela. O estádio que se ajeite.');
 }
 // Franca: três amigos pedem a bola; passe para quem está sem marcação
 async function jogoPasse() {
@@ -105,13 +105,13 @@ async function jogoPasse() {
   await partida(28, (c, q) => {
     R(c, 0, 0, W, 112, ceuDaCena()); R(c, 0, 34, W, 78, '#d08a58'); R(c, 0, 34, W, 2, '#ffffff'); disc(c, 120, 108, 50, 18, '#ffffff'); disc(c, 120, 108, 48, 16, '#c87c4a');
     XS.forEach((x, i) => { jogador(c, x, 76, (i * 3 + 1) % PELES.length, '#e8702a', i === livre); if (i !== livre) jogador(c, x + Math.round(Math.sin(T / 12 + i) * 4), 84, (i * 2 + 4) % PELES.length, '#4a5ac0'); if (i === sel) for (let j = 0; j < 4; j++) R(c, x - 3 + j, 30 + j, 7 - j * 2, 1, '#e8407a'); });
-    lili(c, 120, 110, .8, {}); if (bola) { const k = Math.min(1, (T - bola.t) / 14); disc(c, 120 + (bola.x - 120) * k, 92 - 32 * k - Math.sin(k * Math.PI) * 14, 6, 6, '#24243a'); disc(c, 120 + (bola.x - 120) * k, 92 - 32 * k - Math.sin(k * Math.PI) * 14, 5, 5, '#f08a3a'); if (k >= 1) bola = null; } else { const b = 100 - Math.abs(Math.round(Math.sin(T / 8) * 8)); disc(c, 138, b, 6, 6, '#24243a'); disc(c, 138, b, 5, 5, '#f08a3a'); }
+    if (bebeDeColo()) { retrato(c, 'mamaleca', 118, 111, 1.2, { wave: false, prop: null }); torcedorLili(c, 82, 111, 1.2, null); } else lili(c, 120, 110, .8, {}); if (bola) { const k = Math.min(1, (T - bola.t) / 14); disc(c, 120 + (bola.x - 120) * k, 92 - 32 * k - Math.sin(k * Math.PI) * 14, 6, 6, '#24243a'); disc(c, 120 + (bola.x - 120) * k, 92 - 32 * k - Math.sin(k * Math.PI) * 14, 5, 5, '#f08a3a'); if (k >= 1) bola = null; } else { const b = 100 - Math.abs(Math.round(Math.sin(T / 8) * 8)); disc(c, 138, b, 6, 6, '#24243a'); disc(c, 138, b, 5, 5, '#f08a3a'); }
     if (T < ate) Font.draw(c, msg, 120 - (Font.width(msg) >> 1), 10, '#e8407a', '#ffffff'); faixa(c, 'Passes: ' + n + ' de ' + META + '. Quem está livre?'); barraTempo(c, q);
   }, e => {
     if (n >= META) return true; if (T - erro < 24 || bola) return; if (e.k === 'left') { sel = Math.max(0, sel - 1); return; } if (e.k === 'right') { sel = Math.min(2, sel + 1); return; } if (e.k && e.k !== 'a') return;
     if (e.x !== undefined) sel = e.x < 85 ? 0 : e.x < 155 ? 1 : 2; bola = { x: XS[sel], t: T }; if (sel === livre) { n++; sfx('heart'); msg = pick(['Boa!', 'Que passe!', 'Isso!']); novo(); } else { erro = T; sfx('miss'); msg = 'Marcado!'; } ate = T + 30;
   });
-  await fimDaFesta('passe', n, META, 'Oito passes e uma cesta no final! O time já pediu o telefone dela.', n > 2 ? n + ' passes certinhos. Basquete se joga junto!' : 'Ela preferiu abraçar a bola. Também é uma tática.');
+  await fimDaFesta('passe', n, META, 'Oito passes e uma cesta no final! O time já pediu o telefone ' + (bebeDeColo() ? 'da Mamaleca.' : 'dela.'), n > 2 ? n + ' passes certinhos. Basquete se joga junto!' : bebeDeColo() ? 'A Mamaleca preferiu rir com a Lilívia. Também é uma tática.' : 'Ela preferiu abraçar a bola. Também é uma tática.');
 }
 // Olímpia: a dica fala de um personagem do folclore; toque em quem é
 const DO_FOLCLORE = [

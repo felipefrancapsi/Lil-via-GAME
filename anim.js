@@ -57,6 +57,7 @@ function animAtor(a, i) {
   if (an.tipo === 'chapeu') o.look = { hat: null, face: 'feliz', arms: t < 25 ? 'hold' : null };   // o chapéu foi para a cabeça dela
   if (an.tipo === 'regar' || an.tipo === 'plantar') o.look = { face: 'feliz' };
   if (an.tipo === 'bolo') o.look = { arms: 'hold', face: 'feliz' };
+  if (an.tipo === 'mamafaz') { o.y = -Math.abs(Math.sin(t / 9)) * 6; o.look = { arms: (t >> 5) & 1 ? 'up' : null, face: 'feliz' }; }
   if (an.tipo === 'correr') { o.x = 120 + Math.sin(t / 45) * 66; o.y = -Math.abs(Math.sin(t / 6)) * 5; o.look = { face: 'feliz' }; }
   return o;
 }
@@ -71,6 +72,7 @@ function animLili(st) {
   if (an.tipo === 'aviao') { o.x = p.x; o.y = 68 + h / 2 + Math.sin(t / 9) * 4;   // na altura do peito, para não tapar o rosto de quem segura
     o.rot = (Math.cos(t / 50) >= 0 ? 1 : -1) * Math.PI / 2; o.pose = 'up'; }
   if (an.tipo === 'ombro') { o.x = a.x; o.y = Math.max(h, 34) + p.y; o.pose = 'up'; }
+  if (an.tipo === 'mamafaz') o.x = place.lx;
   if (an.tipo === 'colo') { o.x = p.x + d * 8; o.y = 78 + Math.sin(t / 26) * 1.5; }
   if (an.tipo === 'moeda') o.pose = (t % MOEDA.ciclo) < 24 ? 'up' : undefined;
   if (an.tipo === 'careta') { o.y = 108 - ((t >> 5) % 3 !== 0 ? Math.abs(Math.sin(t / 5)) * 6 : 0); }

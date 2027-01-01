@@ -34,7 +34,8 @@ const CENAS = {
 };
 
 // ---------- as cidades e os seus lugares ----------
-const brinca = (fala, ic = 'heart') => async () => { burst(ic, 5, place.lx, 60); sfx('good'); add({ diversao: 16, carinho: 7 }); marcar('brinquedo'); await say(fala); };
+const comFala = (fala, fn) => Object.assign(fn, { fala });
+const brinca = (fala, ic = 'heart') => comFala(fala, async () => { burst(ic, 5, place.lx, 60); sfx('good'); add({ diversao: 16, carinho: 7 }); marcar('brinquedo'); await say(fala); });
 const L = (id, nome, curto, cor, fala, acoes) => ({ id, nome, curto, cor, fala, acoes });
 const CIDADES = {
   tur_paraguacu: { nome: 'Paraguaçu', min: 40, ida: ['Paraguaçu é pertinho: a terra do tio Agnaldo!', 'Se o Agnaldo souber que fomos, vira festa.'], volta: ['Passeio curtinho e gostoso.', 'Paraguaçu é logo ali. Dá para voltar sempre.'], lugares: [

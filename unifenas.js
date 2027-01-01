@@ -114,14 +114,22 @@ function desenhaLance(c, m) {
   const balanco = Math.round(Math.sin(T / 14) * 34);
   if (!defesa) {
     const gx = m.res === 'ok' ? 90 : m.res === 'miss' ? 138 : 121 + balanco; retrato(c, 'papaleco', gx, 86, 1.3, { wave: false, prop: null });
-    bolaDeFutebol(c, m.res === 'ok' ? 156 : m.res === 'miss' ? 138 : 122, m.res === 'ok' ? 52 : m.res === 'miss' ? 66 : 100, m.res ? 4 : 6); torcedorLili(c, 40, 108, 1.3, acertou ? 'maos' : null);
+    bolaDeFutebol(c, m.res === 'ok' ? 156 : m.res === 'miss' ? 138 : 122, m.res === 'ok' ? 52 : m.res === 'miss' ? 66 : 100, m.res ? 4 : 6);
+    if (bebeDeColo()) { retrato(c, 'mamaleca', m.res ? 62 : 46 + ((T >> 4) & 1) * 2, 109, 1.3, { wave: false, prop: null, arms: acertou ? 'up' : null }); torcedorLili(c, 16, 110, 1.3, acertou ? 'maos' : null); } else torcedorLili(c, 40, 108, 1.3, acertou ? 'maos' : null);
   } else {
-    retrato(c, 'papaleco', 34, 108, 1.6, { wave: false, prop: null }); const gx = m.res === 'ok' ? 138 : m.res === 'miss' ? 92 : 121 + balanco; torcedorLili(c, gx, 86, 1.3, m.res === 'ok' ? 'maos' : null);
+    retrato(c, 'papaleco', 34, 108, 1.6, { wave: false, prop: null }); const gx = m.res === 'ok' ? 138 : m.res === 'miss' ? 92 : 121 + balanco;
+    if (bebeDeColo()) { retrato(c, 'mamaleca', gx, 88, 1.3, { wave: false, prop: null, arms: 'up' }); torcedorLili(c, 212, 110, 1.3, m.res === 'ok' ? 'maos' : null); } else torcedorLili(c, gx, 86, 1.3, m.res === 'ok' ? 'maos' : null);
     bolaDeFutebol(c, m.res === 'ok' ? 138 : m.res === 'miss' ? 160 : 68, m.res === 'ok' ? 62 : m.res === 'miss' ? 68 : 100, m.res ? 4 : 6);
   }
 }
 async function jogarBola(theme, title, bom, ruim) {
-  const antes = place.actors; place.actors = [];
+  const antes = place.actors;
+  if (bebeDeColo()) {   // bebê ainda não joga bola: a Mamaleca entra em campo e ela torce do carrinho
+    if (theme === 'defesa') { title = 'MAMALECA NO GOL'; bom = 'Que defesa da Mamaleca! A Lilívia mexeu os pezinhos de alegria.'; ruim = 'Entrou uma! A Mamaleca culpou o sol, e a Lilívia achou graça.'; }
+    else { title = 'MAMALECA CHUTA A GOL'; bom = 'GOOOL da Mamaleca! A Lilívia balançou as perninhas: ela já quer jogar também.'; ruim = 'Passou raspando! A Mamaleca jurou que foi o vento, e a Lilívia riu.'; }
+    await say(theme === 'defesa' ? 'Você ainda é bebezinha, filha. Hoje a mamãe vai para o gol e você torce!' : 'Você ainda é bebezinha, filha. Deixa que a mamãe chuta e você torce!', { who: 'MAMALECA' });
+  }
+  place.actors = [];
   const gols = await timing({ theme, rounds: 5, title }); place.actors = antes; marcar('brinquedo');
   add({ diversao: 14 + gols * 4, carinho: 8, sono: -4 }); burst('star', 4, place.lx, 60); await say(gols >= 3 ? bom : ruim, { who: 'PAPALECO' }); await rewardStars('futebol', 1 + gols);
 }
@@ -129,5 +137,5 @@ const chuteAGol = () => jogarBola('gol', 'CHUTE A GOL', 'GOOOL do América! A to
 const serGoleira = () => jogarBola('defesa', 'LILÍVIA NO GOL', 'Que defesa! Nem o papai acreditou na goleira.', 'A bola entrou, mas ela riu tanto que valeu o jogo.');
 const comOBenicio = async () => {
   const antes = place.actors; place.actors = antes.concat([par('benicio', 140)]); add({ diversao: 20, carinho: 10, sono: -4 }); burst('note', 5, place.lx, 60);
-  await say(nasceu('benicio') ? 'O Benício rolou a bola, ela devolveu de mão, e os dois saíram correndo atrás. Placar: muitas risadas.' : 'A bola rolou, ela devolveu de mão e foi atrás. Placar: muitas risadas.'); place.actors = antes;
+  await say(bebeDeColo() ? 'A bola rolou, a Mamaleca devolveu de mansinho, e a Lilívia acompanhou tudo com os olhinhos.' : nasceu('benicio') ? 'O Benício rolou a bola, ela devolveu de mão, e os dois saíram correndo atrás. Placar: muitas risadas.' : 'A bola rolou, ela devolveu de mão e foi atrás. Placar: muitas risadas.'); place.actors = antes;
 };

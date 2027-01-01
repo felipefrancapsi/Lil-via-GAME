@@ -78,7 +78,7 @@ function drawTurismo(c, kind, t) {
 }
 
 // ---------- os lugares ----------
-const animal = (icone, fala) => async () => { burst(icone, 5, place.lx, 60); sfx('good'); add({ diversao: 16, carinho: 6 }); marcar('brinquedo'); await say(fala); };
+const animal = (icone, fala) => Object.assign(async () => { burst(icone, 5, place.lx, 60); sfx('good'); add({ diversao: 16, carinho: 6 }); marcar('brinquedo'); await say(fala); }, { fala });
 const PONTOS = {
   furnas: {
     nome: 'Lago de Furnas', min: 20, desejo: 'ver o lago de Furnas',
