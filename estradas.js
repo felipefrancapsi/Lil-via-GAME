@@ -126,7 +126,7 @@ function drawBotaoMapa(c) {
 }
 // até onde o carro vai: um pouco além dos lugares da cidade; passando disso, é a saída para outra cidade
 function limitesDaCidade() { const m = viagem._lim; if (m && m.k === viagem.cidade) return m.r; viagem._lim = { k: viagem.cidade, r: limitesDe(lugaresDaCidade(), Array.from({ length: bairrosDe(viagem.cidade).length + 1 }, (_, p) => p)) };
-  if (viagem.cidade < 0) viagem._lim.r[2] = (TOWN.rio + 6) * 16;  /* Alfenas acaba logo depois da ponte */ return viagem._lim.r; }
+  if (viagem.cidade < 0) viagem._lim.r[2] = (TOWN.rio + 8) * 16;  /* Alfenas acaba logo depois da ponte */ return viagem._lim.r; }
 const limitesDoBairro = (p = viagem.pedaco) => limitesDe(lugaresDoBairro(p), [p]);
 function limitesDe(L, pedacos) {
   const xs = L.map(l => l.x), ys = L.map(l => l.y);
@@ -147,10 +147,16 @@ function arrastarMapa(dx, dy) {
 // a rua (avenida) logo abaixo de um ponto, e a porta de cada lugar
 const avDe = y => meioAv(clamp(Math.floor(y / (FILA * 16)), 0, TOWN.avenidas.length - 1));
 const portaDe = l => [l.x, l.y + 30];
+// o carro não anda na água: o rio só se atravessa pela ponte, e no lago de Furnas não entra
+const naAgua = (x, y) => {
+  const rx = TOWN.rio * 16 + Math.sin(y / 46) * 9;
+  if (x > rx - 12 && x < rx + 48 && !TOWN.avenidas.some(([a, b], r) => a < TOWN.rio && b > TOWN.rio && Math.abs(y - meioAv(r)) <= 12)) return true;
+  return TOWN.blds.some(q => q.id === 'furnas' && ((x - q.x * 16 - 56) / 94) ** 2 + ((y - q.y * 16 + 28) / 36) ** 2 < 1);
+};
 // o carro não passa por cima das casas
 const sobreCasa = (d, x, y) => Math.abs(x - d.x * 16 - 8) < 28 && y > d.y * 16 - 30 && y < d.y * 16 + 18;
 const noQuintal = (x, y) => TOWN.quintais.some(q => x > q.x - 6 && x < q.x + q.w + 6 && y > q.y - 2 && y < q.y + q.h + 8);
-const bloqueado = (x, y, car) => noQuintal(x, y) && !noQuintal(car.x, car.y) || TOWN.doors.concat(TOWN.pontos).some(d => sobreCasa(d, x, y) && !sobreCasa(d, car.x, car.y));
+const bloqueado = (x, y, car) => naAgua(x, y) && !naAgua(car.x, car.y) || noQuintal(x, y) && !noQuintal(car.x, car.y) || TOWN.doors.concat(TOWN.pontos).some(d => sobreCasa(d, x, y) && !sobreCasa(d, car.x, car.y));
 // o caminho pelas ruas, para quando o carro vai sozinho
 function rotaDeCarro([ax, ay], [bx, by]) {
   const a0 = Math.floor(avDe(ay) / (FILA * 16)), a1 = Math.floor(avDe(by) / (FILA * 16)), nos = [[ax, a0], [bx, a1]];
@@ -216,7 +222,7 @@ function irParaOPonto(x, y) {
   let px = clamp(x, x0 + 2, x1 - 2), py = clamp(y, y0 + 2, y1 - 2);
   if ((x < x0 || x > x1) && Math.abs(y - avDe(y)) <= 26) { const d = x < x0 ? -1 : 1; v.chegarEm = 'saida'; px = d < 0 ? x0 : x1; py = avDe(y); }   // tocou na estrada além da beirada
   const rua = (y < y0 || y > y1) && ruaEm(px, py, 26); if (rua) { px = rua[0] * 16 + 16; v.chegarEm = 'fimdarua'; }   // tocou na rua além da beirada
-  if (noQuintal(px, py) && !rua) py = avDe(py);   // no quintal dos outros não se estaciona
+  if ((noQuintal(px, py) || naAgua(px, py)) && !rua) py = avDe(py);   // no quintal dos outros não se estaciona
   v.rota = rotaDeCarro([v.car.x, v.car.y], [px, py]); sfx('ok');
 }
 function irParaASaida() {   // VIAJAR: o carro vai pela avenida até o fim dela mais perto
