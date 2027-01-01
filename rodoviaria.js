@@ -365,6 +365,24 @@ const cenaIluminar = (c, t) => {
   [PLACAS_SOL, OBRAS_SOL].forEach(L => { for (let i = L.length - 1; i >= 0; i--) if (usados.some(v => Math.abs(v[0] * 16 - L[i].x) < 70 && Math.abs(v[1] * 16 - L[i].y) < 50)) L.splice(i, 1); });
 })();
 
+// ---------- os zoológicos de Varginha e de Franca ficam na ponta da cidade, perto da saída ----------
+(function zoologicosNaSaida() {
+  [['vg_zoo', 'VARGINHA'], ['fr_zoo', 'FRANCA']].forEach(([id, cidade]) => {
+    const marco = TOWN.marcos.find(m => m[0] === id), ponto = TOWN.pontos.find(p => p.id === id); if (!marco || !ponto) return;
+    const pedacos = TOWN.pedacos.filter(p => cidadeDoPedaco(p[0]) === cidade).sort((a, b) => b[2] - a[2]); if (!pedacos.length) return;
+    const [, x0, x1, r0, r1] = pedacos[0], longe = (x, y) => !TOWN.pontos.some(d => d.id !== id && Math.abs(d.y - 1 - y) < 5 && d.x - x > -5 && d.x - x < 9) && !TOWN.ruas.some(([u, a, b]) => y >= a * FILA - 2 && y <= b * FILA + 6 && x + 5 > u && x - 1 < u + 2);
+    for (let x = x1 - 6; x > x0; x--) for (const r of [r0 + 1, r1, r0]) {
+      const y = r * FILA + 2; if (!longe(x, y)) continue;
+      marco[1] = x; marco[2] = y; ponto.x = x + 1; ponto.y = y + 1;
+      for (let i = TOWN.vizinhas.length - 1; i >= 0; i--) if (TOWN.vizinhas[i][0] > x - 5 && TOWN.vizinhas[i][0] < x + 6 && Math.abs(TOWN.vizinhas[i][1] - y) < 4) TOWN.vizinhas.splice(i, 1);
+      TOWN.arvores = TOWN.arvores.filter(([a, b]) => !(a >= x - 1 && a <= x + 4 && b >= y - 2 && b <= y + 2));
+      [PLACAS_SOL, OBRAS_SOL].forEach(L => { for (let i = L.length - 1; i >= 0; i--) if (Math.abs(x * 16 - L[i].x) < 96 && Math.abs(y * 16 - L[i].y) < 50) L.splice(i, 1); });
+      TOWN.livres.push([x - 1, y - 3, x + 4, y + 3]);
+      return;
+    }
+  });
+})();
+
 // ---------- acidentes sem ninguém ferido: polícia, ambulância e bombeiro atendendo, num canto vago de cada cidade ----------
 const ACIDENTES = [];
 (function marcarAcidentes() {
