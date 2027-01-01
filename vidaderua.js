@@ -8,6 +8,12 @@ const ESTILO = {
   'POÇOS DE CALDAS': { p: ['#f4d8c0', '#e8c8e0', '#c8e0f0', '#fff0d0', '#d8e8d8'], t: ['#6a4a5a', '#5a5a7a', '#8a4a4a'], teto: 'chale', mix: 'cscsc' },
   'POUSO ALEGRE': { p: ['#d8ecd0', '#e0ecf8', '#f8f0d0', '#f0d8d0', '#ffffff'], t: ['#4a7a5a', '#3a6a8a', '#8a6a4a'], teto: 'platibanda', mix: 'ccspc' },
   'FRANCA': { p: ['#e8c8a0', '#f0b890', '#f4e4c8', '#d8a888', '#f8d8d0'], t: ['#7a4428', '#8a5a3a', '#6a3a2a'], teto: 'colonial', mix: 'cscsp' },
+  'LIBERDADE': { p: ['#f4f0e8', '#e8d8c0', '#d8b8a8', '#f0e0c8'], t: ['#b8302c', '#3a3a48', '#8a2a2a'], teto: 'colonial', mix: 'spscsp' },
+  'LUZ': { p: ['#e8d0a8', '#d8c8b0', '#c8b8a0', '#f0e4cc', '#d0a890'], t: ['#6a4a3a', '#4a4a5a', '#7a3a2a'], teto: 'platibanda', mix: 'spsscp' },
+  'FUNDINHO': { p: ['#f8e0a0', '#b8d8e8', '#f0b8a8', '#ffffff', '#c8e0b8'], t: ['#b8603c', '#a8543c', '#8a3a24'], teto: 'colonial', mix: 'cccsc' },
+  'SANTA MÔNICA': { p: ['#d8e0ec', '#f0e0c0', '#c8d8c8', '#f4f4f4'], t: ['#3a6a8a', '#5a5a66', '#8a6a4a'], teto: 'platibanda', mix: 'pcsps' },
+  'BORTOLAN': { p: ['#f4e8d0', '#d8ecd0', '#e8d0b0', '#ffffff'], t: ['#7a4428', '#4a7a4a', '#8a4a4a'], teto: 'chale', mix: 'ccccs' },
+  'JARDIM OLÍMPICO': { p: ['#f8e8c0', '#d0e8f8', '#e0f0d0', '#f8d8d0'], t: ['#b8603c', '#2a6a9a', '#4a7a5a'], teto: 'platibanda', mix: 'cccsc' },
   'SÃO PAULO': { p: ['#c8ccd8', '#f0d0a8', '#d8a8a8', '#a8c0d8', '#e8e0c8', '#b8d0b0', '#f4f4f4', '#d0b8e0'], t: ['#4a4a5a', '#6a5a52', '#8a4a3a', '#3a5a6a'], teto: 'moderno', mix: 'spscspp' },
   'OLÍMPIA': { p: ['#b8e4e8', '#fcd8a0', '#f8c0c8', '#d0f0a8', '#fff4b0'], t: ['#e8703a', '#d84a5a', '#e89830'], teto: 'platibanda', mix: 'ccccs' },
   'UBERLÂNDIA': { p: ['#e8b888', '#e4e0d8', '#c8d8e8', '#f0d8b0', '#d8c0a8'], t: ['#8a3a24', '#5a5a66', '#7a5a3a'], teto: 'moderno', mix: 'cpspc' }
@@ -50,20 +56,21 @@ function desenharVizinha(c, [x, y, parede, telhado, tipo = 'c', teto]) {
 }
 
 // São Paulo: prédios colados atrás das casas, pouco verde e dois parques
+const cidadeDoPedaco = nome => (TOWN.bairros.find(b => b[1] === nome) || [nome])[0];   // 'LUZ' é um bairro de São Paulo
+const DE_SAMPA = ['SÃO PAULO', 'LIBERDADE', 'LUZ'];   // os pedaços de São Paulo: chão de concreto e prédios
 const PARQUES_SP = [[272, 36, 283, 39], [311, 54, 323, 57]];
 const emParqueSP = (a, b, fila) => PARQUES_SP.some(([u, v, p]) => Math.floor(v / 9) === fila && b > u * 16 && a < (p + 1) * 16);
 // São Paulo é de concreto: verde só nos parques
 function chaoDeSaoPaulo(c) {
-  const q = TOWN.areas.find(a => a[0] === 'SÃO PAULO'); if (!q) return;
-  const [, x0, x1, r0, r1] = q;
-  R(c, x0 * 16, r0 * 144, (x1 - x0) * 16, (r1 - r0 + 1) * 144, '#b4b0ac');
-  for (let y = r0 * 144; y < (r1 + 1) * 144; y += 12) for (let x = x0 * 16 + ((y / 12) % 2) * 8; x < x1 * 16; x += 16) R(c, x, y, 1, 12, '#a6a29e');
-  for (let y = r0 * 144; y < (r1 + 1) * 144; y += 12) R(c, x0 * 16, y, (x1 - x0) * 16, 1, '#a6a29e');
+  TOWN.pedacos.filter(q => DE_SAMPA.includes(q[0])).forEach(([, x0, x1, r0, r1]) => {
+    R(c, x0 * 16, r0 * 144, (x1 - x0) * 16, (r1 - r0 + 1) * 144, '#b4b0ac');
+    for (let y = r0 * 144; y < (r1 + 1) * 144; y += 12) for (let x = x0 * 16 + ((y / 12) % 2) * 8; x < x1 * 16; x += 16) R(c, x, y, 1, 12, '#a6a29e');
+    for (let y = r0 * 144; y < (r1 + 1) * 144; y += 12) R(c, x0 * 16, y, (x1 - x0) * 16, 1, '#a6a29e');
+  });
 }
 function fundoDeSaoPaulo(c) {
-  const q = TOWN.areas.find(a => a[0] === 'SÃO PAULO'); if (!q) return;
-  const [, x0, x1, r0, r1, s1, s2] = q;
-  for (let r = r0; r <= r1; r++) [[x0, s1 - 1], [s1 + 3, s2 - 1], [s2 + 3, x1]].forEach(([a, b]) => {
+  TOWN.pedacos.filter(q => DE_SAMPA.includes(q[0])).forEach(([, x0, x1, r0, r1, s1, s2]) => { for (let r = r0; r <= r1; r++) [[x0, s1 - 1], [s1 + 3, s2 - 1], [s2 + 3, x1]].forEach(([a, b], col) => {
+    if (col === 1 && r === r0 + 1) return;   // ali é a praça do bairro
     for (let px = a * 16 + 2, i = 0; px + 20 < b * 16; i++) {
       const w = 22 + (px * 7 + r) % 19, alto = 34 + (px * 13 + r * 5) % 38, base = (r * 9 + 2) * 16 + 20;
       if (!emParqueSP(px, px + w, r)) {
@@ -73,7 +80,7 @@ function fundoDeSaoPaulo(c) {
       }
       px += w + 1;
     }
-  });
+  }); });
   PARQUES_SP.forEach(([u, v, p, z]) => {
     R(c, u * 16, v * 16, (p - u + 1) * 16, (z - v + 1) * 16, '#5ab878'); R(c, u * 16, v * 16 + 30, (p - u + 1) * 16, 5, '#d8c8a0');
     for (let i = 0; i < 7; i++) arvoreGBA(c, u * 16 + 10 + i * (p - u) * 16 / 6, v * 16 + 18 + (i % 2) * 34, i * 5 + 1);
@@ -109,13 +116,13 @@ function genteDaRua() {
   if (_gente) return _gente;
   const camisas = ['#e8505a', '#4a86d0', '#48a868', '#f8c838', '#a870e0', '#f090b8', '#f4f4f8', '#e8803a', '#2a9a9a', '#8a3a5a'], calcas = ['#3a3a52', '#4a6aa8', '#7a5a3a', '#24243a', '#8a8a98'];
   _gente = [];
-  const bairros = [['ALFENAS', [[2, 18], [24, 44], [49, 70], [76, 96], [101, 118]], 0, 5, 3]].concat(TOWN.areas.map(([n, x0, x1, r0, r1, s1, s2]) => [n, [[x0, s1 - 1], [s1 + 3, s2 - 1], [s2 + 3, x1]], r0, r1, n === 'SÃO PAULO' ? 6 : 3]));
+  const bairros = [['ALFENAS', [[2, 18], [24, 44], [49, 70], [76, 96], [101, 118]], 0, 5, 3]].concat(TOWN.pedacos.map(([n, x0, x1, r0, r1, s1, s2]) => [n, [[x0, s1 - 1], [s1 + 3, s2 - 1], [s2 + 3, x1]], r0, r1, n === 'SÃO PAULO' ? 6 : DE_SAMPA.includes(n) ? 4 : 3]));
   let n = 0;
   bairros.forEach(([nome, trechos, r0, r1, quantos], b) => {
     let k = b * 100;
     for (let r = r0; r <= r1; r++) trechos.forEach(([a, z]) => { for (let i = 0; i < (nome === 'ALFENAS' ? 2 : quantos); i++, k++, n++) {
       const jeito = JEITOS_DA_RUA[(n * 5 + Math.floor(n / 12)) % JEITOS_DA_RUA.length], velho = jeito === 'idoso';
-      _gente.push({ cidade: nome, a: a * 16, larg: (z - a) * 16, y: meioAv(r) + (k % 2 ? -15 : 21), x0: (k * 97) % ((z - a) * 16), v: (k % 3 ? 1 : -1) * (.12 + (k % 5) * .035) * PASSO_DO_JEITO[jeito],
+      _gente.push({ cidade: cidadeDoPedaco(nome), a: a * 16, larg: (z - a) * 16, y: meioAv(r) + (k % 2 ? -15 : 21), x0: (k * 97) % ((z - a) * 16), v: (k % 3 ? 1 : -1) * (.12 + (k % 5) * .035) * PASSO_DO_JEITO[jeito],
         jeito, pele: PELES[(n * 5 + Math.floor(n / 7)) % PELES.length], cab: velho ? (k % 2 ? '#e8e4dc' : '#a8a4a0') : CABELOS[(n * 7) % CABELOS.length], penteado: PENTEADOS[(n * 4 + Math.floor(n / 9)) % PENTEADOS.length],
         cam: camisas[(k * 3) % camisas.length], calca: calcas[(n * 3) % calcas.length], saia: n % 4 === 1, oculos: n % 6 === 2, meia: jeito === 'ciclista' ? 7 : jeito === 'cadeirante' ? 5 : 3, atras: !!(k % 2) });
     } });
@@ -180,12 +187,12 @@ function transito() {
   const tipos = ['carro', 'moto', 'carro', 'onibus', 'carro', 'caminhao', 'carro', 'moto'], cores = ['#d8403a', '#3a6ad0', '#f4f4f8', '#3a3a48', '#f2c230', '#3aa86a', '#9aa0b0', '#a05ac0'];
   let k = 0;
   const faixa = (cidade, vert, fixo, de, ate, sentido, cada, n) => {
-    for (let p = de + ((k * 53) % 90); p < ate - 30; p += cada + ((k * 37) % 60)) { const tipo = tipos[k % tipos.length]; _transito.push({ entrega: tipo === 'moto' && k % 3 !== 0 ? ['#d8303a', '#f8a020', '#2aa04a'][k % 3 === 1 ? k % 2 : 2] : null, cidade, vert, fixo, de, ate, sentido, p, tipo, len: TAM[tipo], cor: tipo === 'onibus' ? ONIBUS_DA_CIDADE[cidade] : cores[(k * 3) % cores.length], v: tipo === 'moto' ? .9 : tipo === 'carro' ? .65 : .45, cruzos: n, casa: { vert, fixo, de, ate, sentido, cruzos: n, n: k } }); k++; }
+    for (let p = de + ((k * 53) % 90); p < ate - 30; p += cada + ((k * 37) % 60)) { const tipo = tipos[k % tipos.length]; _transito.push({ entrega: tipo === 'moto' && k % 3 !== 0 ? ['#d8303a', '#f8a020', '#2aa04a'][k % 3 === 1 ? k % 2 : 2] : null, cidade: cidadeDoPedaco(cidade), pedaco: cidade, vert, fixo, de, ate, sentido, p, tipo, len: TAM[tipo], cor: tipo === 'onibus' ? ONIBUS_DA_CIDADE[cidade] : cores[(k * 3) % cores.length], v: tipo === 'moto' ? .9 : tipo === 'carro' ? .65 : .45, cruzos: n, casa: { vert, fixo, de, ate, sentido, cruzos: n, n: k } }); k++; }
   };
   const lugares = [{ nome: 'ALFENAS', trechos: Array.from({ length: TOWN.filas }, (_, r) => [r, TOWN.avenidas[r][0], Math.min(TOWN.avenidas[r][1], TOWN.fim)]), ruas: TOWN.ruas.slice(0, 4) }]
-    .concat(TOWN.areas.map(([nome, x0, x1, r0, r1, s1, s2]) => ({ nome, trechos: [r0, r0 + 1, r1].map(r => [r, x0, x1]), ruas: [[s1, r0, r1], [s2, r0, r1]] })));
+    .concat(TOWN.pedacos.map(([nome, x0, x1, r0, r1, s1, s2]) => ({ nome, trechos: [r0, r0 + 1, r1].map(r => [r, x0, x1]), ruas: [[s1, r0, r1], [s2, r0, r1]] })));
   lugares.forEach(l => {
-    const cada = l.nome === 'SÃO PAULO' ? 110 : l.nome === 'ALFENAS' ? 330 : 260;
+    const cada = DE_SAMPA.includes(l.nome) ? 110 : l.nome === 'ALFENAS' ? 330 : 260;
     l.trechos.forEach(([r, a, z]) => {
       const cruzos = l.ruas.filter(([, i, j]) => r >= i && r <= j).map(([t]) => [t * 16 + 16, t + r]);
       _trechos.push({ cidade: l.nome, r, de: a * 16, ate: z * 16, cruzos });
@@ -198,7 +205,7 @@ function transito() {
   });
   // em cada cidade, uma viatura de ronda, uma ambulância e um caminhão dos bombeiros
   lugares.forEach(l => [['carro', 'viatura'], ['carro', 'ambulancia'], ['caminhao', 'bombeiro']].forEach(([de, para]) => {
-    const q = _transito.find(v => v.cidade === l.nome && v.tipo === de && !v.vert) || _transito.find(v => v.cidade === l.nome && v.tipo === de);
+    const q = _transito.find(v => v.pedaco === l.nome && v.tipo === de && !v.vert) || _transito.find(v => v.pedaco === l.nome && v.tipo === de);
     if (q) Object.assign(q, { tipo: para, len: TAM[para], entrega: null });
   }));
   return _transito;
@@ -253,7 +260,7 @@ function naTelaDaCidade(x, y) { const v = viagem; if (!v || v.tela !== 'cidade' 
 const temVaga = (vert, fixo, p, q) => transito().every(o => o === q || o.vert !== vert || o.fixo !== fixo || Math.abs(o.p - p) > (o.len + q.len) / 2 + 6);
 function fimDaRua(q) {
   const c = q.casa, sentido = c.n % 2 ? 1 : -1;
-  const t = q.vert && _trechos.find(t => t.cidade === q.cidade && Math.abs(meioAv(t.r) - (q.sentido > 0 ? q.ate : q.de)) < 3);
+  const t = q.vert && _trechos.find(t => t.cidade === q.pedaco && Math.abs(meioAv(t.r) - (q.sentido > 0 ? q.ate : q.de)) < 3);
   const fim = t ? meioAv(t.r) + sentido * 6 : q.sentido > 0 ? q.ate : q.de;   // a curva é bem onde a faixa da rua cruza a da avenida, sem pulinho
   if (q.sentido > 0 ? q.p < fim : q.p > fim) return;
   const p0 = c.sentido > 0 ? c.de + q.len / 2 : c.ate - q.len / 2;

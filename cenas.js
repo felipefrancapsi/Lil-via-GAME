@@ -109,7 +109,7 @@ async function escolherNoMapa(origem) {
   const convite = (pm && (origem || pm.em !== 'casa') && pm.em) || (cv0 && cv0.id) || null;
   const marcar = l => { viagem.sel = l; viagem.titulo = PLACE_NAMES[l.id]; };
   viagem = { escolhe: true, lugares, marcar, convite, motivo: pm ? 'Missão' : 'Convite', t0: T };
-  const aqui = lugares.find(l => l.id === origem); const deOnde = aqui ? areaDe(aqui) : -1; estacionar(deOnde);
+  const aqui = lugares.find(l => l.id === origem); const deOnde = aqui ? areaDe(aqui) : -1; estacionar(deOnde, aqui ? pedacoDe(aqui) : 0);
   if (aqui) { const [px, py] = portaDe(aqui); Object.assign(viagem.car, { x: px, y: py }); viagem.c = { x: px, y: py - 20 }; }
   await fadeTo(1); mode = 'mapa'; await fadeTo(0);
   tapHandler = toqueNoMapa;
@@ -128,6 +128,7 @@ async function escolherNoMapa(origem) {
       const c = await choose(['Continuar em ' + NOME_CIDADE[v.de], 'Voltar para casa'], { cols: 1, rows: 2, prompt: 'E agora, para onde?' }); tapHandler = toqueNoMapa;
       if (c === 1) { await trocarDeCidade(-1); res = 'casa'; break; }
       continue; }
+    if (k === 'bairros') { await escolherBairro(); continue; }
     if (k === 'a') { if (v.perto) { sfx('ok'); res = v.perto.id; break; } irAte(v.sel); continue; }
     if (k === 'sair' || (k === 'chegou' && v.chegarEm === 'saida')) abrirCidades();
     else if (k === 'chegou') { if (v.chegarEm) { res = v.chegarEm.id; break; } v.parado = false; }

@@ -97,7 +97,27 @@ function cidadeNaDirecao(de, tecla) {
 const toqueNaRegiao = (x, y) => Object.keys(REGIAO).map(Number).map(k => { const [a, b] = pontoRegiao(k); return [k, Math.hypot((x - a) * .7, y - (b - 4))]; }).filter(([, d]) => d < 24).sort((a, b) => a[1] - b[1]).map(([k]) => k)[0];
 
 // ---------- dentro da cidade: as ruas de verdade, e o carro anda livre ----------
-const lugaresDaCidade = () => viagem.lugares.filter(l => areaDe(l) === viagem.cidade);
+const lugaresDaCidade = () => viagem.lugares.filter(l => areaDe(l) === viagem.cidade && pedacoDe(l) === viagem.pedaco);
+const temVizinho = d => { const p = viagem.pedaco + d; return p >= 0 && p <= bairrosDe(viagem.cidade).length && bairrosDe(viagem.cidade).length > 0; };
+const botaoBairro = () => { const w = Font.width(nomeDoBairro(viagem.cidade, viagem.pedaco)) + 20; return [W - w - 5, -EX + 19, w + 4, 17]; };
+// tocou na plaquinha do bairro: a lista dos bairros da cidade
+async function escolherBairro() {
+  const v = viagem, k = v.cidade, nomes = Array.from({ length: bairrosDe(k).length + 1 }, (_, p) => nomeDoBairro(k, p)); v.rota = null; v.chegarEm = null;
+  const n = await choose(nomes.concat('Ficar aqui'), { cols: 2, prompt: 'Qual bairro?' }); tapHandler = toqueNoMapa;
+  if (n < 0 || n >= nomes.length || n === v.pedaco) return;
+  estacionar(k, n); v.troca = T;
+  const l = n && lugaresDaCidade()[0]; if (!l) return;   // chega na porta do ponto principal do bairro, para já ver onde está
+  Object.assign(v.car, { x: l.x + 40, y: avDe(l.y) + 2 }); v.c = { x: v.car.x, y: v.car.y - 20 }; limparVaga(v.car); v.marcar(l);
+}
+// no fim da avenida de um bairro, o carro segue direto para o bairro seguinte
+function mudarDeBairro(d) {
+  const v = viagem, k = v.cidade, pedaco = p => p ? bairrosDe(k)[p - 1].slice(2) : TOWN.areas[k].slice(1, 7);
+  const de = pedaco(v.pedaco), fila = Math.floor(avDe(v.car.y) / (FILA * 16)) - de[2];
+  v.pedaco += d; const [, , r0, r1] = pedaco(v.pedaco), [x0, , x1] = limitesDaCidade();
+  Object.assign(v.car, { x: d > 0 ? x0 + 34 : x1 - 34, y: meioAv(r0 + clamp(fila, 0, r1 - r0)) }); v.c = { x: v.car.x, y: v.car.y - 20 };
+  v.rota = null; v.chegarEm = null; v.perto = null; v.parado = false; v.livre = false; v.troca = T; limparVaga(v.car); sfx('ok');
+  const L = lugaresDaCidade(); v.marcar(L.find(l => l.id === v.convite) || L[0]);
+}
 const botaoMapa = () => [3, -EX + 3, 58, 18];   // VIAJAR: o carro vai sozinho até a saída
 function drawBotaoMapa(c) {
   const [x, y, w, h] = botaoMapa(); R(c, x, y, w, h, '#24243a'); R(c, x + 1, y + 1, w - 2, h - 2, '#fffaf0');
@@ -165,7 +185,7 @@ function dirigir(dt) {
     v.perto = perto ? perto[1] : null;
     const alvo = lugaresDaCidade().find(l => l.id === v.convite) || v.perto; if (alvo) v.marcar(alvo);   // a seta continua no destino da missão ou do convite, mesmo passando por outras casas
     const nasaida = Math.abs(car.y - avDe(car.y)) <= 16 && ((dx < 0 && car.x <= x0) || (dx > 0 && car.x >= x1));   // sai da cidade só pelo fim da avenida, nunca pelo mato
-    if (nasaida) { v.parado = true; press('sair'); }
+    if (nasaida) { if (temVizinho(Math.sign(dx))) mudarDeBairro(Math.sign(dx)); else { v.parado = true; press('sair'); } }
   } else if (v.rota) {
     let passo = dt * .24 * lento();
     while (passo > 0 && v.rota.length) {
@@ -175,7 +195,7 @@ function dirigir(dt) {
       if (q) { esperarPassar(v, q); break; }
       v.travado = 0; car.x = nx; car.y = ny; if (chega) { passo -= d; v.rota.shift(); } else passo = 0;
     }
-    if (!v.rota.length) { v.rota = null; v.parado = true; press('chegou'); }
+    if (!v.rota.length) { if (v.chegarEm && v.chegarEm.muda) mudarDeBairro(v.chegarEm.muda); else { v.rota = null; v.parado = true; press('chegou'); } }
   }
   if (car.x !== antes[0] || car.y !== antes[1]) { v.livre = false; if (T % 9 === 0) tone(150 + (T % 18), 0.1, 'triangle', 0.02); }
 }
@@ -183,7 +203,7 @@ function irAte(l) { const v = viagem; v.marcar(l); v.chegarEm = l; v.perto = nul
 function irParaOPonto(x, y) {
   const v = viagem, [x0, y0, x1, y1] = limitesDaCidade(); v.chegarEm = null; v.perto = null; v.parado = false;
   let px = clamp(x, x0 + 2, x1 - 2), py = clamp(y, y0 + 2, y1 - 2);
-  if ((x < x0 || x > x1) && Math.abs(y - avDe(y)) <= 26) { v.chegarEm = 'saida'; px = x < x0 ? x0 : x1; py = avDe(y); }   // tocou na estrada além da beirada
+  if ((x < x0 || x > x1) && Math.abs(y - avDe(y)) <= 26) { const d = x < x0 ? -1 : 1; v.chegarEm = temVizinho(d) ? { muda: d } : 'saida'; px = d < 0 ? x0 : x1; py = avDe(y); }   // tocou na estrada além da beirada
   v.rota = rotaDeCarro([v.car.x, v.car.y], [px, py]); sfx('ok');
 }
 function irParaASaida() {   // VIAJAR: o carro vai pela avenida até o fim dela mais perto
@@ -191,8 +211,9 @@ function irParaASaida() {   // VIAJAR: o carro vai pela avenida até o fim dela 
   v.chegarEm = 'saida'; v.perto = null; v.parado = false; v.rota = rotaDeCarro([car.x, car.y], [car.x - x0 < x1 - car.x ? x0 : x1, avDe(car.y)]); sfx('ok');
 }
 // põe o carro na cidade i: em Alfenas sai de casa; nas outras, chega pela rua de baixo
-function estacionar(i) {
-  const v = viagem; v.tela = 'cidade'; v.de = v.cidade = i; v.rota = null; v.chegarEm = null; v.perto = null; v.parado = false; v.livre = false;
+function estacionar(i, p) {
+  const v = viagem; v.tela = 'cidade';
+  const c = v.lugares.find(l => l.id === v.convite); v.pedaco = p !== undefined ? p : c && areaDe(c) === i ? pedacoDe(c) : 0; v.troca = -999; v.de = v.cidade = i; v.rota = null; v.chegarEm = null; v.perto = null; v.parado = false; v.livre = false;
   const L = lugaresDaCidade(), casa = TOWN.doors.find(d => d.id === 'casa');
   v.car = i < 0 ? { x: casa.x * 16 + 46, y: avDe(casa.y * 16) + 2, s: 'lado' } : { x: Math.round(L.reduce((m, l) => m + l.x, 0) / L.length) + 40, y: avDe(Math.max(...L.map(l => l.y))) + 2, s: 'lado' };
   v.c = { x: v.car.x, y: v.car.y - 20 };
@@ -249,7 +270,7 @@ function drawCidadeTela(c) {
     } }
   // a saída para outras cidades: uma placa nas duas pontas da avenida
   const saida = (x, y, lado) => {
-    const t = 'OUTRAS CIDADES', w = Font.width(t) + 20, px = Math.round(clamp(x - w / 2, 2, W - w - 2)), py = Math.round(clamp(y, -EX + 42, 94));
+    const d = lado === 'esquerda' ? -1 : 1, t = temVizinho(d) ? nomeDoBairro(v.cidade, v.pedaco + d) : 'OUTRAS CIDADES', w = Font.width(t) + 20, px = Math.round(clamp(x - w / 2, 2, W - w - 2)), py = Math.round(clamp(y, -EX + 42, 94));
     R(c, px - 1, py - 1, w + 2, 15, '#24243a'); R(c, px, py, w, 13, '#e8407a'); Font.draw(c, t, px + 15, py + 3, '#ffffff');
     for (let i = 0; i < 4; i++) {   // a setinha aponta para a beirada
       if (lado === 'cima') R(c, px + 7 - i, py + 4 + i, 1 + i * 2, 1, '#ffffff'); else if (lado === 'baixo') R(c, px + 7 - i, py + 8 - i, 1 + i * 2, 1, '#ffffff');
@@ -262,6 +283,11 @@ function drawCidadeTela(c) {
   drawBotaoMapa(c); drawTanque(c);
   const nome = nomeDaCidade(v.cidade), w = Font.width(nome) + 10, x = W - w - 4;
   R(c, x - 1, -EX + 4, w + 2, 15, '#24243a'); R(c, x, -EX + 5, w, 13, '#2a7a4a'); Font.draw(c, nome, x + 5, -EX + 8, '#ffffff');
+  if (bairrosDe(v.cidade).length) {   // em que bairro o carro está
+    const b = nomeDoBairro(v.cidade, v.pedaco), bw = Font.width(b) + 20, bx = W - bw - 3;
+    R(c, bx - 1, -EX + 20, bw + 2, 14, '#24243a'); R(c, bx, -EX + 21, bw, 12, '#fff6c0'); Font.draw(c, b, bx + 5, -EX + 23, '#5a3a10'); for (let i = 0; i < 4; i++) R(c, bx + bw - 11 + i, -EX + 25 + i, 7 - i * 2, 1, '#c84a2a');   // a setinha diz que dá para tocar
+    if (T - v.troca < 110) { const m = Font.width(b) + 24, mx = 120 - (m >> 1); R(c, mx - 1, 29, m + 2, 20, '#24243a'); R(c, mx, 30, m, 18, '#e8407a'); Font.draw(c, b, mx + 12, 36, '#ffffff'); }
+  }
 }
 
 // ---------- a viagem: a estrada sobe ou desce, conforme o lado em que o destino fica no mapa ----------

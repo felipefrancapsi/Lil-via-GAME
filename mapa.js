@@ -14,7 +14,14 @@ const nomeCurto = id => NOMES_CURTOS[id] || (PLACE_NAMES[id] || id).toUpperCase(
 Object.entries(LOJAS).forEach(([id, l]) => { NOMES_CURTOS[id] = l.nome.toUpperCase(); });   // as lojas (lojas.js)
 NOMES_CURTOS.shopping = 'SHOPPING';
 Object.keys(SUPER_DE).forEach(id => { NOMES_CURTOS[id] = 'MERCADO'; });
-const areaDe = l => { const tx = l.x / 16, f = Math.floor(l.y / 16 / 9); return TOWN.areas.findIndex(([, x0, x1, r0, r1]) => tx >= x0 && tx <= x1 + 1 && f >= r0 && f <= r1); };   // -1: Alfenas e arredores
+const noPedaco = (l, x0, x1, r0, r1) => { const tx = l.x / 16, f = Math.floor(l.y / 16 / 9); return tx >= x0 && tx <= x1 + 1 && f >= r0 && f <= r1; };
+const areaDe = l => {   // o número da cidade, contando os bairros dela; -1: Alfenas e arredores
+  const i = TOWN.areas.findIndex(([, x0, x1, r0, r1]) => noPedaco(l, x0, x1, r0, r1)); if (i >= 0) return i;
+  const b = TOWN.bairros.find(([, , x0, x1, r0, r1]) => noPedaco(l, x0, x1, r0, r1)); return b ? TOWN.areas.findIndex(a => a[0] === b[0]) : -1;
+};
+const bairrosDe = k => k < 0 ? [] : TOWN.bairros.filter(b => b[0] === TOWN.areas[k][0]);
+const pedacoDe = l => bairrosDe(areaDe(l)).findIndex(([, , x0, x1, r0, r1]) => noPedaco(l, x0, x1, r0, r1)) + 1;   // 0: o centro da cidade
+const nomeDoBairro = (k, p) => p ? bairrosDe(k)[p - 1][1] : TOWN.areas[k][0] === 'SÃO PAULO' ? 'PAULISTA' : 'CENTRO';
 const dentro = (x, y, a) => x >= a[0] && x < a[0] + a[2] && y >= a[1] && y < a[1] + a[3];
 // em que cidade fica o destino, e quanto de estrada é
 const cidadeDe = id => { const d = noMapa(id); return d ? TOWN.areas[areaDe({ x: d.x * 16 + 8, y: d.y * 16 })] : undefined; };
@@ -47,6 +54,7 @@ function toqueNoMapa(x, y) {
     return;
   }
   if (dentro(x, y, botaoMapa())) { irParaASaida(); return; }
+  if (bairrosDe(v.cidade).length && dentro(x, y, botaoBairro())) { press('bairros'); return; }
   if (dentro(x, y, botaoTanque()) && postoDaqui()) { irAte(postoDaqui()); return; }
   if (v.ponteiro && dentro(x, y, v.ponteiro)) { irAte(v.sel); return; }
   const l = casaNoToque(x, y); if (l) irAte(l); else irParaOPonto(...pontoDaCidade(x, y));
