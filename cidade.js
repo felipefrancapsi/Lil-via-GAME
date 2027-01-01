@@ -4,14 +4,14 @@
 const FILA = 9;
 const TOWN = {
   w: 988, h: 64, fim: 120, filas: 6,   // até a coluna 'fim' é Alfenas (seis avenidas); depois são as estradas: só de carro
-  ruas: [[20, 0, 5], [46, 0, 5], [72, 0, 5], [98, 0, 5], [158, 3, 6], [178, 4, 6], [190, 0, 3], [210, 0, 2], [222, 3, 6], [242, 4, 6], [254, 0, 3], [274, 0, 2], [286, 3, 6], [306, 4, 6], [318, 0, 3], [338, 0, 2], [350, 3, 6], [370, 4, 6], [402, 0, 3], [422, 0, 2], [464, 0, 2], [484, 0, 2], [464, 4, 6], [484, 4, 6], [524, 0, 2], [544, 0, 2], [524, 4, 6], [544, 4, 6], [584, 0, 2], [604, 0, 2], [584, 4, 6], [604, 4, 6], [644, 0, 2], [664, 0, 2], [704, 0, 2], [724, 0, 2], [764, 0, 2], [784, 0, 2], [824, 0, 2], [844, 0, 2], [884, 0, 2], [904, 0, 2], [944, 0, 2], [964, 0, 2], [644, 4, 6], [664, 4, 6], [704, 4, 6], [724, 4, 6], [764, 4, 6], [784, 4, 6], [824, 4, 6], [844, 4, 6], [884, 4, 6], [904, 4, 6], [944, 4, 6], [964, 4, 6], [404, 4, 6], [424, 4, 6]],   // [coluna, da avenida, até a avenida]
+  ruas: [[20, 0, 5], [46, 0, 5], [72, 0, 5], [98, 0, 5], [158, 3, 6], [178, 4, 6], [190, 0, 3], [210, 0, 2], [222, 3, 6], [242, 4, 6], [254, 0, 3], [274, 0, 2], [286, 3, 6], [306, 4, 6], [318, 0, 3], [338, 0, 2], [350, 3, 6], [370, 4, 6], [402, 0, 3], [422, 0, 2], [464, 0, 2], [484, 0, 2], [464, 4, 6], [484, 4, 6], [524, 0, 2], [544, 0, 2], [524, 4, 6], [544, 4, 6], [584, 0, 2], [604, 0, 2], [584, 4, 6], [604, 4, 6], [644, 0, 2], [664, 0, 2], [704, 0, 2], [724, 0, 2], [764, 0, 2], [784, 0, 2], [824, 0, 2], [844, 0, 2], [884, 0, 2], [904, 0, 2], [944, 0, 2], [964, 0, 2], [644, 4, 6], [664, 4, 6], [704, 4, 6], [724, 4, 6], [764, 4, 6], [784, 4, 6], [824, 4, 6], [844, 4, 6], [884, 4, 6], [904, 4, 6], [944, 4, 6], [964, 4, 6], [404, 4, 6], [424, 4, 6], [148, 0, 2], [164, 0, 2]],   // [coluna, da avenida, até a avenida]
   avenidas: [[0, 986], [0, 986], [0, 986], [0, 986], [0, 986], [0, 986], [142, 986]],   // começo e fim de cada avenida, em quadros
   // as cidades vizinhas, cada uma um bairro, da mais perto para a mais longe de Alfenas (distância por estrada de verdade):
   // [nome, da coluna, até a coluna, da avenida, até a avenida, rua 1, rua 2, km, minutos de viagem]
   areas: [['PARAGUAÇU', 142, 196, 4, 6, 158, 178, 30, 30], ['POÇOS DE CALDAS', 174, 228, 0, 2, 190, 210, 105, 105], ['POUSO ALEGRE', 206, 260, 4, 6, 222, 242, 109, 110], ['FRANCA', 238, 292, 0, 2, 254, 274, 256, 220], ['SÃO PAULO', 270, 324, 4, 6, 286, 306, 314, 270], ['OLÍMPIA', 302, 356, 0, 2, 318, 338, 392, 330], ['UBERLÂNDIA', 334, 388, 4, 6, 350, 370, 486, 400], ['VARGINHA', 386, 440, 0, 2, 402, 422, 82, 75]],
   // os outros bairros das cidades grandes, depois de Varginha no desenho; de carro, passa-se de um para o outro pela avenida
   // [cidade, bairro, da coluna, até a coluna, da avenida, até a avenida, rua 1, rua 2]
-  bairros: [['SÃO PAULO', 'LIBERDADE', 448, 502, 4, 6, 464, 484], ['SÃO PAULO', 'LUZ', 508, 562, 4, 6, 524, 544], ['UBERLÂNDIA', 'FUNDINHO', 568, 622, 4, 6, 584, 604], ['UBERLÂNDIA', 'SANTA MÔNICA', 568, 622, 0, 2, 584, 604], ['POÇOS DE CALDAS', 'BORTOLAN', 448, 502, 0, 2, 464, 484], ['POUSO ALEGRE', 'JARDIM OLÍMPICO', 508, 562, 0, 2, 524, 544], ['PARAGUAÇU', 'ZONA RURAL', 628, 682, 0, 2, 644, 664], ['VARGINHA', 'JARDIM PETRÓPOLIS', 688, 742, 0, 2, 704, 724], ['POÇOS DE CALDAS', 'SERRA', 748, 802, 0, 2, 764, 784], ['POUSO ALEGRE', 'SÃO JOÃO', 808, 862, 0, 2, 824, 844], ['POUSO ALEGRE', 'PRIMAVERA', 868, 922, 0, 2, 884, 904], ['POUSO ALEGRE', 'SANTA EDWIGES', 928, 982, 0, 2, 944, 964], ['FRANCA', 'ESTAÇÃO', 628, 682, 4, 6, 644, 664], ['FRANCA', 'CITY PETRÓPOLIS', 688, 742, 4, 6, 704, 724], ['OLÍMPIA', 'PATRIMÔNIO', 748, 802, 4, 6, 764, 784], ['OLÍMPIA', 'AURORA', 808, 862, 4, 6, 824, 844], ['SÃO PAULO', 'IPIRANGA', 868, 922, 4, 6, 884, 904], ['UBERLÂNDIA', 'JARAGUÁ', 928, 982, 4, 6, 944, 964], ['UBERLÂNDIA', 'JARDIM AMÉRICA', 388, 442, 4, 6, 404, 424]],
+  bairros: [['SÃO PAULO', 'LIBERDADE', 448, 502, 4, 6, 464, 484], ['SÃO PAULO', 'LUZ', 508, 562, 4, 6, 524, 544], ['UBERLÂNDIA', 'FUNDINHO', 568, 622, 4, 6, 584, 604], ['UBERLÂNDIA', 'SANTA MÔNICA', 568, 622, 0, 2, 584, 604], ['POÇOS DE CALDAS', 'BORTOLAN', 448, 502, 0, 2, 464, 484], ['POUSO ALEGRE', 'JARDIM OLÍMPICO', 508, 562, 0, 2, 524, 544], ['PARAGUAÇU', 'ZONA RURAL', 628, 682, 0, 2, 644, 664], ['VARGINHA', 'JARDIM PETRÓPOLIS', 688, 742, 0, 2, 704, 724], ['POÇOS DE CALDAS', 'SERRA', 748, 802, 0, 2, 764, 784], ['POUSO ALEGRE', 'SÃO JOÃO', 808, 862, 0, 2, 824, 844], ['POUSO ALEGRE', 'PRIMAVERA', 868, 922, 0, 2, 884, 904], ['POUSO ALEGRE', 'SANTA EDWIGES', 928, 982, 0, 2, 944, 964], ['FRANCA', 'ESTAÇÃO', 628, 682, 4, 6, 644, 664], ['FRANCA', 'CITY PETRÓPOLIS', 688, 742, 4, 6, 704, 724], ['OLÍMPIA', 'PATRIMÔNIO', 748, 802, 4, 6, 764, 784], ['OLÍMPIA', 'AURORA', 808, 862, 4, 6, 824, 844], ['SÃO PAULO', 'IPIRANGA', 868, 922, 4, 6, 884, 904], ['UBERLÂNDIA', 'JARAGUÁ', 928, 982, 4, 6, 944, 964], ['UBERLÂNDIA', 'JARDIM AMÉRICA', 388, 442, 4, 6, 404, 424], ['SÃO PAULO', 'MORUMBI', 142, 172, 0, 2, 148, 164]],
   // chão que já tem desenho próprio (prédios altos, parque, laranjais): ali não entra casa
   ocupado: [[290, 34, 299, 40], [309, 34, 320, 40], [356, 34, 365, 40], [321, 7, 338, 14], [303, 1, 317, 5], [341, 19, 351, 23], [114, 25, 131, 32], [136, 34, 145, 40], [213, 0, 223, 4], [375, 55, 381, 58], [205, 10, 209, 13]],
   blds: [
@@ -91,16 +91,19 @@ TOWN.pracinhas = [];   // o largo em volta do ponto principal
 TOWN.lotes = [];       // a praça de brincar de cada pedaço (pracas.js)
 // pontos turísticos que ficam no centro (ou no bairro) deles: o jogo procura o lugar vago
 TOWN.noPedaco = {
-  'PARAGUAÇU': ['pg_praca', 'pg_museu', 'pg_casarao', 'pg_capcem'],
-  'VARGINHA': ['vg_estacao', 'vg_matriz', 'vg_capitolio', 'vg_concha', 'vg_mercado'],
-  'POÇOS DE CALDAS': ['pc_palace', 'pc_macacos'],
-  'FRANCA': ['fr_museu', 'fr_fonte', 'fr_capelinha'],
+  'PARAGUAÇU': ['pg_praca', 'pg_museu', 'pg_casarao', 'pg_capcem', 'es_aep'],
+  'VARGINHA': ['vg_estacao', 'vg_matriz', 'vg_capitolio', 'vg_concha', 'vg_mercado', 'es_melao', 'es_vtc'],
+  'POÇOS DE CALDAS': ['pc_palace', 'pc_macacos', 'es_ronaldao'],
+  'FRANCA': ['fr_museu', 'fr_fonte', 'fr_capelinha', 'es_lanchao'],
   'POUSO ALEGRE': ['pa_teatro', 'pa_joao', 'pa_santuario'],
   'UBERLÂNDIA': ['ub_rosario'],
+  'SANTA MÔNICA': ['es_sabia', 'es_sabiazinho'],
+  'MORUMBI': ['es_morumbi'],
+  'PATRIMÔNIO': ['es_terezabreda'],
   'SÃO PAULO': ['sp_pacaembu'],
   'LIBERDADE': ['sp_se', 'mercadao'],
 };
-const DE_PASSEIO = ['ZONA RURAL', 'JARDIM PETRÓPOLIS', 'SERRA', 'SÃO JOÃO', 'PRIMAVERA', 'SANTA EDWIGES', 'ESTAÇÃO', 'CITY PETRÓPOLIS', 'PATRIMÔNIO', 'AURORA', 'IPIRANGA', 'JARAGUÁ', 'JARDIM AMÉRICA'];   // os bairros dos pontos turísticos
+const DE_PASSEIO = ['ZONA RURAL', 'JARDIM PETRÓPOLIS', 'SERRA', 'SÃO JOÃO', 'PRIMAVERA', 'SANTA EDWIGES', 'ESTAÇÃO', 'CITY PETRÓPOLIS', 'PATRIMÔNIO', 'AURORA', 'IPIRANGA', 'JARAGUÁ', 'JARDIM AMÉRICA', 'MORUMBI'];   // os bairros dos pontos turísticos
 (function povoar() {
   const FIXOS = TOWN.livres.slice();   // os desenhos grandes, que não podem ser tampados
   TOWN.prefeituras.forEach(([, x, y, w]) => { const q = [x - 1, y - 2, x + Math.ceil(w / 16) + 1, y + 3]; TOWN.ocupado.push(q); TOWN.livres.push([q[0], q[1] - 2, q[2], q[3]]); });

@@ -26,6 +26,7 @@ const ESTILO = {
   'PATRIMÔNIO': { p: ['#fce8a0', '#f8d8a8', '#ffffff', '#d8ecc0', '#f4c8b0'], t: ['#c86a3a', '#a8543c', '#b8743a'], teto: 'colonial', mix: 'ccccs' },
   'AURORA': { p: ['#b8e4e8', '#fcd8a0', '#f8c0c8', '#d0f0a8', '#fff4b0'], t: ['#e8703a', '#d84a5a', '#e89830'], teto: 'platibanda', mix: 'ccccs' },
   'IPIRANGA': { p: ['#c8ccd8', '#f0d0a8', '#d8a8a8', '#e8e0c8', '#f4f4f4'], t: ['#4a4a5a', '#6a5a52', '#8a4a3a'], teto: 'moderno', mix: 'spscsp' },
+  'MORUMBI': { p: ['#f4f4f4', '#f0d8c0', '#d8e0ec', '#e8e0c8', '#e8c8c8'], t: ['#8a4a3a', '#5a5a66', '#a8543c'], teto: 'moderno', mix: 'spscsp' },
   'JARAGUÁ': { p: ['#e8b888', '#e4e0d8', '#f0d8b0', '#d8c0a8'], t: ['#8a3a24', '#5a5a66', '#7a5a3a'], teto: 'platibanda', mix: 'cpscc' },
   'JARDIM AMÉRICA': { p: ['#e8b888', '#e4e0d8', '#f0d8b0', '#d8c0a8'], t: ['#8a3a24', '#5a5a66', '#7a5a3a'], teto: 'platibanda', mix: 'cpscc' },
   'OLÍMPIA': { p: ['#b8e4e8', '#fcd8a0', '#f8c0c8', '#d0f0a8', '#fff4b0'], t: ['#e8703a', '#d84a5a', '#e89830'], teto: 'platibanda', mix: 'ccccs' },
@@ -70,7 +71,7 @@ function desenharVizinha(c, [x, y, parede, telhado, tipo = 'c', teto]) {
 
 // São Paulo: prédios colados atrás das casas, pouco verde e dois parques
 const cidadeDoPedaco = nome => (TOWN.bairros.find(b => b[1] === nome) || [nome])[0];   // 'LUZ' é um bairro de São Paulo
-const DE_SAMPA = ['SÃO PAULO', 'LIBERDADE', 'LUZ', 'IPIRANGA'];   // os pedaços de São Paulo: chão de concreto e prédios
+const DE_SAMPA = ['SÃO PAULO', 'LIBERDADE', 'LUZ', 'IPIRANGA', 'MORUMBI'];   // os pedaços de São Paulo: chão de concreto e prédios
 const PARQUES_SP = [[272, 36, 283, 39], [311, 54, 323, 57]];
 const emParqueSP = (a, b, fila) => PARQUES_SP.some(([u, v, p]) => Math.floor(v / 9) === fila && b > u * 16 && a < (p + 1) * 16);
 // São Paulo é de concreto: verde só nos parques
