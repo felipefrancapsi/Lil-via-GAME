@@ -1263,6 +1263,7 @@ PLACES.hospital = async function () {
       ['Ouvir coração', 'Tum-tum, tum-tum. A Lilívia ouviu o próprio coração e ficou de boca aberta.', 'S', 'm'],
       ['Curativo', 'A Lilívia colou um curativo no dedo do Leone. Operação um sucesso.', 'B'],
       ['Puxar a barba', 'A Lilívia examinou a barba do Leone com muita atenção... e puxou.', 'B'],
-      ['Ginástica', '"Braços pra cima!" O Leone puxou o alongamento e a Lilívia caiu sentada.', 'A', 'h']] }
+      ['Ginástica', '"Braços pra cima!" O Leone puxou o alongamento e a Lilívia caiu sentada.', 'A', 'h']] },
+    { t: 'Ambulância', who: '', a: AMBULANCIA_ACOES('ENFERMEIRA JÔ') }
   ]);
 };

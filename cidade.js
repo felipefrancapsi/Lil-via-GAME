@@ -85,6 +85,13 @@ TOWN.pracinhas = [];
     for (const r of [r0, r1, r0 + 1]) for (let x = x0 + 1; x + 5 <= x1; x++) if (!TOWN.supers.some(q => q[0] === nome) && cabe(x, r * 9 + 2, 5)) TOWN.supers.push([nome, x, r * 9 + 2]);
   });
   TOWN.supers.forEach(([, x, y]) => { TOWN.ocupado.push([x, y - 1, x + 5, y + 2]); TOWN.livres.push([x - 1, y - 3, x + 6, y + 3]); });
+  // hospital, bombeiros e delegacia em cada cidade (o hospital de Alfenas já existe)
+  const reserva = (cidade, tipo, x, y) => { TOWN.servicos.push([cidade, tipo, x, y]); TOWN.ocupado.push([x, y - 1, x + 6, y + 2]); TOWN.livres.push([x - 1, y - 3, x + 7, y + 3]); };
+  TOWN.servicos = []; reserva('ALFENAS', 'bomb', 88, 2); reserva('ALFENAS', 'deleg', 101, 2);
+  TOWN.areas.forEach(([nome, x0, x1, r0, r1, s1, s2]) => ['hosp', 'bomb', 'deleg'].forEach(tipo => {
+    const praca = (x, y) => y === (r0 + 1) * 9 + 2 && x + 6 > s1 + 3 && x < s2 - 1;   // o quarteirão do meio é da praça
+    for (const r of [r0 + 1, r1, r0]) for (let x = x0 + 1; x + 6 <= x1; x++) if (!TOWN.servicos.some(q => q[0] === nome && q[1] === tipo) && !praca(x, r * 9 + 2) && cabe(x, r * 9 + 2, 6)) reserva(nome, tipo, x, r * 9 + 2);
+  }));
   TOWN.areas.forEach(([nome, x0, x1, r0, r1, s1, s2], n) => {
     const meio = { x: s1 + 8, y: (r0 + 1) * 9 + 2 }; TOWN.pracinhas.push(meio); TOWN.livres.push([meio.x - 4, meio.y - 2, meio.x + 7, meio.y + 3]);
     const e = ESTILO[nome], sp = nome === 'SÃO PAULO', passo = sp ? 3 : 4;

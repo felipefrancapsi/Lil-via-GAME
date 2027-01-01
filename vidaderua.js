@@ -171,7 +171,7 @@ function drawRuaViva(c, left, top, frente = false) {
 }
 
 // ---------- o trânsito: carros, ônibus, motos e caminhões, parando no sinal vermelho ----------
-const TAM = { carro: 24, moto: 14, onibus: 40, caminhao: 38 };
+const TAM = { carro: 24, moto: 14, onibus: 40, caminhao: 38, viatura: 26, ambulancia: 30, bombeiro: 40 };
 const ONIBUS_DA_CIDADE = { 'VARGINHA': '#4aa860', 'ALFENAS': '#2a8a5a', 'PARAGUAÇU': '#e8a020', 'POÇOS DE CALDAS': '#f4d040', 'POUSO ALEGRE': '#3a9ad0', 'FRANCA': '#c85a30', 'SÃO PAULO': '#d83838', 'OLÍMPIA': '#e870a0', 'UBERLÂNDIA': '#4a5ac0' };
 let _transito = null;
 function transito() {
@@ -195,6 +195,11 @@ function transito() {
       faixa(l.nome, true, x - 6, meioAv(a), meioAv(b), 1, cada + 60, cruzos); faixa(l.nome, true, x + 6, meioAv(a), meioAv(b), -1, cada + 60, cruzos);
     });
   });
+  // em cada cidade, uma viatura de ronda, uma ambulância e um caminhão dos bombeiros
+  lugares.forEach(l => [['carro', 'viatura'], ['carro', 'ambulancia'], ['caminhao', 'bombeiro']].forEach(([de, para]) => {
+    const q = _transito.find(v => v.cidade === l.nome && v.tipo === de && !v.vert) || _transito.find(v => v.cidade === l.nome && v.tipo === de);
+    if (q) Object.assign(q, { tipo: para, len: TAM[para], entrega: null });
+  }));
   return _transito;
 }
 // ---------- o carro da família no trânsito: anda na faixa da direita e nunca passa por cima de ninguém ----------
@@ -271,7 +276,30 @@ function andarGente() {
     g.x0 += g.v;
   });
 }
+function luzes(c, x, y, w) { const a = (T >> 3) % 2; R(c, x, y, w, 3, '#24243a'); R(c, x + 1, y, (w >> 1) - 1, 2, a ? '#ff4040' : '#a02028'); R(c, x + (w >> 1), y, (w >> 1) - 1, 2, a ? '#2850a0' : '#50a0ff'); }
+const DE_SERVICO = { viatura: ['#f4f4f8', '#2a3a6a'], ambulancia: ['#f4f4f8', '#e8803a'], bombeiro: ['#d8302a', '#f2c230'] };
+function veiculoDeServico(c, q) {
+  const [cor, faixa] = DE_SERVICO[q.tipo], O = '#24243a', J = '#bfe4f8', s = q.sentido, len = q.len;
+  if (q.vert) {
+    const x = q.fixo, topo = Math.round(q.p) - (len >> 1), frente = s > 0 ? topo + len - 9 : topo + 3;
+    [3, len - 9].forEach(d => { R(c, x - 8, topo + d, 2, 6, O); R(c, x + 7, topo + d, 2, 6, O); });
+    R(c, x - 7, topo, 15, len, O); R(c, x - 6, topo + 1, 13, len - 2, cor); R(c, x - 5, frente, 11, 5, J);
+    R(c, x - 6, topo + (len >> 1) - 5, 2, 10, faixa); R(c, x + 5, topo + (len >> 1) - 5, 2, 10, faixa); luzes(c, x - 5, s > 0 ? frente - 4 : frente + 6, 11);
+    if (q.tipo === 'ambulancia') { R(c, x - 1, topo + (len >> 1) - 4, 3, 9, '#e8303a'); R(c, x - 4, topo + (len >> 1) - 1, 9, 3, '#e8303a'); }
+    if (q.tipo === 'bombeiro') for (let j = topo + 5; j < topo + len - 12; j += 4) R(c, x - 3, j, 7, 2, '#c8ccd8');
+    return;
+  }
+  const y = q.fixo + 6, x = Math.round(q.p), e = -(len >> 1), roda = a => { R(c, a - 3, -4, 7, 6, O); R(c, a - 1, -2, 3, 2, '#c8c8d4'); };
+  c.save(); c.translate(x, y); if (s < 0) c.scale(-1, 1);
+  disc(c, 0, 1, len >> 1, 2, 'rgba(0,0,0,.2)');
+  if (q.tipo === 'viatura') { R(c, e, -10, len, 8, O); R(c, e + 1, -9, len - 2, 6, cor); R(c, e + 1, -7, len - 2, 2, faixa); R(c, e + 5, -16, 13, 7, O); R(c, e + 6, -15, 11, 6, cor); R(c, e + 7, -14, 4, 4, J); R(c, e + 12, -14, 4, 4, J); luzes(c, e + 8, -19, 8); }
+  else if (q.tipo === 'ambulancia') { R(c, e, -19, len, 17, O); R(c, e + 1, -18, len - 2, 15, cor); R(c, e + 1, -8, len - 2, 2, faixa); R(c, e + 7, -16, 3, 9, '#e8303a'); R(c, e + 4, -13, 9, 3, '#e8303a'); R(c, e + len - 9, -16, 7, 6, J); luzes(c, e + len - 14, -22, 10); }
+  else { R(c, e, -18, len, 16, O); R(c, e + 1, -17, len - 2, 14, cor); R(c, e + 1, -8, len - 2, 2, faixa); R(c, e + len - 9, -15, 7, 6, J); for (let a = e + 3; a < e + len - 14; a += 5) R(c, a, -22, 2, 4, '#c8ccd8'); R(c, e + 3, -22, len - 18, 1, '#c8ccd8'); R(c, e + 3, -19, len - 18, 1, '#c8ccd8'); luzes(c, e + len - 11, -21, 8); }
+  roda(e + 6); roda(e + len - 7); R(c, e + len - 2, -7, 2, 3, '#fff6a0');
+  c.restore();
+}
 function veiculo(c, q) {
+  if (DE_SERVICO[q.tipo]) { veiculoDeServico(c, q); return; }
   const O = '#24243a', J = '#bfe4f8', s = q.sentido, len = q.len;
   if (q.vert) {   // visto de cima, na rua
     const x = q.fixo, y = Math.round(q.p), topo = y - (len >> 1);

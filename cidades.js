@@ -90,6 +90,7 @@ async function carimboCidade(k, l) {
 }
 function drawCidadeCena(c, kind, t) {
   for (const k of Object.values(CIDADES)) { const l = k.lugares.find(q => q.id === kind); if (l) { c.save(); CENAS[kind](c, t); c.restore(); faixaNome(c, l.nome.toUpperCase(), l.cor); return; } }
+  if (!CIDADES[kind]) { c.save(); CENAS[kind](c, t); c.restore(); return; }   // bombeiros, polícia, chamados: a cena já traz a placa
   c.save(); CENAS[CIDADES[kind].lugares[0].id](c, t); c.restore(); faixaNome(c, CIDADES[kind].lugares[0].nome.toUpperCase(), CIDADES[kind].lugares[0].cor);
 }
 
