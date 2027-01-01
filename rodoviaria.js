@@ -33,8 +33,17 @@ function onibusEmPe(c, x, y, s, cor, faixa) {
   R(c, x - 6, topo + 31, 3, 2, O); R(c, x + 4, topo + 31, 3, 2, O);
   R(c, x - 8, topo + 18, 1, 4, O); R(c, x + 8, topo + 18, 1, 4, O);   // retrovisores
 }
+function caminhaoEmPe(c, x, y, s, cor, bau) {
+  const O = '#24243a', J = '#bfe4f8', topo = y - 15;
+  disc(c, x, y + 15, 8, 2, 'rgba(0,0,0,.2)');
+  R(c, x - 7, topo, 15, 29, O); R(c, x - 6, topo + 1, 13, 13, bau); R(c, x - 4, topo + 3, 9, 9, tom(bau, .85));   // a carroceria
+  R(c, x - 6, topo + 15, 13, 13, cor); R(c, x - 5, topo + 16, 11, 6, s > 0 ? J : tom(cor, .75));
+  const luz = s > 0 ? '#fff6a0' : '#e83838'; R(c, x - 5, topo + 25, 3, 2, luz); R(c, x + 3, topo + 25, 3, 2, luz);
+  R(c, x - 6, topo + 29, 3, 2, O); R(c, x + 4, topo + 29, 3, 2, O);
+}
 const _veiculoAntesDoOnibus = veiculo;
 veiculo = function (c, q) {
+  if (q.vert && (q.tipo === 'lixo' || q.tipo === 'caminhao')) return caminhaoEmPe(c, q.fixo, Math.round(q.p), q.sentido, q.tipo === 'lixo' ? '#e8862a' : q.cor, q.tipo === 'lixo' ? '#3a9a58' : '#e8e4d8');
   if (q.tipo === 'lixo') return caminhaoDeLixo(c, q);
   if (q.tipo === 'onibus' && q.vert) return onibusEmPe(c, q.fixo, Math.round(q.p), q.sentido, q.emp ? EMPRESAS[q.emp][1] : q.cor, q.emp ? EMPRESAS[q.emp][2] : '#f4f4f8');
   if (q.tipo !== 'onibus' || !q.emp) return _veiculoAntesDoOnibus(c, q);
@@ -238,6 +247,7 @@ function tomarLote(ordem) {   // troca uma casa de enfeite por um lugar de verda
   const v = TOWN.vizinhas.filter(q => !usados.includes(q)).sort(ordem)[0]; if (!v) return null;
   usados.push(v); TOWN.vizinhas.splice(TOWN.vizinhas.indexOf(v), 1); return v;
 }
+const folgado = v => !TOWN.doors.concat(TOWN.pontos).some(d => Math.abs(d.y - 1 - v[1]) < 5 && d.x - v[0] > -5 && d.x - v[0] < 9);
 function loteVago(x0, x1, filas, s1, m = 7) {   // onde não há casa de enfeite: um canto sem nada construído
   const feitos = TOWN.doors.concat(TOWN.pontos).map(d => [d.x - 1, d.y - 1]).concat(TOWN.lojinhas.map(l => [l[2], l[3]]), TOWN.vizinhas.map(v => [v[0], v[1]]), TOWN.prefeituras.flatMap(q => [[q[1] - 2, q[2]], [q[1] + 2, q[2]]]));
   const vago = (x, y) => !feitos.some(([a, b]) => Math.abs(b - y) < 5 && x < a + m && x + m > a) && !TOWN.ruas.some(([u, a, b]) => y >= a * FILA - 2 && y <= b * FILA + 6 && x + 3 > u - 1 && x < u + 3);
@@ -316,7 +326,7 @@ const cenaIluminar = (c, t) => {
 };
 (function abrirParadas() {
   const dist = (v, x, y) => Math.hypot(v[0] - x, (v[1] - y) * 2), deAlfenas = v => v[0] < TOWN.fim && v[1] < FILA * TOWN.filas;
-  const perto = (x, y) => (a, b) => (deAlfenas(b) - deAlfenas(a)) || dist(a, x, y) - dist(b, x, y);
+  const perto = (x, y) => (a, b) => (deAlfenas(b) - deAlfenas(a)) || (folgado(b) - folgado(a)) || dist(a, x, y) - dist(b, x, y);
   const obra = OBRAS_SOL.findIndex(o => o.cidade === 'ALFENAS'), casaDaObra = obra < 0 ? null : TOWN.vizinhas.find(v => v[0] * 16 === OBRAS_SOL[obra].x && v[1] * 16 === OBRAS_SOL[obra].y);
   if (casaDaObra) { usados.push(casaDaObra); TOWN.vizinhas.splice(TOWN.vizinhas.indexOf(casaDaObra), 1); OBRAS_SOL.splice(obra, 1); }
   criarParada('iluminar', casaDaObra || tomarLote(perto(53, 20)), 'Iluminar, onde o Tio Nilson trabalha', 'ILUMINAR', cenaIluminar, miniIluminar, [], '');
@@ -329,12 +339,15 @@ const cenaIluminar = (c, t) => {
   };
   criarParada('terminal_urbano', tomarLote(perto(53, 20)), 'Terminal dos ônibus da cidade (Alfenas)', 'TERMINAL\nURBANO', cenaTerminalUrbano('ALFETUR - CENTRO', ['alf', 'alf']), miniUrbano, ACOES_DA_RODOVIARIA, 'O terminal da Alfetur, pertinho da prefeitura. Daqui sai ônibus para a cidade toda!');
   criarParada('rodo_alfenas', tomarLote(perto(118, 2)), 'Rodoviária de Alfenas', 'RODOVIÁRIA', cenaRodoviaria('ALFENAS', ['sc', 'gar']), miniRodoviaria, ACOES_DA_RODOVIARIA, 'A rodoviária! É aqui que chegam os ônibus de viagem.');
+  // primeiro o centro; se lá não houver casa com folga dos dois lados, vale um bairro da mesma cidade
   const naCidade = cidade => {
-    const q = TOWN.pedacos.find(p => p[0] === cidade); if (!q) return null;
-    const [, x0, x1, r0, r1, s1] = q, dentro = v => v[0] >= x0 && v[0] < x1 && v[1] >= r0 * FILA && v[1] < (r1 + 1) * FILA;
-    const alvo = s1 - 4, linha = r0 * FILA + 2;
-    const v = TOWN.vizinhas.some(v => dentro(v) && !usados.includes(v)) ? tomarLote((p, o) => (dentro(o) - dentro(p)) || dist(p, alvo, linha) - dist(o, alvo, linha)) : loteVago(x0, x1, [r0, r1, r0 + 1, r0 + 2], alvo + 6);
-    return v && dentro(v) ? v : null;
+    const pedacos = TOWN.pedacos.filter(p => cidadeDoPedaco(p[0]) === cidade);
+    for (const exige of [true, false]) for (const [, x0, x1, r0, r1, s1] of pedacos) {
+      const dentro = v => v[0] >= x0 && v[0] < x1 && v[1] >= r0 * FILA && v[1] < (r1 + 1) * FILA, alvo = s1 - 4, linha = r0 * FILA + 2;
+      if (!TOWN.vizinhas.some(v => dentro(v) && !usados.includes(v) && (!exige || folgado(v)))) continue;
+      return tomarLote((p, o) => (dentro(o) - dentro(p)) || (folgado(o) - folgado(p)) || dist(p, alvo, linha) - dist(o, alvo, linha));
+    }
+    const q = pedacos[0]; return q ? loteVago(q[1], q[2], [q[3], q[4], q[3] + 1, q[3] + 2], q[5] + 2) : null;
   };
   // [sufixo, cidade, nome curto, empresas de viagem, como chama a rodoviária]
   [['paraguacu', 'PARAGUAÇU', 'PARAGUAÇU', ['gar', 'sc'], 'A rodoviária de Paraguaçu. Olha quanto ônibus chegando!'],
@@ -357,9 +370,9 @@ const ACIDENTES = [];
 (function marcarAcidentes() {
   const cantos = [['ALFENAS', 8, TOWN.rio - 6, [1, 2, 3, 0], 60]].concat(TOWN.pedacos.filter((q, i, L) => L.findIndex(o => cidadeDoPedaco(o[0]) === cidadeDoPedaco(q[0])) === i).map(([n, x0, x1, r0, r1, s1]) => [n, x0, x1, [r1, r0, r0 + 1, r0 + 2], s1 + 10]));
   cantos.forEach(([nome, x0, x1, filas, perto], i) => {
-    const jardins = TOWN.quintais, livre = v => !TOWN.ruas.some(([t, a, b]) => t * 16 + 30 > v[0] * 16 - 16 && t * 16 + 2 < v[0] * 16 + 144 && meioAv(b) > v[1] * 16 - 40 && meioAv(a) < v[1] * 16 + 72) && !jardins.some(q => v[0] * 16 < q.x + q.w && v[0] * 16 + 128 > q.x && v[1] * 16 - 8 < q.y + q.h && v[1] * 16 + 40 > q.y);
+    const jardins = TOWN.quintais, vazio = v => !TOWN.livres.some(([a, b, z, w]) => v[0] - 2 < z && v[0] + 9 > a && v[1] - 2 < w && v[1] + 3 > b) && !TOWN.doors.concat(TOWN.pontos).some(d => Math.abs(d.y - 1 - v[1]) < 5 && d.x - v[0] > -6 && d.x - v[0] < 13), livre = v => vazio(v) && !TOWN.ruas.some(([t, a, b]) => t * 16 + 30 > v[0] * 16 - 16 && t * 16 + 2 < v[0] * 16 + 144 && meioAv(b) > v[1] * 16 - 40 && meioAv(a) < v[1] * 16 + 72) && !jardins.some(q => v[0] * 16 < q.x + q.w && v[0] * 16 + 128 > q.x && v[1] * 16 - 8 < q.y + q.h && v[1] * 16 + 40 > q.y);
     // o canto livre mais perto; onde as casas ocupam tudo, vale uma quadra logo acima ou abaixo
-    procura: for (const linhas of [filas, [filas[1] - 1, filas[0] + 1]]) for (const s of Array.from({ length: x1 - x0 }, (_, k) => x0 + k + 1).sort((p, q) => Math.abs(p - perto) - Math.abs(q - perto))) { const v = loteVago(x0, x1, linhas, s, 8); if (v && livre(v)) { ACIDENTES.push({ x: v[0] * 16, y: v[1] * 16, n: i }); TOWN.livres.push([v[0] - 1, v[1] - 1, v[0] + 8, v[1] + 3]); break procura; } }
+    procura: for (const linhas of [filas, [filas[1] - 1, filas[0] + 1], [0, 1, 2, 3, 4, 5, 6]]) for (const s of Array.from({ length: x1 - x0 }, (_, k) => x0 + k + 1).sort((p, q) => Math.abs(p - perto) - Math.abs(q - perto))) { const v = loteVago(x0, x1, linhas, s, 8); if (v && livre(v)) { ACIDENTES.push({ x: v[0] * 16, y: v[1] * 16, n: i }); TOWN.livres.push([v[0] - 1, v[1] - 1, v[0] + 8, v[1] + 3]); break procura; } }
   });
 })();
 function drawAcidente(c, a) {
