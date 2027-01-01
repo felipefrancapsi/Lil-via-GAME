@@ -245,7 +245,8 @@ TOWN.servicos.forEach(([cidade, tipo, x, y]) => {
   PLACES[id] = async function () {
     place.lx = 214; place.actors = [actor('papaleco', 22), actor('mamaleca', 58), actor(idDono, 112)];
     await say(fala, { who: quem });
-    await noPonto({ curto: nome, nome: PLACE_NAMES[id], acoes });
+    // aula, sinal e chamado são coisa de criança maior: o bebê só conhece o lugar
+    await noPonto({ curto: nome, nome: PLACE_NAMES[id], acoes: acoes.filter(a => ageM() >= 36 || !/^(Aula|Brincar de sinal|Atender chamado)/.test(a[0])) });
     place.lx = 190;
   };
 });

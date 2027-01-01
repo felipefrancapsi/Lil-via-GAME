@@ -110,3 +110,7 @@ setInterval(() => {
   if (q.aberto !== q.i) { q.aberto = q.i; avisar('CAPÍTULO ' + (q.i + 1), cap[1]); sfx('grow'); save(); return; }
   if (Object.entries(cap[2]).every(([k, n]) => (q.p[k] || 0) >= n)) { avisar('CAPÍTULO COMPLETO! +8 ★', cap[1]); S.stars += 8; S.cap = { i: q.i + 1, p: {} }; sfx('grow'); burst('star', 10, 150, 60); save(); }
 }, 1000);
+
+// ---------- cada missão na sua idade (em meses) ----------
+const IDADE_DA_MISSAO = { urso: 3, serenata: 3, surpresa: 12, paodequeijo: 12, pizza: 12, brigadeiro: 24, receita: 24, socorro: 24, herois: 48 };
+MISSOES.forEach(m => { if (IDADE_DA_MISSAO[m.id]) m.min = IDADE_DA_MISSAO[m.id]; });
