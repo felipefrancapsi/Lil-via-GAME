@@ -14,8 +14,32 @@ const somDaLoja = (quem, notas, tipo, fala) => async () => {
 }
 const abastecendo = (quem, fala) => async () => {
   if (tanque() >= 96) { await say('O tanque já está cheio. Volte quando o ponteiro descer!', { who: quem }); return; }
-  while (tanque() < 100) { S.tanque = Math.min(100, tanque() + 8); tone(220 + tanque() * 3, .1, 'square', .03); await wait(110); }
+  await cenaAbastecendo(quem);
   sfx('good'); burst('star', 5, 120, 30); add({ carinho: 4 }); save(); await say(fala, { who: quem });
+}
+// a hora de abastecer aparece: o carro na bomba, a mangueira no tanque, o frentista segurando o bico e o ponteiro subindo
+async function cenaAbastecendo(quem) {
+  const frentista = place.actors.find(a => a.nm === quem), ini = tanque(), t0 = T, O = '#24243a';
+  await rodada(c => {
+    R(c, 0, 0, 240, 112, isNight() ? '#2a2c5a' : '#bfe4f8'); R(c, 0, 84, 240, 28, '#8a8e9a'); R(c, 0, 84, 240, 2, '#c8ccd4');
+    R(c, 0, 6, 240, 7, '#f4f4f8'); R(c, 0, 13, 240, 3, '#a8543c'); R(c, 220, 16, 4, 68, '#b8bcc8');   // a cobertura do posto
+    // a bomba, com os litros correndo
+    R(c, 170, 38, 30, 50, O); R(c, 171, 39, 28, 48, '#e84a4a'); R(c, 175, 44, 20, 13, '#e8f8ff'); const litros = ((tanque() - ini) * .45).toFixed(1); Font.draw(c, litros, 185 - (Font.width(litros) >> 1), 47, O); R(c, 178, 62, 14, 3, '#f4f4f8');
+    // o carro de lado, grandão
+    c.save(); c.translate(72, 92); c.scale(3, 3); drawCarrinho(c, 0, 0, 'lado'); c.restore();
+    if (frentista) { c.save(); c.translate(146, 96); c.scale(1.3, 1.3); drawPerson(c, 0, 0, Object.assign({}, frentista, { t: T, wave: false })); c.restore(); }
+    // a mangueira: sai da bomba, faz a barriga e entra na tampa do tanque
+    const bx = 106, by = 72;
+    for (let i = 0; i <= 40; i++) { const u = i / 40, x = (1 - u) * (1 - u) * 171 + 2 * u * (1 - u) * 140 + u * u * (bx + 8), y = (1 - u) * (1 - u) * 68 + 2 * u * (1 - u) * 108 + u * u * by; R(c, x - 1, y - 1, 3, 3, O); }
+    R(c, bx - 2, by - 3, 12, 5, O); R(c, bx - 1, by - 2, 10, 3, '#c8ccd8'); disc(c, bx - 2, by - 1, 3, 3, O);
+    if (tanque() < 100) for (let i = 0; i < 3; i++) { const q = ((T - t0) / 12 + i / 3) % 1; R(c, bx - 6 - q * 4, by - 2 + q * 8, 2, 2, '#f8c830'); }
+    // o ponteiro do tanque
+    R(c, 58, 20, 124, 16, O); R(c, 59, 21, 122, 14, '#fffaf0'); Font.draw(c, 'TANQUE', 63, 25, O); R(c, 108, 25, 68, 6, '#c8c4b0'); R(c, 108, 25, Math.round(68 * tanque() / 100), 6, '#3aa85a');
+  }, async () => {
+    await wait(500);
+    while (tanque() < 100) { S.tanque = Math.min(100, tanque() + 3); tone(220 + tanque() * 3, .08, 'square', .03); await wait(110); }
+    await wait(700);
+  });
 }
 const escala = (base, passos, cada = .16) => passos.map((p, i) => [base * Math.pow(2, p / 12), i * cada]);
 
