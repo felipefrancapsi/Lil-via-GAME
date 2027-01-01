@@ -188,7 +188,7 @@ PLACES.casaedson = async function () {
       ['Penteado', 'A Isabella fez uma trança caprichada e contou a história de um gatinho resgatado.', 'C'],
       ['Colo', 'No colo da Isabella, a Lilívia ficou quietinha igual filhote no quentinho.', 'C']] },
     { t: 'Edinho', who: 'EDINHO', ach: 'distrib', semExtras: true, a: [
-      f === 1 ? ['Montar o berço', 'O Edinho está montando o berço da Antonela. Sobrou um parafuso, e a Lilívia guardou o segredo.', 'S'] : f === 2 ? ['Trocar a fralda', 'O Edinho trocou a fralda da Antonela em tempo recorde. A Lilívia entregou o paninho!', 'S'] : ['Castelo de cartas', 'O Edinho montou um castelo de cartas. A Lilívia soprou. Fim do castelo!', 'S'],
+      f === 1 ? ['Montar o berço', 'O Edinho está montando o berço da Antonela. Sobrou um parafuso, e a Lilívia guardou o segredo.', 'S'] : f === 2 ? ['Trocar a fralda', 'O Edinho trocou a fralda da Antonela em tempo recorde. A Lilívia entregou o paninho!', 'S'] : ['Castelo de cartas', casteloDeCartas],
       ['Continência', 'O Edinho fez continência na porta da cozinha. A Lilívia respondeu no mesmo passo.', 'B'],
       ['Cavalinho', 'O Edinho galopou da sala até a varanda.' + (f === 1 ? ' Está treinando para ser papai!' : ' Relinchou até acordar o vizinho!'), 'A', 'h'],
       ['Colo', 'O Edinho está craque em colo. A Lilívia deu nota dez!', 'C']] },

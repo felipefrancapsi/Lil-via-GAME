@@ -230,3 +230,44 @@ async function enfeitarBolo(who) {
     }
   });
 }
+
+// ---------- castelo de cartas: cada toque põe mais um pedaço; no fim a Lilívia sopra ----------
+const CARTAS_DO_CASTELO = (() => {   // cada peça é um par de cartas em pé (v) ou uma carta deitada (h)
+  const p = [], chao = 100;
+  for (let andar = 0; andar < 3; andar++) {
+    const n = 3 - andar, y = chao - andar * 25;
+    for (let i = 0; i < n; i++) p.push({ t: 'v', x: 120 + (i - (n - 1) / 2) * 34, y });
+    if (n > 1) for (let i = 0; i < n - 1; i++) p.push({ t: 'h', x: 120 + (i - (n - 2) / 2) * 34, y: y - 23 });
+  }
+  return p;
+})();
+function drawCarta(c, x1, y1, x2, y2, naipe) {   // uma carta vista de lado: borda escura, miolo branco e o naipe
+  const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1);
+  for (let i = 0; i <= n; i++) R(c, x1 + (x2 - x1) * i / n - 2, y1 + (y2 - y1) * i / n - 1, 5, 3, '#3a2a4a');
+  for (let i = 1; i < n; i++) R(c, x1 + (x2 - x1) * i / n - 1, y1 + (y2 - y1) * i / n, 3, 1, '#fffaf0');
+  R(c, (x1 + x2) / 2 - 1, (y1 + y2) / 2 - 1, 3, 3, naipe % 2 ? '#d8303c' : '#241c2c');
+}
+async function casteloDeCartas() {
+  let n = 0, soprou = null, msg = 'A: pôr mais uma carta';
+  const voo = CARTAS_DO_CASTELO.map((q, i) => ({ vx: (q.x - 70) * .03 + Math.random() * 1.2, vy: -1.2 - Math.random() * 2.2, g: .5 + Math.random() }));
+  await rodada(c => {
+    R(c, 0, 0, W, 112, '#fbe8d0'); R(c, 0, 100, W, 12, '#5a9a6a'); R(c, 0, 100, W, 2, '#3f7a4c');
+    Font.draw(c, 'CASTELO DE CARTAS', 8, 6, '#a04a6a');
+    const t = soprou === null ? 0 : T - soprou;
+    CARTAS_DO_CASTELO.slice(0, n).forEach((q, i) => {
+      const v = voo[i], dx = v.vx * t, dy = v.vy * t + .06 * t * t, cai = Math.min(q.y + dy, 100) - q.y, x = q.x + dx, y = q.y + cai, deitada = soprou !== null && q.y + dy >= 100;
+      if (deitada) drawCarta(c, x - 9, 99, x + 9, 99, i);
+      else if (q.t === 'v') { const g = t * .12 * v.g; drawCarta(c, x - 11 + g, y, x - 1, y - 22 + g, i); drawCarta(c, x + 11 - g, y, x + 1, y - 22 + g, i + 1); }
+      else drawCarta(c, x - 17, y - Math.sin(t * .2) * t * .1, x + 17, y + Math.sin(t * .2) * t * .1, i);
+    });
+    drawSized(c, 22, 104, 1.5, cc => { const o = { stage: curStage(), mood: soprou === null ? 'happy' : 'idle', t: T, bow: S.bow, hair: S.hair, eating: soprou !== null && t < 30 }; if (curStage() === 0) drawBaby(cc, 0, 0, o); else if (curStage() === 1) drawCrawler(cc, 0, 0, o); else drawGirl(cc, 0, 0, o); });
+    if (soprou !== null && t < 45) for (let i = 0; i < 5; i++) { const x = 40 + ((t * 3 + i * 17) % 80); R(c, x, 66 + i * 6, 9, 1, '#8ab8e8'); }
+    Font.draw(c, msg, 120 - (Font.width(msg) >> 1), 16, '#5a3a6a');
+  }, async () => {
+    while (n < CARTAS_DO_CASTELO.length) { await nextPress(); n++; sfx('ok'); }
+    msg = 'Ficou pronto! A: e agora?'; burst('star', 5, 120, 40); await nextPress();
+    msg = 'Fuuuu!'; soprou = T; sfx('good'); await wait(1800);
+  });
+  add({ diversao: 16, carinho: 8 }); burst('heart', 4, place.lx, 60); passar(10);
+  await say('A Lilívia soprou. Fim do castelo! O Edinho riu e já foi catar as cartas.', { who: 'EDINHO' });
+}

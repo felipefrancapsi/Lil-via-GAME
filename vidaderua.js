@@ -130,8 +130,10 @@ function drawPlacasDeRua(c) {
     guardarPlaca(c, x - 1, y - 1, w + 2, 15); R(c, x + (w >> 1), y + 12, 2, 12, '#4a5060'); R(c, x - 1, y - 1, w + 2, 15, '#f4f4f8'); R(c, x, y, w, 13, '#1a6a3a'); Font.draw(c, s, x + 4, y + 3, '#ffffff');
   });
 }
+// o vermelho dura 5 segundos (300 quadros) para cada lado: 0 = vermelho na avenida, 1 = verde, 2 = amarelo
+const faseDoSinal = n => { const t = (T + n * 200) % 600; return t < 300 ? 0 : t < 510 ? 1 : 2; };
 function semaforo(c, x, y, n) {
-  const fase = Math.floor(T / 150 + n) % 3;
+  const fase = faseDoSinal(n);
   [['#ff4050', '#5a2a30'], ['#ffd840', '#5a5030'], ['#48e878', '#2a5038']].forEach(([aceso, apagado], i) => R(c, x + 16, y - 42 + i * 4, 4, 3, i === (fase === 0 ? 0 : fase === 1 ? 2 : 1) ? aceso : apagado));
 }
 // quem anda pelas calçadas: gente de todas as idades, cores e jeitos, sorteada sempre do mesmo jeito
@@ -322,7 +324,7 @@ function andarTransito() {
       if (d <= 0 && d > -junto - 40 && andandoOCarro()) vel = Math.max(vel, 1.4);   // logo à frente: aperta um pouco o passo, sem sumir
     }
     // sinal: a avenida para no vermelho (fase 0); a rua só anda nessa hora
-    const parado = q.cruzos.some(([c, n]) => { const d = (c - frente) * q.sentido, fase = Math.floor(T / 150 + n) % 3; return d >= 22 && d < 24 + vel && (q.vert ? fase !== 0 : fase === 0); });
+    const parado = q.cruzos.some(([c, n]) => { const d = (c - frente) * q.sentido, fase = faseDoSinal(n); return d >= 22 && d < 24 + vel && (q.vert ? fase !== 0 : fase === 0); });
     const naFrente = fila.some(o => o !== q && (o.p - q.p) * q.sentido > 0 && (o.p - q.p) * q.sentido < (o.len + q.len) / 2 + 22);
     if (parado || naFrente) return;
     // não entra no cruzamento com alguém atravessado na frente

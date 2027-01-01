@@ -189,7 +189,7 @@ function sinalFechado(car, dx, dy) {
   const vert = !dx, dir = Math.sign(vert ? dy : dx), frente = (vert ? car.y : car.x) + dir * 13;
   const fechou = cruzamentos().some(([x, y, n]) => {
     if (Math.abs(vert ? car.x - x : car.y - y) > 13) return false;
-    const d = ((vert ? y : x) - frente) * dir, fase = Math.floor(T / 150 + n) % 3;
+    const d = ((vert ? y : x) - frente) * dir, fase = faseDoSinal(n);
     return d >= 19 && d < 26 && (vert ? fase !== 0 : fase === 0);
   });
   if (fechou) { if (!viagem.vermelho || T - viagem.vermelho > 30) tone(330, .12, 'square', .04); viagem.vermelho = T; }

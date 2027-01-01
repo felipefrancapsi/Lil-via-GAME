@@ -542,6 +542,7 @@ function drawPerson(c, cx, fy, o) {
     R(c, cx - 3, ey + 4, 7, 2, P.mouth); R(c, cx - 1, ey + 5, 3, 4, '#e86a8a'); R(c, cx - 7, ey + 3, 3, 2, P.blush); R(c, cx + 5, ey + 3, 3, 2, P.blush);
   } else if (o.face === 'uau') { R(c, cx - 3, ey + 3, 6, 2, o.beard ? mistura(skin, hair, .7) : skin); R(c, cx - 2, ey + 3, 4, 3, P.mouth); R(c, cx - 1, ey + 5, 2, 1, '#e86a8a'); }
   else if (o.face === 'feliz') { R(c, cx - 2, ey + 3, 4, 1, '#ffffff'); R(c, cx - 2, ey + 4, 4, 1, P.mouth); }
+  if (o.fant !== undefined) drawFantasia(c, cx, hy, torsoTop, d.hw >> 1, o.fant, d.torso);
   if (o.arms === 'hold') { linha(5, 3, manga); R(c, cx - 3, torsoTop + 5, 6, 3, skin); R(c, cx - 3, torsoTop + 7, 6, 1, skS); }
   if (o.arms === 'esfrega') { const k = (t >> 2) & 1; linha(5, 3, manga); R(c, cx - 4 + k, torsoTop + 4, 4, 4, skin); R(c, cx - k, torsoTop + 5, 4, 4, skin); R(c, cx - k, torsoTop + 5, 1, 4, skS); if (k) { R(c, cx - 7, torsoTop + 3, 2, 1, '#ffffff'); R(c, cx + 5, torsoTop + 3, 2, 1, '#ffffff'); } }
   if (o.golaCor) { R(c, cx - 5, torsoTop + 3, 4, 2, o.golaCor); R(c, cx + 1, torsoTop + 3, 4, 2, o.golaCor); R(c, cx - 1, torsoTop + 3, 2, 2, skin); }

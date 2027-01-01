@@ -122,6 +122,25 @@ function drawTemaNoAlto(c, f) {   // o nome do tema e o varalzinho, acima das ca
   };
   if (EX >= 34) _placas.push([30, pintar]); else pintar();
 }
+// todo mundo fantasiado no tema do mês: enfeite de cabeça e detalhes na roupa. cx = meio; hy = alto da cabeça; tt = começo do tronco; hw = meia largura
+function drawFantasia(c, cx, hy, tt, hw, tema, alt) {
+  const [, cores, des] = TEMAS_MES[tema], k = '#241c24';
+  const antenas = ponta => [-1, 1].forEach(d => { R(c, cx + d * 4, hy - 6, 1, 7, k); disc(c, cx + d * 5, hy - 7, 2, 2, ponta); });
+  const faixa = (y, cor) => R(c, cx - hw, y, hw * 2, 2, cor);
+  const pintas = (cor, n) => [[-4, 3], [3, 4], [-2, 8], [4, 9], [0, 5]].slice(0, n).forEach(([a, b]) => { if (b < alt) R(c, cx + a, tt + b, 2, 2, cor); });
+  if (tema === 0) { antenas('#f8d048'); faixa(tt + 3, k); if (alt > 8) faixa(tt + 7, k); }
+  else if (tema === 1) { [-1, 1].forEach(d => { for (let j = 0; j < 5; j++) R(c, cx + d * 5 - (j >> 1), hy - 4 + j, j + 1, 1, k); for (let j = 0; j < alt + 3; j++) R(c, d < 0 ? cx - hw - 4 - (j >> 2) : cx + hw + 1, tt + 1 + j, 3 + (j >> 2), 1, k); }); des(c, cx, tt + 5, 0); }
+  else if (tema === 2) { des(c, cx, hy - 3, ((cx / 30) | 0) % 3); pintas('#ffffff', 3); }
+  else if (tema === 3) { antenas(k); R(c, cx, tt + 1, 1, alt - 1, k); pintas(k, 4); }
+  else if (tema === 4) { des(c, cx, hy - 3, ((cx / 30) | 0) % 2); for (let i = 0; i < 3; i++) disc(c, cx - 5 + i * 5, tt + 4 + (i % 2) * 3, 1, 1, '#d8f4fc'); }
+  else if (tema === 5) { R(c, cx - 6, hy, 12, 1, '#f8d048'); des(c, cx, hy - 5, 0); pintas('#f8d048', 5); }
+  else if (tema === 6) { antenas('#c07ad8'); [-1, 1].forEach(d => { disc(c, cx + d * (hw + 6), tt + 3, 4, 4, '#f27aa8'); disc(c, cx + d * (hw + 5), tt + 10, 3, 3, '#c07ad8'); R(c, cx + d * (hw + 6), tt + 2, 2, 2, '#fffaf0'); }); }
+  else if (tema === 7) { R(c, cx - 11, hy + 1, 22, 2, '#d8a848'); R(c, cx - 6, hy - 4, 12, 5, '#f0c868'); R(c, cx - 6, hy - 1, 12, 2, '#c8402c'); for (let j = 0; j < 3; j++) R(c, cx - 3 + j, tt + j, 6 - j * 2, 1, '#c8402c'); }
+  else if (tema === 8) { ['#e8505a', '#f8c830', '#4ab870', '#4a86d0'].forEach((cor, j) => { R(c, cx - 7 + j, hy - 4 + j, 14 - j * 2, 1, cor); R(c, cx - 7 + j, hy - 3 + j, 1, 3, cor); R(c, cx + 6 - j, hy - 3 + j, 1, 3, cor); if (3 + j * 2 < alt) faixa(tt + 3 + j * 2, cor); }); }
+  else if (tema === 9) { for (let j = 0; j < 9; j++) R(c, cx - (j >> 1), hy - 8 + j, (j >> 1) * 2 + 1, 1, j % 4 < 2 ? '#e83a4a' : '#f8f0e0'); disc(c, cx, hy - 9, 2, 2, '#f8c830'); for (let x = -6; x < 6; x += 3) R(c, cx + x, tt + 2, 2, 2, '#f8f0e0'); }
+  else if (tema === 10) { R(c, cx - 8, hy - 1, 16, 3, '#4aa860'); [-6, -2, 2, 6].forEach(a => { R(c, cx + a - 1, hy - 3, 3, 2, '#f2c230'); R(c, cx + a, hy - 4, 1, 1, '#f2c230'); }); des(c, cx, tt + 6, 0); }
+  else [-6, -3, 0, 3, 6].forEach((a, i) => { const cor = ['#f27aa8', '#ffffff', '#c07ad8'][i % 3]; disc(c, cx + a, hy + (Math.abs(a) > 4 ? 2 : 0), 2, 2, cor); R(c, cx + a, hy + (Math.abs(a) > 4 ? 2 : 0), 1, 1, '#f8c830'); });
+}
 function drawFesta(c) {
   const f = place.festa; if (!f) return;
   const tema = f.tema !== undefined ? TEMAS_MES[f.tema] : null;
@@ -157,8 +176,9 @@ async function festaMesversario(meses) {
   const doce = meses >= 24, idade = meses < 24 ? meses + (meses === 1 ? ' mês' : ' meses') : ageLong();
   await cena('thamirez', [actor('thamirez', 26), actor('bruno', 52), actor('mamaleca', 132), actor('papaleco', 192)], 220, async () => {
     const tema = TEMAS_MES.indexOf(temaDoMes(meses));
-    place.festa = { frutas: !doce, velas: 1, tema, idade }; sfx('good'); burst('heart', 6, 100, 60);
-    await say('Feliz mesversário, Lilívia! ' + idade + ' hoje! O temazinho é ' + TEMAS_MES[tema][0] + '. ' + (doce ? 'A titia fez bolo e docinhos pra você.' : 'A titia preparou frutinhas picadas, uma mais colorida que a outra.'), { who: 'TITIA THAMIREZ' });
+    place.festa = { frutas: !doce, velas: 1, tema, idade }; const cor = TEMAS_MES[tema][1];
+    place.actors.forEach(a => Object.assign(a, { fant: tema, top: cor[0], coat: false, vet: false, spfc: false, hp: false, chefhat: false, hat: null, gola: undefined })); sfx('good'); burst('heart', 6, 100, 60);
+    await say('Feliz mesversário, Lilívia! ' + idade + ' hoje! O temazinho é ' + TEMAS_MES[tema][0] + ', e todo mundo veio fantasiado! ' + (doce ? 'A titia fez bolo e docinhos pra você.' : 'A titia preparou frutinhas picadas, uma mais colorida que a outra.'), { who: 'TITIA THAMIREZ' });
     await playMelody(PARABENS.slice(0, 13), 0.26);
     if (curStage() === 0) { add({ carinho: 30, diversao: 24, fome: 12 }); await say('A Lilívia ainda é bebezinha: olhou as frutinhas, achou lindo e ganhou a mamadeira.', { who: 'MAMALECA' }); }
     else { sfx('eat'); add({ carinho: 30, diversao: 30, fome: doce ? 16 : 30, higiene: -6 }); await say(doce ? 'Bolo, brigadeiro e muita risada. O Tio Bruno provou tudo primeiro!' : 'Banana, mamão e melão em pedacinhos. A Lilívia comeu com as duas mãos!', { who: 'TIO BRUNO' }); }
