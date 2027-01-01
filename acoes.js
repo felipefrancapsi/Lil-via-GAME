@@ -345,7 +345,7 @@ async function comPessoa(p) {
   }
 }
 async function comQuem(pessoas) {
-  pessoas = quemFicou(pessoas);
+  pessoas = quemFicou(pessoas).filter(p => nasceu(ID_DE[p.who]));
   let sel = 0; place.anim = null; place.aconteceu = false;
   await imprevisto(true);
   for (; ;) {
@@ -514,14 +514,14 @@ PLACES.edilene = async function () {
 PLACES.rayssa = async function () {
   const tem = ageM() >= PEER_MODEL.benicio.from;
   place.actors = [actor('rayssa', 32), actor('phelipe', 78)].concat(tem ? [Object.assign(actor('benicio', 124), { peer: true })] : []);
-  await say(tem ? sortear('rayssa1', ['Oi, princesa! O Benício ouviu o portão e já ficou todo agitado!', 'Entra, Lilívia! A casa está uma bagunça, mas é bagunça de criança feliz.', 'Olha quem chegou, filho! A sua amiga preferida!']) : sortear('rayssa0', ['Oi, princesa! O Benício está no soninho dele. Vem cá, que o colo é todo seu.', 'Shhh! O Benício acabou de dormir. Vamos conversar baixinho?']), { who: 'TIA RAYSSA' });
+  await say(!nasceu('benicio') ? 'Oi, princesa! Entra, que a casa é sua.' : tem ? sortear('rayssa1', ['Oi, princesa! O Benício ouviu o portão e já ficou todo agitado!', 'Entra, Lilívia! A casa está uma bagunça, mas é bagunça de criança feliz.', 'Olha quem chegou, filho! A sua amiga preferida!']) : sortear('rayssa0', ['Oi, princesa! O Benício está no soninho dele. Vem cá, que o colo é todo seu.', 'Shhh! O Benício acabou de dormir. Vamos conversar baixinho?']), { who: 'TIA RAYSSA' });
   await comQuem([{ t: 'Tia Rayssa', who: 'TIA RAYSSA', ach: 'rayssa', a: [
     ['Gravar vídeo', async () => { await jogo({ theme: 'danca', rounds: 4, title: 'LUZ, CÂMERA, AÇÃO!' }, { diversao: 22, carinho: 10, sono: -4 }, 'Corta! Ficou perfeito de primeira. A Lilívia nasceu para brilhar!', 'Saiu tremido e cheio de risada. O melhor vídeo do mundo!', 'TIA RAYSSA', 'rayssa'); }],
     ['Colo', 'No colo da Tia Rayssa tem cafuné, perfume bom e conversa mansa.', 'C'],
     ['Provar óculos', 'A Tia Rayssa pôs os óculos escuros na Lilívia. Que estilo!', 'B'],
     ['Espelho', 'As duas fizeram careta no espelho grande. O espelho fez igualzinho!', 'B'],
     ['Frutinha', 'A Tia Rayssa picou a fruta em formato de estrelinha.', 'F', 'f'],
-    ['Cantar', async () => { await cantar('A Tia Rayssa puxou a música da festa do Benício.', 'TIA RAYSSA'); }]] },
+    ['Cantar', async () => { await cantar(nasceu('benicio') ? 'A Tia Rayssa puxou a música da festa do Benício.' : 'A Tia Rayssa puxou uma música de festa.', 'TIA RAYSSA'); }]] },
   { t: 'Tio Phelipe', who: 'TIO PHELIPE', ach: 'phelipe', a: [
     ['Jogar bola', async () => { await jogo({ theme: 'danca', rounds: 4, title: 'CHUTE A GOL!' }, { diversao: 22, carinho: 8, sono: -6 }, 'Goooool! O Tio Phelipe saiu correndo de braços abertos pela sala!', 'A bola foi parar embaixo do sofá, e todo mundo caiu na risada.', 'TIO PHELIPE', 'phelipe'); }],
     ['Cavalinho', 'Pocotó, pocotó! O Tio Phelipe deu três voltas no tapete.', 'B'],
@@ -892,8 +892,8 @@ PLACES.tia_te = async function () {
 PLACES.clube = async function () {
   place.actors = [actor('papaleco', 28), actor('mamaleca', 72), actor('benicio', 114), actor('perola', 150)]; place.lx = 190;
   // todo mundo de roupa de praia: Mamaleca de maiô, Papaleco de regata e short
-  [{ swim: 'regata', top: '#ffffff', bottom: '#2a8a8a' }, { swim: 'maio', top: '#d8306a' }, { swim: 'regata', top: '#f08a3c', bottom: '#2a6ad8' }, { swim: 'maio', top: '#8a5ac8' }].forEach((r, i) => Object.assign(place.actors[i], r, { shoe: '#e8a040' })); place.boia = false; place.escorrega = null;
-  await say('O Alfenas Tênis Clube! A Lilívia ama esse lugar: olhou a piscina e já abriu o maior sorriso. O Benício e a Pérola também vieram!', { who: 'MAMALECA' });
+  [{ swim: 'regata', top: '#ffffff', bottom: '#2a8a8a' }, { swim: 'maio', top: '#d8306a' }, { swim: 'regata', top: '#f08a3c', bottom: '#2a6ad8' }, { swim: 'maio', top: '#8a5ac8' }].forEach((r, i) => { const a = place.actors.find(q => q.id === ['papaleco', 'mamaleca', 'benicio', 'perola'][i]); if (a) Object.assign(a, r, { shoe: '#e8a040' }); }); place.boia = false; place.escorrega = null;
+  await say(nasceu('benicio') ? 'O Alfenas Tênis Clube! A Lilívia ama esse lugar: olhou a piscina e já abriu o maior sorriso. O Benício e a Pérola também vieram!' : 'O Alfenas Tênis Clube! A Lilívia ama esse lugar: olhou a piscina e já abriu o maior sorriso. A Pérola também veio!', { who: 'MAMALECA' });
   add({ diversao: 14 });
   const boia = (txt, who) => async () => { place.boia = true; comecarAnim('perto', who); sfx('splash'); passar(15); add({ diversao: 24, higiene: 6, sono: -6, carinho: 6 }); place.cena = { obj: 'piscina', t0: T }; await say(txt, { who }); place.boia = false; place.anim = null; place.cena = null; };
   await comQuem([

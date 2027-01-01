@@ -129,5 +129,5 @@ const chuteAGol = () => jogarBola('gol', 'CHUTE A GOL', 'GOOOL do América! A to
 const serGoleira = () => jogarBola('defesa', 'LILÍVIA NO GOL', 'Que defesa! Nem o papai acreditou na goleira.', 'A bola entrou, mas ela riu tanto que valeu o jogo.');
 const comOBenicio = async () => {
   const antes = place.actors; place.actors = antes.concat([par('benicio', 140)]); add({ diversao: 20, carinho: 10, sono: -4 }); burst('note', 5, place.lx, 60);
-  await say('O Benício rolou a bola, ela devolveu de mão, e os dois saíram correndo atrás. Placar: muitas risadas.'); place.actors = antes;
+  await say(nasceu('benicio') ? 'O Benício rolou a bola, ela devolveu de mão, e os dois saíram correndo atrás. Placar: muitas risadas.' : 'A bola rolou, ela devolveu de mão e foi atrás. Placar: muitas risadas.'); place.actors = antes;
 };
