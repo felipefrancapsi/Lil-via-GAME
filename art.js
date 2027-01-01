@@ -234,6 +234,7 @@ function drawGirl(c, cx, fy, o) {
 // roupa de banho das crianças: biquíni (duas peças) ou sunga/short
 function roupaDeBanho(c, cx, topo, alt, hw, tipo) {
   R(c, cx - hw, topo, hw * 2, alt, P.skin);
+  if (tipo === 'banho') return;   // na banheira: sem roupa nem enfeite, coberta pela espuma
   const short = Math.max(4, Math.round(alt * 0.36));
   if (tipo === 'sunga') { R(c, cx - hw, topo + alt - short, hw * 2, short, '#2a6ad8'); R(c, cx - hw, topo + alt - short, hw * 2, 1, '#8ac0f8'); return; }
   const faixa = Math.max(3, Math.round(alt * 0.28)), y = topo + Math.max(2, Math.round(alt * 0.18));

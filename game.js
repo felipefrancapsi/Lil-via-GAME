@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v143';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v144';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -341,7 +341,7 @@ function drawHome(c) {
     R(c, 0, 0, 240, 112, 'rgba(10,12,50,0.38)');
   } else {
     const m = mood(), SC = 2;
-    const o = { stage, mood: m, t: T, bow: S.bow, nails: S.nails, hair: S.hair, pose: A.pose, eating: A.eating, hop: 0, crawl: false, tapete: true };
+    const o = { stage, mood: m, t: T, bow: S.bow, nails: S.nails, hair: S.hair, pose: A.pose, eating: A.eating, hop: 0, crawl: false, tapete: !banheiro, swim: banheiro ? 'banho' : undefined };
     if (m === 'happy' && T % 300 < 26) o.hop = -Math.round(Math.abs(Math.sin(T / 4)) * 3);
     if (A.hop) o.hop = -Math.round(Math.abs(Math.sin(T / 5)) * 4);
     let cx = 150, fy = 106, r;
@@ -366,11 +366,12 @@ function drawHome(c) {
     if (A.prop === 'mm') { drawMouse(c, 96, 100, false, T); drawMouse(c, 120, 100, true, T); }
     if (A.prop === 'bolhas') for (let i = 0; i < 8; i++) { const yy = 100 - ((T * 0.7 + i * 17) % 80), xx = 80 + i * 11 + Math.sin(T / 12 + i) * 4; disc(c, xx, yy, 3 + (i % 3), 3 + (i % 3), 'rgba(160,220,250,.7)'); R(c, xx - 1, yy - 2, 1, 1, '#fff'); }
     if (A.tub) {
-      const tubTop = chest + 4;
+      const tubTop = stage === 0 ? fy - 30 : stage === 1 ? fy - 22 : chest + 2;   // a espuma cobre até o peito
       R(c, cx - 46, tubTop, 92, fy + 6 - tubTop, '#f4f6fa'); R(c, cx - 49, tubTop, 98, 4, '#ffffff');
       R(c, cx - 46, tubTop + 4, 92, 2, '#bcd8f0'); R(c, cx - 46, fy + 2, 92, 4, '#cfdbe8');
       R(c, cx - 42, fy + 6, 6, 3, '#c0c8d4'); R(c, cx + 36, fy + 6, 6, 3, '#c0c8d4');
       for (let i = 0; i < 11; i++) { const xx = cx - 42 + i * 8 + Math.sin(T / 9 + i) * 2; disc(c, xx, tubTop - 1 - (i % 3), 3 + (i % 2), 2 + (i % 2), '#fff'); }
+      for (let i = 0; i < 7; i++) disc(c, cx - 21 + i * 7, tubTop - 2 - (i % 2) * 2 + Math.round(Math.sin(T / 11 + i)), 6, 4, i % 2 ? '#ffffff' : '#eef8ff');   // montinho de espuma na frente dela
       disc(c, cx, liliRect.y + 4, 8, 4, '#fff'); disc(c, cx - 6, liliRect.y + 1, 4, 3, '#fff'); disc(c, cx + 7, liliRect.y + 2, 3, 3, '#fff');
       for (let i = 0; i < 7; i++) { const yy = tubTop - 6 - ((T * 0.6 + i * 13) % 50), xx = cx - 44 + i * 14; if (yy > 20) c.drawImage(ICON.bubble, Math.round(xx), Math.round(yy)); }
     }
@@ -1674,7 +1675,7 @@ async function boot() {
   mode = 'title';
   tapHandler = null;
   for (; ;) {
-    await nextPress();
+    window.naCapa = true; await nextPress(); window.naCapa = false;
     if (S) {
       const i = await choose(['CONTINUAR', 'NOVO JOGO'], { cols: 1, boxW: 120, cancel: false, prompt: 'Bem-vinda de volta!' });
       if (i === 1) { const r = await choose(['NÃO', 'SIM'], { cols: 2, boxW: 120, prompt: 'Começar outra Lilívia? A de agora fica guardada.' }); if (r !== 1) continue; await arquivarLili(); S = null; await newGame(); }

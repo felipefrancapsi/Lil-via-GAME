@@ -110,9 +110,9 @@
       var procura = function () { if (!document.hidden) reg.update().catch(function () {}); };
       document.addEventListener('visibilitychange', procura); setInterval(procura, 300000);
     }).catch(function () {});
-    setInterval(function () {   // só recarrega parado, sem fala, menu ou brincadeira; o progresso é salvo antes
-      if (!nova || dlg || menuUI || overlay || mini || !(mode === 'home' || mode === 'town' && !town.busy || mode === 'title')) return;
-      nova = false; if (mode !== 'title') save(); location.reload();
+    setInterval(function () {   // nunca no meio do jogo: só recarrega na capa, antes do primeiro toque
+      if (!nova || !window.naCapa) return;
+      nova = false; location.reload();
     }, 2000);
   }
 </script>
