@@ -40,7 +40,9 @@ function mobiliario() {
   const L = transito(), pontos = [], lixeiras = [], bichos = [];
   const cidades = ['ALFENAS'].concat(TOWN.areas.map(a => a[0]));
   const livre = (r, x) => TOWN.ruas.every(([t, a, b]) => r < a || r > b || Math.abs(x - (t * 16 + 16)) > 70);
-  const achar = (t, quer) => { for (let d = 0; d < (t.ate - t.de) / 2; d += 12) for (const x of [quer + d, quer - d]) if (x > t.de + 40 && x < t.ate - 40 && livre(t.r, x)) return x; return null; };
+  const portas = TOWN.doors.concat(TOWN.pontos).map(d => [d.x * 16 + 8, d.y * 16]).concat(TOWN.lojinhas.map(l => [l[2] * 16 + 24, l[3] * 16]));
+  const naPorta = (r, x) => portas.some(([a, b]) => Math.abs(a - x) < 72 && Math.abs(b - meioAv(r)) < 96);   // ponto e lixeira não ficam na frente dos lugares
+  const achar = (t, quer) => { for (let d = 0; d < t.ate - t.de; d += 12) for (const x of [quer + d, quer - d]) if (x > t.de + 40 && x < t.ate - 40 && livre(t.r, x) && !naPorta(t.r, x)) return x; return null; };
   const novo = (t, sentido, tipo, dados) => {
     const fixo = meioAv(t.r) + 6 * sentido, q = Object.assign({ cidade: t.cidade, pedaco: t.cidade, vert: false, fixo, de: t.de, ate: t.ate, sentido, tipo, len: TAM[tipo] || 38, v: .45, cor: ONIBUS_DA_CIDADE[t.cidade], cruzos: t.cruzos, entrega: null }, dados);
     for (let p = t.de + 30; p < t.ate - 40; p += 37) { q.p = p; if (temVaga(false, fixo, p, q)) { q.casa = { vert: false, fixo, de: t.de, ate: t.ate, sentido, cruzos: t.cruzos, n: sentido > 0 ? 1 : 0 }; L.push(q); return; } }
