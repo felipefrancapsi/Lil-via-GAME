@@ -179,9 +179,27 @@ const plataforma = (c, emps, t) => {
   for (let i = 0; i < 5; i++) { const k = (t * .02 + i * 58) % 280; viajante(c, k - 20, 100, i); }   // chegando de viagem
   R(c, 226, 92, 9, 13, '#24243a'); R(c, 227, 93, 7, 11, '#3a9a58'); R(c, 225, 90, 11, 3, '#24243a');
 };
+// cada rodoviária com a cara da sua região: cor da fachada, do telhado, um painel e o que se vê atrás
+const REGIOES_DA_RODO = {
+  'ALFENAS': ['#f0e8d8', '#b8442e', '#8a2e1e', 'cafe'], 'PARAGUAÇU': ['#f6ecd0', '#3f7a4a', '#2a5a34', 'igreja'], 'POÇOS': ['#f4e4e0', '#6a4a8a', '#4a2e6a', 'serra'],
+  'POUSO ALEGRE': ['#e8eef6', '#2a5aa8', '#1a3a78', 'catedral'], 'VARGINHA': ['#dde8e0', '#5a6a82', '#3a4458', 'et'], 'FRANCA': ['#f6e0c0', '#a85a24', '#7a3a10', 'basquete'],
+  'OLÍMPIA': ['#d8f2fa', '#f0782a', '#c0500e', 'parque'], 'UBERLÂNDIA': ['#e4e6ea', '#1a8a7a', '#0e5a50', 'cidade']
+};
+function emblemaDaRegiao(c, cx, cy, qual) {   // um quadrinho de 40 x 26, centrado em (cx, cy)
+  const O = '#24243a'; R(c, cx - 21, cy - 14, 42, 28, O); R(c, cx - 20, cy - 13, 40, 26, '#bfe6fa'); R(c, cx - 20, cy + 7, 40, 6, '#6aaa5a');
+  if (qual === 'cafe') [-12, 0, 12].forEach(a => { disc(c, cx + a, cy + 3, 6, 6, '#2a5a3a'); disc(c, cx + a - 1, cy + 1, 4, 4, '#3a7a4a'); R(c, cx + a - 2, cy + 3, 2, 2, '#d8303a'); R(c, cx + a + 2, cy, 2, 2, '#d8303a'); });
+  else if (qual === 'igreja') { R(c, cx - 9, cy - 3, 18, 13, '#f4f4f0'); R(c, cx - 4, cy - 10, 8, 8, '#f4f4f0'); for (let i = 0; i < 4; i++) R(c, cx - i, cy - 13 + i, i * 2 + 1, 1, '#b8503a'); R(c, cx - 2, cy + 3, 5, 7, '#6a4428'); disc(c, cx, cy - 6, 2, 2, '#4a90c8'); }
+  else if (qual === 'serra') { for (let y = 0; y < 18; y++) { R(c, cx - 9 - (y >> 1), cy - 8 + y, y + 2, 1, '#3f7a52'); R(c, cx + 7 - (y >> 1), cy - 5 + Math.min(y, 14), y + 1, 1, '#528a5a'); } for (let x = -20; x < 20; x++) R(c, cx + x, cy - 5 - (x >> 2), 1, 1, O); const bx = Math.round(Math.sin(T / 30) * 12); R(c, cx + bx - 3, cy - 3 - (bx >> 2), 7, 6, '#d8303a'); R(c, cx + bx - 2, cy - 2 - (bx >> 2), 5, 2, '#ffffff'); }
+  else if (qual === 'catedral') { [-11, 6].forEach(a => { R(c, cx + a, cy - 7, 6, 17, '#f0d8a8'); for (let i = 0; i < 3; i++) R(c, cx + a + 2 - i, cy - 10 + i, i * 2 + 2, 1, '#8a4a2a'); R(c, cx + a + 2, cy - 13, 1, 3, O); }); R(c, cx - 5, cy - 2, 11, 12, '#e8c890'); disc(c, cx, cy + 1, 2, 2, '#4a90c8'); R(c, cx - 2, cy + 5, 5, 5, '#6a4428'); }
+  else if (qual === 'et') { R(c, cx - 20, cy - 13, 40, 20, '#2a2c5a'); [[-14, -9], [12, -10], [16, 0], [-16, 1]].forEach(([a, b]) => R(c, cx + a, cy + b, 1, 1, '#ffffff')); const f = Math.round(Math.sin(T / 20) * 2); disc(c, cx, cy - 6 + f, 6, 5, '#8ad8f8'); disc(c, cx, cy - 2 + f, 14, 4, '#c8ccd8'); [-9, -3, 3, 9].forEach((a, i) => R(c, cx + a, cy - 2 + f, 2, 2, ((T >> 3) + i) & 1 ? '#f8e040' : '#f04a6a')); disc(c, cx, cy + 5, 4, 3, '#8ac860'); R(c, cx - 2, cy + 4, 1, 2, O); R(c, cx + 2, cy + 4, 1, 2, O); R(c, cx - 2, cy + 8, 5, 4, '#8ac860'); }
+  else if (qual === 'basquete') { disc(c, cx - 7, cy, 10, 10, O); disc(c, cx - 7, cy, 9, 9, '#f08028'); R(c, cx - 16, cy, 19, 1, O); R(c, cx - 7, cy - 9, 1, 19, O); R(c, cx + 6, cy + 1, 8, 8, '#6a3a18'); R(c, cx + 6, cy + 5, 13, 5, '#6a3a18'); R(c, cx + 6, cy + 10, 14, 2, O); }
+  else if (qual === 'parque') { R(c, cx - 20, cy + 6, 40, 7, '#3aa8e8'); R(c, cx + 9, cy - 10, 3, 18, '#c8ccd8'); for (let i = 0; i < 20; i++) R(c, cx + 9 - i, cy - 10 + i - Math.round(Math.sin(i / 3) * 2), 3, 3, '#e8404a'); for (let i = 0; i < 14; i++) R(c, cx + 11 + Math.round(Math.sin(i / 2) * 3), cy - 8 + i, 3, 1, '#f8c820'); disc(c, cx - 12, cy + 7, 4, 2, '#f07ab0'); }
+  else { [[-16, 10], [-7, 20], [3, 15], [11, 8]].forEach(([a, h]) => { R(c, cx + a, cy + 10 - h, 7, h, '#7a8aa8'); for (let y = cy + 12 - h; y < cy + 8; y += 4) { R(c, cx + a + 1, y, 2, 2, '#f8e08a'); R(c, cx + a + 4, y, 2, 2, '#f8e08a'); } }); disc(c, cx + 18, cy + 5, 4, 5, '#3a8a4a'); }
+}
 const cenaRodoviaria = (nome, emps) => (c, t) => {
-  ceuDaqui(c); R(c, 10, 22, 220, 40, '#f0e8d8'); for (let x = 18; x < 220; x += 25) { R(c, x, 36, 16, 20, isNight() ? '#f8e08a' : '#7ab0d0'); R(c, x + 7, 36, 2, 20, '#f0e8d8'); }
-  R(c, 4, 18, 232, 7, '#b8442e'); R(c, 4, 25, 232, 2, '#8a2e1e'); letreiroRodo(c, 'RODOVIÁRIA DE ' + nome, 3, '#2a5aa8'); plataforma(c, emps, t); taxi(c, 120, 82);
+  const [parede, telha, beira, qual] = REGIOES_DA_RODO[nome] || REGIOES_DA_RODO.ALFENAS;
+  ceuDaqui(c); R(c, 10, 22, 220, 40, parede); for (let x = 18; x < 220; x += 25) { R(c, x, 36, 16, 20, isNight() ? '#f8e08a' : '#7ab0d0'); R(c, x + 7, 36, 2, 20, parede); }
+  R(c, 4, 18, 232, 7, telha); R(c, 4, 25, 232, 2, beira); letreiroRodo(c, 'RODOVIÁRIA DE ' + nome, 3, '#2a5aa8'); plataforma(c, emps, t); taxi(c, 120, 82); emblemaDaRegiao(c, 120, 31, qual);
 };
 const cenaTiete = (c, t) => {   // o telhado comprido de cúpulas do Tietê
   ceuDaqui(c); for (let i = 0; i < 6; i++) { disc(c, 20 + i * 40, 30, 22, 12, '#24243a'); disc(c, 20 + i * 40, 31, 21, 11, i % 2 ? '#d8d8dc' : '#c4c4cc'); }
@@ -250,21 +268,24 @@ function vaiEVemDoTaxi(c, x0, xp, x1, y, atraso = 0) {
   else if (k < 390) { taxi(c, xp, y); if (k > 170 && k < 330) viajante(c, xp - 34 + (k - 170) / 160 * 24, y - 7, 3 + (atraso % 3)); }
   else if (k < 500) taxi(c, xp + (x1 - xp) * ((k - 390) / 110) ** 2, y);
 }
-const predioDaRodoviaria = (c, x, y, emps) => {   // grandona: saguão, plataforma com dois ônibus, gente chegando e a baia dos táxis
+const predioDaRodoviaria = (c, x, y, emps, regiao = 'ALFENAS') => {   // grandona: saguão, plataforma com dois ônibus, gente chegando e a baia dos táxis
   const O = '#24243a';
-  R(c, x - 40, y - 12, 128, 52, '#b8b4ac'); R(c, x - 36, y - 2, 120, 20, O); R(c, x - 35, y - 1, 118, 18, '#f0e8d8');
+  R(c, x - 40, y - 12, 128, 52, '#b8b4ac'); R(c, x - 36, y - 2, 120, 20, O); const [parede, telha, beira, qual] = REGIOES_DA_RODO[regiao] || REGIOES_DA_RODO.ALFENAS;
+  R(c, x - 35, y - 1, 118, 18, parede);
   for (let i = -31; i < 76; i += 13) R(c, x + i, y + 3, 9, 11, isNight() ? '#f8e08a' : '#7ab0d0');
   R(c, x + 17, y + 2, 14, 15, '#5a4a3a'); R(c, x + 18, y + 3, 12, 14, '#bfe4f8'); R(c, x + 24, y + 3, 1, 14, '#5a4a3a');
-  R(c, x - 40, y - 10, 128, 9, O); R(c, x - 39, y - 9, 126, 7, '#b8442e'); R(c, x - 39, y - 3, 126, 1, '#8a2e1e');
+  R(c, x - 40, y - 10, 128, 9, O); R(c, x - 39, y - 9, 126, 7, telha); R(c, x - 39, y - 3, 126, 1, beira);
+  if (regiao !== 'TIETÊ') emblemaDaRegiao(c, x + 24, y - 20, qual);
   emps.forEach((e, i) => onibusDeLado(c, x - 7 + i * 62, y + 34, 1, e));
   R(c, x - 40, y + 35, 128, 6, '#d8d0c0'); R(c, x - 40, y + 35, 128, 1, '#f2c230');
   R(c, x - 40, y + 41, 128, 12, '#6a6e7a'); for (let i = -36; i < 84; i += 16) R(c, x + i, y + 41, 8, 1, '#f8d95e');   // a baia dos táxis, junto da rua
   for (let i = 0; i < 4; i++) { const k = (T * .35 + i * 37) % 120; viajante(c, x - 30 + k, y + 40, i); }
   taxi(c, x + 72, y + 50); vaiEVemDoTaxi(c, x - 24, x + 22, x + 50, y + 50);
 };
-const miniRodoviaria = (c, x, y) => predioDaRodoviaria(c, x, y, ['sc', 'gar']);
+const miniDaRegiao = regiao => (c, x, y) => predioDaRodoviaria(c, x, y, ['sc', 'gar'], regiao);
+const miniRodoviaria = miniDaRegiao('ALFENAS');
 const miniUrbano = (c, x, y) => { R(c, x - 2, y + 9, 52, 23, '#f4f4f0'); R(c, x + 2, y + 13, 44, 3, '#1a7a3a'); for (let i = 4; i < 44; i += 10) R(c, x + i, y + 20, 6, 12, '#5a7a8a'); c.save(); c.translate(x + 22, y + 34); c.scale(.6, .6); onibusDeLado(c, 0, 0, 1, 'alf'); c.restore(); };
-const miniTiete = (c, x, y) => { predioDaRodoviaria(c, x, y, ['com', 'sc']); for (let i = 0; i < 6; i++) { disc(c, x - 29 + i * 21, y - 8, 11, 7, '#24243a'); disc(c, x - 29 + i * 21, y - 7, 10, 6, i % 2 ? '#d8d8dc' : '#c4c4cc'); } };
+const miniTiete = (c, x, y) => { predioDaRodoviaria(c, x, y, ['com', 'sc'], 'TIETÊ'); for (let i = 0; i < 6; i++) { disc(c, x - 29 + i * 21, y - 8, 11, 7, '#24243a'); disc(c, x - 29 + i * 21, y - 7, 10, 6, i % 2 ? '#d8d8dc' : '#c4c4cc'); } };
 const miniIluminar = (c, x, y) => { R(c, x - 2, y + 9, 52, 23, '#24243a'); R(c, x - 1, y + 10, 50, 21, '#fff6e0'); R(c, x - 1, y + 10, 50, 4, '#f8a81a'); [2, 13, 24, 35].forEach(a => painelSolar(c, x + a, y + 2)); R(c, x + 5, y + 18, 14, 9, '#7ab0d0'); R(c, x + 30, y + 18, 9, 13, '#8a5a3a'); disc(c, x + 45, y + 3, 4, 4, '#ffd830'); };
 const cenaIluminar = (c, t) => {
   R(c, 0, 0, 240, 112, '#fff4dc'); R(c, 0, 76, 240, 36, '#c8c4bc'); R(c, 0, 76, 240, 3, '#9a968e'); sinal(c, 14, 24, 60, 40, isNight() ? '#2a2c5a' : '#bfe4f8'); disc(c, 56, 34, 7, 7, '#ffd830');
@@ -302,7 +323,7 @@ const cenaIluminar = (c, t) => {
     ['olimpia', 'OLÍMPIA', 'OLÍMPIA', ['com', 'sc'], 'A rodoviária de Olímpia. Muita gente chegando de mala e boia!'],
     ['uber', 'UBERLÂNDIA', 'UBERLÂNDIA', ['com', 'gar'], 'A rodoviária de Uberlândia, a Castelo Branco!']].forEach(([s, cidade, curto, emps, fala]) => {
     const tiete = s === 'sp';
-    criarParada('rodo_' + s, naCidade(cidade), tiete ? 'Terminal Rodoviário do Tietê' : 'Rodoviária de ' + curto, tiete ? 'RODOVIÁRIA\nTIETÊ' : 'RODOVIÁRIA', tiete ? cenaTiete : cenaRodoviaria(curto, emps), tiete ? miniTiete : miniRodoviaria, ACOES_DA_RODOVIARIA, fala);
+    criarParada('rodo_' + s, naCidade(cidade), tiete ? 'Terminal Rodoviário do Tietê' : 'Rodoviária de ' + curto, tiete ? 'RODOVIÁRIA\nTIETÊ' : 'RODOVIÁRIA', tiete ? cenaTiete : cenaRodoviaria(curto, emps), tiete ? miniTiete : miniDaRegiao(curto), ACOES_DA_RODOVIARIA, fala);
   });
   [['pouso', 'POUSO ALEGRE', 'planalto'], ['uber', 'UBERLÂNDIA', 'sorriso']].forEach(([s, cidade, emp]) => criarParada('terminal_' + s, naCidade(cidade), 'Terminal Central dos ônibus', 'TERMINAL\nCENTRAL', cenaTerminalUrbano('TERMINAL CENTRAL', [emp, emp === 'sorriso' ? 'autotrans' : emp]), miniUrbano, ACOES_DA_RODOVIARIA, 'O Terminal Central! Os ônibus da cidade param todos aqui.'));
   [PLACAS_SOL, OBRAS_SOL].forEach(L => { for (let i = L.length - 1; i >= 0; i--) if (usados.some(v => Math.abs(v[0] * 16 - L[i].x) < 70 && Math.abs(v[1] * 16 - L[i].y) < 50)) L.splice(i, 1); });
