@@ -362,8 +362,67 @@ const cenaIluminar = (c, t) => {
     criarParada('rodo_' + s, naCidade(cidade), tiete ? 'Terminal Rodoviário do Tietê' : 'Rodoviária de ' + curto, tiete ? 'RODOVIÁRIA\nTIETÊ' : 'RODOVIÁRIA', tiete ? cenaTiete : cenaRodoviaria(curto, emps), tiete ? miniTiete : miniDaRegiao(curto), ACOES_DA_RODOVIARIA, fala);
   });
   [['pouso', 'POUSO ALEGRE', 'planalto'], ['uber', 'UBERLÂNDIA', 'sorriso']].forEach(([s, cidade, emp]) => criarParada('terminal_' + s, naCidade(cidade), 'Terminal Central dos ônibus', 'TERMINAL\nCENTRAL', cenaTerminalUrbano('TERMINAL CENTRAL', [emp, emp === 'sorriso' ? 'autotrans' : emp]), miniUrbano, ACOES_DA_RODOVIARIA, 'O Terminal Central! Os ônibus da cidade param todos aqui.'));
+  // uma oficina mecânica em cada cidade
+  PEOPLE.mecanico = { nm: 'MECÂNICO', skin: '#c89070', hair: '#2a1a16', style: 'short', top: '#3a5a8a', bottom: '#2a3a5a', hat: '#c83040', beard: 'rala' }; ID_DE['MECÂNICO'] = 'mecanico';
+  ['ALFENAS'].concat(TOWN.areas.map(a => a[0])).forEach((cidade, i) => {
+    const id = 'mec_' + i, curto = cidade.split(' ')[0] === 'SÃO' ? cidade : cidade.replace(' DE CALDAS', ''), nome = 'Oficina Mecânica de ' + curto[0] + curto.slice(1).toLowerCase().replace(/ (.)/, (m, l) => ' ' + l.toUpperCase());
+    const lote = i ? naCidade(cidade) : tomarLote(perto(70, 11));
+    if (!lote) return;
+    criarParada(id, lote, nome, 'OFICINA', cenaOficina, miniOficina, [], '');
+    COBERTOS.push(id);
+    PLACES[id] = async function () {
+      place.lx = 210; place.actors = [actor('papaleco', 20), actor('mamaleca', 56), actor('mecanico', 196)];
+      await say(S.quebrado ? 'Ih, esse motor está tossindo. Deixa comigo que eu resolvo.' : 'Opa! Carro novinho assim? Só se for para uma revisão.', { who: 'MECÂNICO' });
+      for (; ;) {
+        const r = await choose([S.quebrado ? 'Consertar o carro' : 'Fazer revisão', 'Olhar as ferramentas', 'Ir embora'], { cols: 1, prompt: nome });
+        if (r === 0) await consertoDoCarro();
+        else if (r === 1) { add({ diversao: 8 }); await say('Chave de boca, macaco, calibrador... Ela quis levar tudo para casa.', { who: 'MAMALECA' }); }
+        else break;
+      }
+      place.lx = 190;
+    };
+  });
   [PLACAS_SOL, OBRAS_SOL].forEach(L => { for (let i = L.length - 1; i >= 0; i--) if (usados.some(v => Math.abs(v[0] * 16 - L[i].x) < 70 && Math.abs(v[1] * 16 - L[i].y) < 50)) L.splice(i, 1); });
 })();
+
+// ---------- a oficina mecânica ----------
+const oficinaDaqui = () => lugaresDaCidade().find(q => q.id.startsWith('mec_'));
+function miniOficina(c, x, y) {
+  const O = '#24243a'; R(c, x - 2, y + 7, 52, 25, O); R(c, x - 1, y + 8, 50, 23, '#d8d4c8'); R(c, x - 2, y + 7, 52, 5, '#c83040');
+  R(c, x + 5, y + 15, 24, 17, O); R(c, x + 6, y + 16, 22, 16, '#4a5060'); R(c, x + 9, y + 26, 16, 4, '#c8ccd8'); disc(c, x + 11, y + 30, 2, 2, O); disc(c, x + 22, y + 30, 2, 2, O);   // o portão aberto, com um carro
+  disc(c, x + 39, y + 22, 7, 7, O); disc(c, x + 39, y + 22, 3, 3, '#c8ccd8');   // o pneu na parede
+}
+function cenaOficina(c, t) {
+  const O = '#24243a'; R(c, 0, 0, 240, 112, '#d8d4c8'); R(c, 0, 84, 240, 28, '#8a8a92'); R(c, 0, 84, 240, 2, '#6a6a72'); R(c, 0, 0, 240, 6, '#c83040');
+  R(c, 14, 20, 60, 34, '#a8784a'); [[22, 26], [36, 30], [50, 26], [62, 32]].forEach(([x, y]) => { R(c, x, y, 3, 18, '#c8ccd8'); disc(c, x + 1, y, 4, 3, '#c8ccd8'); });   // as ferramentas
+  [0, 1, 2].forEach(i => { disc(c, 216, 80 - i * 13, 14, 7, O); disc(c, 216, 80 - i * 13, 5, 2, '#5a6070'); });   // pilha de pneus
+  R(c, 92, 14, 78, 15, O); R(c, 93, 15, 76, 13, '#fffaf0'); Font.draw(c, 'OFICINA', 131 - (Font.width('OFICINA') >> 1), 18, '#c83040');
+}
+// conserto: cada A é um aperto de chave; no sexto o motor pega
+async function consertoDoCarro() {
+  const revisao = !S.quebrado, total = revisao ? 3 : 6, O = '#24243a'; let n = 0, bateu = -99;
+  await rodada(c => {
+    cenaOficina(c, T);
+    c.save(); c.translate(96, 96); c.scale(3, 3); drawCarrinho(c, 0, 0, 'lado'); c.restore();
+    R(c, 134, 40, 4, 26, O); R(c, 112, 38, 26, 4, '#c8ccd8');   // o capô levantado
+    if (n < total && !revisao) for (let i = 0; i < 4; i++) { const q = ((T / 60) + i / 4) % 1; disc(c, 128 + Math.sin(q * 8 + i) * 5, 58 - q * 34, 3 + q * 5, 3 + q * 4, 'rgba(90,90,100,' + (.8 - q * .7) + ')'); }
+    const sobe = T - bateu < 8 ? 4 : 0; R(c, 150, 46 + sobe, 4, 18, '#c8ccd8'); disc(c, 152, 44 + sobe, 6, 5, '#c8ccd8'); R(c, 150, 38 + sobe, 4, 5, '#d8d4c8');   // a chave
+    drawPerson(c, 170, 100, Object.assign({}, PEOPLE.mecanico, { t: T }));
+    R(c, 56, 96, 128, 14, O); R(c, 57, 97, 126, 12, '#fffaf0'); const txt = n < total ? 'A: apertar ' + n + '/' + total : 'Vrum! Pronto!'; Font.draw(c, txt, 120 - (Font.width(txt) >> 1), 100, O);
+  }, async () => {
+    while (n < total) { const k = await nextPress(); if (k === 'b') return; if (k === 'a') { n++; bateu = T; tone(160 + n * 60, .1, 'square', .05); } }
+    sfx('good'); burst('star', 5, 120, 40); await wait(900);
+  });
+  if (n < total) return;
+  S.quebrado = false; S.rodou = 0; add({ diversao: 8, carinho: 6 }); save();
+  await say(revisao ? 'Revisão feita: óleo de cotovelo e tudo no lugar. Boa viagem!' : 'Prontinho! O motor voltou a cantar. Ela bateu palma!', { who: 'MECÂNICO' });
+}
+// o carro quebrado solta fumaça no mapa
+const _ruaVivaSemFumaca = drawRuaViva;
+drawRuaViva = function (c, left, top, frente = false) {
+  _ruaVivaSemFumaca(c, left, top, frente);
+  if (frente && S && S.quebrado && viagem && viagem.car) for (let i = 0; i < 4; i++) { const q = ((T / 50) + i / 4) % 1; disc(c, Math.round(viagem.car.x + Math.sin(q * 7 + i) * 4), Math.round(viagem.car.y - 16 - q * 26), 2 + q * 5, 2 + q * 4, 'rgba(80,80,92,' + (.75 - q * .65) + ')'); }
+};
 
 // ---------- os zoológicos de Varginha e de Franca ficam na ponta da cidade, perto da saída ----------
 (function zoologicosNaSaida() {

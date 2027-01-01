@@ -58,7 +58,7 @@ function toqueNoMapa(x, y) {
   }
   if (dentro(x, y, botaoMapa())) { irParaASaida(); return; }
   if (bairrosDe(v.cidade).length && dentro(x, y, botaoBairro())) { press('bairros'); return; }
-  if (dentro(x, y, botaoTanque()) && postoDaqui()) { irAte(postoDaqui()); return; }
+  if (dentro(x, y, botaoTanque())) { const para = S.quebrado ? oficinaDaqui() : postoDaqui(); if (para) { irAte(para); return; } }
   if (v.ponteiro && dentro(x, y, v.ponteiro)) { irAte(v.sel); return; }
   const l = casaNoToque(x, y); if (l) irAte(l); else irParaOPonto(...pontoDaCidade(x, y));
 }

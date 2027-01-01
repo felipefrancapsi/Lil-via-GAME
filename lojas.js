@@ -4,10 +4,11 @@
 
 // ---------- o tanque do carro: nunca acaba, mas quase vazio o carro anda devagar ----------
 const tanque = () => (S && S.tanque !== undefined ? S.tanque : 100);
-const lento = () => tanque() <= 10 ? .45 : 1;
+const lento = () => tanque() <= 10 || S && S.quebrado ? .45 : 1;
 // o pneu vai gastando junto com a gasolina; calibrar no posto deixa ele em dia
 const pneu = () => (S && S.pneu !== undefined ? S.pneu : 100);
-function gastarTanque(n) { if (S) { S.tanque = Math.max(0, tanque() - n); S.pneu = Math.max(0, pneu() - n * .7); } }
+// de vez em quando, depois de umas viagens, o carro quebra e precisa da oficina
+function gastarTanque(n) { if (!S) return; S.tanque = Math.max(0, tanque() - n); S.pneu = Math.max(0, pneu() - n * .7); if (!S.quebrado && (S.rodou = (S.rodou || 0) + 1) > 6 && Math.random() < .2) { S.quebrado = true; S.rodou = 0; } }
 
 // ---------- os gestos das lojas ----------
 const somDaLoja = (quem, notas, tipo, fala) => async () => {
@@ -314,5 +315,5 @@ function drawTanque(c) {
   // o pneu, com a calota
   disc(c, x + 8, y + 20, 5, 5, O); disc(c, x + 8, y + 20, 2, 2, '#c8ccd8'); R(c, x + 8, y + 20, 1, 1, O);
   R(c, x + 16, y + 18, 38, 5, '#c8c0b0'); R(c, x + 16, y + 18, Math.round(m * .38), 5, gasto ? '#e83848' : '#3aa85a');
-  const s = baixo ? 'ABASTEÇA!' : gasto ? 'CALIBRE!' : ''; if (s) { const sw = Font.width(s) + 8; R(c, x, y + h + 1, sw, 13, '#e83848'); Font.draw(c, s, x + 4, y + h + 4, '#ffffff'); }
+  const s = S && S.quebrado ? 'QUEBROU!' : baixo ? 'ABASTEÇA!' : gasto ? 'CALIBRE!' : ''; if (s) { const sw = Font.width(s) + 8; R(c, x, y + h + 1, sw, 13, '#e83848'); Font.draw(c, s, x + 4, y + h + 4, '#ffffff'); }
 }
