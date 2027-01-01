@@ -358,7 +358,7 @@ async function comQuem(pessoas) {
   for (; ;) {
     const ajuda = socorro();
     const marcas = marcasDaCasa(pessoas), antes = ajuda.length + marcas.length;   // a marca da casa vem primeiro
-    const n = antes + pessoas.length, i = await choose(ajuda.map(a => a[0]).concat(marcas.map(a => a[0]), pessoas.map(p => p.t), ['Tirar foto', 'Ir embora']), { cols: 2, start: ajuda.length ? 0 : sel, prompt: avisoSocorro(ajuda) || 'Com quem?',
+    const n = antes + pessoas.length, i = await choose(ajuda.map(a => a[0]).concat(marcas.map(a => a[0]), pessoas.map(p => p.t), ['Tirar foto', place.voltar || 'Ir embora']), { cols: 2, start: ajuda.length ? 0 : sel, prompt: avisoSocorro(ajuda) || 'Com quem?',
       tap: (x, y) => {   // tocar na pessoa abre o menu dela; tocar na Lilívia dá carinho
         if (y < 0 || y > 108) return;
         let k = -1, d = 24; pessoas.forEach((p, j) => { const a = place.actors.find(q => (q.nm || '').toUpperCase() === p.who); if (a && Math.abs(a.x - x) < d) { d = Math.abs(a.x - x); k = j; } });
@@ -446,7 +446,7 @@ PLACES.consultorio = async function () {
 
 // ---------- Voinha e Voinho ----------
 const GENTE_DA_VOINHA = () => [
-    { t: 'Voinha Edna', who: 'VOINHA EDNA', a: [
+    { t: 'Voinha Edna', who: 'VOINHA EDNA', a: [...acaoDoJoelho(),
       ['Cozinhar!', async () => { const feito = await cookMenu(RECIPES_V, 'VOINHA EDNA', 'cozinhar', 'bolo', 'voinha'); if (/^(Bolo|Pudim)/.test(feito || '')) await entrega(feito, 'bruno', 'VOINHA EDNA'); }],
       ['Festa do buffet', festaBuffet],
       ['Colo da Voinha', 'A Voinha deu um abraço bem apertado e um beijo estalado!|No colo da Voinha tem cheirinho de bolo e muito cafuné.|"Minha netinha linda! Quer um beijo de açúcar?"', 'C'],
@@ -457,7 +457,7 @@ const GENTE_DA_VOINHA = () => [
       ['Ver fotos', 'A Voinha abriu o álbum e contou quem é quem na família. A Lilívia apontou uma por uma.', 'S']] },
     { t: 'Voinho Wandinho', who: 'VOINHO WANDINHO', ach: 'wandinho', a: [
       ['Cavalinho', 'O Voinho fez cavalinho nas costas e a Lilívia riu até a barriga doer!|Upa, upa, cavalinho! O Wandinho trotou pela cozinha com a Lilívia nas costas.', 'A', 'h'],
-      ['Ir pescar', async () => { await say('O Voinho pegou a vara e o chapéu: "Bora pescar! Hoje o tucunaré não me escapa!"', { who: 'VOINHO WANDINHO' }); await visitInside('lago'); await say(ehSabado() ? 'De volta! Quando a Voinha chegar da feira, vai ter peixe fresco.' : 'De volta à cozinha! A Voinha já está com a frigideira pronta.', { who: ehSabado() ? 'VOINHO WANDINHO' : 'VOINHA EDNA' }); }],
+      ['Ir pescar', async () => { await say('O Voinho pegou a vara e o chapéu: "Bora, pescar? Hoje o tucunaré não me escapa!"', { who: 'VOINHO WANDINHO' }); await visitInside('lago'); await say(ehSabado() ? 'De volta! Quando a Voinha chegar da feira, vai ter peixe fresco.' : 'De volta à cozinha! A Voinha já está com a frigideira pronta.', { who: ehSabado() ? 'VOINHO WANDINHO' : 'VOINHA EDNA' }); }],
       ['Causo de pescador', '"Uma vez peguei um peixe tão grande que a foto dele pesou dois quilos!" A Lilívia arregalou os olhos.', 'S'],
       ['Usar o chapéu', 'O Voinho colocou o chapéu na Lilívia. Sumiu a cabeça inteira!', 'B'],
       ['Assobiar', 'O Voinho assobiou igual passarinho. A Lilívia fez biquinho tentando imitar.', 'B', 'm'],
@@ -465,8 +465,8 @@ const GENTE_DA_VOINHA = () => [
   ];
 PLACES.voinha = async function () {
   place.actors = [actor('voinha', 50), actor('wandinho', 112)];
-  await say('Lilívia! Que bom que você veio! Vem cozinhar com a vovó? Hoje a Cozinha da Edna está de portas abertas!', { who: 'VOINHA EDNA' });
-  await say('Bora pescar!', { who: 'VOINHO WANDINHO' });
+  if (joelhoDoi()) await chegadaComJoelho(); else await say('Lilívia! Que bom que você veio! Vem cozinhar com a vovó? Hoje a Cozinha da Edna está de portas abertas!', { who: 'VOINHA EDNA' });
+  await say('Bora, pescar?', { who: 'VOINHO WANDINHO' });
   await comQuem(GENTE_DA_VOINHA());
 };
 
@@ -498,15 +498,15 @@ PLACES.bar = async function () {
 // ---------- Miguel e Rafa ----------
 PLACES.edilene = async function () {
   place.actors = [actor('miguel', 50), actor('rafa', 112)];
-  await say('Brrum! O Miguel e a Rafa estão fazendo as coxinhas do dia, as melhores da cidade!', { who: 'MIGUEL' });
+  await arteDoMiguel();
   await comQuem([
-    { t: 'Miguel', who: 'MIGUEL', ach: 'miguel', a: [
-      ['Ganhar coxinha', 'O Miguel entregou a primeira coxinha. "Pra você, Lilívia, sempre!"', 'F', 'f'],
+    { t: 'Miguel', who: 'MIGUEL', ach: 'miguel', a: [...acaoDoMiguel(),
+      ['Ganhar coxinha', 'O Miguel entregou a primeira coxinha. "Pra você, Catarrenta, sempre!"', 'F', 'f'],
       ['Ver a moto', verMoto],
       ['Buzinar', 'Bi-bi! A Lilívia achou a buzina da moto e não quis mais largar.', 'B', 'm'],
       ['Jogar bola', 'O Miguel rolou a bola e a Lilívia devolveu do jeito dela. Golaço!', 'A'],
       ['Aviãozinho', 'Nheeeom! O Miguel fez a Lilívia voar pela cozinha.', 'A', 'h'],
-      ['Toca aqui!', '"Toca aqui, prima!" Ela bateu a mãozinha e o Miguel fingiu que doeu muito.', 'B']] },
+      ['Toca aqui!', '"Toca aqui, Catarrenta!" Ela bateu a mãozinha e o Miguel fingiu que doeu muito.', 'B']] },
     { t: 'Rafa', who: 'RAFA', a: [
       ['Enrolar coxinha', async () => { await jogo({ theme: 'bolo', title: 'ENROLANDO COXINHAS', ings: ['flour', 'milk', 'egg', 'cookie'] }, { diversao: 20, carinho: 8, fome: 6 }, 'Coxinhas perfeitinhas! A Rafa tirou foto da bandeja.', 'Umas ficaram meio tortinhas, mas essas viram a merenda da casa.', 'RAFA', 'edilene'); grant('cozinha'); await provar({ n: 'Coxinha', i: [], ic: 'sweet' }, 'RAFA'); }],
       ['Brincar na massa', 'A Rafa deu um pedacinho de massa. A Lilívia amassou, puxou e sujou o nariz.', 'B'],
@@ -598,10 +598,11 @@ async function jogoVitamina() {
 // academia do Tio Petrous: baixinho, careca e muito forte. A Tia Estela também dá aula, e o Pietro treina no tapete
 PLACES.academia = async function () {
   const bebe = ageM() >= PEER_MODEL.pietro.from;   // o Pietro é quase dois anos mais novo: chega depois
-  place.actors = [actor('petrous', 38), estelaHoje(bebe ? 84 : 100)].concat(bebe ? [Object.assign(actor('pietro', 130), { peer: true })] : []);
+  place.lx = 208; place.actors = [noEspelho(22), actor('petrous', 88), estelaHoje(130)].concat(bebe ? [Object.assign(actor('pietro', 168), { peer: true })] : []);
   await say(sortear('acad1', ['Olha quem chegou para treinar! Aquecimento de hoje: um abraço bem forte!', 'Bem-vinda à academia, campeã! Aqui o peso mais pesado é a saudade.', 'Lilívia na área! Pode aumentar a música, que agora o treino ficou bom!']), { who: 'TIO PETROUS' });
   if (bebe && !S.ach.pietro) { await say('Temos novidade! Este é o Pietro, o nosso bebê. Ele estava louco para conhecer você!', { who: 'TIA ESTELA' }); grant('pietro'); }
   else await say(fasePietro() === 1 ? sortear('gravida', GRAVIDA) : bebe ? sortear('acad2', ['O Pietro já estava no tapete esperando a parceira de treino.', 'Aqui o treino é em família: todo mundo junto, até o Pietro!', 'Vem, Lilívia! Hoje tem bola gigante, música e muita risada.']) : sortear('acad3', ['Vem, Lilívia! Hoje tem bola gigante, música e muita risada.', 'O tapete colorido já está esperando por você!', 'Chegou a minha aluna preferida! Vamos começar?']), { who: 'TIA ESTELA' });
+  await say(sortear('espelho1', ESPELHO), { who: 'GUILHERME' });
   await comQuem([{ t: 'Tio Petrous', who: 'TIO PETROUS', ach: 'petrous', a: [
     ['Levantar peso', jogoPeso],
     ['Voar alto', 'Um, dois, três e... upa! O Tio Petrous levantou a Lilívia lá no alto, com um braço só de força e o outro de cuidado.', 'A', 'h'],
@@ -616,7 +617,7 @@ PLACES.academia = async function () {
     ['Alongar', 'Estica os bracinhos, estica as perninhas... A Tia Estela alongou a Lilívia bem devagar. Que preguiça gostosa!', 'R'],
     ['Dançar', 'A Tia Estela aumentou o som e as duas rodopiaram na frente do espelho.', 'A', 'm'],
     ['Careta no espelho', 'O espelho da academia é enorme. A careta das duas também!', 'B']] }
-  ].concat(bebe ? [{ t: 'Pietro', who: 'PIETRO', ach: 'amigos', a: AMIGOS.pietro }] : []));
+  ].concat(bebe ? [{ t: 'Pietro', who: 'PIETRO', ach: 'amigos', a: AMIGOS.pietro }] : [], [guilhermeNoEspelho()])); place.lx = 190;
 };
 // casa da Dudinha, com o Tio KaDu e a Tia Carol. No Natal tem árvore para enfeitar
 const ehNatal = () => hojeDela().getMonth() === 11;
@@ -866,7 +867,7 @@ PLACES.nana = async function () {
 PLACES.lago = async function () {
   place.actors = [actor('wandinho', 100)]; place.lx = 190;
   await say(pick(['Esse é o meu pesqueiro favorito, Lilívia! Água calminha, passarinho cantando e peixe pra dar e vender.', 'Shhh, fala baixinho... Os peixes têm ouvidos de elefante!']), { who: 'VOINHO WANDINHO' });
-  await say('Bora pescar!', { who: 'VOINHO WANDINHO' });
+  await say('Bora, pescar?', { who: 'VOINHO WANDINHO' });
   await comPessoa({ who: 'VOINHO WANDINHO', ach: 'wandinho', a: [
     ['Pescar!', pescar],
     ['Patinhos', 'Quá, quá! A mamãe pata e os patinhos vieram comer o pãozinho da mão da Lilívia.', 'B'],
@@ -879,6 +880,7 @@ PLACES.lago = async function () {
 // ---------- Tia Tê e Fábio ----------
 PLACES.tia_te = async function () {
   place.actors = [actor('tia_te', 50), actor('fabio', 112)];
+  await ciumeDaTe();
   await say('Oi, Lilívia! A Tia Tê está de uniforme da Grifinória hoje! Quer ouvir uma história? Tenho 100 pra escolher!', { who: 'TIA TÊ' });
   await comQuem([
     { t: 'Tia Tê', who: 'TIA TÊ', a: [
@@ -898,12 +900,12 @@ PLACES.tia_te = async function () {
 };
 
 // ---------- o Clube, que a Lilívia ama ----------
-PLACES.clube = async function () {
+const piscinaDoClube = async function () {
   place.actors = [actor('papaleco', 28), actor('mamaleca', 72), actor('benicio', 114), actor('perola', 150)]; place.lx = 190;
   // todo mundo de roupa de praia: Mamaleca de maiô, Papaleco de regata e short
   [{ swim: 'regata', top: '#ffffff', bottom: '#2a8a8a' }, { swim: 'maio', top: '#d8306a' }, { swim: 'regata', top: '#f08a3c', bottom: '#2a6ad8' }, { swim: 'maio', top: '#8a5ac8' }].forEach((r, i) => { const a = place.actors.find(q => q.id === ['papaleco', 'mamaleca', 'benicio', 'perola'][i]); if (a) Object.assign(a, r, { shoe: '#e8a040' }); }); place.boia = false; place.escorrega = null;
-  await say(nasceu('benicio') ? 'O Alfenas Tênis Clube! A Lilívia ama esse lugar: olhou a piscina e já abriu o maior sorriso. O Benício e a Pérola também vieram!' : 'O Alfenas Tênis Clube! A Lilívia ama esse lugar: olhou a piscina e já abriu o maior sorriso. A Pérola também veio!', { who: 'MAMALECA' });
-  add({ diversao: 14 });
+  await say(nasceu('benicio') ? 'A piscina do clube! A Lilívia ama esse lugar: olhou a água e já abriu o maior sorriso. O Benício e a Pérola também vieram!' : 'A piscina do clube! A Lilívia ama esse lugar: olhou a água e já abriu o maior sorriso. A Pérola também veio!', { who: 'MAMALECA' });
+  add({ diversao: 6 });
   const boia = (txt, who) => async () => { place.boia = true; comecarAnim('perto', who); sfx('splash'); passar(15); add({ diversao: 24, higiene: 6, sono: -6, carinho: 6 }); place.cena = { obj: 'piscina', t0: T }; await say(txt, { who }); place.boia = false; place.anim = null; place.cena = null; };
   await comQuem([
     { t: 'Papaleco', who: 'PAPALECO', semExtras: true, a: [
@@ -915,7 +917,7 @@ PLACES.clube = async function () {
       }],
       ['Jogar bola', 'Bola colorida pra lá e pra cá na beira da piscina.', 'A', 'h'],
       ['Voa, Lilívia!', 'Papaleco levantou a Lilívia bem alto e desceu até molhar só o pezinho.', 'A', 'h'],
-      ['Jogar tênis', async () => { place.cena = { obj: 'tenis', t0: T }; comecarAnim('perto', 'PAPALECO'); passar(10); add({ diversao: 20, carinho: 6 }); await say('Na quadra de saibro, o Papaleco mostrou a raquete e rolou a bolinha amarela bem devagar para a Lilívia.', { who: 'PAPALECO' }); place.cena = null; place.anim = null; }]] },
+      ['Bolinha amarela', async () => { place.cena = { obj: 'tenis', t0: T }; comecarAnim('perto', 'PAPALECO'); passar(10); add({ diversao: 20, carinho: 6 }); await say('Na beira da piscina, o Papaleco mostrou a raquete e rolou a bolinha amarela bem devagar para a Lilívia.', { who: 'PAPALECO' }); place.cena = null; place.anim = null; }]] },
     { t: 'Mamaleca', who: 'MAMALECA', semExtras: true, a: [
       ['Picolé', 'Picolé de fruta geladinho! Metade na boca, metade na barriga.', 'F', 'f'],
       ['Pés na água', 'Sentadas na borda, chutando água. A Mamaleca ficou toda molhada e riu muito.', 'B'],

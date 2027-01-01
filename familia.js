@@ -4,7 +4,7 @@
 // ---------- as pessoas ----------
 Object.assign(PEOPLE, {
   matheus: { skin: '#d9a27e', hair: '#241a16', style: 'short', beard: 'rala', top: '#9fb5a6', gola: 'polo', bottom: '#46506a', shoe: '#4a3a30', gordo: true, nm: 'TIO MATHEUS', wave: true, sz: 1.18 },
-  amalia: { skin: '#f0c6ac', hair: '#8a6440', mecha: '#c49a66', style: 'bob', top: '#eeece8', estampa: 'piedepoule', ml: true, gola: 'v', bottom: '#2c2c36', shoe: '#3a2a30', glasses: '#9fb4c8', gordo: true, nm: 'TIA AMÁLIA', wave: true, sz: 0.86 },
+  amalia: { skin: '#f0c6ac', hair: '#8a6440', mecha: '#c49a66', style: 'bob', top: '#eeece8', estampa: 'piedepoule', gola: 'v', bottom: '#2c2c36', shoe: '#3a2a30', glasses: '#9fb4c8', gordo: true, nm: 'TIA AMÁLIA', wave: true, sz: 0.86 },
   mary: { skin: '#eec3a6', hair: '#2a1b18', style: 'long', top: '#b0a290', estampa: 'cobra', jaqueta: '#1c1a22', ml: true, bottom: '#2a2a38', shoe: '#e8e8ec', glasses: '#5a3420', gordo: true, nm: 'MARY', wave: true, sz: 0.96 },
   luna: { custom: 'luna', nm: 'LUNA' },
   napoliana: { skin: '#c8906a', hair: '#231814', style: 'bun', top: '#8cb4e4', gola: 'quadrada', semManga: true, skirt: true, longo: true, bottom: '#8cb4e4', shoe: '#c89a70', wave: true, nm: 'TIA NAPOLIANA', sz: 0.95 },
@@ -330,9 +330,9 @@ Object.keys(NOVAS_FALAS).forEach(k => { FALAS[k] = NOVAS_FALAS[k].split('\n'); }
 const maisFalas = (who, txt) => FALAS[who].push(...txt.split('\n'));
 maisFalas('TIA EDILENE', `Cadê a bonitinha da titia? Achei! Está aqui!
 Cadê a bonitinha da titia? Cada dia mais bonitinha!`);
-maisFalas('VOINHO WANDINHO', `Bora pescar! Eu levo a vara e você leva a sorte.
-Bora pescar! Peixe nenhum resiste a essa carinha.
-Acordei pensando numa coisa só: bora pescar!`);
+maisFalas('VOINHO WANDINHO', `Bora, pescar? Eu levo a vara e você leva a sorte.
+Bora, pescar? Peixe nenhum resiste a essa carinha.
+Acordei pensando numa coisa só: bora, pescar?`);
 maisFalas('VOINHA EDNA', `O celular não para: é pedido de bolo chegando!
 Tenho festa no sábado. São quatro bolos e quinhentos docinhos. Quase nada!
 Buffet é assim: a gente faz a festa dos outros e ainda ri junto.
@@ -344,7 +344,7 @@ A Rafa pediu para eu olhar a panela. Eu olhei. Só não falou que era para desli
 Fiz uma lista para não esquecer nada. Só esqueci onde deixei a lista.`);
 
 // ---------- os bordões na hora da chamada de vídeo ----------
-const BORDAO = { 'TIA EDILENE': 'Cadê a bonitinha da titia?', 'VOINHO WANDINHO': 'Bora pescar!', 'MADRINHA NANÁ': 'Amoooooo...oooorrrrr' };
+const BORDAO = { 'TIA EDILENE': 'Cadê a bonitinha da titia?', 'VOINHO WANDINHO': 'Bora, pescar?', 'MADRINHA NANÁ': 'Amoooooo...oooorrrrr' };
 
 // ---------- conversa dentro do carro ----------
 Object.assign(CAR_DEST, {
@@ -462,6 +462,7 @@ function drawCelular(c) {
   [[-10, 30], [-14, 44], [54, 30], [58, 44]].forEach(([a, y]) => R(c, x + a, y, 6, 2, '#f8d95e'));
 }
 async function pedidoChegando() {
+  if (emTreino()) return;   // ela está na academia do clube
   const [cliente, bolo] = sortear('pedido', PEDIDOS);
   overlay = drawCelular;
   try { for (let k = 0; k < 3; k++) { tone(988, .1, 'square', .03); tone(1319, .14, 'square', .03, .13); await wait(500); } } finally { overlay = null; }
@@ -549,6 +550,7 @@ PLACES.casaamalia = async function () {
       ['Cavalinho', 'O Tio Matheus virou cavalo na sala. A Luna quis montar também.', 'A', 'h'],
       ['Histórias do pai', 'O tio ia contar as artes do Papaleco quando menino. O Papaleco pediu para mudar de assunto.', 'S']] },
     { t: 'Tia Amália', who: 'TIA AMÁLIA', ach: 'matheus', semExtras: true, a: [
+      ['Ver a tatuagem', verTatuagem],
       ['Colo fofinho', 'No colo da Tia Amália é macio e quentinho. Quase deu sono.', 'C'],
       ['Lanche da tia', 'A Tia Amália trouxe um lanchinho caprichado, cortado em pedacinhos.', 'F', 'f'],
       ['Cantar', async () => { await cantar('A Tia Amália cantou e a Lilívia fez o coro do "lá lá lá".', 'TIA AMÁLIA'); }],

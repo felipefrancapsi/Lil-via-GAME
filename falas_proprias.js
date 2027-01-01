@@ -1034,7 +1034,7 @@ Object.entries({
   comida: 'bar edilene pizzaria rio_pc roca_pc baraviao sm_espeto sm_pamonha lib_lamen luz_cantina fd_cafe tet_vg ol_gelo jo_pastel',
   sorvete: 'nany', padaria: 'thamirez', galeria: 'shopping', hospital: 'hospital', fitness: 'academia', musica: 'musica estudio',
   loja: 'distrib decor vital_urban vital_mall fd_atelie lib_loja luz_bazar jo_loja sapato',
-  estudo: 'ingles unifenas sm_ufu sm_dica sm_sebo',
+  estudo: 'ingles unifenas unifal unifal_vga sm_ufu sm_dica sm_sebo',
   agua: 'lago clube piscina furnas laranjais ol_hotbeach es_vtc',
   parque: 'parque dede pg_horto pg_fazenda tur_uber ibira lib_jardim ub_siqui pa_horto fr_parque cristo_pa',
   bichos: 'zoo fr_zoo vg_zoo ol_dinos',

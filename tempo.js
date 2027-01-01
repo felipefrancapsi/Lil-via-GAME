@@ -40,7 +40,7 @@ function tempoAgora() {
   if (S.secou === n && t === 'chuva') return 'arcoiris';
   return t === 'sol' && !isNight() && parteDoDia() && tempoDe(n - 1) === 'chuva' ? 'arcoiris' : t;
 }
-const chovendo = () => tempoAgora() === 'chuva', fazFrio = () => tempoAgora() === 'frio' && !(mode === 'place' && ['clube', 'piscina', 'laranjais'].includes(place.bg));
+const chovendo = () => tempoAgora() === 'chuva', fazFrio = () => tempoAgora() === 'frio' && !(mode === 'place' && ['clube_piscina', 'piscina', 'laranjais'].includes(place.bg));
 const NOME_TEMPO = { sol: 'Sol', nublado: 'Nublado', chuva: 'Chuva', frio: 'Friozinho', arcoiris: 'Arco-íris' };
 
 // ---------- desenho ----------

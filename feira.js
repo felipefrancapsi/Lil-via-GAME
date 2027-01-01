@@ -81,8 +81,9 @@ const vender = (who, coisas, bom, ruim) => async () => {
 const feiraComum = PLACES.feira;
 PLACES.feira = async function () {
   if (!ehSabado()) { const n = noitesAteAFeira(); depoisDasPessoas(() => say('A banca da Bisa, da Voinha e da Thamirez abre no sábado: ' + (n === 1 ? 'falta 1 noite' : 'faltam ' + n + ' noites') + '.', { who: 'MAMALECA' })); return feiraComum(); }
-  place.lx = 204; place.actors = [actor('voinha', 16), actor('thamirez', 49), actor('bisavo', 82)];
+  place.lx = 204; place.actors = [actor('voinha', 16), actor('thamirez', 49), actor('bisavo', 82)]; const treino = emTreino(); if (treino) place.actors.shift();
   await say(sortear('feirasab', ['Olha quem chegou na nossa banca! Agora sim, a feira ficou completa.', 'Vem cá, minha bisneta! Guardei um lugar para você do lado do novelo.', 'Chegou a ajudante mais linda da feira!']), { who: 'BISA' });
+  if (treino) await say('A Edna chega depois das oito e meia, filha: está na academia do clube com a Edilene. Eu olho os bolos dela!', { who: 'BISA' });
   await carimbar('feira');
   await comQuem([
     { t: 'Bisa', who: 'BISA', semExtras: true, a: [
@@ -102,7 +103,7 @@ PLACES.feira = async function () {
       ['Enfeitar bolo', () => enfeitarBolo('TITIA THAMIREZ')],
       ['Colo da Titia', 'A Titia fez um laço de fita no pulso dela: "Pronto, agora você é o meu docinho mais caro!"', 'C']] },
     { t: 'Ver a feira', who: '', semExtras: true, a: PONTOS.feira.acoes }
-  ]);
+  ].filter(p => !treino || p.who !== 'VOINHA EDNA'));
 };
 // ---------- as casas delas no sábado ----------
 async function irAFeira(fica) {
@@ -119,7 +120,7 @@ const voinhaEmCasa = PLACES.voinha;
 PLACES.voinha = async function () {
   if (!ehSabado()) return voinhaEmCasa();
   place.actors = [actor('wandinho', 90)];
-  await say('Bora pescar!', { who: 'VOINHO WANDINHO' }); await say('A Voinha? Sábado ela vende bolo na feira. Eu fiquei tomando conta do que sobrou. Quer dizer... da casa!', { who: 'VOINHO WANDINHO' });
+  await say('Bora, pescar?', { who: 'VOINHO WANDINHO' }); await say('A Voinha? Sábado ela vende bolo na feira. Eu fiquei tomando conta do que sobrou. Quer dizer... da casa!', { who: 'VOINHO WANDINHO' });
   if (await irAFeira('Ficar com o Voinho')) return; await comQuem(GENTE_DA_VOINHA());
 };
 const thamirezEmCasa = PLACES.thamirez;

@@ -222,7 +222,7 @@ const DE_PASSEIO = ['ZONA RURAL', 'JARDIM PETRÓPOLIS', 'SERRA', 'SÃO JOÃO', '
 })();
 // em Alfenas, alguns sobrados entre as casas
 TOWN.vizinhas.forEach((v, i) => { if (v[0] < TOWN.fim && i % 3 === 1) v[4] = 's'; });
-TOWN.vizinhas = TOWN.vizinhas.filter(v => !TOWN.lojinhas.some(q => q[2] === v[0] && q[3] === v[1]));
+TOWN.vizinhas = TOWN.vizinhas.filter(v => !TOWN.lojinhas.some(q => q[2] === v[0] && q[3] === v[1]) && !(v[0] === 78 && v[1] === 11) && !(v[0] === 327 && v[1] === 56));
 TOWN.doors.push({ id: 'parque', x: TOWN.park.door.x, y: TOWN.park.door.y, label: 'Parquinho (Henry e Lívia)' });
 const filaDe = d => Math.floor(d.y / FILA), meioAv = r => (FILA * r + 6) * 16;   // centro do asfalto da avenida r
 // árvores: sorteadas sempre do mesmo jeito, longe de casas, ruas e calçadas

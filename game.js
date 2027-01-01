@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v154';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v155';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -532,7 +532,7 @@ const PEOPLE = {
   laika: { custom: 'laika', nm: 'LAIKA' },
   binho: { skin: '#e8b694', hair: '#7a6e66', style: 'bald', olhos: '#4a9ae8', glasses: '#8a90a0', beard: 'cavanhaque', top: '#26262e', ml: true, bottom: '#5a86c0', nm: 'TIO BINHO', wave: true, sz: 1.12, broad: true },
   carla: { skin: '#d8a078', hair: '#2e1c18', style: 'long', top: '#f4f2ec', ml: true, bottom: '#1c1c22', shoe: '#1c1c22', scarf: '#ead9c0', nm: 'TIA CARLA', wave: true },
-  tia_te: { skin: '#dcaa84', hair: '#1c1418', style: 'long', top: '#25253a', hp: true, wave: false, bottom: '#2a2a30', prop: 'book', nm: 'TIA TÊ', wide: true },
+  tia_te: { skin: '#dcaa84', hair: '#1c1418', style: 'long', top: '#25253a', hp: true, wave: false, bottom: '#2a2a30', prop: 'book', nm: 'TIA TÊ', wide: true, mais: true },
   fabio: { skin: '#f0cdb0', hair: '#8c8784', style: 'short', olhos: '#4a9ae8', top: '#fafafa', spfc: true, bottom: '#2a2a3a', beard: 'rala', nm: 'TIO FÁBIO', wave: true, sz: 1.12, wide: true },
   debora: { skin: '#e0b090', hair: '#2a1a14', style: 'bun', top: '#e84a4a', gola: 'v', semManga: true, bottom: '#28406a', wave: true, nm: 'PROFESSORA DÉBORA' },
   grazy: { skin: '#dba988', hair: '#24161a', style: 'ondas', top: '#c8307a', ml: true, gola: 'alta', bottom: '#2a2a3a', wave: true, nm: 'PROFESSORA GRAZY' },
@@ -584,7 +584,7 @@ function withLook(pal, fn) {
   const keep = {}; Object.keys(pal).forEach(k => { keep[k] = P[k]; P[k] = pal[k]; });
   _amigo++; try { fn(); } finally { _amigo--; Object.keys(keep).forEach(k => { P[k] = keep[k]; }); }
 }
-const actor = (id, x) => Object.assign({ x, id }, PEOPLE[id]);
+const actor = (id, x) => Object.assign({ x, id }, PEOPLE[id], lookDoDia(id));
 // cada criança só aparece na idade que a família contou (from); quem ainda é bebê é desenhado como bebê
 const nasceu = id => !PEER_MODEL[id] || ageM() >= PEER_MODEL[id].from;
 { let _atores = place.actors; Object.defineProperty(place, 'actors', { enumerable: true, get: () => _atores, set: lista => {
@@ -643,8 +643,8 @@ function drawPlace(c) {
   if (!place.hideLili && !place.borda) {
     const st = curStage(), hop = place.hop ? -Math.round(Math.abs(Math.sin(T / 3)) * 10) : 0;
     const al = typeof animLili === 'function' ? animLili(st) : null;
-    const po = { stage: st, swim: ['clube', 'laranjais', 'piscina'].includes(place.bg) ? 'biquini' : null, mood: (al && al.mood) || place.mood || mood(), eating: al ? al.eating : false, bow: S.bow, nails: S.nails, hair: S.hair, job: place.working ? S.job : null, t: T, pose: al ? al.pose : place.hop ? 'up' : (place.pose === 'idle' ? undefined : place.pose) };
-    const esc = ['clube', 'laranjais'].includes(place.bg) && place.escorrega != null ? Math.min(1, (T - place.escorrega) / 100) : null;
+    const po = { stage: st, swim: ['clube_piscina', 'laranjais', 'piscina'].includes(place.bg) ? 'biquini' : null, mood: (al && al.mood) || place.mood || mood(), eating: al ? al.eating : false, bow: S.bow, nails: S.nails, hair: S.hair, job: place.working ? S.job : null, t: T, pose: al ? al.pose : place.hop ? 'up' : (place.pose === 'idle' ? undefined : place.pose) };
+    const esc = ['clube_piscina', 'laranjais'].includes(place.bg) && place.escorrega != null ? Math.min(1, (T - place.escorrega) / 100) : null;
     const lx = esc !== null ? 220 - esc * 72 : al ? al.x : place.lx, ly = esc !== null ? 40 + esc * 56 : al ? al.y : place.bg === 'piscina' ? (st === 0 ? 100 : 108) + hop : 108 + hop;
     const carregada = al && place.anim && ['alto', 'colo', 'ombro', 'aviao', 'album'].includes(place.anim.tipo);
     const pintar = (cc) => { if (st === 0 || (st === 1 && carregada)) drawBaby(cc, 0, 0, po); else if (st === 1) drawCrawler(cc, 0, 0, po); else drawGirl(cc, 0, 0, po); };
@@ -664,7 +664,7 @@ function drawPlace(c) {
     }
     if (place.brinde && place.bg !== 'carro') { const pulo = Math.abs(Math.sin(T / 9)) * 14, bx = al ? al.x : place.lx, by = al ? al.y : 108; drawPresente(c, place.brinde, bx + (bx > 200 ? -16 : 16), by - (place.brinde === 'sapinho' ? 6 + pulo : 4)); }
     if (place.bg === 'carro' && place.novos) place.novos.slice(0, 6).forEach((id, i) => drawPresente(c, id, i % 2 ? 160 + (i >> 1) * 16 : 80 - (i >> 1) * 16, 106));
-    if (['clube', 'laranjais'].includes(place.bg) && place.boia && !place.borda) { const dm = DIMS[st] || { leg: 4, torso: 8 }; big(c, 'float', lx - 16, ly - 2 * (dm.leg + 2 + Math.floor(dm.torso * 0.4)) - 12, 4); }
+    if (['clube_piscina', 'laranjais'].includes(place.bg) && place.boia && !place.borda) { const dm = DIMS[st] || { leg: 4, torso: 8 }; big(c, 'float', lx - 16, ly - 2 * (dm.leg + 2 + Math.floor(dm.torso * 0.4)) - 12, 4); }
     if (place.curativo && place.bg === 'hospital') { R(c, place.lx + 6, 108 - PSC[st] * 9, 7, 3, '#f2c090'); R(c, place.lx + 8, 108 - PSC[st] * 9, 3, 3, '#fff'); }
     if (place.pans) { c.drawImage(ICON.pan, place.lx - 30, 94 + ((T >> 3) & 1) * 2, 16, 16); c.drawImage(ICON.pan, place.lx + 16, 94 + ((T >> 3) & 1 ? 0 : 2), 16, 16); }
   }
@@ -853,7 +853,7 @@ async function rezar() {
     if (i === 0) { await say('"Juntinha as mãozinhas, filha." A Bisa ensinou o Pai-Nosso:', { who: 'BISA' }); await say(PAI_NOSSO, { who: 'BISA' }); add({ carinho: 18 }); grant('reza'); }
     else if (i === 1) { await say('Agora a Ave-Maria, devagarinho:', { who: 'BISA' }); await say(AVE_MARIA, { who: 'BISA' }); add({ carinho: 18 }); grant('reza'); }
     else if (i === 2) await terco();
-    else { await say('A Bisa cantarolou "Mãezinha do Céu" bem baixinho, e a Lilívia ouviu atenta...', { who: 'BISA' }); await playMelody(MELODIA, 0.32); add({ carinho: 22, sono: 6 }); grant('reza'); burst('heart', 4, place.lx, 70); await say('Que paz! A música ficou tocando no coração.'); }
+    else { await say('A Bisa cantarolou "Mãezinha do Céu" bem baixinho, e a Lilívia ouviu atenta...', { who: 'BISA' }); await cantarMaezinha(); add({ carinho: 22, sono: 6 }); grant('reza'); burst('heart', 4, place.lx, 70); await say('Que paz! A música ficou tocando no coração.'); }
   }
 }
 // ----- histórias da Tia Tê -----
@@ -1371,7 +1371,7 @@ const CAR_DEST = {
   parque: [['PAPALECO', 'Vamos ao parque brincar com os amiguinhos!'], ['MAMALECA', 'Levei o paninho e a garrafinha. Tudo pronto pro parque.']],
   hospital: [['PAPALECO', 'Hoje é consulta com a Tia Lelê. Ela é médica e cuida da Lilívia.'], ['MAMALECA', 'Vai ser rapidinho, e a gente volta pra casa.']],
   distrib: [['PAPALECO', 'Vamos passar na Distribuidora do Edson!'], ['MAMALECA', 'Lilívia, olha quantas caixas e paletes!']],
-  clube: [['PAPALECO', 'Hoje é dia de Alfenas Tênis Clube! Piscina, toboágua, quadra e picolé.'], ['MAMALECA', 'Protetor solar, chapéu e boia na bolsa. Ela ama!']],
+  clube: [['PAPALECO', 'Hoje é dia de Alfenas Tênis Clube! Piscina, academia, quadra, dança... escolhe, filha!'], ['MAMALECA', 'Protetor solar, chapéu e boia na bolsa. Ela ama!']],
   piscina: [['PAPALECO', 'Hoje tem natação com a Tia Débora! Ploc, ploc na água.'], ['MAMALECA', 'Toalhinha e fraldinha de água na bolsa. Tudo certo!']],
   musica: [['PAPALECO', 'Vamos para a aula de música! Vai ter chocalho e tambor.'], ['MAMALECA', 'A Lilívia gosta tanto de bater palminhas no ritmo.']],
   ingles: [['PAPALECO', 'Hora do English class com a Teacher Luh! Hello, Lilívia!'], ['MAMALECA', 'Vamos aprender a dizer "car", "bye bye" e "thank you".']],

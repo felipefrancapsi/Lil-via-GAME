@@ -118,7 +118,7 @@ async function conversar(p) {
   if (naVisita) { if (jeito === 'carinho') comecarAnim('abraco', p.who); else if (jeito === 'riso') { comecarAnim('careta', p.who); } place.hop = false; }
   burst(jeito === 'carinho' ? 'heart' : jeito === 'riso' ? 'star' : 'note', gosta ? 7 : 3, naVisita ? place.lx : 150, 66); sfx(gosta ? 'good' : 'heart');
   await say(comNome(sortear('r:' + op[i][0], textos), who));
-  await say(comNome(sortear(PET(who) ? 'p:pet' : 'p:' + jeito, RESPOSTAS[PET(who) ? 'pet' : jeito]), who) + (gosta ? ' ★' : ''));
+  const propria = respostaPropria(who, jeito); if (propria) await say(propria + (gosta ? ' ★' : ''), { who }); else await say(comNome(sortear(PET(who) ? 'p:pet' : 'p:' + jeito, RESPOSTAS[PET(who) ? 'pet' : jeito]), who) + (gosta ? ' ★' : ''));
   if (gosta && !S.gosto[who]) { S.gosto[who] = 1; await say(comNome('Descoberta! O que {o} mais gosta é de ' + GOSTO_NOME[jeito] + '.', who)); }
   passar(5); add({ carinho: 10, diversao: 10 }); marcar('conversa'); grant('conversa');
   const hoje = S.amigoDia[who]; const vezes = hoje && hoje[0] === S.dia ? hoje[1] : 0; S.amigoDia[who] = [S.dia, vezes + 1];

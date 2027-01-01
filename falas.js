@@ -223,10 +223,10 @@ Segura o meu canudinho? É uma missão muito séria.
 Sabe o que falta nesse bar? Nada, agora que você chegou.
 12+|Fala comigo, bem alto: "A chuva!" Isso! O Biso ia adorar!
 n|De noite a chuva dorme. Shhh... A chuva!`,
-'MIGUEL': `Fala, prima! A coxinha está saindo do forno. Quer dizer, da panela!
+'MIGUEL': `Fala, Catarrenta! A coxinha está saindo do forno. Quer dizer, da panela!
 Bi-bi! Essa é a buzina da moto dizendo oi.
 Hoje eu já fiz tanta entrega que a moto está pedindo férias.
-Toda coxinha tem um lado certo para começar. Eu começo pelo bico. E você?
+Toda coxinha tem um lado certo para começar. Eu começo pelo bico. E você, Catarrenta?
 A Rafa faz, eu entrego e você aprova. Equipe perfeita!
 Encontrei a sua mãe na rua e buzinei tanto que ela riu.
 Se um dia sentir cheirinho de fritura no ar, sou eu chegando com saudade.
@@ -237,7 +237,7 @@ Quer ver uma mágica? A coxinha estava aqui... nham! Sumiu.
 Você tem cara de quem vai ganhar todas no videogame.
 Quando a entrega é para a família, eu levo o dobro.
 Já dei até nome para a moto, mas ela só atende por "Brrrum".
-Prima, você me deixa comer a última coxinha? Não? Justo.
+Catarrenta, você me deixa comer a última coxinha? Não? Justo.
 Essa bagunça na cozinha? Fui eu. Mas vamos dizer que foi o vento.
 Hoje aprendi a virar a coxinha no ar. A Rafa ainda não sabe que uma caiu.
 120+|Capacete no lugar? Então uma voltinha bem devagar está liberada.
