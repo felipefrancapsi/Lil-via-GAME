@@ -315,8 +315,10 @@ function drawCidadeTela(c) {
     }
   };
   const sx = v.car.x - left, sy = avDe(v.car.y) - top - EX;
-  if (v.car.x - x0 < 60) saida(sx, sy - 44, 'esquerda');
-  else if (x1 - v.car.x < 60) saida(sx, sy - 44, 'direita');
+  // se houver um lugar logo acima do carro, a placa vai para baixo, para não tampar
+  const tampa = lugaresDaCidade().some(q => Math.abs(q.x - v.car.x) < 72 && q.y < avDe(v.car.y) && q.y > avDe(v.car.y) - 100);
+  if (v.car.x - x0 < 60) saida(sx, sy + (tampa ? 18 : -44), 'esquerda');
+  else if (x1 - v.car.x < 60) saida(sx, sy + (tampa ? 18 : -44), 'direita');
   drawBotaoMapa(c); drawTanque(c);
   drawContaDaRua(c);
   const nome = nomeDaCidade(v.cidade), w = Font.width(nome) + 10, x = W - w - 4;

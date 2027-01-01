@@ -597,15 +597,26 @@ PLACES.agnaldo = async function () {
 };
 
 // ---------- a trilha do Tio Dedê ----------
-PREDIOS.dede = function (c, x, y) {   // um terreno de terra de verdade, com a pista e a moto
-  const X = x - 48, Y = y - 56;
-  R(c, X + 4, Y, 120, 88, '#c87a4a'); R(c, X, Y + 5, 128, 78, '#c87a4a');
-  for (let i = 0; i < 110; i++) R(c, X + 6 + (i * 37) % 116, Y + 4 + (i * 23) % 80, 2, 1, i % 3 ? '#a85a30' : '#e09a68');
-  for (let i = 0; i < 150; i++) { const a = i / 150 * 6.283, rx = 50 + Math.sin(a * 3) * 4, ry = 30 + Math.cos(a * 2) * 3; disc(c, X + 64 + Math.cos(a) * rx, Y + 40 + Math.sin(a) * ry, 4, 4, '#a8602e'); }
-  [[30, 40], [98, 40]].forEach(([a, b]) => { disc(c, X + a, Y + b, 13, 8, '#e09a68'); disc(c, X + a, Y + b + 3, 9, 4, '#c87a4a'); });   // as rampas
-  [[10, 12], [112, 10], [116, 68]].forEach(([a, b]) => { R(c, X + a, Y + b, 1, 14, '#6a4428'); R(c, X + a + 1, Y + b, 9, 6, a > 60 ? '#f2c230' : '#e8404a'); });
-  drawMotoTrilha(c, X + 64, Y + 52);
-  const w = Font.width('TRILHA DO TIO DEDÊ') + 8, px = X + 64 - (w >> 1); R(c, px, Y + 74, w, 11, '#24243a'); R(c, px + 1, Y + 75, w - 2, 9, '#fffaf0'); Font.draw(c, 'TRILHA DO TIO DEDÊ', px + 4, Y + 76, '#303040');
+PREDIOS.dede = function (c, x, y) {   // um morrinho de terra com a pista em volta, as rampas, o mato e a moto
+  const X = x - 48, Y = y - 56, cx = X + 64, cy = Y + 40, O = '#24243a';
+  // a terra: um terreno redondo, de beirada irregular
+  [[64, 40, 56, 34], [30, 44, 28, 26], [98, 36, 28, 27], [50, 22, 30, 20], [84, 56, 34, 20], [36, 60, 26, 16]].forEach(([a, b, rx, ry]) => disc(c, X + a, Y + b, rx + 2, ry + 2, '#c8a070'));
+  [[64, 40, 56, 34], [30, 44, 28, 26], [98, 36, 28, 27], [50, 22, 30, 20], [84, 56, 34, 20], [36, 60, 26, 16]].forEach(([a, b, rx, ry]) => disc(c, X + a, Y + b, rx, ry, '#c87a4a'));
+  for (let i = 0; i < 60; i++) R(c, X + 20 + (i * 37) % 88, Y + 16 + (i * 23) % 48, 2, 1, i % 3 ? '#a85a30' : '#e09a68');
+  // a pista em curva, com as marcas de pneu
+  const pista = i => { const a = i / 200 * 6.283; return [cx + Math.cos(a) * (44 + Math.sin(a * 2) * 6), cy + Math.sin(a) * (23 + Math.cos(a * 3) * 4)]; };
+  for (let i = 0; i < 200; i++) { const [px, py] = pista(i); disc(c, px, py, 6, 5, '#a8602e'); }
+  for (let i = 0; i < 200; i += 4) { const [px, py] = pista(i); R(c, Math.round(px), Math.round(py), 2, 1, '#8a4a24'); }
+  // as rampas: montinhos em cima da pista, com luz de um lado
+  [[cx - 24, cy - 21], [cx + 30, cy + 17]].forEach(([a, b]) => { for (let i = 0; i < 9; i++) { R(c, Math.round(a - 13 + i * 1.4), Math.round(b + 4 - i), Math.round(26 - i * 2.8), 1, i > 6 ? '#f0b880' : '#d89060'); R(c, Math.round(a), Math.round(b + 4 - i), Math.max(0, Math.round(13 - i * 1.4)), 1, '#b06a3a'); } });
+  // mato, pedras e uma árvore em volta
+  [[10, 24], [14, 66], [112, 62], [118, 22], [68, 74]].forEach(([a, b]) => { disc(c, X + a, Y + b, 7, 5, '#3f7c40'); disc(c, X + a - 2, Y + b - 2, 4, 3, '#5aa052'); });
+  [[26, 12], [104, 72], [6, 46]].forEach(([a, b]) => { disc(c, X + a, Y + b, 4, 3, '#8a8a94'); R(c, X + a - 2, Y + b - 2, 3, 1, '#c0c0c8'); });
+  R(c, X + 108, Y - 2, 4, 14, '#6a4428'); disc(c, X + 110, Y - 8, 11, 10, '#3f7c40'); disc(c, X + 106, Y - 12, 6, 5, '#5aa052');
+  // a bandeira quadriculada da largada
+  R(c, X + 20, Y + 14, 1, 20, O); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) R(c, X + 21 + i * 3, Y + 14 + j * 3, 3, 3, (i + j) % 2 ? O : '#fffaf0');
+  disc(c, cx, cy + 9, 16, 3, '#a85a30'); drawMotoTrilha(c, cx, cy + 10);   // a moto no meio, com a sombra
+  const w = Font.width('TRILHA DO TIO DEDÊ') + 8, px = cx - (w >> 1); R(c, cx - 30, Y + 82, 2, 6, '#6a4428'); R(c, cx + 28, Y + 82, 2, 6, '#6a4428'); R(c, px, Y + 72, w, 11, O); R(c, px + 1, Y + 73, w - 2, 9, '#fffaf0'); Font.draw(c, 'TRILHA DO TIO DEDÊ', px + 4, Y + 74, '#303040');
 };
 function drawMotoTrilha(c, x, y) {   // moto de trilha vermelha, x = meio, y = chão
   [-11, 11].forEach(a => { disc(c, x + a, y - 5, 5, 5, '#20202a'); disc(c, x + a, y - 5, 2, 2, '#c8c8d0'); });
