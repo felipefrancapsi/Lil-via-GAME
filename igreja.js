@@ -94,7 +94,8 @@ async function tocarSino() {
 }
 
 // o Tio Matheus e a família aparecem de surpresa na igreja e na praça, mas não toda hora: no máximo uma vez a cada 3 dias do jogo
-function tiosPorAqui() { const d = S.dia || 1; if (S.tiosDia !== undefined && d >= S.tiosDia && d - S.tiosDia < 3) return false; S.tiosDia = d; save(); return true; }
+// os tios aparecem de surpresa, não em toda visita: no mínimo 5 dias depois da última vez e, mesmo assim, nem sempre
+function tiosPorAqui() { const d = S.dia || 1; if (S.tiosDia !== undefined && d >= S.tiosDia && d - S.tiosDia < 5) return false; if (Math.random() > .3) return false; S.tiosDia = d; save(); return true; }
 
 // ---------- a praça da Igreja São Pedro ----------
 PREDIOS.saopedro = function (c, x, y) {

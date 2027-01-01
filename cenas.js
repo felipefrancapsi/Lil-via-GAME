@@ -95,11 +95,11 @@ function drawCarrinho(c, x, y, sentido) {
     R(c, 11, -6, 3, 3, '#fff6a0'); R(c, -14, -6, 2, 3, '#f2a020'); c.restore();
   } else {
     const frente = sentido === 'baixo';
-    [-10, 7].forEach(w => [-12, -1].forEach(h => { R(c, x + w, y + h, 4, 7, O); }));
-    R(c, x - 9, y - 18, 19, 23, O); R(c, x - 8, y - 17, 17, 21, V); R(c, x - 8, y - 17, 17, 2, L); R(c, x + 6, y - 15, 3, 19, E);
-    R(c, x - 6, y - 12, 13, 11, O); R(c, x - 5, y - 11, 11, 9, L); R(c, x - 5, frente ? y - 5 : y - 11, 11, 4, J);
-    if (frente) { R(c, x - 7, y + 1, 3, 3, '#fff6a0'); R(c, x + 5, y + 1, 3, 3, '#fff6a0'); disc(c, x - 2, y - 3, 2, 2, '#e8b896'); }
-    else { R(c, x - 7, y + 1, 3, 2, '#f2a020'); R(c, x + 5, y + 1, 3, 2, '#f2a020'); }
+    [-6, 6].forEach(w => [-12, -1].forEach(h => { R(c, x + w, y + h, 1, 7, O); }));   // 11 de largura, como os outros: cabe na faixa
+    R(c, x - 5, y - 18, 11, 23, O); R(c, x - 4, y - 17, 9, 21, V); R(c, x - 4, y - 17, 9, 2, L); R(c, x + 3, y - 15, 2, 19, E);
+    R(c, x - 4, y - 12, 9, 11, O); R(c, x - 3, y - 11, 7, 9, L); R(c, x - 3, frente ? y - 5 : y - 11, 7, 4, J);
+    if (frente) { R(c, x - 4, y + 1, 2, 3, '#fff6a0'); R(c, x + 3, y + 1, 2, 3, '#fff6a0'); disc(c, x - 1, y - 3, 2, 2, '#e8b896'); }
+    else { R(c, x - 4, y + 1, 2, 2, '#f2a020'); R(c, x + 3, y + 1, 2, 2, '#f2a020'); }
   }
 }
 // PASSEAR > IR PARA O MAPA: o carro sai de casa e anda livre por Alfenas; na saída, escolhe a cidade. Devolve o lugar onde parou, ou null

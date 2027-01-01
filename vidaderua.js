@@ -358,11 +358,11 @@ function veiculoDeServico(c, q) {
   const [cor, faixa] = DE_SERVICO[q.tipo], O = '#24243a', J = '#bfe4f8', s = q.sentido, len = q.len;
   if (q.vert) {
     const x = q.fixo, topo = Math.round(q.p) - (len >> 1), frente = s > 0 ? topo + len - 9 : topo + 3;
-    [3, len - 9].forEach(d => { R(c, x - 8, topo + d, 2, 6, O); R(c, x + 7, topo + d, 2, 6, O); });
-    R(c, x - 7, topo, 15, len, O); R(c, x - 6, topo + 1, 13, len - 2, cor); R(c, x - 5, frente, 11, 5, J);
-    R(c, x - 6, topo + (len >> 1) - 5, 2, 10, faixa); R(c, x + 5, topo + (len >> 1) - 5, 2, 10, faixa); luzes(c, x - 5, s > 0 ? frente - 4 : frente + 6, 11);
-    if (q.tipo === 'ambulancia') { R(c, x - 1, topo + (len >> 1) - 4, 3, 9, '#e8303a'); R(c, x - 4, topo + (len >> 1) - 1, 9, 3, '#e8303a'); }
-    if (q.tipo === 'bombeiro') for (let j = topo + 5; j < topo + len - 12; j += 4) R(c, x - 3, j, 7, 2, '#c8ccd8');
+    [3, len - 9].forEach(d => { R(c, x - 6, topo + d, 1, 6, O); R(c, x + 6, topo + d, 1, 6, O); });
+    R(c, x - 5, topo, 11, len, O); R(c, x - 4, topo + 1, 9, len - 2, cor); R(c, x - 3, frente, 7, 5, J);
+    R(c, x - 4, topo + (len >> 1) - 5, 1, 10, faixa); R(c, x + 4, topo + (len >> 1) - 5, 1, 10, faixa); luzes(c, x - 4, s > 0 ? frente - 4 : frente + 6, 9);
+    if (q.tipo === 'ambulancia') { R(c, x - 1, topo + (len >> 1) - 4, 3, 9, '#e8303a'); R(c, x - 3, topo + (len >> 1) - 1, 7, 3, '#e8303a'); }
+    if (q.tipo === 'bombeiro') for (let j = topo + 5; j < topo + len - 12; j += 4) R(c, x - 2, j, 5, 2, '#c8ccd8');
     return;
   }
   const y = q.fixo + 4, x = Math.round(q.p), e = -(len >> 1), roda = a => { R(c, a - 3, -4, 7, 6, O); R(c, a - 1, -2, 3, 2, '#c8c8d4'); };
@@ -380,14 +380,15 @@ function veiculo(c, q) {
   if (q.vert) {   // visto de cima, na rua
     const x = q.fixo, y = Math.round(q.p), topo = y - (len >> 1);
     if (q.tipo === 'moto') { R(c, x - 2, topo, 5, len, O); R(c, x - 3, y - 2, 7, 6, q.cor); disc(c, x, y - 1, 3, 3, '#f4f4f8'); if (q.entrega) { const b = s > 0 ? topo : topo + len - 8; R(c, x - 5, b, 11, 9, O); R(c, x - 4, b + 1, 9, 7, q.entrega); R(c, x - 4, b + 4, 9, 1, '#ffffff'); } return; }
-    R(c, x - 8, topo + 3, 2, 6, O); R(c, x + 7, topo + 3, 2, 6, O); R(c, x - 8, topo + len - 9, 2, 6, O); R(c, x + 7, topo + len - 9, 2, 6, O);
-    R(c, x - 7, topo, 15, len, O); R(c, x - 6, topo + 1, 13, len - 2, q.cor);
+    // 11 de largura: cabe na faixa (a rua tem 24, duas faixas)
+    R(c, x - 6, topo + 3, 1, 6, O); R(c, x + 6, topo + 3, 1, 6, O); R(c, x - 6, topo + len - 9, 1, 6, O); R(c, x + 6, topo + len - 9, 1, 6, O);
+    R(c, x - 5, topo, 11, len, O); R(c, x - 4, topo + 1, 9, len - 2, q.cor);
     const bico = s > 0 ? topo + len - 9 : topo + 3;
-    R(c, x - 5, bico, 11, 5, J);
-    if (q.tipo === 'carro') R(c, x - 5, s > 0 ? topo + 4 : topo + len - 8, 11, 4, J);
-    if (q.tipo === 'onibus') for (let j = topo + 4; j < topo + len - 4; j += 6) { R(c, x - 6, j, 2, 4, J); R(c, x + 5, j, 2, 4, J); }
-    if (q.tipo === 'caminhao') { const bau = s > 0 ? topo + 1 : topo + 12; R(c, x - 6, bau, 13, len - 13, '#e8e4d8'); R(c, x - 6, bau, 13, 1, O); R(c, x - 6, bau + len - 14, 13, 1, O); }
-    R(c, x - 5, s > 0 ? topo + len - 2 : topo + 1, 3, 1, '#fff6a0'); R(c, x + 3, s > 0 ? topo + len - 2 : topo + 1, 3, 1, '#fff6a0');
+    R(c, x - 3, bico, 7, 5, J);
+    if (q.tipo === 'carro') R(c, x - 3, s > 0 ? topo + 4 : topo + len - 8, 7, 4, J);
+    if (q.tipo === 'onibus') for (let j = topo + 4; j < topo + len - 4; j += 6) { R(c, x - 4, j, 2, 4, J); R(c, x + 3, j, 2, 4, J); }
+    if (q.tipo === 'caminhao') { const bau = s > 0 ? topo + 1 : topo + 12; R(c, x - 4, bau, 9, len - 13, '#e8e4d8'); R(c, x - 4, bau, 9, 1, O); R(c, x - 4, bau + len - 14, 9, 1, O); }
+    R(c, x - 3, s > 0 ? topo + len - 2 : topo + 1, 2, 1, '#fff6a0'); R(c, x + 2, s > 0 ? topo + len - 2 : topo + 1, 2, 1, '#fff6a0');
     return;
   }
   const y = q.fixo + 4, x = Math.round(q.p);

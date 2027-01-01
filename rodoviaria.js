@@ -184,15 +184,16 @@ const plataforma = (c, emps, t) => {
   R(c, 0, 60, 240, 52, '#6a6e7a'); for (let x = 10; x < 240; x += 40) R(c, x, 74, 22, 2, '#f8d95e');
   emps.forEach((e, i) => { c.save(); c.translate(i ? 178 : 62, 80); c.scale(1.7, 1.7); onibusDeLado(c, 0, 0, i ? -1 : 1, e); c.restore(); });
   R(c, 0, 84, 240, 28, '#d8d0c0'); R(c, 0, 84, 240, 3, '#f2c230'); for (let x = 0; x < 240; x += 24) R(c, x, 87, 1, 25, '#c4bcac');
+  for (let i = 0; i < 5; i++) { const k = (t * .02 + i * 58) % 280; viajante(c, k - 20, 100, i); }   // chegando de viagem
   R(c, 226, 92, 9, 13, '#24243a'); R(c, 227, 93, 7, 11, '#3a9a58'); R(c, 225, 90, 11, 3, '#24243a');
 };
 const cenaRodoviaria = (nome, emps) => (c, t) => {
   ceuDaqui(c); R(c, 10, 22, 220, 40, '#f0e8d8'); for (let x = 18; x < 220; x += 25) { R(c, x, 36, 16, 20, isNight() ? '#f8e08a' : '#7ab0d0'); R(c, x + 7, 36, 2, 20, '#f0e8d8'); }
-  R(c, 4, 18, 232, 7, '#b8442e'); R(c, 4, 25, 232, 2, '#8a2e1e'); letreiroRodo(c, 'RODOVIÁRIA DE ' + nome, 3, '#2a5aa8'); plataforma(c, emps, t);
+  R(c, 4, 18, 232, 7, '#b8442e'); R(c, 4, 25, 232, 2, '#8a2e1e'); letreiroRodo(c, 'RODOVIÁRIA DE ' + nome, 3, '#2a5aa8'); plataforma(c, emps, t); taxi(c, 120, 82);
 };
 const cenaTiete = (c, t) => {   // o telhado comprido de cúpulas do Tietê
   ceuDaqui(c); for (let i = 0; i < 6; i++) { disc(c, 20 + i * 40, 30, 22, 12, '#24243a'); disc(c, 20 + i * 40, 31, 21, 11, i % 2 ? '#d8d8dc' : '#c4c4cc'); }
-  R(c, 0, 31, 240, 31, '#a8a4a0'); R(c, 0, 31, 240, 9, '#8a8884'); for (let x = 6; x < 240; x += 18) R(c, x, 44, 11, 18, isNight() ? '#f8e08a' : '#5a7a92'); letreiroRodo(c, 'TERMINAL RODOVIÁRIO TIETÊ', 3, '#2a5aa8'); plataforma(c, ['com', 'sc'], t);
+  R(c, 0, 31, 240, 31, '#a8a4a0'); R(c, 0, 31, 240, 9, '#8a8884'); for (let x = 6; x < 240; x += 18) R(c, x, 44, 11, 18, isNight() ? '#f8e08a' : '#5a7a92'); letreiroRodo(c, 'TERMINAL RODOVIÁRIO TIETÊ', 3, '#2a5aa8'); plataforma(c, ['com', 'sc'], t); taxi(c, 120, 82);
 };
 const cenaTerminalUrbano = (titulo, emps) => (c, t) => {   // o portal branco com o letreiro verde e a palmeira
   ceuDaqui(c); R(c, 16, 20, 150, 42, '#f4f4f0'); R(c, 16, 20, 150, 3, '#c8c8c4'); for (let x = 24; x < 160; x += 22) { R(c, x, 40, 14, 22, '#5a7a8a'); R(c, x + 6, 40, 2, 22, '#f4f4f0'); }
@@ -216,6 +217,11 @@ const LIXO_NA_LIXEIRA = ['Jogar o lixo na lixeira', 'Ela segurou o papelzinho co
 const ACOES_DA_RODOVIARIA = [['Ver os ônibus', 'Passou um, passou outro. Para cada ônibus ela dava tchau, e o motorista respondia com a buzina.', 'B'], ['Comprar passagem', 'A Mamaleca pediu duas passagens e meia. A meia era ela, e não gostou da conta.', 'C'], ['Pão de queijo', 'Pão de queijo de rodoviária, quentinho. Ela cheirou e lambeu os dedinhos.', 'F', 'f'], LIXO_NA_LIXEIRA];
 function criarParada(id, lote, nome, placaDele, cena, mini, acoes, fala) {
   if (!lote) return;
+  if (id.startsWith('rodo_')) {   // o terreno em volta é da rodoviária
+    const meu = (x, y) => x >= lote[0] - 4 && x <= lote[0] + 6 && y >= lote[1] - 2 && y <= lote[1] + 2;
+    TOWN.arvores = TOWN.arvores.filter(([x, y]) => !meu(x, y));
+    for (let i = TOWN.vizinhas.length - 1; i >= 0; i--) if (meu(TOWN.vizinhas[i][0], TOWN.vizinhas[i][1])) { usados.push(TOWN.vizinhas[i]); TOWN.vizinhas.splice(i, 1); }
+  }
   noMapaComercio(id, lote[0], lote[1], 0, placaDele, mini); NOMES_CURTOS[id] = placaDele.replace('\n', ' '); PLACE_NAMES[id] = nome; CENAS[id] = cena;
   const q = cidadeDe(id); VIAGEM[id] = q ? q[8] || 15 : 15;
   CAR_DEST[id] = [['PAPALECO', 'Vamos lá! Vidro aberto para ver tudo passando.'], ['MAMALECA', 'Olha pela janela, filha.']]; CAR_VOLTA[id] = [['MAMALECA', 'Voltando com a cabeça cheia de buzinas.'], ['PAPALECO', 'Bi-bi! Só o meu.']]; CAR_CHEGADA[id] = 'Chegamos! Olha, filha!';
@@ -231,9 +237,42 @@ function criarParada(id, lote, nome, placaDele, cena, mini, acoes, fala) {
     place.lx = 190;
   };
 }
-const miniRodoviaria = (c, x, y) => { R(c, x - 2, y + 10, 52, 5, '#b8442e'); R(c, x, y + 15, 48, 17, '#f0e8d8'); for (let i = 4; i < 44; i += 10) R(c, x + i, y + 19, 6, 9, '#7ab0d0'); c.save(); c.translate(x + 22, y + 33); c.scale(.6, .6); onibusDeLado(c, 0, 0, 1, 'sc'); c.restore(); };
+// quem chega de viagem, puxando a mala (x, y = os pés)
+const ROUPAS_DE_VIAGEM = ['#3a6ad0', '#d8403a', '#3aa86a', '#a05ac0', '#f2a030', '#2a9a9a'], PELES_DE_VIAGEM = ['#f2c8a0', '#c89068', '#8a5a3a'];
+function viajante(c, x, y, i, dir = 1) {
+  const O = '#24243a', p = ((T >> 3) + i) & 1; x = Math.round(x);
+  R(c, x - 3 + p, y - 4, 2, 4, '#2a3050'); R(c, x + 1 - p, y - 4, 2, 4, '#2a3050'); R(c, x - 4, y - 11, 8, 8, O); R(c, x - 3, y - 10, 6, 6, ROUPAS_DE_VIAGEM[i % 6]);
+  disc(c, x, y - 15, 4, 4, O); disc(c, x, y - 15, 3, 3, PELES_DE_VIAGEM[i % 3]); R(c, x - 3, y - 19, 7, 3, ['#2a1a14', '#6a4428', '#c8a050'][i % 3]);
+  const mx = x - dir * 9; R(c, mx - 3, y - 8, 7, 8, O); R(c, mx - 2, y - 7, 5, 5, ROUPAS_DE_VIAGEM[(i + 2) % 6]); R(c, mx + dir * 2, y - 11, 1, 3, O); R(c, mx + dir * 2, y - 11, dir * 4, 1, O); R(c, mx - 2, y - 1, 1, 1, '#c8ccd8'); R(c, mx + 2, y - 1, 1, 1, '#c8ccd8');
+}
+function taxi(c, x, y) {   // (x, y) = meio, no chão
+  const O = '#24243a', J = '#bfe4f8'; x = Math.round(x);
+  disc(c, x, y + 1, 14, 2, 'rgba(0,0,0,.2)'); R(c, x - 14, y - 10, 28, 9, O); R(c, x - 13, y - 9, 26, 7, '#ffffff'); R(c, x - 13, y - 6, 26, 2, '#f2c230');
+  R(c, x - 8, y - 16, 16, 7, O); R(c, x - 7, y - 15, 14, 6, '#ffffff'); R(c, x - 6, y - 14, 5, 5, J); R(c, x + 1, y - 14, 5, 5, J); R(c, x - 5, y - 20, 11, 5, O); R(c, x - 4, y - 19, 9, 3, '#f2c230');
+  [-9, 8].forEach(a => { R(c, x + a - 3, y - 3, 7, 5, O); R(c, x + a - 1, y - 1, 3, 2, '#c8c8d4'); });
+}
+// o táxi encosta na baia, espera o passageiro entrar e vai embora
+function vaiEVemDoTaxi(c, x0, xp, x1, y, atraso = 0) {
+  const k = (T + atraso) % 560;
+  if (k < 150) taxi(c, x0 + (xp - x0) * (1 - (1 - k / 150) ** 2), y);
+  else if (k < 390) { taxi(c, xp, y); if (k > 170 && k < 330) viajante(c, xp - 34 + (k - 170) / 160 * 24, y - 7, 3 + (atraso % 3)); }
+  else if (k < 500) taxi(c, xp + (x1 - xp) * ((k - 390) / 110) ** 2, y);
+}
+const predioDaRodoviaria = (c, x, y, emps) => {   // grandona: saguão, plataforma com dois ônibus, gente chegando e a baia dos táxis
+  const O = '#24243a';
+  R(c, x - 40, y - 12, 128, 52, '#b8b4ac'); R(c, x - 36, y - 2, 120, 20, O); R(c, x - 35, y - 1, 118, 18, '#f0e8d8');
+  for (let i = -31; i < 76; i += 13) R(c, x + i, y + 3, 9, 11, isNight() ? '#f8e08a' : '#7ab0d0');
+  R(c, x + 17, y + 2, 14, 15, '#5a4a3a'); R(c, x + 18, y + 3, 12, 14, '#bfe4f8'); R(c, x + 24, y + 3, 1, 14, '#5a4a3a');
+  R(c, x - 40, y - 10, 128, 9, O); R(c, x - 39, y - 9, 126, 7, '#b8442e'); R(c, x - 39, y - 3, 126, 1, '#8a2e1e');
+  emps.forEach((e, i) => onibusDeLado(c, x - 7 + i * 62, y + 34, 1, e));
+  R(c, x - 40, y + 35, 128, 6, '#d8d0c0'); R(c, x - 40, y + 35, 128, 1, '#f2c230');
+  R(c, x - 40, y + 41, 128, 12, '#6a6e7a'); for (let i = -36; i < 84; i += 16) R(c, x + i, y + 41, 8, 1, '#f8d95e');   // a baia dos táxis, junto da rua
+  for (let i = 0; i < 4; i++) { const k = (T * .35 + i * 37) % 120; viajante(c, x - 30 + k, y + 40, i); }
+  taxi(c, x + 72, y + 50); vaiEVemDoTaxi(c, x - 24, x + 22, x + 50, y + 50);
+};
+const miniRodoviaria = (c, x, y) => predioDaRodoviaria(c, x, y, ['sc', 'gar']);
 const miniUrbano = (c, x, y) => { R(c, x - 2, y + 9, 52, 23, '#f4f4f0'); R(c, x + 2, y + 13, 44, 3, '#1a7a3a'); for (let i = 4; i < 44; i += 10) R(c, x + i, y + 20, 6, 12, '#5a7a8a'); c.save(); c.translate(x + 22, y + 34); c.scale(.6, .6); onibusDeLado(c, 0, 0, 1, 'alf'); c.restore(); };
-const miniTiete = (c, x, y) => { for (let i = 0; i < 3; i++) disc(c, x + 8 + i * 16, y + 14, 9, 6, i % 2 ? '#d8d8dc' : '#c4c4cc'); R(c, x - 1, y + 14, 50, 18, '#a8a4a0'); for (let i = 3; i < 46; i += 8) R(c, x + i, y + 20, 5, 10, '#5a7a92'); };
+const miniTiete = (c, x, y) => { predioDaRodoviaria(c, x, y, ['com', 'sc']); for (let i = 0; i < 6; i++) { disc(c, x - 29 + i * 21, y - 8, 11, 7, '#24243a'); disc(c, x - 29 + i * 21, y - 7, 10, 6, i % 2 ? '#d8d8dc' : '#c4c4cc'); } };
 const miniIluminar = (c, x, y) => { R(c, x - 2, y + 9, 52, 23, '#24243a'); R(c, x - 1, y + 10, 50, 21, '#fff6e0'); R(c, x - 1, y + 10, 50, 4, '#f8a81a'); [2, 13, 24, 35].forEach(a => painelSolar(c, x + a, y + 2)); R(c, x + 5, y + 18, 14, 9, '#7ab0d0'); R(c, x + 30, y + 18, 9, 13, '#8a5a3a'); disc(c, x + 45, y + 3, 4, 4, '#ffd830'); };
 const cenaIluminar = (c, t) => {
   R(c, 0, 0, 240, 112, '#fff4dc'); R(c, 0, 76, 240, 36, '#c8c4bc'); R(c, 0, 76, 240, 3, '#9a968e'); sinal(c, 14, 24, 60, 40, isNight() ? '#2a2c5a' : '#bfe4f8'); disc(c, 56, 34, 7, 7, '#ffd830');
@@ -300,7 +339,8 @@ function cenaDaSaida(c) {
 const _mapaSemSaida = drawMapaEscolha;
 drawMapaEscolha = function (c) { if (viagem.tela === 'saida') cenaDaSaida(c); else _mapaSemSaida(c); };
 async function passarPeloAterro() {
-  const v = viagem, toque = tapHandler; v.tela = 'saida'; v.rota = null; tapHandler = null; _saindo = performance.now(); sfx('ok');
+  const v = viagem, toque = tapHandler; if (v.viuAterro) return; v.viuAterro = true;   // uma vez por passeio: repetir a cada saída parecia defeito
+  v.tela = 'saida'; v.rota = null; tapHandler = null; _saindo = performance.now(); sfx('ok');
   await wait(3600); tapHandler = toque;
 }
 

@@ -8,7 +8,7 @@ const guardarPlaca = (c, x, y, w, h) => { if (c === fundoDoMapa) PLACAS_NO_MAPA.
 // no passeio e na rua só passa gente e carro: para a placa não ficar ali, mede-se até onde o desenho sobe
 let topoObra = Infinity;
 const novaObra = () => { topoObra = Infinity; };
-function medirAltura(c) { const pinta = c.fillRect.bind(c); c.fillRect = (x, y, w, h) => { if (y < topoObra) topoObra = y; pinta(x, y, w, h); }; }
+function medirAltura(c) { const pinta = c.fillRect.bind(c); c.fillRect = (x, y, w, h) => { const m = c.getTransform(); if (m.a === 1 && m.d === 1 && y + m.f < topoObra) topoObra = y + m.f; pinta(x, y, w, h); }; /* desenho em miniatura (escalado) não conta */ }
 function alturaDaPlaca(c, y, h) {
   const base = TOWN_LEGENDA(y) - 34; if (c !== fundoDoMapa) return base + 34;
   const topo = Math.min(base, topoObra);
