@@ -298,7 +298,7 @@ function drawCidadeTela(c) {
   { const sx = v.sel.x - left, sy = v.sel.y - top - EX;
     if (sx < 6 || sx > W - 6 || sy < -EX + 16 || sy > 118) {
       // o canto de cima, à esquerda, é do VIAJAR e do tanque
-      const px = Math.round(clamp(sx, 14, W - 14)), py = Math.round(clamp(sy, -EX + (px < 80 ? 58 : px > 150 ? 82 : 36), 92)), ang = Math.atan2(sy - py || sy - 40, sx - px || sx - 120);
+      const px = Math.round(clamp(sx, 14, W - 14)), py = Math.round(clamp(sy, -EX + (px < 80 ? 70 : px > 150 ? 82 : 36), 92)), ang = Math.atan2(sy - py || sy - 40, sx - px || sx - 120);
       disc(c, px, py, 12, 12, '#24243a'); disc(c, px, py, 11, 11, '#e8407a');
       for (let i = -5; i <= 6; i++) { const meia = Math.round((6 - i) * .6); for (let j = -meia; j <= meia; j++) R(c, Math.round(px + Math.cos(ang) * i - Math.sin(ang) * j), Math.round(py + Math.sin(ang) * i + Math.cos(ang) * j), 2, 2, '#ffffff'); }
       const emCima = py + 14 + 13 > 109;   // embaixo a caixa de texto esconderia o nome: ele vai para cima da bolinha

@@ -5,7 +5,9 @@
 // ---------- o tanque do carro: nunca acaba, mas quase vazio o carro anda devagar ----------
 const tanque = () => (S && S.tanque !== undefined ? S.tanque : 100);
 const lento = () => tanque() <= 10 ? .45 : 1;
-function gastarTanque(n) { if (S) S.tanque = Math.max(0, tanque() - n); }
+// o pneu vai gastando junto com a gasolina; calibrar no posto deixa ele em dia
+const pneu = () => (S && S.pneu !== undefined ? S.pneu : 100);
+function gastarTanque(n) { if (S) { S.tanque = Math.max(0, tanque() - n); S.pneu = Math.max(0, pneu() - n * .7); } }
 
 // ---------- os gestos das lojas ----------
 const somDaLoja = (quem, notas, tipo, fala) => async () => {
@@ -72,7 +74,7 @@ const calibrando = quem => async () => {
     if (pronto) { msg = 'Calibrado!'; sfx('good'); burst('star', 5, 58, 40); await wait(900); }
   });
   if (largou) return;
-  add({ diversao: 10, carinho: 6 }); save(); await say('Pneu no ponto! Ela imitou o barulho do ar: tchiiii!', { who: quem });
+  S.pneu = 100; add({ diversao: 10, carinho: 6 }); save(); await say('Pneu no ponto! Ela imitou o barulho do ar: tchiiii!', { who: quem });
 };
 const escala = (base, passos, cada = .16) => passos.map((p, i) => [base * Math.pow(2, p / 12), i * cada]);
 
@@ -301,11 +303,16 @@ drawRoupa = function (c, roupa, l, h, t) {
 }
 
 // ---------- o ponteiro do tanque no mapa: tocar nele leva ao posto da cidade ----------
-const botaoTanque = () => [3, -EX + 24, 58, 15];
+const botaoTanque = () => [3, -EX + 24, 58, 28];
 const postoDaqui = () => lugaresDaCidade().filter(q => LOJAS[q.id] && LOJAS[q.id].tipo === 'pos').sort((a, b) => Math.abs(a.x - viagem.car.x) - Math.abs(b.x - viagem.car.x))[0];
 function drawTanque(c) {
-  const n = tanque(), [x, y, w, h] = botaoTanque(), baixo = n <= 25;
-  R(c, x, y, w, h, '#24243a'); R(c, x + 1, y + 1, w - 2, h - 2, baixo && (T >> 4) % 2 ? '#ffe0a0' : '#fffaf0');
-  disc(c, x + 7, y + 8, 3, 4, baixo ? '#e83848' : '#3a7ab0'); R(c, x + 13, y + 5, 40, 5, '#c8c0b0'); R(c, x + 13, y + 5, Math.round(n * .4), 5, baixo ? '#e83848' : '#3aa85a');
-  if (baixo) { const s = 'ABASTEÇA!', sw = Font.width(s) + 8; R(c, x, y + h + 1, sw, 13, '#e83848'); Font.draw(c, s, x + 4, y + h + 4, '#ffffff'); }
+  const n = tanque(), m = pneu(), [x, y, w, h] = botaoTanque(), baixo = n <= 25, gasto = m <= 25, O = '#24243a';
+  R(c, x, y, w, h, O); R(c, x + 1, y + 1, w - 2, h - 2, (baixo || gasto) && (T >> 4) % 2 ? '#ffe0a0' : '#fffaf0');
+  // a bomba de gasolina
+  const g = baixo ? '#e83848' : '#3a7ab0'; R(c, x + 4, y + 3, 7, 10, g); R(c, x + 5, y + 5, 5, 3, '#e8f8ff'); R(c, x + 3, y + 12, 9, 2, O); R(c, x + 11, y + 5, 2, 1, O); R(c, x + 12, y + 5, 1, 7, O);
+  R(c, x + 16, y + 6, 38, 5, '#c8c0b0'); R(c, x + 16, y + 6, Math.round(n * .38), 5, baixo ? '#e83848' : '#3aa85a');
+  // o pneu, com a calota
+  disc(c, x + 8, y + 20, 5, 5, O); disc(c, x + 8, y + 20, 2, 2, '#c8ccd8'); R(c, x + 8, y + 20, 1, 1, O);
+  R(c, x + 16, y + 18, 38, 5, '#c8c0b0'); R(c, x + 16, y + 18, Math.round(m * .38), 5, gasto ? '#e83848' : '#3aa85a');
+  const s = baixo ? 'ABASTEÇA!' : gasto ? 'CALIBRE!' : ''; if (s) { const sw = Font.width(s) + 8; R(c, x, y + h + 1, sw, 13, '#e83848'); Font.draw(c, s, x + 4, y + h + 4, '#ffffff'); }
 }
