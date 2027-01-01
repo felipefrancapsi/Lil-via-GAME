@@ -388,6 +388,9 @@ function drawPerson(c, cx, fy, o) {
     if (o.estampa === 'cereja') pontos([[-4, 2, 0], [2, 3, 0], [-2, 6, 0], [3, 8, 0], [-5, 9, 0]], (x, y) => { R(c, x, y, 2, 2, '#e02c3c'); R(c, x + 1, y - 1, 1, 1, '#3a8a3a'); });
     if (o.estampa === 'quadradinho') for (let i = 1; i < d.torso + 3; i += 2) for (let x = -5; x < 5; x += 2) R(c, cx + x + (i % 4 === 1 ? 1 : 0), torsoTop + i, 1, 1, '#6a6a76');
     if (o.estampa === 'basquete') { const V = '#c8202c', Z = '#1c3a8a'; R(c, cx - 3, torsoTop, 6, 1, V); R(c, cx - 2, torsoTop + 1, 4, 1, V); R(c, cx - 1, torsoTop + 2, 2, 1, Z); for (let i = 1; i < d.torso - 1; i++) { R(c, cx - meia(i), torsoTop + i, 1, 1, V); R(c, cx + meia(i) - 1, torsoTop + i, 1, 1, V); } linha(d.torso - 1, 1, Z); R(c, cx - 3, torsoTop + 5, 1, 5, V); [[0, 0, 3, 1], [0, 0, 1, 5], [0, 2, 3, 1], [2, 3, 1, 1], [0, 4, 3, 1]].forEach(([x, y, w, h]) => R(c, cx + x, torsoTop + 5 + y, w, h, V)); }
+    if (o.estampa === 'listrada') for (let i = 2; i < d.torso; i += 3) linha(i, 1, '#d8dcc8');
+    if (o.estampa === 'botoes') for (let i = 3; i < d.torso; i += 3) R(c, cx, torsoTop + i, 1, 1, '#e8e4c8');
+    if (o.estampa === 'florzinhas') pontos([[-5, 1, 0], [1, 2, 1], [-2, 4, 2], [3, 6, 0], [-6, 7, 1], [0, 9, 0], [-4, 11, 2], [4, 11, 1], [-1, 13, 1], [3, 15, 2]], (x, y, k) => { R(c, x, y, 2, 2, ['#e0587a', '#e8903a', '#8a5a9a'][k]); R(c, x + 1, y + 1, 1, 1, '#f8d860'); });
     if (o.estampa === 'escrita') { R(c, cx + 2, torsoTop + 4, 3, 1, '#ffffff'); R(c, cx + 2, torsoTop + 6, 2, 1, '#c8c8d0'); }
   }
   if (o.apron) { const a0 = torsoTop + 4, al = d.torso - 2 + (o.skirt ? 2 : 0); R(c, cx - 4, torsoTop, 1, 4, o.apron); R(c, cx + 3, torsoTop, 1, 4, o.apron); R(c, cx - 5, a0, 10, al, o.apron); R(c, cx - 5, a0, 10, 1, '#ffffff'); R(c, cx + 4, a0 + 1, 1, al - 1, tom(o.apron, .9)); R(c, cx - 3, a0 + 5, 6, 3, tom(o.apron, .93)); }
@@ -534,6 +537,7 @@ function drawPerson(c, cx, fy, o) {
   if (o.meiao) [-5, 2].forEach(a => { R(c, cx + a, legTop + 8, 4, d.leg - 8, o.meiao); R(c, cx + a, legTop + 8, 4, 1, '#c8c8d0'); });
   if (o.medalha) { R(c, cx - 3, torsoTop, 1, 6, '#2a4a9a'); R(c, cx + 2, torsoTop, 1, 6, '#2a4a9a'); disc(c, cx, torsoTop + 7, 2, 2, '#f2c230'); }
   if (o.viseira) { R(c, hl, hy + 2, 14, 2, o.viseira); R(c, hl - 2, hy + 4, 18, 1, tom(o.viseira, .75)); }
+  if (o.grade) { [-4, -2, 2, 4].forEach(x => R(c, cx + x, legTop + 1, 1, d.leg - 1, o.grade)); for (let i = 4; i < d.leg; i += 4) [-5, 1].forEach(x => R(c, cx + x, legTop + i, 4, 1, o.grade)); }
   if (o.listras) [-4, -2, 2, 4].forEach(x => R(c, cx + x, legTop + 1, 1, d.leg - 1, o.listras));
   if (o.plug) { R(c, hl - 1, hy + 9, 1, 2, '#15151c'); R(c, hr + 1, hy + 9, 1, 2, '#15151c'); }
   if (o.prop === 'bola' && !o.arms) { const x = cx + hw + 1, y = torsoTop + d.torso - 4; disc(c, x, y, 4, 4, '#8a3a10'); disc(c, x, y, 3, 3, '#e8782a'); R(c, x - 3, y, 7, 1, '#8a3a10'); R(c, x, y - 3, 1, 7, '#8a3a10'); R(c, x - 2, y + 2, 2, 2, skin); }

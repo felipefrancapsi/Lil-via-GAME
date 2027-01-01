@@ -1,7 +1,7 @@
 'use strict';
 // ===== Passear de carro pelo mapa: dirigir pela cidade e escolher para qual ir =====
 const NOMES_CURTOS = {
-  estudio: 'ESTÚDIO', casa: 'NOSSA CASA', casa_livia: 'LÍVIA', casa_henry: 'HENRY',
+  estudio: 'ESTÚDIO', casa: 'NOSSA CASA', casa_livia: 'LÍVIA', casa_henry: 'HENRY', nilson: 'TIO NILSON',
   pedrocao: 'PEDROCÃO',
   voinha: 'VOINHA', vovosil: 'VOVÓ SIL', simone: 'TIA SIMONE', binho: 'TIO BINHO', bisavo: 'BISA', bar: 'BAR DO ZÉ', edilene: 'COXINHA', thamirez: 'DOCE SONHO', jhow: 'PADRINHOS', rayssa: 'BENÍCIO', kadu: 'DUDINHA',
   consultorio: 'CONSULTÓRIO', nany: 'AÇAÍ', nana: 'NANÁ', tia_te: 'TIA TÊ', parque: 'PARQUINHO', hospital: 'HOSPITAL', distrib: 'DISTRIBUIDORA', casaedson: 'TIO EDSON', praca: 'PRAÇA', saopedro: 'IGREJA',
