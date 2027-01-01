@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v165';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v166';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -234,10 +234,14 @@ async function chegada(id, dirigiu) {
   const falas = async () => { if (dirigiu) await say(CAR_CHEGADA[id] || 'Chegamos!', { who: 'MAMALECA' }); await chegouComChuva(id); };
   if (missao) { await falas(); await chegadaVida(id); } else place.falaChegada = async () => { await falas(); await chegadaVida(id); };
 }
+// antes dos 2 anos ela não diz nada: o balão dela tem só os sons que faz
+const SONS_DELA = ['Agu!', 'Gugu!', 'Ba-ba-bá!', 'Da-da!', 'Guiii!', 'Hihihi!', 'Ááá!', 'Bu-bu!', 'Brrrr!', 'Aaaguu!', 'Eeeh!', 'Hummm...'];
+const somDela = t => /bu[aá]{2,}|\bai[!,]/i.test(t) ? 'Buááá!' : pick(SONS_DELA) + ' ' + pick(SONS_DELA);
 async function say(text, o = {}) {
   if (place.falaChegada && mode === 'place') await contarChegada();
   if (S && typeof variar === 'function') text = variar(text);
   if (typeof porIdade === 'function' && S) text = porIdade(text);
+  if (o.who === 'LILÍVIA' && S && ageM() < 24) text = somDela(text);
   let tecla = null;
   const big = !!(S && S.letra), lines = Font.wrap(text, big ? 108 : 216), pages = [], fala = nomeDeQuem(o.who) + text;
   falar(fala);

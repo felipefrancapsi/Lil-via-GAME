@@ -114,7 +114,7 @@ function tocarLili(x, y) {
   const r = liliRect, q = (y - r.y) / r.h, st = curStage(), onde = q < .42 ? 'cabeca' : q < .8 || st === 0 ? 'barriga' : 'pe';
   toques = { n: toques.onde === onde && T - toques.t < 75 ? toques.n + 1 : 1, t: T, onde };
   const farra = onde === 'barriga' && toques.n >= 5;
-  falinha = { t0: T, x: r.x + r.w / 2, y: Math.max(-6, r.y - 14), txt: farra ? (st < 2 ? 'HIHIHIHI!' : 'KKKKKK! Paraaa!') : pick(GRACINHAS[onde][st < 2 ? 0 : 1]) };
+  falinha = { t0: T, x: r.x + r.w / 2, y: Math.max(-6, r.y - 14), txt: farra ? (ageM() < 24 ? 'HIHIHIHI!' : 'KKKKKK! Paraaa!') : pick(GRACINHAS[onde][ageM() < 24 ? 0 : 1]) };
   add(farra ? { carinho: 3, diversao: 4 } : { carinho: 2 }); burst(farra ? 'star' : 'heart', farra ? 5 : 1, x, y - 8);
   if (onde === 'cabeca') sfx('heart'); else { const base = 620 + st * -20; for (let i = 0; i < (farra ? 7 : 3); i++) tone(base + (i % 2) * 140 + i * 22, .06, 'triangle', .05, i * .08); }
   const a = A = { pose: onde === 'cabeca' ? 'hug' : 'up', hop: onde !== 'cabeca' }; setTimeout(() => { if (A === a) A = {}; }, farra ? 1100 : 600);
@@ -124,7 +124,7 @@ function tocarLili(x, y) {
 function gracaNoLugar(x, y) {
   const st = curStage(), onde = y < 62 ? 'cabeca' : y < 88 ? 'barriga' : 'pe';
   toques = { n: T - toques.t < 75 ? toques.n + 1 : 1, t: T, onde }; const farra = toques.n >= 5; if (farra) toques.n = 0;
-  falinha = { t0: T, x: place.lx, y: Math.max(2, 40), txt: farra ? (st < 2 ? 'HIHIHIHI!' : 'KKKKKK! Paraaa!') : pick(GRACINHAS[onde][st < 2 ? 0 : 1]) };
+  falinha = { t0: T, x: place.lx, y: Math.max(2, 40), txt: farra ? (ageM() < 24 ? 'HIHIHIHI!' : 'KKKKKK! Paraaa!') : pick(GRACINHAS[onde][ageM() < 24 ? 0 : 1]) };
   add(farra ? { carinho: 3, diversao: 4 } : { carinho: 2 }); burst(farra ? 'star' : 'heart', farra ? 5 : 2, x, Math.max(10, y - 8)); sfx('heart');
   for (let i = 0; i < (farra ? 7 : 2); i++) tone(660 + (i % 2) * 140 + i * 20, .06, 'triangle', .05, i * .08);
   if (!place.hop) { place.hop = true; setTimeout(() => { place.hop = false; }, farra ? 1100 : 500); }
