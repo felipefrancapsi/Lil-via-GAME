@@ -15,6 +15,19 @@ const ESTILO = {
   'BORTOLAN': { p: ['#f4e8d0', '#d8ecd0', '#e8d0b0', '#ffffff'], t: ['#7a4428', '#4a7a4a', '#8a4a4a'], teto: 'chale', mix: 'ccccs' },
   'JARDIM OLÍMPICO': { p: ['#f8e8c0', '#d0e8f8', '#e0f0d0', '#f8d8d0'], t: ['#b8603c', '#2a6a9a', '#4a7a5a'], teto: 'platibanda', mix: 'cccsc' },
   'SÃO PAULO': { p: ['#c8ccd8', '#f0d0a8', '#d8a8a8', '#a8c0d8', '#e8e0c8', '#b8d0b0', '#f4f4f4', '#d0b8e0'], t: ['#4a4a5a', '#6a5a52', '#8a4a3a', '#3a5a6a'], teto: 'moderno', mix: 'spscspp' },
+  'ZONA RURAL': { p: ['#fce8a0', '#f8d8a8', '#ffffff', '#d8ecc0', '#f4c8b0'], t: ['#c86a3a', '#a8543c', '#b8743a'], teto: 'colonial', mix: 'ccccs' },
+  'JARDIM PETRÓPOLIS': { p: ['#f4e8c8', '#d8ecc0', '#f0d0a8', '#ffffff'], t: ['#7a3a24', '#3f6a4a', '#8a5a30'], teto: 'platibanda', mix: 'ccscc' },
+  'SERRA': { p: ['#f4d8c0', '#c8e0f0', '#fff0d0', '#d8e8d8'], t: ['#6a4a5a', '#5a5a7a', '#8a4a4a'], teto: 'chale', mix: 'ccccs' },
+  'SÃO JOÃO': { p: ['#d8ecd0', '#e0ecf8', '#f8f0d0', '#f0d8d0'], t: ['#4a7a5a', '#3a6a8a', '#8a6a4a'], teto: 'platibanda', mix: 'ccscc' },
+  'PRIMAVERA': { p: ['#d8ecd0', '#e0ecf8', '#f8f0d0', '#f0d8d0'], t: ['#4a7a5a', '#3a6a8a', '#8a6a4a'], teto: 'platibanda', mix: 'ccscc' },
+  'SANTA EDWIGES': { p: ['#d8ecd0', '#e0ecf8', '#f8f0d0', '#f0d8d0'], t: ['#4a7a5a', '#3a6a8a', '#8a6a4a'], teto: 'platibanda', mix: 'ccscc' },
+  'ESTAÇÃO': { p: ['#e8c8a0', '#f0b890', '#f4e4c8', '#f8d8d0'], t: ['#7a4428', '#8a5a3a', '#6a3a2a'], teto: 'colonial', mix: 'cscsc' },
+  'CITY PETRÓPOLIS': { p: ['#e8c8a0', '#f0b890', '#f4e4c8', '#f8d8d0'], t: ['#7a4428', '#8a5a3a', '#6a3a2a'], teto: 'colonial', mix: 'cscsc' },
+  'PATRIMÔNIO': { p: ['#fce8a0', '#f8d8a8', '#ffffff', '#d8ecc0', '#f4c8b0'], t: ['#c86a3a', '#a8543c', '#b8743a'], teto: 'colonial', mix: 'ccccs' },
+  'AURORA': { p: ['#b8e4e8', '#fcd8a0', '#f8c0c8', '#d0f0a8', '#fff4b0'], t: ['#e8703a', '#d84a5a', '#e89830'], teto: 'platibanda', mix: 'ccccs' },
+  'IPIRANGA': { p: ['#c8ccd8', '#f0d0a8', '#d8a8a8', '#e8e0c8', '#f4f4f4'], t: ['#4a4a5a', '#6a5a52', '#8a4a3a'], teto: 'moderno', mix: 'spscsp' },
+  'JARAGUÁ': { p: ['#e8b888', '#e4e0d8', '#f0d8b0', '#d8c0a8'], t: ['#8a3a24', '#5a5a66', '#7a5a3a'], teto: 'platibanda', mix: 'cpscc' },
+  'JARDIM AMÉRICA': { p: ['#e8b888', '#e4e0d8', '#f0d8b0', '#d8c0a8'], t: ['#8a3a24', '#5a5a66', '#7a5a3a'], teto: 'platibanda', mix: 'cpscc' },
   'OLÍMPIA': { p: ['#b8e4e8', '#fcd8a0', '#f8c0c8', '#d0f0a8', '#fff4b0'], t: ['#e8703a', '#d84a5a', '#e89830'], teto: 'platibanda', mix: 'ccccs' },
   'UBERLÂNDIA': { p: ['#e8b888', '#e4e0d8', '#c8d8e8', '#f0d8b0', '#d8c0a8'], t: ['#8a3a24', '#5a5a66', '#7a5a3a'], teto: 'moderno', mix: 'cpspc' }
 };
@@ -57,10 +70,24 @@ function desenharVizinha(c, [x, y, parede, telhado, tipo = 'c', teto]) {
 
 // São Paulo: prédios colados atrás das casas, pouco verde e dois parques
 const cidadeDoPedaco = nome => (TOWN.bairros.find(b => b[1] === nome) || [nome])[0];   // 'LUZ' é um bairro de São Paulo
-const DE_SAMPA = ['SÃO PAULO', 'LIBERDADE', 'LUZ'];   // os pedaços de São Paulo: chão de concreto e prédios
+const DE_SAMPA = ['SÃO PAULO', 'LIBERDADE', 'LUZ', 'IPIRANGA'];   // os pedaços de São Paulo: chão de concreto e prédios
 const PARQUES_SP = [[272, 36, 283, 39], [311, 54, 323, 57]];
 const emParqueSP = (a, b, fila) => PARQUES_SP.some(([u, v, p]) => Math.floor(v / 9) === fila && b > u * 16 && a < (p + 1) * 16);
 // São Paulo é de concreto: verde só nos parques
+// a serra é verde escuro, com morros; a zona rural tem terra arada
+function chaoDaSerraEDaRoca(c) {
+  TOWN.pedacos.forEach(([nome, x0, x1, r0, r1]) => {
+    const X = x0 * 16, Y = r0 * 144, W_ = (x1 - x0) * 16, H_ = (r1 - r0 + 1) * 144;
+    if (nome === 'SERRA') {
+      R(c, X, Y, W_, H_, '#5e9a68');
+      for (let r = r0; r <= r1; r++) for (let i = 0; i < 7; i++) {   // um morro atrás do outro
+        const cx = X + 60 + i * 125 + (r % 2) * 50, b = r * 144 + 50, w = 150 + (i * 37) % 60, h = 38 + (i * 13) % 14;
+        for (let k = 0; k < h; k++) { const l = Math.round(w * (k + 3) / (h + 3)), e = Math.max(X, cx - (l >> 1)); R(c, e, b - h + k, Math.min(X + W_, cx + (l >> 1)) - e, 1, k < 4 ? '#a8d0b0' : i % 2 ? '#3f7a50' : '#4a8a5a'); }
+      }
+      for (let i = 0; i < 260; i++) R(c, X + (i * 97) % (W_ - 6), Y + (i * 61) % (H_ - 4), 5, 3, i % 2 ? '#7ab878' : '#3f7a48');
+    } else if (nome === 'ZONA RURAL') for (let r = r0; r <= r1; r++) { const y = r * 144; R(c, X, y, W_, 58, '#c89a62'); for (let k = 4; k < 58; k += 8) for (let x = X + 2; x < X + W_ - 8; x += 10) R(c, x, y + k, 6, 3, '#5a9a3a'); }
+  });
+}
 function chaoDeSaoPaulo(c) {
   TOWN.pedacos.filter(q => DE_SAMPA.includes(q[0])).forEach(([, x0, x1, r0, r1]) => {
     R(c, x0 * 16, r0 * 144, (x1 - x0) * 16, (r1 - r0 + 1) * 144, '#b4b0ac');

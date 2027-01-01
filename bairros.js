@@ -141,8 +141,10 @@ const DE_BAIRRO = [
 ];
 
 // ---------- cada um vira um lugar do mapa ----------
-DE_BAIRRO.forEach(([id, cidade, nome, curto, placaMapa, cor, fala, acoes, mini, cena, dono, coberto]) => {
-  const k = CIDADES[cidade], idDono = dono && 'bairro_' + id;
+const SEM_TURISMO = {};
+function registrarPontos(lista) {
+  lista.forEach(([id, cidade, nome, curto, placaMapa, cor, fala, acoes, mini, cena, dono, coberto]) => {
+  const k = CIDADES[cidade] || SEM_TURISMO[cidade], idDono = dono && 'bairro_' + id;
   if (dono) { PEOPLE[idDono] = gente(dono[0], dono[1]); ID_DE[dono[0]] = idDono; }
   MINIATURA[id] = mini; NOMES_MAPA[id] = placaMapa; NOMES_CURTOS[id] = curto.toUpperCase();
   PLACE_NAMES[id] = nome + ' (' + k.nome + ')'; VIAGEM[id] = k.min; if (coberto) COBERTOS.push(id);
@@ -153,4 +155,6 @@ DE_BAIRRO.forEach(([id, cidade, nome, curto, placaMapa, cor, fala, acoes, mini, 
     place.lx = dono ? 214 : 196; place.actors = [actor('papaleco', dono ? 22 : 30), actor('mamaleca', dono ? 58 : 84)].concat(dono ? [actor(idDono, 112)] : []); marcar('v_' + cidade);
     await say(fala[1], { who: fala[0] }); await noPonto({ curto, nome: PLACE_NAMES[id], acoes }); place.lx = 190;
   };
-});
+  });
+}
+registrarPontos(DE_BAIRRO);

@@ -51,6 +51,7 @@ const CIDADE_DO_PONTO = { 'PARAGUAÇU': 'Paraguaçu', 'POÇOS DE CALDAS': 'Poço
 // no mapa: o piso, os bancos e as árvores de cada uma; o desenho do meio entra com os outros pontos
 pracaDoCentro = function (c, lot) {
   const i = TOWN.pracinhas.indexOf(lot), q = AS_PRACAS.find(a => a[0] === TOWN.pedacos[i][0]), lote = TOWN.lotes[i], j = AS_PRACAS.indexOf(q);
+  if (!lote) { const x0 = (lot.x - 3) * 16, y0 = lot.y * 16 - 8; pisoDePraca(c, x0, y0, 144, 52, ['#d8ccb4', '#c8bca4'], i); bancoDePraca(c, x0 + 4, y0 + 52); bancoDePraca(c, x0 + 118, y0 + 52); [24, 72, 120].forEach((a, n) => { arvoreGBA(c, x0 + a, y0 + 28, n + i); florzinhas(c, x0 + a - 8, y0 + 32); }); return; }
   const x = (lot.x - 3) * 16, y = lot.y * 16 - 8, w = lote.w * 16, X = (lote.x - (lote.w - 3 >> 1)) * 16, Y = lote.y * 16 - 8;
   if (lote.w < 9) {   // o largo do ponto principal, nas cores da cidade
     pisoDePraca(c, x, y, 144, 52, q[4], j); bancoDePraca(c, x + 4, y + 52); bancoDePraca(c, x + 118, y + 52); [15, 129].forEach((a, n) => { arvoreGBA(c, x + a, y + 28, n); florzinhas(c, x + a - 8, y + 32); });

@@ -21,7 +21,7 @@ const areaDe = l => {   // o número da cidade, contando os bairros dela; -1: Al
 };
 const bairrosDe = k => k < 0 ? [] : TOWN.bairros.filter(b => b[0] === TOWN.areas[k][0]);
 const pedacoDe = l => bairrosDe(areaDe(l)).findIndex(([, , x0, x1, r0, r1]) => noPedaco(l, x0, x1, r0, r1)) + 1;   // 0: o centro da cidade
-const nomeDoBairro = (k, p) => p ? bairrosDe(k)[p - 1][1] : TOWN.areas[k][0] === 'SÃO PAULO' ? 'PAULISTA' : 'CENTRO';
+const nomeDoBairro = (k, p) => p ? bairrosDe(k)[p - 1][1] : ({ 'SÃO PAULO': 'PAULISTA', 'OLÍMPIA': 'THERMAS' })[TOWN.areas[k][0]] || 'CENTRO';
 const dentro = (x, y, a) => x >= a[0] && x < a[0] + a[2] && y >= a[1] && y < a[1] + a[3];
 // em que cidade fica o destino, e quanto de estrada é
 const cidadeDe = id => { const d = noMapa(id); return d ? TOWN.areas[areaDe({ x: d.x * 16 + 8, y: d.y * 16 })] : undefined; };
