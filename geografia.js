@@ -1,16 +1,17 @@
 'use strict';
 // ===== Onde cada ponto fica de verdade: dentro de cada bairro, quem está a oeste aparece à esquerda e quem está ao norte, em cima =====
-const NOMES_DE_RUA = [   // de cima para baixo em cada cidade
-  ['ALFENAS', ['AV. GOV. VALADARES', 'R. JOÃO PINHEIRO']],
-  ['PARAGUAÇU', ['R. GOV. VALADARES']],
-  ['POÇOS DE CALDAS', ['AV. FRANCISCO SALLES', 'R. ASSIS FIGUEIREDO']],
-  ['POUSO ALEGRE', ['AV. DR. LISBOA', 'R. COM. JOSÉ GARCIA', 'AV. VICENTE SIMÕES']],
-  ['FRANCA', ['AV. MAJOR NICÁCIO', 'R. DO COMÉRCIO', 'AV. CHAMPAGNAT']],
-  ['SÃO PAULO', ['AV. PAULISTA', 'R. AUGUSTA', 'AV. BRASIL']],
-  ['OLÍMPIA', ['AV. AURORA FORTI NEVES', 'R. SÃO JOÃO']],
-  ['UBERLÂNDIA', ['AV. FLORIANO PEIXOTO', 'AV. AFONSO PENA', 'AV. JOÃO NAVES']],
-  ['VARGINHA', ['AV. RIO BRANCO', 'R. PRES. ANTÔNIO CARLOS', 'R. DELFIM MOREIRA']],
-];
+// rua do endereço real de cada ponto público (conferido no mapa); onde não se sabe, não vai placa
+const RUA_DE = {
+  alf_matriz: 'AV. SÃO JOSÉ', consultorio: 'R. DR. MARCIAL JÚNIOR', clube: 'AV. MANOEL ALVES TAVEIRA', cultura: 'AV. LINCOLN W. DA SILVEIRA', hospital: 'R. MARTINS ALFENAS',
+  tur_paraguacu: 'PÇA. OSWALDO COSTA', pg_museu: 'R. DA FÁBRICA',
+  tur_pocos: 'R. JUNQUEIRAS', vital_mall: 'R. ARGENTINA', pc_macacos: 'PÇA. DOM PEDRO II', es_ronaldao: 'R. HÉLIO DOMINGUETE',
+  tur_pouso: 'PÇA. SEN. JOSÉ BENTO', mercadao_pa: 'AV. DUQUE DE CAXIAS', pa_santuario: 'R. BUENO BRANDÃO',
+  tur_franca: 'R. SALDANHA MARINHO', es_lanchao: 'AV. LÁZARO DE S. CAMPOS',
+  tur_sp: 'AV. PAULISTA', mercadao: 'R. DA CANTAREIRA', sp_ipiranga: 'R. DOS PATRIOTAS',
+  ol_matriz: 'R. ANTÔNIO OLÍMPIO',
+  tubal: 'PÇA. TUBAL VILELA', teatro: 'AV. RONDON PACHECO', ub_rosario: 'PÇA. DO ROSÁRIO',
+  vg_matriz: 'AV. RIO BRANCO', vg_capitolio: 'R. PRES. ANTÔNIO CARLOS', memorial_et: 'R. MARIA PAIVA PINTO',
+};
 const GEO = {
   tur_paraguacu: [-21.54806, -45.73724],
   aviao: [-21.56224, -45.72854],

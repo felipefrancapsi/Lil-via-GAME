@@ -315,22 +315,21 @@ function townBackground() {
   const cruza = x => TOWN.ruas.some(([t]) => x > t * 16 - 22 && x < t * 16 + 42);
   TOWN.avenidas.forEach(([a, b], r) => { for (let x = a * 16 + 6; x < b * 16; x += 22) if (!TOWN.ruas.some(([t, i, j]) => r >= i && r <= j && x > t * 16 - 22 && x < t * 16 + 42)) R(c, x, meioAv(r) - 1, 11, 2, '#f8d95e'); });
   TOWN.ruas.forEach(([t, a, b]) => { for (let y = meioAv(a) + 30; y < meioAv(b) - 34; y += 22) R(c, t * 16 + 15, y, 2, 11, '#f8d95e'); for (let r = a; r <= b && (a === 0 || a === 4); r++) [-26, 34].forEach(d => { for (let i = 0; i < 6; i++) R(c, t * 16 + d, meioAv(r) - 11 + i * 4, 8, 2, '#f4f4f0'); }); });
-  // placas com o nome das ruas e avenidas de cada cidade
-  (typeof NOMES_DE_RUA === 'undefined' ? [] : NOMES_DE_RUA).forEach(([cidade, nomes]) => {
-    const q = cidade === 'ALFENAS' ? [cidade, 0, 120, 1, 4] : TOWN.pedacos.find(p => p[0] === cidade); if (!q) return;
-    nomes.forEach((nome, k) => {
-      const r = q[3] + k; if (r > q[4] || !TOWN.avenidas[r]) return; const w = Font.width(nome) + 6;
-      [.22, .72].forEach(f => {
-        let x = Math.round((q[1] + (q[2] - q[1]) * f) * 16); const y = meioAv(r) + 13;
-        while (cruza(x) || cruza(x + w)) x += 16;
-        R(c, x + (w >> 1), y + 9, 2, 5, '#5a6270'); R(c, x - 1, y - 1, w + 2, 11, '#ffffff'); R(c, x, y, w, 9, '#1c4fa0'); Font.draw(c, nome, x + 3, y + 2, '#ffffff');
-      });
-    });
-  });
   TOWN.pracinhas.forEach(p => pracaDoCentro(c, p));
   // caminho da porta até a calçada, postes e lixeirinhas
   TOWN.blds.concat(TOWN.vizinhas.map(v => ({ x: v[0], y: v[1] }))).forEach(b => { if (b.id !== 'lago' && b.id !== 'clube') R(c, b.x * 16 + 17, b.y * 16 + 32, 14, b.x > TOWN.fim ? 20 : 10, '#ecdc9c'); });
   for (let r = 0; r < TOWN.avenidas.length; r++) for (const [a0, f] of trechos(r)) for (let x = a0 * 16 + 40; x < f * 16; x += 118) { if (cruza(x)) continue; const y = meioAv(r) + 20; R(c, x, y - 26, 2, 26, '#4a5060'); R(c, x - 5, y - 27, 9, 2, '#4a5060'); R(c, x - 6, y - 25, 4, 3, '#ffe890'); }
+  // placa da rua na frente de cada ponto, com o endereço real dele
+  { const postas = [], onde = id => { if (id === 'alf_matriz') return [TOWN.praca.x + 10, TOWN.praca.y]; const m = TOWN.marcos.find(q => q[0] === id); if (m) return [m[1] + 1.5, m[2]]; const d = TOWN.blds.find(q => q.id === id); return d ? [d.x + 1.5, d.y] : null; };
+    Object.entries(typeof RUA_DE === 'undefined' ? {} : RUA_DE).forEach(([id, nome]) => {
+      const p = onde(id); if (!p) return; const r = Math.floor(p[1] / 9); if (!TOWN.avenidas[r]) return;
+      const w = Font.width(nome) + 6, y = meioAv(r) + 13, x0 = Math.round(p[0] * 16 - w / 2);
+      const ocupada = x => TOWN.ruas.some(([u]) => x < u * 16 + 56 && x + w > u * 16 - 30) || postas.some(q => q[1] === y && x < q[0] + q[2] + 6 && x + w + 6 > q[0]);
+      let x = x0; for (let n = 1; n < 60 && ocupada(x); n++) x = x0 + (n % 2 ? -1 : 1) * Math.ceil(n / 2) * 8;   // o mais perto possível da porta, dos dois lados
+      postas.push([x, y, w]);
+      R(c, x + (w >> 1), y + 9, 2, 5, '#5a6270'); R(c, x - 1, y - 1, w + 2, 11, '#ffffff'); R(c, x, y, w, 9, '#1c4fa0'); Font.draw(c, nome, x + 3, y + 2, '#ffffff');
+    });
+  }
   // guarda-corpo das pontes
   TOWN.avenidas.forEach(([a, b], r) => { if (a < TOWN.rio && b > TOWN.rio) [-17, 14].forEach(d => { R(c, TOWN.rio * 16 - 14, meioAv(r) + d, 64, 3, '#8a94a4'); for (let i = 0; i < 9; i++) R(c, TOWN.rio * 16 - 14 + i * 8, meioAv(r) + d - 3, 2, 5, '#c8d0da'); }); });
   drawQuintais(c); drawPraca(c); drawCampo(c);
