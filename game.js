@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v163';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v164';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1261,13 +1261,13 @@ async function cuidar(k) {
       add({ higiene: 28, carinho: 4 }); await say('Roupinha trocada! Lilívia gira pra mostrar o vestido novo.');
     } else if (!S.poop && S.xixi) {
       await say('A fralda está pesadinha: muito xixi! Sinal de que mamou bem.');
-      A = { pose: 'front' }; sfx('ok'); await fraldaComAMao(false); A = {}; S.xixi = false; save(); add({ higiene: 30, carinho: 6 }); burst('heart', 3, 150, 70); grant('fralda');
+      A = { pose: 'front' }; sfx('ok'); await fraldaComAMao(false); await cenaDaTroca(false); A = {}; S.xixi = false; save(); add({ higiene: 30, carinho: 6 }); burst('heart', 3, 150, 70); grant('fralda');
       await say('Fralda seca e limpinha! Xixi resolvido.');
     } else if (!S.poop) {
       add({ carinho: 3 }); await say(pick(['A fralda ainda está sequinha e limpinha! Só um cheirinho de bebê.', 'Papaleco conferiu: fralda seca. Nada de cocô por enquanto!', 'Fralda limpa! Quando a Lilívia fizer cocô, ela vai chorar e avisar.']));
     } else {
       await say('Eita! Que cheirinho... A Lilívia chorou e levantou as perninhas. Hora de trocar!');
-      A = { pose: 'front' }; sfx('ok'); await fraldaComAMao(true); A = {};
+      A = { pose: 'front' }; sfx('ok'); await fraldaComAMao(true); await cenaDaTroca(true); A = {};
       S.poop = S.xixi = false; S.trocou = (S.dia || 1) * 1440 + S.min; save(); add({ higiene: 55, carinho: 8, diversao: 4 }); burst('heart', 4, 150, 70); grant('fralda');
       await say(pick(['Fralda nova, lencinho e pomadinha: trocada! Agora é só sorriso.', 'Prontinho! Bumbum limpinho e cheiroso. A Lilívia parou de chorar na hora.', 'Missão cumprida! O Papaleco jogou a fralda fora e fez cócegas na barriguinha.']));
     }

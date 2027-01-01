@@ -245,7 +245,7 @@ function transito() {
 // ---------- o carro da família no trânsito: anda na faixa da direita e nunca passa por cima de ninguém ----------
 // onde ele é desenhado: na rua, encostado na mão direita; fora dela, onde está
 function posDoCarro(x, y, s) {
-  if (s === 'lado' || s === 'volta') { const m = avDe(y); if (Math.abs(y - m) <= 24) return { x, y: m + (s === 'lado' ? 6 : -6) }; }
+  if (s === 'lado' || s === 'volta') { const m = avDe(y); if (Math.abs(y - m) <= 6) return { x, y: m + (s === 'lado' ? 6 : -6) }; }
   else { const r = TOWN.ruas.find(([t]) => Math.abs(x - (t * 16 + 16)) <= 6); if (r) return { x: r[0] * 16 + 16 + (s === 'baixo' ? -6 : 6), y }; }
   return { x, y };
 }

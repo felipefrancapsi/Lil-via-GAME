@@ -197,3 +197,41 @@ function drawEstrelasDaRua(c) {
   if (v.ganhou && T - v.ganhou.t0 < 80) { const g = v.ganhou, w = Font.width(g.txt) + 10, y = Math.round(g.y - (T - g.t0) / 5); R(c, g.x - (w >> 1) - 1, y - 1, w + 2, 14, '#24243a'); R(c, g.x - (w >> 1), y, w, 12, '#ffe060'); Font.draw(c, g.txt, g.x - (w >> 1) + 5, y + 3, '#5a3a10'); }
 }
 function drawContaDaRua(c) { const t = pegasNaRua().length + '/' + estrelasDaRua().length; R(c, 2, 95, 38, 14, '#24243a'); R(c, 3, 96, 36, 12, '#fff6c0'); c.drawImage(ICON.star, 5, 98, 8, 8); Font.draw(c, t, 16, 99, '#5a3a10'); }
+
+// ---------- a cena da troca: no trocador, sempre coberta pela toalhinha; a fralda usada vai embora e chega a limpa ----------
+function cocozinho(c, x, y, tchau) {   // o cocô de desenho animado, de carinha
+  const O = '#5a3418', M = '#9a6a38'; disc(c, x, y, 8, 5, O); disc(c, x, y - 1, 7, 4, M); disc(c, x, y - 6, 5, 3, O); disc(c, x, y - 6, 4, 2, M); disc(c, x + 1, y - 10, 2, 2, M);
+  R(c, x - 3, y - 3, 2, 2, '#fff'); R(c, x + 2, y - 3, 2, 2, '#fff'); R(c, x - 2, y - 2, 1, 1, '#222'); R(c, x + 2, y - 2, 1, 1, '#222'); R(c, x - 2, y + 1, 5, 1, O);
+  if (tchau) { const a = (T >> 3) & 1; R(c, x + 8, y - 6 - a * 3, 2, 5, O); disc(c, x + 9, y - 8 - a * 3, 2, 2, M); }
+}
+function desenhaTroca(c, k, coco) {   // k vai de 0 a 1
+  const O = '#24243a';
+  R(c, 0, -EX, W, EX + 112, '#fdeee2'); for (let x = 8; x < W; x += 24) R(c, x, -EX, 8, EX + 92, '#fbe4d4');
+  R(c, 0, 92, W, 20, '#d8a878'); R(c, 22, 78, 156, 10, O); R(c, 23, 79, 154, 8, '#b88a58'); [30, 164].forEach(x => R(c, x, 88, 7, 24, '#8a6238'));   // o trocador
+  R(c, 26, 68, 148, 11, O); R(c, 27, 69, 146, 9, '#bfe4f8'); for (let x = 36; x < 170; x += 16) disc(c, x, 73, 2, 2, '#ffffff');
+  // a Lilívia deitada, rindo e balançando os pezinhos
+  const p = Math.round(Math.sin(T / 6) * 3);
+  disc(c, 58, 55, 15, 14, O); disc(c, 58, 55, 14, 13, '#f2c4a0'); disc(c, 54, 46, 13, 7, '#4a281a'); disc(c, 45, 53, 5, 7, '#4a281a');
+  R(c, 56, 53, 3, 3, O); R(c, 66, 53, 3, 3, O); R(c, 58, 61, 8, 2, '#b84a5a'); disc(c, 53, 60, 2, 2, '#f09aa4');
+  R(c, 70, 54, 36, 16, O); R(c, 71, 55, 34, 14, '#c8e8c8'); R(c, 80, 51 + p, 6, 8, '#f2c4a0'); disc(c, 83, 50 + p, 3, 3, '#f2c4a0');
+  R(c, 122, 58 - p, 18, 7, '#f2c4a0'); disc(c, 141, 61 - p, 5, 5, '#f2c4a0'); R(c, 122, 64 + p, 18, 6, '#f2c4a0'); disc(c, 141, 67 + p, 5, 4, '#f2c4a0');
+  R(c, 100, 50, 30, 21, O); R(c, 101, 51, 28, 19, '#ffffff'); for (let x = 105; x < 128; x += 6) R(c, x, 51, 3, 19, '#f8b8c8');   // a toalhinha, o tempo todo
+  // a lixeira de fraldas
+  const aberta = k > .18 && k < .55; R(c, 196, 70, 28, 36, O); R(c, 197, 71, 26, 34, '#5ab89a'); R(c, 205, 82, 10, 10, '#ffffff'); R(c, 207, 86, 6, 2, '#5ab89a');
+  if (aberta) { R(c, 220, 50, 6, 22, O); R(c, 221, 51, 4, 20, '#3a9a7a'); } else { R(c, 193, 65, 34, 7, O); R(c, 194, 66, 32, 5, '#3a9a7a'); }
+  const fralda = (x, y) => { disc(c, x, y, 11, 8, O); disc(c, x, y, 10, 7, '#f4f4f0'); R(c, x - 10, y - 1, 20, 2, '#c8d8e8'); };
+  if (k < .22 && coco) for (let i = 0; i < 3; i++) { const h = (T * .5 + i * 9) % 22; R(c, 106 + i * 9 + Math.round(Math.sin((T + i * 20) / 5) * 2), 46 - h, 2, 6, '#8ab858'); }
+  if (k >= .15 && k < .5) {   // a usada voa para a lixeira
+    const q = (k - .15) / .35, x = 116 + (210 - 116) * q, y = 64 - Math.sin(q * Math.PI) * 52 + q * 4;
+    fralda(Math.round(x), Math.round(y)); if (coco) cocozinho(c, Math.round(x), Math.round(y) - 9, true);
+  }
+  if (k >= .5 && k < .66) { Font.draw(c, coco ? 'Tchau, cocô!' : 'Tchau, xixi!', 150, 44, '#5a3418'); }
+  if (k >= .62 && k < .85) { const q = (k - .62) / .23; fralda(Math.round(190 - 74 * q), Math.round(20 + 42 * q)); }
+  if (k >= .84) { for (let i = 0; i < 6; i++) { const a = i + T / 12, x = 114 + Math.cos(a) * 28, y = 48 + Math.sin(a) * 18; R(c, x - 3, y, 7, 1, '#f2b820'); R(c, x, y - 3, 1, 7, '#f2b820'); } Font.draw(c, 'Limpinha!', 92, 22, '#d8407a'); }
+  box(c, 0, 112, W, 48); Font.draw(c, k < .5 ? 'Tirando a fralda...' : k < .84 ? 'Lencinho, pomadinha...' : 'Fralda nova! Cheirosinha.', 10, 128, '#303040');
+}
+async function cenaDaTroca(coco) {
+  const t0 = performance.now(), cena = c => desenhaTroca(c, Math.min(1, (performance.now() - t0) / 5200), coco);
+  cena.cheia = true; overlay = cena; sfx('splash');
+  try { await wait(1100); tone(520, .12, 'triangle', .06); tone(660, .12, 'triangle', .06, .14); await wait(3000); sfx('good'); await wait(1700); } finally { overlay = null; }
+}

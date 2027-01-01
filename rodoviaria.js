@@ -316,6 +316,39 @@ const cenaIluminar = (c, t) => {
   [PLACAS_SOL, OBRAS_SOL].forEach(L => { for (let i = L.length - 1; i >= 0; i--) if (usados.some(v => Math.abs(v[0] * 16 - L[i].x) < 70 && Math.abs(v[1] * 16 - L[i].y) < 50)) L.splice(i, 1); });
 })();
 
+// ---------- acidentes sem ninguém ferido: polícia, ambulância e bombeiro atendendo, num canto vago de cada cidade ----------
+const ACIDENTES = [];
+(function marcarAcidentes() {
+  const cantos = [['ALFENAS', 8, TOWN.rio - 6, [1, 2, 3, 0], 60]].concat(TOWN.pedacos.filter((q, i, L) => L.findIndex(o => cidadeDoPedaco(o[0]) === cidadeDoPedaco(q[0])) === i).map(([n, x0, x1, r0, r1, s1]) => [n, x0, x1, [r1, r0, r0 + 1, r0 + 2], s1 + 10]));
+  cantos.forEach(([nome, x0, x1, filas, perto], i) => {
+    const jardins = TOWN.quintais, livre = v => !jardins.some(q => v[0] * 16 < q.x + q.w && v[0] * 16 + 128 > q.x && v[1] * 16 - 8 < q.y + q.h && v[1] * 16 + 40 > q.y);
+    for (let s = perto; s > x0; s -= 9) { const v = loteVago(x0, x1, filas, s, 8); if (v && livre(v)) { ACIDENTES.push({ x: v[0] * 16, y: v[1] * 16, n: i }); TOWN.livres.push([v[0] - 1, v[1] - 1, v[0] + 8, v[1] + 3]); break; } }
+  });
+})();
+function drawAcidente(c, a) {
+  const O = '#24243a', { x, y } = a, tipo = ((typeof S !== 'undefined' && S && S.dia || 1) + a.n) % 3, pisca = (T >> 3) & 1;
+  R(c, x - 2, y + 2, 132, 36, '#8a8e98'); R(c, x - 2, y + 2, 132, 2, '#d8d8d0');
+  const carro = (cx, cor, dir) => { c.save(); c.translate(cx, y + 22); c.scale(dir, 1); R(c, -13, -10, 26, 9, O); R(c, -12, -9, 24, 7, cor); R(c, -7, -16, 13, 7, O); R(c, -6, -15, 11, 6, cor); R(c, -4, -14, 7, 4, '#bfe4f8'); R(c, 11, -11, 3, 5, O); [-8, 7].forEach(w => { R(c, w - 3, -3, 7, 5, O); R(c, w - 1, -1, 3, 2, '#c8c8d4'); }); c.restore(); };
+  const fumaca = cx => { for (let i = 0; i < 4; i++) { const h = (T * .3 + i * 7) % 26; disc(c, cx + Math.round(Math.sin((T + i * 30) / 12) * 3), y + 8 - h, 2 + (h >> 3), 2 + (h >> 3), 'rgba(110,110,120,.55)'); } };
+  if (tipo === 0) { carro(x + 48, '#d8403a', 1); carro(x + 76, '#3a6ad0', -1); fumaca(x + 62); }   // batidinha
+  else if (tipo === 1) { R(c, x + 74, y - 14, 4, 36, '#4a5060'); carro(x + 62, '#f2c230', 1); fumaca(x + 70); }   // carro no poste
+  else { carro(x + 60, '#3aa86a', 1); for (let i = 0; i < 3; i++) { const h = 5 + ((T >> 2) + i * 3) % 6; disc(c, x + 66 + i * 5, y + 11 - h / 2, 3, h / 2 + 1, '#f2701a'); disc(c, x + 66 + i * 5, y + 11 - h / 3, 1, h / 3, '#ffd830'); } fumaca(x + 72); }   // fumaça no motor
+  // bombeiro (com a mangueira), viatura e ambulância, de luz piscando
+  const luz = (lx, ly) => { R(c, lx, ly, 3, 3, pisca ? '#e8303a' : '#3a6ad0'); R(c, lx + 4, ly, 3, 3, pisca ? '#3a6ad0' : '#e8303a'); };
+  veiculoDeServico(c, { tipo: 'bombeiro', len: 40, vert: false, fixo: y + 18, p: x + 106, sentido: -1 }); luz(x + 92, y);
+  veiculoDeServico(c, { tipo: 'viatura', len: 26, vert: false, fixo: y + 30, p: x + 16, sentido: 1 });
+  veiculoDeServico(c, { tipo: 'ambulancia', len: 30, vert: false, fixo: y + 8, p: x + 16, sentido: 1 });
+  if (tipo === 2) for (let i = 0; i < 9; i++) { const q = ((T * .04 + i / 9) % 1); R(c, x + 90 - q * 18, y + 14 - Math.sin(q * 3.14) * 12, 2, 2, '#8ad0f8'); }
+  [36, 50, 66, 82].forEach(d => { R(c, x + d, y + 31, 6, 2, O); for (let j = 0; j < 7; j++) R(c, x + d + 3 - (j >> 1), y + 24 + j, 1 + 2 * (j >> 1), 1, j === 3 ? '#fff' : '#f2701a'); });
+  viajante(c, x + 36, y + 44, 1); viajante(c, x + 100, y + 44, 4, -1);   // quem passava e parou
+  const s = 'FOI SÓ SUSTO!', w = Font.width(s) + 6; R(c, x + 63 - (w >> 1), y - 26, w, 12, O); R(c, x + 64 - (w >> 1), y - 25, w - 2, 10, '#fffaf0'); Font.draw(c, s, x + 64 - (Font.width(s) >> 1), y - 24, '#a8302a');
+}
+const _ruaVivaSemAcidente = drawRuaViva;
+drawRuaViva = function (c, left, top, frente = false) {
+  if (!frente) ACIDENTES.forEach(a => { if (a.x > left - 140 && a.x < left + 260 && a.y > top - 60 && a.y < top + EX + 160) drawAcidente(c, a); });
+  _ruaVivaSemAcidente(c, left, top, frente);
+};
+
 // ---------- na saída da cidade, o carro passa pelo aterro e só então abre o mapa ----------
 let _saindo = 0;
 function cenaDaSaida(c) {
