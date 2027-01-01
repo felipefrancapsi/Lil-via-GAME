@@ -344,8 +344,9 @@ drawRuaViva = function (c, left, top, frente = false) {
 
 // ---------- na saída da cidade, o carro passa por uma paisagem (o aterro de vez em quando) e só então abre o mapa ----------
 let _saindo = 0;
-const PAISAGENS = { cafezal: ['CAFEZAL', 'O cafezal vai até o morro!'], fazenda: ['FAZENDA', 'Olha as vaquinhas: muuu!'], lago: ['FURNAS', 'Quanta água! É o lago.'], girassol: ['GIRASSÓIS', 'Um mar de girassóis!'], aterro: ['ATERRO', 'Olha o aterro: é grandão!'] };
-const ORDEM_DA_SAIDA = ['cafezal', 'fazenda', 'lago', 'girassol', 'aterro'];
+const PAISAGENS = { cafezal: ['CAFEZAL', 'O cafezal vai até o morro!'], fazenda: ['FAZENDA', 'Olha as vaquinhas: muuu!'], lago: ['FURNAS', 'Quanta água! É o lago.'], girassol: ['GIRASSÓIS', 'Um mar de girassóis!'], aterro: ['ATERRO', 'Olha o aterro: é grandão!'],
+  ipes: ['IPÊS', 'Ipê amarelo, rosa e branco!'], serra: ['SERRA', 'Olha a cachoeira lá na serra!'], milharal: ['MILHARAL', 'Tem pamonha nesse milharal.'], laranjal: ['LARANJAL', 'Quanta laranja no pé!'], capela: ['CAPELINHA', 'Uma capelinha branca no morro.'], cavalos: ['HARAS', 'Pocotó, pocotó!'], patos: ['LAGOA', 'Os patinhos em fila: quá, quá!'] };
+const ORDEM_DA_SAIDA = ['cafezal', 'fazenda', 'ipes', 'lago', 'serra', 'girassol', 'cavalos', 'milharal', 'capela', 'aterro', 'laranjal', 'patos'];
 function paisagemDaSaida(c, qual) {
   disc(c, 30, 40, 90, 34, '#6aaa6a'); disc(c, 220, 44, 100, 38, '#5a9a5a'); R(c, 0, 40, W, 72, '#8ac870');
   if (qual === 'cafezal') for (let l = 0; l < 4; l++) { const y = 36 + l * 11; R(c, 0, y + 6, W, 4, '#a87a52'); for (let x = -4 + (l % 2) * 7; x < W; x += 15) { disc(c, x, y + 3, 7, 6, '#24563a'); disc(c, x - 1, y + 1, 5, 4, '#337a4a'); R(c, x - 3, y + 2, 2, 2, '#d8303a'); R(c, x + 2, y + 5, 2, 2, '#d8303a'); } }
@@ -356,7 +357,20 @@ function paisagemDaSaida(c, qual) {
     R(c, 0, 36, W, 38, '#4aa8e0'); for (let i = 0; i < 20; i++) R(c, (i * 47 + (T >> 2)) % 250 - 6, 40 + (i * 11) % 30, 9, 1, '#bfe8fa');
     const bx = (T * .35) % 300 - 30; R(c, bx, 52, 30, 6, '#8a4a2a'); R(c, bx + 14, 32, 2, 20, '#5a3a20'); for (let i = 0; i < 17; i++) R(c, bx + 16, 34 + i, 2 + (i >> 1) + (i >> 2), 1, '#ffffff');
   } else if (qual === 'girassol') for (let l = 0; l < 3; l++) for (let x = 4 + (l % 2) * 8; x < W; x += 17) { const y = 42 + l * 13 + ((x * 7) % 5); R(c, x, y, 2, 12, '#3a7a3a'); disc(c, x + 1, y - 1, 6, 6, '#f8c820'); disc(c, x + 1, y - 1, 3, 3, '#6a3a18'); }
-  else {
+  else if (qual === 'ipes') [['#f8c820', '#fae070'], ['#f07ab0', '#fab0d0'], ['#f4f4f8', '#ffffff'], ['#f8c820', '#fae070'], ['#f07ab0', '#fab0d0'], ['#f8c820', '#fae070']].forEach(([a, b], i) => { const x = 18 + i * 42, y = 34 + (i % 2) * 14; R(c, x - 2, y + 6, 4, 22, '#6a4428'); disc(c, x, y, 17, 13, a); disc(c, x - 5, y - 4, 8, 6, b); for (let k = 0; k < 4; k++) R(c, x - 14 + (k * 11 + (T >> 3)) % 30, y + 14 + (k * 7 + (T >> 2)) % 20, 2, 2, a); });
+  else if (qual === 'serra') {
+    [[50, 70], [140, 60], [215, 74]].forEach(([x, w], i) => { for (let y = 0; y < 52; y++) { const m = Math.round(w * (y + 6) / 58); R(c, x - (m >> 1), 12 + i * 4 + y, m, 1, i === 1 ? '#3f7a52' : '#528a5a'); } });
+    R(c, 136, 30, 8, 40, '#8ad0f8'); for (let k = 0; k < 10; k++) R(c, 137 + (k * 3) % 6, 30 + (k * 9 + (T >> 1)) % 40, 2, 3, '#ffffff'); disc(c, 140, 71, 18, 5, '#4aa8e0'); disc(c, 140, 69, 8, 2, '#ffffff');
+  } else if (qual === 'milharal') for (let l = 0; l < 3; l++) for (let x = 3 + (l % 2) * 5; x < W; x += 11) { const y = 36 + l * 13 + ((x * 3) % 4); R(c, x, y, 2, 18, '#5a9a3a'); R(c, x - 3, y + 4, 3, 2, '#7ac050'); R(c, x + 2, y + 8, 4, 2, '#7ac050'); R(c, x + 2, y + 2, 3, 7, '#f8d040'); R(c, x - 1, y - 3, 3, 4, '#e8c888'); }
+  else if (qual === 'laranjal') for (let l = 0; l < 2; l++) for (let x = 14 + (l % 2) * 16; x < W; x += 34) { const y = 40 + l * 20; R(c, x - 2, y + 6, 4, 10, '#6a4428'); disc(c, x, y, 13, 11, '#24563a'); disc(c, x - 2, y - 2, 10, 8, '#337a4a'); [[-7, -1], [3, -5], [6, 4], [-3, 5]].forEach(([a, b]) => disc(c, x + a, y + b, 2, 2, '#f89020')); }
+  else if (qual === 'capela') {
+    disc(c, 150, 70, 80, 40, '#7abc62'); R(c, 130, 22, 40, 28, '#f4f4f0'); for (let i = 0; i < 12; i++) R(c, 150 - i * 2, 10 + i, i * 4 + 1, 1, '#b8503a'); R(c, 149, -2, 3, 13, '#6a4428'); R(c, 145, 2, 11, 3, '#6a4428'); R(c, 143, 34, 14, 16, '#6a4428'); disc(c, 150, 28, 4, 4, '#4a90c8');
+    [[34, 52], [70, 60], [214, 56]].forEach(([x, y]) => { R(c, x - 1, y, 3, 12, '#6a4428'); disc(c, x, y - 3, 9, 8, '#3a8a4a'); });
+  } else if (qual === 'cavalos') [[40, 54, '#8a4a2a'], [108, 62, '#f4f4f0'], [178, 50, '#3a2a22']].forEach(([x, y, cor], i) => { const p = Math.round(Math.sin(T / 8 + i * 2) * 2), O = '#24243a'; R(c, x - 13, y - 9, 24, 13, O); R(c, x - 12, y - 8, 22, 11, cor); R(c, x + 6, y - 20, 8, 14, O); R(c, x + 7, y - 19, 6, 12, cor); R(c, x + 10, y - 21, 10, 7, O); R(c, x + 11, y - 20, 8, 5, cor); R(c, x + 8, y - 22, 3, 4, '#c89858'); R(c, x + 5, y - 18, 3, 11, '#c89858'); R(c, x - 17, y - 7 + p, 5, 10, '#c89858'); [-10, -5, 3, 7].forEach((a, k) => R(c, x + a, y + 4, 2, 9 + (k % 2 ? p : -p), O)); R(c, x + 15, y - 19, 1, 1, O); });
+  else if (qual === 'patos') {
+    disc(c, 120, 58, 130, 20, '#4aa8e0'); for (let i = 0; i < 9; i++) R(c, (i * 53 + (T >> 2)) % 220 + 10, 48 + (i * 7) % 20, 8, 1, '#bfe8fa');
+    for (let i = 0; i < 5; i++) { const x = (T * .25 + 150 - i * (i ? 20 : 0)) % 260 - 10, y = 58 + (((T >> 4) + i) & 1), k = i ? 1 : 1.5; disc(c, x, y, 6 * k, 4 * k, i ? '#f8d830' : '#ffffff'); disc(c, x + 5 * k, y - 5 * k, 3 * k, 3 * k, i ? '#f8d830' : '#ffffff'); R(c, x + 7 * k, y - 5 * k, 4, 2, '#f08020'); R(c, x + 5 * k, y - 6 * k, 1, 1, '#24243a'); }
+  } else {
   // o aterro grande: os degraus gramados, os drenos e a célula do dia
   [[236, 52], [204, 40], [170, 28], [134, 16], [96, 4]].forEach(([w, y], n) => { R(c, 118 - w / 2 - 5, y + 8, w + 10, 6, '#3f7a42'); R(c, 118 - w / 2, y - 4, w, 13, n % 2 ? '#6ab85a' : '#7ac862'); });
   [70, 104, 140, 170].forEach(x => { R(c, x, -14, 2, 18, '#c8ccd8'); R(c, x - 2, -15, 6, 2, '#5a6270'); });
