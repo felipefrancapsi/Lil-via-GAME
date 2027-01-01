@@ -13,11 +13,11 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-  :root { --bg:#1d1738; --shell:#6a4aa8; --shell2:#4d3680; --btn:#f4d36a; --ink:#2a1f4e; }
+  :root { --bg:#1d1738; --shell:#f8d44a; --shell2:#e8b42a; --btn:#3a78d8; --ink:#2a1f4e; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { margin:0; height:100%; background:var(--bg); color:#fff; font-family:system-ui,sans-serif; overscroll-behavior:none; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
   body { display:flex; align-items:center; justify-content:center; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-  #shell { width:min(100vw, calc((100dvh - 190px) * 1.5), 840px); padding:10px 10px 14px; background:linear-gradient(180deg,var(--shell),var(--shell2)); border-radius:20px 20px 36px 36px; box-shadow:0 8px 0 #2c2054, 0 18px 40px rgba(0,0,0,.45); }
+  #shell { width:min(100vw, calc((100dvh - 190px) * 1.5), 840px); padding:10px 10px 14px; background:linear-gradient(180deg,var(--shell),var(--shell2)); border-radius:20px 20px 36px 36px; box-shadow:0 8px 0 #b0821c, 0 18px 40px rgba(0,0,0,.45); }
   #screen { background:#101018; padding:8px; border-radius:10px 10px 28px 10px; }
   canvas { display:block; width:100%; aspect-ratio:3/2; image-rendering:pixelated; image-rendering:crisp-edges; background:#000; border-radius:2px; touch-action:none; }
   #pad { display:flex; justify-content:space-between; align-items:center; padding:14px 6px 0; gap:10px; }
@@ -26,10 +26,10 @@
   .dpad button.on, .ab button.on { transform:translateY(2px); box-shadow:0 1px 0 #1d1738; filter:brightness(1.15); }
   .dpad .u { left:37px; top:0 } .dpad .d { left:37px; top:74px } .dpad .l { left:0; top:37px } .dpad .r { left:74px; top:37px }
   .dpad::after { content:""; position:absolute; left:37px; top:37px; width:38px; height:38px; background:#34285c; }
-  .hint { display:none; flex:1; text-align:center; font-size:11px; line-height:1.5; color:#d8cdf6; opacity:.85 }
+  .hint { display:none; flex:1; text-align:center; font-size:11px; line-height:1.5; color:#4a3208; opacity:.85 }
   .ab { position:relative; width:122px; height:92px; flex:none; }
-  .ab button { position:absolute; width:54px; height:54px; border-radius:50%; border:0; background:var(--btn); color:var(--ink); font-weight:800; font-size:20px; box-shadow:0 4px 0 #b08a24; }
-  .ab .a { right:0; top:0 } .ab .b { left:0; top:34px; background:#f08aa8; box-shadow:0 4px 0 #b04a68 }
+  .ab button { position:absolute; width:54px; height:54px; border-radius:50%; border:0; background:var(--btn); color:#fff; font-weight:800; font-size:20px; box-shadow:0 4px 0 #24509a; }
+  .ab .a { right:0; top:0 } .ab .b { left:0; top:34px; background:#d83a6a; box-shadow:0 4px 0 #962448 }
   @media (hover:hover) and (pointer:fine) { .dpad, .ab { display:none } .hint { display:block; font-size:12px } #pad { padding-top:10px } #shell { width:min(100vw, calc((100dvh - 120px) * 1.5), 840px); } }
   @media (orientation:landscape) and (max-height:520px) and (pointer:coarse) {
     #shell { width:min(100vw, calc((100dvh - 118px) * 1.5), 840px); padding:6px 8px 8px }
@@ -48,10 +48,10 @@
     .dpad { transform:scale(1); transform-origin:left center } .ab { transform:scale(1); transform-origin:right center }
     .brand { display:none !important } .grill { display:flex !important; align-self:center; margin:auto 0 0; padding-top:6px; transform:rotate(-20deg) scale(.7) }
   }
-  .brand { display:none; text-align:center; font-weight:800; font-style:italic; letter-spacing:2px; color:#e6dcff; font-size:20px; margin-top:6px; text-shadow:0 2px 0 #2c2054 }
+  .brand { display:none; text-align:center; font-weight:800; font-style:italic; letter-spacing:2px; color:#6a4a10; font-size:20px; margin-top:6px; text-shadow:0 1px 0 #fff0b0 }
   .brand small { display:block; font-size:10px; letter-spacing:3px; font-style:normal; opacity:.7; margin-top:2px }
   .grill { display:none; justify-content:center; gap:10px; margin:auto 0 6px; padding-top:18px; transform:rotate(-20deg) }
-  .grill i { display:block; width:9px; height:70px; border-radius:6px; background:#34285c; box-shadow:inset 0 3px 0 #1d1738 }
+  .grill i { display:block; width:9px; height:70px; border-radius:6px; background:#c8941c; box-shadow:inset 0 3px 0 #9a6e10 }
   #novidade { position:fixed; left:10px; right:10px; top:calc(max(env(safe-area-inset-top),4px) + 6px); z-index:9; display:flex; gap:10px; align-items:center; justify-content:space-between; max-width:460px; margin:0 auto; background:#fffaf0; color:#2a1f4e; border:3px solid #f8b020; border-radius:12px; padding:7px 8px 7px 14px; font-weight:700; font-size:15px; box-shadow:0 4px 14px rgba(0,0,0,.35) }
   #novidade[hidden] { display:none }
   #novidade button { border:0; border-radius:9px; background:#3a6ad0; color:#fff; font-weight:800; font-size:15px; padding:10px 16px }
