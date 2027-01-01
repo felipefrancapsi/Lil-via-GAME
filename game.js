@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v172';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v173';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -345,7 +345,8 @@ function drawHome(c) {
   const stage = curStage(), banheiro = !!A.tub && !sleeping;
   if (banheiro) drawBanheiro(c); else { drawRoom(c, { stage, night: isNight(), dusk: isDusk(), t: T }); drawDecor(c, enfeiteDaEpoca()); drawEnfeites(c); }
   const tem = S.presentes || [];
-  if (!banheiro) tem.slice(-12).forEach((id, i) => { const x = 12 + (i % 4) * 17, y = 68 + (i / 4 | 0) * 19; if (i % 4 === 0) { R(c, 3, y, 70, 3, '#b07848'); R(c, 3, y + 3, 70, 1, '#8a5a34'); } drawPresente(c, id, x, y); });
+  // os brinquedos ficam em prateleiras na parede, ao lado do quadro de barrinhas
+  if (!banheiro) tem.slice(-10).forEach((id, i) => { const x = 119 + (i % 5) * 16, y = 46 + (i / 5 | 0) * 15; if (i % 5 === 0) { R(c, 109, y, 79, 2, '#b07848'); R(c, 109, y + 2, 79, 1, '#8a5a34'); [113, 182].forEach(a => R(c, a, y + 3, 2, 3, '#8a5a34')); } drawPresente(c, id, x, y); });
   if (!banheiro) drawBichoCasa(c);
   if (sleeping) {
     c.save(); c.translate(150, 108); c.scale(2, 2); drawSleeper(c, 0, 0, { stage, bow: S.bow }); c.restore(); liliRect = { x: 90, y: 50, w: 120, h: 56 };
