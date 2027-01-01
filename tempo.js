@@ -76,7 +76,7 @@ function tempoNoVidro(c, t) {
 }
 // nos lugares: por cima do cenário ao ar livre, ou só no vidro da janela
 const VIDROS = { consultorio: [124, 8, 34, 26], edilene: [102, 14, 56, 36], jhow: [98, 10, 36, 24], thamirez: [102, 14, 32, 24], nany: [152, 20, 66, 24], nana: [102, 10, 32, 22], vovosil: [95, 9, 50, 28], binho: [81, 7, 78, 38], casaedson: [16, 10, 26, 30], casaamalia: [21, 14, 31, 30], casaro: [17, 45, 28, 16], decor: [28, 16, 20, 40], hospital: [162, 16, 56, 30], casapetrous: [129, 10, 34, 30], iluminar: [16, 26, 56, 36] };
-const COBERTOS = ['mercadao', 'pedrocao', 'sapato', 'nilson', 'casa_livia', 'casa_henry', 'iluminar', 'es_sabiazinho'];   // lugares que são dentro de casa ou de um prédio
+const COBERTOS = ['mercadao', 'pedrocao', 'sapato', 'nilson', 'casa_livia', 'casa_henry', 'iluminar', 'es_sabiazinho', 'es_vtc', 'futsal'];   // lugares que são dentro de casa ou de um prédio
 const LA_FORA = ['parque', 'clube', 'lago', 'laranjais', 'serra', 'quintal', 'dede', 'saopedro', 'praca', 'furnas', 'zoo', 'cultura', 'unifenas', 'feira', 'campo'];
 const aoArLivre = bg => LA_FORA.includes(bg) || !!(CIDADES[bg] || (CENAS[bg] && !COBERTOS.includes(bg)));
 function arcoNoCeu(c, x = 72, y = 82, r = 60) { if (tempoAgora() !== 'arcoiris' || isNight()) return; c.save(); c.globalAlpha = .8; drawArcoIris(c, x, y, r, 3); c.restore(); }
