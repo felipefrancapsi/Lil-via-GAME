@@ -7,7 +7,7 @@ const _letras = (c, t, x, y, cor, sombra) => Font.draw(c, t, x - (Font.width(t) 
 const _arvore = (c, x, y, r) => { R(c, x - 1, y - 6, 3, 8, '#6a4a30'); disc(c, x, y - 6 - r, r + 2, r, '#24583a'); disc(c, x - 1, y - 7 - r, r, r - 2, '#3a8a4a'); };
 const _mastro = (c, x, y, h) => { for (let i = 0; i < h; i += 4) { R(c, x, y - i - 4, 1, 4, '#8a8a94'); R(c, x + 4, y - i - 4, 1, 4, '#8a8a94'); R(c, x + 1 + (i / 4 % 3), y - i - 3, 1, 2, '#a8a8b0'); } R(c, x - 3, y - h - 8, 11, 8, '#d8d8e0'); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) R(c, x - 2 + i * 4, y - h - 7 + j * 4, 2, 2, '#fff8a8'); };
 const FRENTE = {
-  unifal: c => frenteUnifal(c), unifal_vga: c => frenteUnifalVga(c),
+  clube: c => frenteClube(c), unifal: c => frenteUnifal(c), unifal_vga: c => frenteUnifalVga(c),
   // muro de tijolinho, colunas de concreto e o nome em letras azuis
   es_ronaldao(c) {
     _ceu(c); disc(c, 60, 84, 90, 44, '#4a8a5a'); disc(c, 190, 84, 80, 36, '#5a9a66'); _piso(c); _mastro(c, 20, 60, 30); _mastro(c, 214, 60, 30);
@@ -97,7 +97,7 @@ const FRENTE = {
 // as mesmas frentes em miniatura, para o mapa (48 de largura, chão em y + 33)
 const _holofote = (c, x, y, h) => { R(c, x, y - h, 1, h, '#6a6a74'); R(c, x - 2, y - h - 3, 5, 4, '#24243a'); R(c, x - 1, y - h - 2, 3, 2, '#fff8a8'); };
 const FRENTE_MAPA = {
-  unifal: (c, x, y) => miniUnifal(c, x, y), unifal_vga: (c, x, y) => miniUnifalVga(c, x, y),
+  clube: (c, x, y) => miniClube(c, x, y), unifal: (c, x, y) => miniUnifal(c, x, y), unifal_vga: (c, x, y) => miniUnifalVga(c, x, y),
   es_ronaldao(c, x, y) { _holofote(c, x + 4, y + 12, 14); _holofote(c, x + 44, y + 12, 14); R(c, x - 2, y + 9, 52, 24, '#24243a'); R(c, x - 1, y + 10, 50, 3, '#2a4a6a'); R(c, x - 1, y + 13, 50, 19, '#c8764a'); for (let j = 0; j < 6; j++) for (let i = (j % 2) * 2; i < 49; i += 5) R(c, x - 1 + i, y + 15 + j * 3, 3, 1, '#a85a34'); [0, 9, 18, 29, 38, 47].forEach(i => R(c, x + i - 1, y + 11, 2, 21, '#d8c4a8')); R(c, x + 8, y + 15, 32, 4, '#c8764a'); for (let i = 0; i < 31; i += 3) if (i !== 9) R(c, x + 9 + i, y + 16, 2, 2, '#1a2e50'); R(c, x + 20, y + 23, 9, 9, '#24243a'); R(c, x + 21, y + 24, 3, 8, '#3a6aa0'); R(c, x + 25, y + 24, 3, 8, '#3a6aa0'); },
   es_terezabreda(c, x, y) { R(c, x - 3, y + 15, 54, 18, '#24243a'); R(c, x - 2, y + 16, 52, 16, '#4a8ac0'); R(c, x - 2, y + 16, 52, 2, '#2a5a90'); [8, 31].forEach(i => { R(c, x + i - 1, y + 6, 11, 27, '#24243a'); R(c, x + i, y + 9, 9, 23, '#f0ece0'); R(c, x + i - 1, y + 7, 11, 2, '#ffffff'); R(c, x + i + 7, y + 10, 2, 22, '#c8c4b8'); R(c, x + i + 4, y + 2, 1, 5, '#24243a'); R(c, x + i + 2, y + 1, 4, 2, '#3a3a46'); }); R(c, x + 17, y + 10, 14, 6, '#f0ece0'); for (let i = 0; i < 12; i += 3) R(c, x + 18 + i, y + 12, 2, 2, '#2a5a9a'); R(c, x + 17, y + 16, 14, 16, '#16306a'); [18, 25].forEach(i => { R(c, x + i, y + 17, 5, 7, '#2a54b8'); R(c, x + i, y + 25, 5, 7, '#2a54b8'); }); },
   jo_manduzao(c, x, y) { _holofote(c, x + 20, y + 10, 13); _holofote(c, x + 42, y + 10, 13); R(c, x - 2, y + 9, 52, 24, '#24243a'); R(c, x - 1, y + 10, 50, 2, '#d8283a'); R(c, x - 1, y + 12, 50, 8, '#2e2e38'); for (let i = 0; i < 27; i += 3) if (i !== 15) R(c, x + 19 + i, y + 14, 2, 3, '#ffffff'); R(c, x - 1, y + 20, 50, 2, '#d8d4c8'); R(c, x - 1, y + 22, 50, 5, '#4a4a54'); R(c, x - 1, y + 27, 50, 5, '#c8202e'); for (let i = 0; i < 50; i += 7) R(c, x + i - 1, y + 21, 2, 11, '#d8d4c8'); R(c, x - 3, y + 8, 18, 4, '#e4e8ec'); R(c, x - 3, y + 12, 18, 1, '#2a5aa0'); },

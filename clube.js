@@ -2,6 +2,34 @@
 // ===== Alfenas Tênis Clube: a entrada e os onze espaços =====
 const emTreino = () => !!S && S.min >= 420 && S.min < 510;   // a Voinha e a Edilene treinam todo dia, das 7h às 8h30
 
+// ---------- a frente, como na foto: a marquise com as plantas caindo, a torre bege e o muro pintado ----------
+const coqueiroATC = (c, x, y, h, k = 1) => {   // (x, y) = pé do tronco
+  R(c, x - k, y - h, 2 * k + 1, h, '#8a7a68'); R(c, x - k, y - h, 1, h, '#b0a08c'); for (let j = 6; j < h; j += 6) R(c, x - k, y - j, 2 * k + 1, 1, '#6e6050'); R(c, x - k, y - h, 2 * k + 1, Math.round(h * .22), '#6a9a4a');
+  for (let f = 0; f < 9; f++) { const a = Math.PI + f / 8 * Math.PI, L = 9 * k + 4; for (let i = 0; i < L; i++) { const q = i / L; R(c, x + Math.cos(a) * i * 1.15, y - h + Math.sin(a) * i * .6 + q * q * 9 * k, 2, 2 + (i % 2 ? k : 0), f % 2 ? '#2f7a40' : '#469a50'); } }
+};
+const cerca_viva = (c, x0, x1, y, h) => { for (let x = x0; x <= x1; x += 7) { const q = (x * 13) % 5; disc(c, x, y + h / 2 + q - 2, 8, h / 2 + 1, '#1f5230'); disc(c, x - 2, y + h / 2 + q - 4, 5, h / 2 - 3, '#2f7040'); } for (let i = 0; i < (x1 - x0); i += 3) R(c, x0 + i, y + 2 + (i * 7) % (h - 4), 2, 1, '#4a9054'); };
+function torreATC(c, x, y, h) {
+  R(c, x - 1, y - 1, 54, h + 1, '#24243a'); R(c, x, y, 24, h, '#e8d4bc'); R(c, x + 24, y, 28, h, '#d4bea4'); R(c, x, y, 52, 1, '#f8eadb'); R(c, x + 27, y + 9, 23, 14, '#4a4440'); for (let j = 10; j < 23; j += 2) R(c, x + 27, y + j, 23, 1, '#7a706a');
+  ['A', 'T', 'C'].forEach((l, i) => { const w = Font.width(l); Font.draw(c, l, x + 12 - (w >> 1), y + 4 + i * 9, '#1c1c24'); });
+}
+const muralDoMuro = (c, x, y, w) => { R(c, x, y + 1, w, 19, '#d8ac3a'); R(c, x + 4, y - 1, w - 8, 3, '#d8ac3a'); R(c, x + 2, y + 2, w - 4, 16, '#2456a0'); for (let i = 0; i < w - 6; i += 5) { R(c, x + 3 + i, y + 3 + (i * 3) % 7, 4, 2, '#3a7ac8'); R(c, x + 3 + i, y + 8 + (i * 5) % 4, 3, 2, '#1a3a7a'); } for (let i = 0; i < w - 4; i++) { const m = 3 + Math.round(Math.abs(Math.sin((i + x) / 5)) * 4); R(c, x + 2 + i, y + 18 - m, 1, m, i % 6 < 3 ? '#2a9a7a' : '#3aaa6a'); } [[5, 5], [w - 12, 7]].forEach(([a, b]) => R(c, x + a, y + b, 6, 2, '#f4f8ff')); };
+function frenteClube(c) {
+  _ceu(c, '#7a7a80'); coqueiroATC(c, 30, 60, 26); coqueiroATC(c, 52, 58, 32); coqueiroATC(c, 104, 50, 22);
+  R(c, 92, 38, 62, 20, '#24243a'); R(c, 93, 39, 60, 3, '#d8c0a4'); R(c, 93, 42, 60, 16, '#4a4648'); torreATC(c, 150, 4, 56); coqueiroATC(c, 218, 62, 48, 2);
+  R(c, 12, 56, 128, 28, '#24243a'); R(c, 12, 52, 128, 9, '#b8a890'); R(c, 12, 60, 128, 1, '#6a5e50'); R(c, 12, 61, 128, 23, '#33313a'); for (let x = 18; x < 138; x += 17) { R(c, x, 61, 6, 23, '#a8a098'); R(c, x, 61, 2, 23, '#c8c0b6'); } R(c, 70, 66, 11, 18, '#bfe0f0'); R(c, 75, 66, 1, 18, '#24243a');
+  for (let x = 8; x < 142; x += 4) { const h = 10 + (x * 7) % 7; R(c, x, 46, 4, h, '#2f7040'); R(c, x, 46 + h - 2, 2, 3, '#3f8a4c'); disc(c, x + 2, 46, 4, 3, '#3f8a4c'); R(c, x + 1, 44 + (x % 3), 2, 1, '#6ab868'); }
+  _arvore(c, 2, 74, 18); R(c, 139, 50, 12, 34, '#24243a'); R(c, 140, 51, 10, 33, '#c8b494'); for (let i = 0; i < 12; i++) R(c, 141 + (i * 5) % 8, 53 + (i * 7) % 29, 2, 1, '#a89474');
+  cerca_viva(c, 158, 240, 40, 26); R(c, 151, 62, 89, 22, '#a8a8aa'); R(c, 151, 62, 89, 1, '#d0d0d0'); R(c, 151, 63, 13, 21, '#24243a'); R(c, 152, 64, 11, 20, '#f0f0f0'); muralDoMuro(c, 168, 64, 30); muralDoMuro(c, 203, 64, 35);
+  R(c, 144, 20, 2, 66, '#5a4a3e'); for (let i = 0; i < 20; i++) R(c, 143 - i, 30 - Math.round(i * .5), 2, 1, '#6a7078'); R(c, 120, 19, 6, 2, '#c8ccd4'); for (let x = 0; x < 240; x += 3) { R(c, x, 24 + Math.round(Math.sin(x / 76) * 5), 2, 1, '#4a5060'); }
+  for (let x = 84; x < 138; x += 9) R(c, x, 92, 5, 3, '#f0f0ec'); R(c, 60, 92, 20, 3, '#3a8ad0');
+}
+function miniClube(c, x, y) {
+  coqueiroATC(c, x + 5, y + 18, 15); coqueiroATC(c, x + 44, y + 20, 18); R(c, x + 24, y - 8, 16, 34, '#24243a'); R(c, x + 25, y - 7, 9, 32, '#e8d4bc'); R(c, x + 34, y - 7, 5, 32, '#d4bea4'); [-6, 1, 8].forEach((j, i) => Font.draw(c, 'ATC'[i], x + 27, y + j, '#1c1c24'));
+  R(c, x - 2, y + 18, 32, 15, '#24243a'); R(c, x - 1, y + 21, 30, 11, '#33313a'); for (let i = 1; i < 28; i += 6) R(c, x + i, y + 21, 2, 11, '#b8b0a6'); for (let i = -2; i < 30; i += 3) R(c, x + i, y + 15, 3, 5 + (i + 2) % 4, '#3f8a4c'); for (let i = -2; i < 30; i += 6) R(c, x + i, y + 15, 2, 1, '#6ab868');
+  for (let i = 31; i < 50; i += 4) disc(c, x + i, y + 19, 4, 4, '#2f7040'); R(c, x + 30, y + 21, 21, 12, '#24243a'); R(c, x + 31, y + 22, 19, 10, '#a8a8aa'); [33, 42].forEach(i => { R(c, x + i, y + 23, 7, 8, '#d8ac3a'); R(c, x + i + 1, y + 24, 5, 4, '#2456a0'); R(c, x + i + 1, y + 28, 5, 2, '#3aaa6a'); });
+}
+PREDIOS.clube = (c, x, y) => { miniClube(c, x, y); placa(c, x, y - 10, 'ALFENAS\nTÊNIS CLUBE'); };
+
 // ---------- desenhos ----------
 LA_FORA.push('clube_piscina');   // a piscina é desenhada em art2.js
 const ceuDoClube = (c, chao) => { const n = isNight(); R(c, 0, 0, 240, 60, n ? '#2a2c5a' : '#bfe6fa'); if (n) for (let i = 0; i < 16; i++) R(c, (i * 53) % 240, (i * 17) % 34, 1, 1, '#ffffff'); else [[40, 20], [176, 14]].forEach(([x, y]) => { const q = x + Math.sin(T / 90 + x) * 5; disc(c, q, y, 11, 5, '#ffffff'); disc(c, q + 9, y + 2, 8, 4, '#ffffff'); }); for (let i = 0; i < 13; i++) { disc(c, i * 20 + 4, 42, 13, 9, '#3f8a48'); disc(c, i * 20 + 1, 39, 8, 5, '#5aa860'); } R(c, 0, 46, 240, 66, chao); };
@@ -11,7 +39,7 @@ const taboas = (c, y, cor) => { R(c, 0, y, 240, 112 - y, cor); for (let j = y; j
 Object.assign(CENAS, {
   clube(c, t) {   // a entrada: a alameda, a sede, e cada espaço lá no fundo
     ceuDoClube(c, '#86cf62');
-    R(c, 52, 18, 136, 40, '#24243a'); R(c, 53, 19, 134, 38, '#f8f4ea'); R(c, 48, 14, 144, 6, '#24243a'); R(c, 49, 15, 142, 4, '#1f5a8a');
+    coqueiroATC(c, 30, 60, 34); coqueiroATC(c, 214, 58, 40); R(c, 52, 24, 136, 34, '#24243a'); R(c, 53, 25, 134, 32, '#e8d4bc'); R(c, 50, 20, 140, 7, '#b8a890'); for (let x = 49; x < 191; x += 4) { const h = 6 + (x * 7) % 6; R(c, x, 19, 4, h, '#2f7040'); R(c, x, 18 + h, 2, 2, '#3f8a4c'); R(c, x + 1, 18, 2, 1, '#6ab868'); }
     { const n = 'ALFENAS TÊNIS CLUBE', w = Font.width(n); R(c, 119 - (w >> 1) - 5, 1, w + 12, 14, '#24243a'); R(c, 120 - (w >> 1) - 5, 2, w + 10, 12, '#1f5a8a'); Font.draw(c, n, 120 - (w >> 1), 5, '#ffffff'); }
     [60, 84, 148, 172].forEach(x => { sinal(c, x, 40, 12, 12, isNight() ? '#f8e08a' : '#8ac8e8'); R(c, x + 1, 41, 3, 4, '#ffffff'); }); sinal(c, 108, 38, 24, 20, '#8a5a38'); R(c, 119, 38, 2, 20, '#24243a');
     sinal(c, 4, 46, 40, 16, '#c8683a'); R(c, 6, 48, 36, 1, '#ffffff'); R(c, 6, 59, 36, 1, '#ffffff'); R(c, 23, 46, 1, 16, '#ffffff');
@@ -183,7 +211,7 @@ for (const id in ESPACOS) PLACE_NAMES[id] = 'Alfenas Tênis Clube: ' + ESPACOS[i
 // ---------- a visita ----------
 PLACES.clube = async function () {
   const entrada = () => { place.actors = [actor('papaleco', 40), actor('mamaleca', 92)]; place.lx = 190; place.voltar = null; }, ids = Object.keys(ESPACOS); let sel = 0;
-  entrada(); await say(sortear('clube', ['O Alfenas Tênis Clube! Tem de tudo aqui, filha. Por onde a gente começa?', 'Chegamos! Piscina, quadra, dança... Hoje ninguém fica parado.', 'O clube inteiro só para a gente passear. Você escolhe o caminho!']), { who: 'MAMALECA' }); add({ diversao: 8 });
+  entrada(); await say(sortear('clube', ['O Alfenas Tênis Clube! Tem de tudo aqui, filha. Por onde a gente começa?', 'Chegamos no ATC! Piscina, quadra, dança... Hoje ninguém fica parado.', 'O clube inteiro só para a gente passear. Você escolhe o caminho!']), { who: 'MAMALECA' }); add({ diversao: 8 });
   if (emTreino()) await say('São ' + String(S.min / 60 | 0) + ' e pouco: a sua Voinha e a Edilene estão treinando na academia. Vamos dar um oi?', { who: 'PAPALECO' });
   for (; ;) {
     const ajuda = socorro(), nomes = ids.map(id => ESPACOS[id].n + (id === 'clube_academia' && emTreino() ? ' (Voinha!)' : '')), n = ajuda.length;

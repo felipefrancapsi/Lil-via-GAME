@@ -171,7 +171,7 @@ const DEUS = {
 };
 const THAMIREZ_DIZ = ['Ah, deixe eu exercer minha maternidade!', 'Ai gente, preciso comprar minha casa, meu carro, meu avião, meu cachorro, meu prédio e apartamento com 21 anos!'];
 const SO_MOTO = ['Isso me lembrou a última fase do jogo. Faltou só o chefão!', 'Cem por cento concluído! Salva o jogo, Lilívia!', 'Ganhamos experiência. Mais um pouco e a gente sobe de nível!', 'Já volto: tem entrega. Brrrum! ... Voltei. Entregue quentinho!', 'Lavei a moto hoje. Ela ficou tão brilhante que eu quase pedi autógrafo.', 'Se a vida tivesse botão de pausa, eu pausava agora.', 'Hoje foram dez entregas. Na moto eu conheço até os buracos pelo nome.', 'Você joga no modo fofura, né? É o mais forte!', 'Controle na mão esquerda, guidão na direita. Brincadeira! Um de cada vez.', 'Ontem passei de fase às duas da manhã. A Thamirez passou de paciência.', 'Moto é igual videogame: olho na tela, quer dizer, na rua!', 'Essa foi combo! Três risadas seguidas.'];
-const TE_ESTUDA = ['Estudar é a mágica que ninguém tira da gente. Eu fiz o meu mestrado na Unifal, sabia?', 'Brincar também é aprender. Quantas coisas você descobriu agora?', 'Um dia eu te levo na Unifal para ver a biblioteca. Você vai querer morar lá!', 'Amanhã a gente aprende uma palavra nova. Hoje é "aconchego".', 'Dez pontos para a Lilívia por curiosidade!', 'Pergunta sempre, viu? Quem pergunta vai longe.', 'No mestrado eu aprendi muito. Com você, todo dia, aprendo mais.'];
+const TE_ESTUDA = ['Estudar é a mágica que ninguém tira da gente. Eu fiz mestrado em História na Unifal, aqui em Alfenas, sabia?', 'A tia é advogada, formada na UEMG de Frutal. Então eu declaro: a Lilívia tem direito a mais uma história!', 'Como advogada, eu defendo você de tudo. Como historiadora, eu anoto cada gracinha.', 'Brincar também é aprender. Quantas coisas você descobriu agora?', 'Um dia eu te levo na Unifal para ver a biblioteca. Você vai querer morar lá!', 'Amanhã a gente aprende uma palavra nova. Hoje é "aconchego".', 'Dez pontos para a Lilívia por curiosidade!', 'Pergunta sempre, viu? Quem pergunta vai longe.', 'No mestrado eu aprendi muito. Com você, todo dia, aprendo mais.'];
 const JEITO = {
   'TIO NILSON': { antes: ['Bora lá!'], sempre: 1, depois: DEUS['TIO NILSON'], p: 1 },
   'TIA FRAN': { depois: DEUS['TIA FRAN'], p: .6 }, 'MILENA': { depois: DEUS.MILENA, p: .5 }, 'LARA': { depois: DEUS.LARA, p: .5 }, 'BIA': { depois: DEUS.BIA, p: .5 },
@@ -310,7 +310,10 @@ maisFalas('TITIA THAMIREZ', `Ah, deixe eu exercer minha maternidade! Vem cá que
 Ah, deixe eu exercer minha maternidade! Já dei nome até para a batedeira.
 Ai gente, preciso comprar minha casa, meu carro, meu avião, meu cachorro, meu prédio e apartamento com 21 anos! E isso é só na segunda-feira.
 Ai gente, preciso comprar minha casa, meu carro, meu avião, meu cachorro, meu prédio e apartamento com 21 anos! Comecei pelo granulado.`);
-maisFalas('TIA TÊ', `Eu fiz mestrado na Unifal, sabia? Estudei tanto que o café me chamava pelo nome.
+maisFalas('TIA TÊ', `Eu fiz mestrado em História na Unifal de Alfenas, sabia? Estudei tanto que o café me chamava pelo nome.
+A tia é advogada também! Me formei em Direito na UEMG de Frutal. Se alguém pegar o seu biscoito, me chama.
+Primeiro eu estudei as leis, em Frutal. Depois, a História, em Alfenas. Agora eu estudo você!
+Eu, a sua mãe e a Nany: com tanta gente do Direito na família, ninguém ganha uma discussão!
 Um dia você vai estudar o que quiser. E eu vou estar na primeira fila, chorando.
 Vamos aprender uma letra hoje? O L é de Lilívia e de leitura.
 Quem é a tia preferida? Não precisa responder agora. Mas pode, se quiser!
