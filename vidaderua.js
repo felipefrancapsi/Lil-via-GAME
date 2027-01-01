@@ -90,7 +90,7 @@ function drawPlacasDeRua(c) {
     else { R(c, x - 19, y + 14, 2, 12, '#8a8a94'); disc(c, x - 18, y + 12, 6, 6, '#d8303a'); disc(c, x - 18, y + 12, 4, 4, '#ffffff'); Font.draw(c, '4', x - 21, y + 9, '#24243a'); R(c, x - 16, y + 10, 2, 5, '#24243a'); }
   });
   [['ALFENAS', 20, 2], ...TOWN.areas.map(([n, , , r0, , s1]) => [n, s1, r0 + 1])].forEach(([nome, t, r]) => {
-    const s = SETAS[nome], w = Font.width(s) + 8, x = t * 16 + 44, y = meioAv(r) + 18;
+    const s = SETAS[nome], w = Font.width(s) + 8, x = t * 16 + 44, y = meioAv(r) + 26;   // na grama, abaixo do passeio
     guardarPlaca(c, x - 1, y - 1, w + 2, 15); R(c, x + (w >> 1), y + 12, 2, 12, '#4a5060'); R(c, x - 1, y - 1, w + 2, 15, '#f4f4f8'); R(c, x, y, w, 13, '#1a6a3a'); Font.draw(c, s, x + 4, y + 3, '#ffffff');
   });
 }
@@ -173,14 +173,14 @@ function drawRuaViva(c, left, top, frente = false) {
 // ---------- o trânsito: carros, ônibus, motos e caminhões, parando no sinal vermelho ----------
 const TAM = { carro: 24, moto: 14, onibus: 40, caminhao: 38, viatura: 26, ambulancia: 30, bombeiro: 40 };
 const ONIBUS_DA_CIDADE = { 'VARGINHA': '#4aa860', 'ALFENAS': '#2a8a5a', 'PARAGUAÇU': '#e8a020', 'POÇOS DE CALDAS': '#f4d040', 'POUSO ALEGRE': '#3a9ad0', 'FRANCA': '#c85a30', 'SÃO PAULO': '#d83838', 'OLÍMPIA': '#e870a0', 'UBERLÂNDIA': '#4a5ac0' };
-let _transito = null;
+let _transito = null, _trechos = [];
 function transito() {
   if (_transito) return _transito;
-  _transito = [];
+  _transito = []; _trechos = [];
   const tipos = ['carro', 'moto', 'carro', 'onibus', 'carro', 'caminhao', 'carro', 'moto'], cores = ['#d8403a', '#3a6ad0', '#f4f4f8', '#3a3a48', '#f2c230', '#3aa86a', '#9aa0b0', '#a05ac0'];
   let k = 0;
   const faixa = (cidade, vert, fixo, de, ate, sentido, cada, n) => {
-    for (let p = de + ((k * 53) % 90); p < ate - 30; p += cada + ((k * 37) % 60)) { const tipo = tipos[k % tipos.length]; _transito.push({ entrega: tipo === 'moto' && k % 3 !== 0 ? ['#d8303a', '#f8a020', '#2aa04a'][k % 3 === 1 ? k % 2 : 2] : null, cidade, vert, fixo, de, ate, sentido, p, tipo, len: TAM[tipo], cor: tipo === 'onibus' ? ONIBUS_DA_CIDADE[cidade] : cores[(k * 3) % cores.length], v: tipo === 'moto' ? .9 : tipo === 'carro' ? .65 : .45, cruzos: n }); k++; }
+    for (let p = de + ((k * 53) % 90); p < ate - 30; p += cada + ((k * 37) % 60)) { const tipo = tipos[k % tipos.length]; _transito.push({ entrega: tipo === 'moto' && k % 3 !== 0 ? ['#d8303a', '#f8a020', '#2aa04a'][k % 3 === 1 ? k % 2 : 2] : null, cidade, vert, fixo, de, ate, sentido, p, tipo, len: TAM[tipo], cor: tipo === 'onibus' ? ONIBUS_DA_CIDADE[cidade] : cores[(k * 3) % cores.length], v: tipo === 'moto' ? .9 : tipo === 'carro' ? .65 : .45, cruzos: n, casa: { vert, fixo, de, ate, sentido, cruzos: n, n: k } }); k++; }
   };
   const lugares = [{ nome: 'ALFENAS', trechos: Array.from({ length: TOWN.filas }, (_, r) => [r, TOWN.avenidas[r][0], Math.min(TOWN.avenidas[r][1], TOWN.fim)]), ruas: TOWN.ruas.slice(0, 4) }]
     .concat(TOWN.areas.map(([nome, x0, x1, r0, r1, s1, s2]) => ({ nome, trechos: [r0, r0 + 1, r1].map(r => [r, x0, x1]), ruas: [[s1, r0, r1], [s2, r0, r1]] })));
@@ -188,6 +188,7 @@ function transito() {
     const cada = l.nome === 'SÃO PAULO' ? 110 : l.nome === 'ALFENAS' ? 330 : 260;
     l.trechos.forEach(([r, a, z]) => {
       const cruzos = l.ruas.filter(([, i, j]) => r >= i && r <= j).map(([t]) => [t * 16 + 16, t + r]);
+      _trechos.push({ cidade: l.nome, r, de: a * 16, ate: z * 16, cruzos });
       faixa(l.nome, false, meioAv(r) - 6, a * 16, z * 16, -1, cada, cruzos); faixa(l.nome, false, meioAv(r) + 6, a * 16, z * 16, 1, cada, cruzos);
     });
     l.ruas.forEach(([t, a, b]) => {
@@ -247,12 +248,25 @@ function esperarPassar(v, quem) {
   if (atravessado || familiaNaFrente) { q.re = 50; q.reD = Math.sign(q.p - (q.vert ? car.y : car.x)) || -q.sentido; }
 }
 const andandoOCarro = () => !!(viagem && !viagem.parado && (viagem.rota || held.up || held.down || held.left || held.right));
+// o carro nunca dá meia-volta nem some à vista: segue até sair da tela e só então volta ao começo; no fim de uma rua, dobra a esquina
+function naTelaDaCidade(x, y) { const v = viagem; if (!v || v.tela !== 'cidade' || !v.c) return false; const [l, t] = cantoDaCidade(v.c.x, v.c.y); return x > l - 48 && x < l + W + 48 && y > t - 56 && y < t + EX + 172; }
+const temVaga = (vert, fixo, p, q) => transito().every(o => o === q || o.vert !== vert || o.fixo !== fixo || Math.abs(o.p - p) > (o.len + q.len) / 2 + 6);
+function fimDaRua(q) {
+  const c = q.casa, sentido = c.n % 2 ? 1 : -1;
+  const t = q.vert && _trechos.find(t => t.cidade === q.cidade && Math.abs(meioAv(t.r) - (q.sentido > 0 ? q.ate : q.de)) < 3);
+  const fim = t ? meioAv(t.r) + sentido * 6 : q.sentido > 0 ? q.ate : q.de;   // a curva é bem onde a faixa da rua cruza a da avenida, sem pulinho
+  if (q.sentido > 0 ? q.p < fim : q.p > fim) return;
+  const p0 = c.sentido > 0 ? c.de + q.len / 2 : c.ate - q.len / 2;
+  if (!naTelaDaCidade(q.vert ? q.fixo : q.p, q.vert ? q.p : q.fixo) && !naTelaDaCidade(c.vert ? c.fixo : p0, c.vert ? p0 : c.fixo) && temVaga(c.vert, c.fixo, p0, q)) { Object.assign(q, c, { p: p0 }); return; }
+  if (!q.vert) return;   // a avenida continua: segue em frente até sair da tela
+  if (t && temVaga(false, fim, q.fixo, q)) Object.assign(q, { vert: false, p: q.fixo, fixo: fim, sentido, de: t.de, ate: t.ate, cruzos: t.cruzos });
+  else q.p = fim;   // esquina ocupada: espera a vez
+}
 function andarTransito() {
   const L = transito(), filas = new Map();
-  L.forEach(q => { const id = (q.vert ? 'v' : 'h') + q.fixo + ':' + q.de; (filas.get(id) || filas.set(id, []).get(id)).push(q); });
+  L.forEach(q => { const id = (q.vert ? 'v' : 'h') + q.fixo; (filas.get(id) || filas.set(id, []).get(id)).push(q); });
   const eu = typeof viagem === 'object' && viagem && viagem.car && viagem.tela === 'cidade' ? caixaDoCarro(viagem.car.x, viagem.car.y, viagem.car.s) : null;
   filas.forEach(fila => fila.forEach(q => {
-    if (q.alvo !== undefined) { q.fixo += Math.sign(q.alvo - q.fixo); if (q.fixo === q.alvo) delete q.alvo; }   // fazendo a volta
     if (q.re > 0) {   // dando espaço: se há outro encostado, ele vai junto
       const colado = fila.find(o => o !== q && (o.p - q.p) * q.reD > 0 && (o.p - q.p) * q.reD < (o.len + q.len) / 2 + 3);
       if (colado) { colado.re = Math.max(colado.re || 0, q.re); colado.reD = q.reD; } else { q.re--; q.p += q.reD * .7; }
@@ -274,10 +288,7 @@ function andarTransito() {
     if (parado || naFrente) return;
     if (eu) { const n = q.vert ? [q.fixo, q.p + vel * q.sentido, 6, q.len / 2] : [q.p + vel * q.sentido, q.fixo, q.len / 2, 5]; if (bate(n, eu) && Math.hypot(n[0] - eu[0], n[1] - eu[1]) < Math.hypot((q.vert ? q.fixo : q.p) - eu[0], (q.vert ? q.p : q.fixo) - eu[1])) return; }
     q.p += vel * q.sentido;
-    // fim da rua: em vez de sumir e reaparecer no começo, faz a volta para a outra mão
-    if (q.alvo === undefined && ((q.sentido > 0 && q.p >= q.ate - q.len / 2) || (q.sentido < 0 && q.p <= q.de + q.len / 2))) {
-      q.alvo = q.fixo + (q.vert ? 12 : -12) * q.sentido; q.sentido = -q.sentido;
-    }
+    fimDaRua(q);
   }));
 }
 // as pessoas andam, param antes de esbarrar no carro e, se ele insiste, dão um passo para o lado

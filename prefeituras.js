@@ -82,7 +82,7 @@ const drawCidadesSemPrefeitura = drawCidades;
 drawCidades = function (c) {
   TOWN.prefeituras.forEach(([id, x, y, w]) => {
     const px = x * 16, base = y * 16 + 32;
-    R(c, px - 2, base, w + 4, 4, '#d6cdb8'); PREFEITURA[id](c, px, base); placa(c, px + (w >> 1) - 24, y * 16, 'PREFEITURA');
+    novaObra(); R(c, px - 2, base, w + 4, 4, '#d6cdb8'); PREFEITURA[id](c, px, base); placa(c, px + (w >> 1) - 24, y * 16, 'PREFEITURA');
   });
   drawCidadesSemPrefeitura(c);
 };

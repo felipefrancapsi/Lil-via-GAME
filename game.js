@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v99';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v100';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -841,7 +841,7 @@ async function timing({ theme, rounds = 4, title, ings }) {
   mini = { theme, title, ings, rounds, round: 0, hits: 0, zone: 0.5, zw, speed: (0.0008 + Math.min(st, 5) * 0.0001) * (calma ? 0.65 : 1), t0: performance.now(), res: null, done: false, color: theme === 'unhas' ? NAILS[S._nailPick] : null };
   overlay = drawMini;
   for (let r = 0; r < rounds; r++) {
-    mini.round = r; mini.res = null; mini.zone = 0.22 + Math.random() * 0.56; mini.t0 = performance.now();
+    mini.round = r; mini.res = null; mini.zone = mini.zw + Math.random() * (1 - 2 * mini.zw);   // o verde cabe inteiro dentro da barra mini.t0 = performance.now();
     await nextPress();
     const hit = Math.abs(markerPos(performance.now()) - mini.zone) <= zw;
     mini.res = hit ? 'ok' : 'miss'; if (hit) mini.hits++;

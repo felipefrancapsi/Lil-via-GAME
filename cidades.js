@@ -125,7 +125,7 @@ const MINIATURA = {
 const NOMES_MAPA = { aviao: 'AVIÃO\nMONUMENTO', teatro_pg: 'TEATRO\nMUNICIPAL', cristo_pa: 'CRISTO\nREDENTOR', fonte_pa: 'FONTE\nLUMINOSA', mercadao_pa: 'MERCADÃO\nDO PASTEL', relogio: 'RELÓGIO\nFLORAL', fonte: 'FONTE DOS\nAMORES', teleferico: 'CRISTO E\nTELEFÉRICO', tubal: 'PRAÇA\nTUBAL', mercado: 'MERCADO\nMUNICIPAL', teatro: 'TEATRO\nMUNICIPAL', ibira: 'PARQUE\nIBIRAPUERA', mercadao: 'MERCADÃO', relogiosol: 'RELÓGIO\nDO SOL', pedrocao: 'GINÁSIO\nPEDROCÃO', sapato: 'CAPITAL DO\nCALÇADO' };
 const PLACAS_PORTA = { tur_paraguacu: 'MATRIZ DE\nPARAGUAÇU', tur_pouso: 'CATEDRAL DE\nPOUSO ALEGRE', tur_pocos: 'THERMAS\nDE POÇOS', tur_uber: 'PARQUE DO\nSABIÁ', tur_sp: 'MASP\nPAULISTA', tur_franca: 'CATEDRAL\nDE FRANCA' };
 function drawCidades(c) {
-  TOWN.marcos.forEach(([id, x, y]) => { if (MINIATURA[id]) MINIATURA[id](c, x * 16, y * 16); placa(c, x * 16, y * 16, NOMES_MAPA[id]); });
+  TOWN.marcos.forEach(([id, x, y]) => { novaObra(); if (MINIATURA[id]) MINIATURA[id](c, x * 16, y * 16); placa(c, x * 16, y * 16, NOMES_MAPA[id]); });
 }
 PREDIOS.tur_pocos = (c, x, y) => { MINIATURA.thermas(c, x, y); placa(c, x, y + 7, PLACAS_PORTA.tur_pocos); };
 PREDIOS.tur_uber = (c, x, y) => { R(c, x - 2, y + 14, 52, 19, '#7ac860'); disc(c, x + 6, y + 14, 9, 8, '#3f8a48'); disc(c, x + 42, y + 14, 9, 8, '#3f8a48'); disc(c, x + 24, y + 28, 18, 5, '#4aa8d8'); disc(c, x + 22, y + 25, 4, 3, '#fff'); disc(c, x + 26, y + 22, 2, 2, '#fff'); placa(c, x, y + 4, PLACAS_PORTA.tur_uber); };

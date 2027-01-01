@@ -101,7 +101,7 @@ const lugaresDaCidade = () => viagem.lugares.filter(l => areaDe(l) === viagem.ci
 const botaoMapa = () => [3, -EX + 3, 58, 18];   // VIAJAR: o carro vai sozinho até a saída
 function drawBotaoMapa(c) {
   const [x, y, w, h] = botaoMapa(); R(c, x, y, w, h, '#24243a'); R(c, x + 1, y + 1, w - 2, h - 2, '#fffaf0');
-  for (let i = 0; i < 5; i++) R(c, x + 9 - i, y + 5 + i, 1 + i * 2, 1, '#e8407a'); Font.draw(c, 'VIAJAR', x + 17, y + 5, '#303040');
+  for (let i = 0; i < 5; i++) R(c, x + 7 + i, y + 4 + i, 1, 9 - i * 2, '#e8407a'); Font.draw(c, 'VIAJAR', x + 17, y + 5, '#303040');
 }
 // até onde o carro vai: um pouco além dos lugares da cidade; passando disso, é a saída para outra cidade
 function limitesDaCidade() {
@@ -164,7 +164,7 @@ function dirigir(dt) {
     const perto = lugaresDaCidade().map(l => [Math.hypot(car.x - l.x, car.y - portaDe(l)[1]), l]).filter(q => q[0] < 30).sort((a, b) => a[0] - b[0])[0];
     v.perto = perto ? perto[1] : null;
     const alvo = lugaresDaCidade().find(l => l.id === v.convite) || v.perto; if (alvo) v.marcar(alvo);   // a seta continua no destino da missão ou do convite, mesmo passando por outras casas
-    const nasaida = (dy < 0 && car.y <= y0) || (dy > 0 && car.y >= y1) || (dx < 0 && car.x <= x0) || (dx > 0 && car.x >= x1);   // qualquer beirada leva ao mapa das cidades
+    const nasaida = Math.abs(car.y - avDe(car.y)) <= 16 && ((dx < 0 && car.x <= x0) || (dx > 0 && car.x >= x1));   // sai da cidade só pelo fim da avenida, nunca pelo mato
     if (nasaida) { v.parado = true; press('sair'); }
   } else if (v.rota) {
     let passo = dt * .24 * lento();
@@ -182,13 +182,13 @@ function dirigir(dt) {
 function irAte(l) { const v = viagem; v.marcar(l); v.chegarEm = l; v.perto = null; v.parado = false; v.rota = rotaDeCarro([v.car.x, v.car.y], portaDe(l)); sfx('ok'); }
 function irParaOPonto(x, y) {
   const v = viagem, [x0, y0, x1, y1] = limitesDaCidade(); v.chegarEm = null; v.perto = null; v.parado = false;
-  if (x < x0 || x > x1 || y < y0 || y > y1) v.chegarEm = 'saida';   // tocou além da beirada
-  v.rota = rotaDeCarro([v.car.x, v.car.y], [clamp(x, x0 + 2, x1 - 2), clamp(y, y0 + 2, y1 - 2)]); sfx('ok');
+  let px = clamp(x, x0 + 2, x1 - 2), py = clamp(y, y0 + 2, y1 - 2);
+  if ((x < x0 || x > x1) && Math.abs(y - avDe(y)) <= 26) { v.chegarEm = 'saida'; px = x < x0 ? x0 : x1; py = avDe(y); }   // tocou na estrada além da beirada
+  v.rota = rotaDeCarro([v.car.x, v.car.y], [px, py]); sfx('ok');
 }
-// o botão VIAJAR: sobe pela rua mais perto até a saída
-function irParaASaida() {
-  const v = viagem, car = v.car, [x0, y0, x1] = limitesDaCidade(), ruas = TOWN.ruas.map(([t]) => t * 16 + 16).filter(x => x > x0 && x < x1).sort((a, b) => Math.abs(a - car.x) - Math.abs(b - car.x));
-  const rx = ruas.length ? ruas[0] : car.x; v.chegarEm = 'saida'; v.perto = null; v.parado = false; v.rota = [[car.x, avDe(car.y)], [rx, avDe(car.y)], [rx, y0]]; sfx('ok');
+function irParaASaida() {   // VIAJAR: o carro vai pela avenida até o fim dela mais perto
+  const v = viagem, car = v.car, [x0, , x1] = limitesDaCidade();
+  v.chegarEm = 'saida'; v.perto = null; v.parado = false; v.rota = rotaDeCarro([car.x, car.y], [car.x - x0 < x1 - car.x ? x0 : x1, avDe(car.y)]); sfx('ok');
 }
 // põe o carro na cidade i: em Alfenas sai de casa; nas outras, chega pela rua de baixo
 function estacionar(i) {
@@ -203,8 +203,10 @@ function estacionar(i) {
 function pontoDaCidade(x, y) { const [left, top] = cantoDaCidade(viagem.c.x, viagem.c.y).map(Math.round); return [x + left, y + EX + top]; }
 function casaNoToque(x, y) {
   const [wx, wy] = pontoDaCidade(x, y), longe = l => Math.hypot(l.x - wx, l.y - wy);
-  return lugaresDaCidade().filter(l => Math.abs(l.x - wx) < 36 && wy - l.y > -40 && wy - l.y < 30).sort((a, b) => longe(a) - longe(b))[0];
+  return lugaresDaCidade().filter(l => Math.abs(l.x - wx) < 36 && wy - l.y > -70 && wy - l.y < 30).sort((a, b) => longe(a) - longe(b))[0];
 }
+// onde começa o nome de um lugar (a seta fica logo acima dele)
+const topoDaPlaca = l => { const p = PLACAS_NO_MAPA.find(([x, y, w]) => Math.abs(x + w / 2 - l.x) < 20 && y > l.y - 80 && y < l.y + 20); return p ? p[1] : l.y - 20; };
 // as placas com nome voltam por cima de gente e trânsito (o carro da família continua à frente delas)
 function placasPorCima(c, left, top, v) {
   const fundo = townBackground(), cx = v.car.x + v.ox, cy = v.car.y + v.oy; let noCarro = false;
@@ -223,14 +225,14 @@ function drawCidadeTela(c) {
   c.save(); c.translate(-left, -top - EX); c.drawImage(townBackground(), 0, 0);
   drawRuaViva(c, left, top);
   lugaresDaCidade().forEach(l => {
-    if (S && S.visited && S.visited[l.id]) estrelinha(c, l.x + 22, l.y - 30);
-    if (v.convite === l.id) aviso(c, l.x - 24, l.y - 30 - Math.round(Math.abs(Math.sin(T / 14)) * 4));
+    if (S && S.visited && S.visited[l.id]) estrelinha(c, l.x + 27, l.y + 4);
+    if (v.convite === l.id) aviso(c, l.x - 31, l.y + 4 - Math.round(Math.abs(Math.sin(T / 14)) * 4));
   });
-  setaDestino(c, v.sel.x, v.sel.y - 24 - Math.round(Math.abs(Math.sin(T / 12)) * 7) + 7);
   { const p = posDoCarro(v.car.x, v.car.y, v.car.s); v.ox = (v.ox || 0) * .7 + (p.x - v.car.x) * .3; v.oy = (v.oy || 0) * .7 + (p.y - v.car.y) * .3; }   // muda de faixa sem pulo
   drawCarrinho(c, Math.round(v.car.x + v.ox), Math.round(v.car.y + v.oy), v.car.s);
   drawRuaViva(c, left, top, true);
   placasPorCima(c, left, top, v);
+  setaDestino(c, v.sel.x, topoDaPlaca(v.sel) - 2 - Math.round(Math.abs(Math.sin(T / 12)) * 6));
   c.restore();
   drawTempoRua(c, 0, -EX, W, EX + 112);
   // o lugar marcado está fora da tela: uma bolinha na beirada aponta para lá (tocar nela leva)
@@ -245,7 +247,7 @@ function drawCidadeTela(c) {
       placaNome(c, nomeCurto(v.sel.id), px, emCima ? py - 27 : py + 14, '#fffaf0', '#303040');
       v.ponteiro = [px - 16, emCima ? py - 28 : py - 16, 32, 44];
     } }
-  // a saída para outras cidades: uma placa em cada beirada de que o carro se aproxima
+  // a saída para outras cidades: uma placa nas duas pontas da avenida
   const saida = (x, y, lado) => {
     const t = 'OUTRAS CIDADES', w = Font.width(t) + 20, px = Math.round(clamp(x - w / 2, 2, W - w - 2)), py = Math.round(clamp(y, -EX + 42, 94));
     R(c, px - 1, py - 1, w + 2, 15, '#24243a'); R(c, px, py, w, 13, '#e8407a'); Font.draw(c, t, px + 15, py + 3, '#ffffff');
@@ -254,11 +256,9 @@ function drawCidadeTela(c) {
       else if (lado === 'esquerda') R(c, px + 5 + i, py + 6 - i, 1, 1 + i * 2, '#ffffff'); else R(c, px + 9 - i, py + 6 - i, 1, 1 + i * 2, '#ffffff');
     }
   };
-  const sx = v.car.x - left, sy = v.car.y - top - EX;
-  if (v.car.y - y0 < 70) saida(sx, y0 - top - EX - 8, 'cima');
-  else if (y1 - v.car.y < 30) saida(sx, sy + 20, 'baixo');
-  if (v.car.x - x0 < 60) saida(sx, sy - 40, 'esquerda');
-  else if (x1 - v.car.x < 60) saida(sx, sy - 40, 'direita');
+  const sx = v.car.x - left, sy = avDe(v.car.y) - top - EX;
+  if (v.car.x - x0 < 60) saida(sx, sy - 44, 'esquerda');
+  else if (x1 - v.car.x < 60) saida(sx, sy - 44, 'direita');
   drawBotaoMapa(c); drawTanque(c);
   const nome = nomeDaCidade(v.cidade), w = Font.width(nome) + 10, x = W - w - 4;
   R(c, x - 1, -EX + 4, w + 2, 15, '#24243a'); R(c, x, -EX + 5, w, 13, '#2a7a4a'); Font.draw(c, nome, x + 5, -EX + 8, '#ffffff');

@@ -10,7 +10,7 @@ const TOWN = {
   // [nome, da coluna, até a coluna, da avenida, até a avenida, rua 1, rua 2, km, minutos de viagem]
   areas: [['PARAGUAÇU', 142, 196, 4, 6, 158, 178, 30, 30], ['POÇOS DE CALDAS', 174, 228, 0, 2, 190, 210, 105, 105], ['POUSO ALEGRE', 206, 260, 4, 6, 222, 242, 109, 110], ['FRANCA', 238, 292, 0, 2, 254, 274, 256, 220], ['SÃO PAULO', 270, 324, 4, 6, 286, 306, 314, 270], ['OLÍMPIA', 302, 356, 0, 2, 318, 338, 392, 330], ['UBERLÂNDIA', 334, 388, 4, 6, 350, 370, 486, 400], ['VARGINHA', 386, 440, 0, 2, 402, 422, 82, 75]],
   // chão que já tem desenho próprio (prédios altos, parque, laranjais): ali não entra casa
-  ocupado: [[290, 34, 299, 40], [309, 34, 320, 40], [356, 34, 365, 40], [321, 7, 338, 14], [303, 1, 317, 5], [341, 19, 351, 23], [114, 25, 131, 32], [136, 34, 145, 40]],
+  ocupado: [[290, 34, 299, 40], [309, 34, 320, 40], [356, 34, 365, 40], [321, 7, 338, 14], [303, 1, 317, 5], [341, 19, 351, 23], [114, 25, 131, 32], [136, 34, 145, 40], [213, 0, 223, 4], [375, 55, 381, 58], [205, 10, 209, 13]],
   blds: [
     { id: 'clube', x: 4, y: 2, label: 'Alfenas Tênis Clube' }, { id: 'piscina', x: 33, y: 2, label: 'Aula de natação' }, { id: 'cemiterio', x: 52, y: 2, label: 'Cemitério de Alfenas' }, { id: 'musica', x: 59, y: 2, label: 'Aula de música' }, { id: 'lago', x: 84, y: 2, label: 'Pesqueiro' }, { id: 'ingles', x: 108, y: 2, label: 'Aula de inglês' },
     { id: 'voinha', x: 3, y: 11, label: 'Casa da Voinha' }, { id: 'bisavo', x: 7, y: 11, label: 'Casa da Bisa' }, { id: 'bar', x: 11, y: 11, label: 'Bar do Zé Soldado' }, { id: 'thamirez', x: 15, y: 11, label: 'Doce Sonho' },   // vizinhos, um colado no outro
@@ -21,9 +21,9 @@ const TOWN = {
     { id: 'decor', x: 9, y: 47, label: 'Iraídes Decor' }, { id: 'casapetrous', x: 32, y: 47, label: 'Casa do Tio Petrous e da Tia Estela' }, { id: 'pizzaria', x: 40, y: 38, label: 'Bacana Pizzaria' }, { id: 'museu', x: 63, y: 11, label: 'Museu da Memória' }, { id: 'cultura', x: 37, y: 20, label: 'Casa de Cultura' }, { id: 'feira', x: 79, y: 20, label: 'Feira Livre' }, { id: 'unifenas', x: 121, y: 29, label: 'Unifenas' }, { id: 'campo', x: 58, y: 47, label: 'Campo do América' }, { id: 'zoo', x: 88, y: 47, label: 'Parque e Zoológico' }, { id: 'furnas', x: 125, y: 38, label: 'Lago de Furnas' }, { id: 'saopedro', x: 101, y: 47, label: 'Igreja São Pedro' }, { id: 'hospital', x: 108, y: 47, label: 'Hospital' },
     { id: 'agnaldo', x: 145, y: 38, label: 'Loja do Tio Agnaldo (Paraguaçu)' },
     { id: 'dede', x: 139, y: 38, label: 'Trilha do Tio Dedê' },
-    { id: 'nana', x: 177, y: 2, label: 'Casa Naná e Silas (Poços de Caldas)' }, { id: 'simone', x: 217, y: 2, label: 'Casa da Tia Simone' },
+    { id: 'nana', x: 177, y: 2, label: 'Casa Naná e Silas (Poços de Caldas)' }, { id: 'simone', x: 205, y: 11, label: 'Casa da Tia Simone' },
     { id: 'pouso', x: 209, y: 38, label: 'Casa da Ana Alice e da Regiane (Pouso Alegre)' },
-    { id: 'binho', x: 294, y: 56, label: 'Casa do Tio Binho e da Tia Carla' }, { id: 'vovosil', x: 377, y: 56, label: 'Casa da Vovó Sil e do Vovô Ivo' },
+    { id: 'binho', x: 294, y: 56, label: 'Casa do Tio Binho e da Tia Carla' }, { id: 'vovosil', x: 375, y: 56, label: 'Casa da Vovó Sil e do Vovô Ivo' },
     // o ponto principal de cada cidade, onde o carro para
     { id: 'tur_paraguacu', x: 166, y: 47, label: 'Passear em Paraguaçu' }, { id: 'tur_pocos', x: 198, y: 11, label: 'Passear em Poços de Caldas' }, { id: 'tur_pouso', x: 230, y: 47, label: 'Passear em Pouso Alegre' },
     { id: 'tur_varginha', x: 410, y: 11, label: 'Passear em Varginha' },
@@ -198,7 +198,7 @@ function drawPaisagem(c) {
   // rio, que cruza as estradas por baixo da ponte
   for (let y = 0; y < TOWN.h * 16; y += 2) { const x = TOWN.rio * 16 + Math.round(Math.sin(y / 46) * 9); R(c, x - 2, y, 40, 2, '#d8c890'); R(c, x, y, 36, 2, '#4aa8dc'); if (y % 14 === 0) R(c, x + 6 + (y * 7) % 20, y, 7, 1, '#b8e4fa'); }
   // posto de gasolina, no meio da estrada comprida
-  const gx = 234 * 16, gy = 29 * 16; R(c, gx, gy - 8, 74, 10, '#24243a'); R(c, gx + 1, gy - 7, 72, 8, '#e8404a'); R(c, gx + 1, gy - 2, 72, 2, '#ffffff'); [6, 64].forEach(a => R(c, gx + a, gy + 2, 4, 28, '#8a96a8')); [20, 42].forEach(a => { R(c, gx + a, gy + 12, 12, 19, '#24243a'); R(c, gx + a + 1, gy + 13, 10, 17, '#f8d040'); R(c, gx + a + 3, gy + 15, 6, 5, '#bfe4f8'); }); R(c, gx - 4, gy + 30, 84, 4, '#c8c8c8'); placa(c, gx + 13, gy - 8, 'POSTO');
+  const gx = 234 * 16, gy = 29 * 16; novaObra(); R(c, gx, gy - 8, 74, 10, '#24243a'); R(c, gx + 1, gy - 7, 72, 8, '#e8404a'); R(c, gx + 1, gy - 2, 72, 2, '#ffffff'); [6, 64].forEach(a => R(c, gx + a, gy + 2, 4, 28, '#8a96a8')); [20, 42].forEach(a => { R(c, gx + a, gy + 12, 12, 19, '#24243a'); R(c, gx + a + 1, gy + 13, 10, 17, '#f8d040'); R(c, gx + a + 3, gy + 15, 6, 5, '#bfe4f8'); }); R(c, gx - 4, gy + 30, 84, 4, '#c8c8c8'); placa(c, gx + 13, gy - 8, 'POSTO');
   // serra de Poços de Caldas, com o bondinho
   const sx = 195, b = 32 * 16;   // a serra fica junto de Poços, antes da rodovia
   for (const [mx, w, h, cor] of [[sx, 130, 50, '#5a9a7a'], [sx + 10, 150, 70, '#4a8a6a'], [sx + 19, 120, 46, '#5a9a7a']]) for (let i = 0; i < h; i++) { const l = Math.round(w * (i + 3) / (h + 3)); R(c, mx * 16 - (l >> 1), b - h + i, l, 1, i < 5 ? '#a8d0b0' : i % 9 === 0 ? tom(cor, .92) : cor); }
@@ -218,7 +218,7 @@ function townBackground() {
   if (_townCv && _townDe === de) return _townCv;
   const WW = TOWN.w * 16, HH = TOWN.h * 16, cv = document.createElement('canvas'); cv.width = WW; cv.height = HH;
   const c = cv.getContext('2d', { willReadFrequently: true }), inv = de.startsWith('inverno'), out = de.startsWith('outono');
-  PLACAS_NO_MAPA.length = 0; fundoDoMapa = c;
+  PLACAS_NO_MAPA.length = 0; fundoDoMapa = c; medirAltura(c);
   R(c, 0, 0, WW, HH, inv ? '#a8c890' : out ? '#a4cc8c' : '#7ecf9c');
   for (let y = 0; y < HH; y += 8) for (let x = 0; x < WW; x += 8) { const h = (x * 7 + y * 13 + (x * y >> 5)) % 23; if (h < 3) R(c, x + h, y + 3, 2, 1, inv ? '#bcd6a0' : out ? '#c8d890' : '#96dcae'); }
   const tufo = (x, y) => { [[0, 2, 4], [3, 0, 6], [6, 2, 4]].forEach(([dx, dy, h]) => { R(c, x + dx, y + dy, 2, h, '#3f9c6c'); R(c, x + dx, y + dy, 1, 2, '#66bc88'); }); };
@@ -245,7 +245,7 @@ function townBackground() {
   TOWN.vizinhas.forEach(v => desenharVizinha(c, v));
   TOWN.arvores.forEach(([x, y, n]) => arvoreGBA(c, x * 16 + 8, y * 16 + 14, n));
   drawPlacasDeRua(c);
-  TOWN.blds.forEach(b => PREDIOS[b.id](c, b.x * 16, b.y * 16));
+  TOWN.blds.forEach(b => { novaObra(); PREDIOS[b.id](c, b.x * 16, b.y * 16); });
   drawEstacionados(c); drawParque(c);
   if (typeof drawCidades === 'function') drawCidades(c);
   placaEstrada(c, TOWN.fim * 16 + 16, 40, 'ALFENAS');

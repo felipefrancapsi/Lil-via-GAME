@@ -1,12 +1,21 @@
 'use strict';
 // ===== Cada lugar da cidade desenhado como ele é =====
 // (x, y) = canto do lote (48x32); a porta fica no meio, embaixo
-// o nome fica embaixo da casa, sem esconder o desenho
+// no mapa o nome fica no alto, acima do telhado; nas outras telas, embaixo da casa
 const TOWN_LEGENDA = y => Math.round((y - 32) / 144) * 144 + 32 + 34;
 const PLACAS_NO_MAPA = []; let fundoDoMapa = null;   // onde há nome escrito no mapa: ninguém passa por cima
 const guardarPlaca = (c, x, y, w, h) => { if (c === fundoDoMapa) PLACAS_NO_MAPA.push([x, y, w, h]); };
+// no passeio e na rua só passa gente e carro: para a placa não ficar ali, mede-se até onde o desenho sobe
+let topoObra = Infinity;
+const novaObra = () => { topoObra = Infinity; };
+function medirAltura(c) { const pinta = c.fillRect.bind(c); c.fillRect = (x, y, w, h) => { if (y < topoObra) topoObra = y; pinta(x, y, w, h); }; }
+function alturaDaPlaca(c, y, h) {
+  const base = TOWN_LEGENDA(y) - 34; if (c !== fundoDoMapa) return base + 34;
+  const topo = Math.min(base, topoObra);
+  return Math.round(Math.max(1, base - 56, topo - h - 2));   // nunca sobe até o passeio da rua de cima
+}
 function placa(c, x, y, texto) {   // '\n' faz a placa de duas linhas
-  const ls = texto.split('\n'), w = Math.max(...ls.map(l => Font.width(l))) + 4, px = x + 24 - (w >> 1), y0 = TOWN_LEGENDA(y), h = ls.length * 10 - 1;
+  const ls = texto.split('\n'), w = Math.max(...ls.map(l => Font.width(l))) + 4, px = x + 24 - (w >> 1), h = ls.length * 10 - 1, y0 = alturaDaPlaca(c, y, h);
   guardarPlaca(c, px - 1, y0 - 1, w + 2, h + 2); R(c, px - 1, y0 - 1, w + 2, h + 2, '#24243a'); R(c, px, y0, w, h, '#fffaf0');
   ls.forEach((l, i) => Font.draw(c, l, x + 24 - (Font.width(l) >> 1), y0 + 1 + i * 10, '#303040'));
 }

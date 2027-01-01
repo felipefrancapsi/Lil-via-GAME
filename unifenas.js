@@ -96,7 +96,7 @@ VIDROS.uni_psi = [86, 20, 30, 26]; SALAS.uni_psi = (desenho => (c, t) => { desen
 // ---------- o Campo do América ----------
 PREDIOS.campo = function (c, x, y) {   // o gramado já está no mapa: aqui entram a arquibancada e a placa
   R(c, x - 40, y - 34, 112, 10, '#8a92a4'); R(c, x - 40, y - 34, 112, 2, '#c8d0e0'); for (let i = 0; i < 18; i++) disc(c, x - 36 + i * 6, y - 37, 2, 2, ['#c8303a', '#2a7a4a', '#f2c230'][i % 3]);
-  const s = 'CAMPO DO AMÉRICA', w = Font.width(s) + 8, px = x + 24 - (w >> 1), y0 = TOWN_LEGENDA(y); guardarPlaca(c, px, y0, w, 11); R(c, px, y0, w, 11, '#24243a'); R(c, px + 1, y0 + 1, w - 2, 9, '#fffaf0'); Font.draw(c, s, px + 4, y0 + 2, '#2a7a4a');
+  const s = 'CAMPO DO AMÉRICA', w = Font.width(s) + 8, px = x + 24 - (w >> 1), y0 = c === fundoDoMapa ? y - 53 : TOWN_LEGENDA(y); guardarPlaca(c, px, y0, w, 11); R(c, px, y0, w, 11, '#24243a'); R(c, px + 1, y0 + 1, w - 2, 9, '#fffaf0'); Font.draw(c, s, px + 4, y0 + 2, '#2a7a4a');
 };
 function campoDoAmerica(c, t) {
   const noite = isNight(); R(c, 0, 0, 240, 112, noite ? '#2a2c5a' : '#bfe4f8');
