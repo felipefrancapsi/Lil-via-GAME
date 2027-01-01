@@ -34,6 +34,39 @@ async function ligarPontos({ titulo, fundo, pontos, cor, aberto, dica }) {
     sfx('good'); await wait(1400); return true;
   });
 }
+// o crochê é de memória: a Bisa mostra três pontos piscando, e se repete na mesma ordem (toque no ponto, ou setas e A)
+async function pontosDeCabeca({ titulo, fundo, pontos, cor, aberto }) {
+  let i = 0, aceso = -1, cursor = 0, setas = false, msg = '';
+  return rodada(c => {
+    fundo(c); Font.draw(c, titulo, 8, 5, '#fff8e0');
+    for (let k = 1; k < i; k++) linha(c, pontos[k - 1], pontos[k], cor);
+    if (i === pontos.length && !aberto) linha(c, pontos[i - 1], pontos[0], cor);
+    pontos.forEach(([x, y], k) => {
+      const r = k === aceso ? 6 : 3;
+      disc(c, x, y, r + 1, r + 1, '#24243a'); disc(c, x, y, r, r, k === aceso ? '#ffe060' : k < i ? cor : '#c8c8d8');
+      if (setas && k === cursor && aceso < 0) { R(c, x - 2, y - 11, 5, 3, '#d8306a'); R(c, x - 1, y - 8, 3, 2, '#d8306a'); }
+    });
+    faixa(c, msg, 'B: sair');
+  }, async () => {
+    while (i < pontos.length) {
+      const fim = Math.min(pontos.length, i + 3), inicio = i;
+      msg = 'Olhe a ordem...'; await wait(700);
+      for (let k = inicio; k < fim; k++) { aceso = k; tone(330 + k * 45, .2, 'triangle', .06); await wait(520); aceso = -1; await wait(160); }
+      msg = 'Sua vez! Toque na mesma ordem';
+      while (i < fim) {
+        const e = await entrada(); if (e.k === 'b') return false;
+        let k = -1;
+        if (e.x !== undefined) { const perto = pontos.map(([x, y], n) => [Math.hypot(e.x - x, e.y - y), n]).sort((a, b) => a[0] - b[0])[0]; if (perto[0] < 14) k = perto[1]; setas = false; }
+        else if (e.k === 'a') { if (setas) k = cursor; else setas = true; }
+        else if (e.k) { setas = true; cursor = (cursor + (e.k === 'left' || e.k === 'up' ? pontos.length - 1 : 1)) % pontos.length; }
+        if (k < 0) continue;
+        if (k === i) { tone(330 + i * 45, .12, 'triangle', .06); burst('star', 1, pontos[k][0], pontos[k][1]); i++; }
+        else { sfx('miss'); msg = 'Ops! Vamos ver de novo'; i = inicio; await wait(800); break; }
+      }
+    }
+    msg = 'Ficou lindo!'; sfx('good'); await wait(1400); return true;
+  });
+}
 function linha(c, [x1, y1], [x2, y2], cor) {
   const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
   for (let k = 0; k <= n; k++) R(c, Math.round(x1 + (x2 - x1) * k / n), Math.round(y1 + (y2 - y1) * k / n), 2, 2, cor);

@@ -59,7 +59,7 @@ async function fazerCroche() {
   const tem = pecasFeitas(), falta = PECAS_CROCHE.filter(p => !tem.includes(p.id)), L = falta.length ? falta : PECAS_CROCHE, p = L.find(q => q.id === sortear('croche', PECAS_CROCHE.map(x => x.id))) || L[0];
   await say('Agulha, linha e paciência! Vamos fazer ' + p.nome + '?', { who: 'BISA' });
   const pano = c => { R(c, 0, 0, W, 112, '#a05a7a'); R(c, 34, 16, 172, 92, '#fff4e4'); for (let y = 20; y < 106; y += 6) for (let x = 38 + (y / 6 & 1) * 4; x < 203; x += 8) R(c, x, y, 2, 2, '#f2dcc4'); };
-  if (!await ligarPontos({ titulo: 'CROCHÊ DA BISA', fundo: pano, pontos: p.pontos, cor: p.cor, dica: 'Toque no ponto amarelo (ou A)' })) return;
+  if (!await pontosDeCabeca({ titulo: 'CROCHÊ DA BISA', fundo: pano, pontos: p.pontos, cor: p.cor })) return;
   await say(ageM() < 24 ? 'A Bisa fez os pontos, a Lilívia segurou o novelo e saiu ' + p.nome + '!' : 'Ponto por ponto, com a Bisa guiando a mão, saiu ' + p.nome + '!', { who: 'BISA' });
   if (!tem.includes(p.id)) { tem.push(p.id); await say('Coleção de crochê: ' + tem.length + ' de ' + PECAS_CROCHE.length + (tem.length === PECAS_CROCHE.length ? '. Está completa! ★' : '.')); if (tem.length === PECAS_CROCHE.length) grant('croche'); }
   selo('bisavo'); await depoisDeBrincar({ diversao: 20, carinho: 14 }); await rewardStars('croche', 3);
