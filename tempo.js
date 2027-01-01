@@ -100,7 +100,7 @@ setInterval(() => {
   const quer = AC && S && S.sfx && !document.hidden && mode !== 'title' && mode !== 'nasceu' && !sleeping && chovendo();
   if (quer && !_chuvaSom) try {
     const b = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = b.getChannelData(0); let u = 0; for (let i = 0; i < d.length; i++) { u = u * .86 + (Math.random() * 2 - 1) * .14; d[i] = u; }
-    const f = AC.createBufferSource(), g = AC.createGain(); f.buffer = b; f.loop = true; g.gain.value = .05; f.connect(g); g.connect(AC.destination); f.start(); _chuvaSom = f;
+    const f = AC.createBufferSource(), g = AC.createGain(); f.buffer = b; f.loop = true; g.gain.value = .018; f.connect(g); g.connect(AC.destination); f.start(); _chuvaSom = f;
   } catch (e) { } else if (!quer && _chuvaSom) { try { _chuvaSom.stop(); } catch (e) { } _chuvaSom = null; }
 }, 700);
 
