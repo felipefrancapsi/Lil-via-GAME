@@ -320,6 +320,10 @@ const CENA_PROPRIA = /jogar tênis|ver a moto|toboágua|de boia|regar plantas|pl
 async function fazerAcao(p, acao) {
   place.brinde = PRESENTE_DE[acao[0]] || null;   // o brinquedo aparece na cena
   const rot = acao[0], casa = place.bg;
+  if (rot === 'Pés na água') {   // cena própria: sentada na borda, com os pezinhos na piscina
+    place.borda = true; sfx('splash');
+    try { await fazer(acao, p.who); } finally { place.borda = false; }
+  } else {
   if (!CENA_PROPRIA.test(rot)) {
     place.cena = Object.assign({ t0: T }, cenaDe(rot));
     if (place.cena.roupa === 'vagalume') place.vestida = { bg: place.bg, dia: S.dia, ate: S.min + 90 };   // fica de fantasia o resto da visita
@@ -327,6 +331,7 @@ async function fazerAcao(p, acao) {
   }
   await fazer(acao, p.who);
   place.cena = null; if (typeof acao[1] === 'function') place.anim = null;
+  }
   await ganhar(PRESENTE_DE[rot]); place.brinde = null;
   if (p.ach) grant(p.ach);
   selo(casa);
@@ -931,7 +936,14 @@ PLACES.piscina = async function () {
       await lessonDone('natacao', ['Bolhinhas', 'Com boia', 'Pernadas', 'Crawl', 'Mergulho', 'Nadadora'], hits >= 4 ? 'Que braçadas lindas! A professora Débora aplaudiu.' : 'Splash, splash! Muita água espirrando e muita risada!');
       await rewardStars('natacao', 1 + hits);
     }],
-    ['Bater perninhas', 'Chuá, chuá! Perninhas batendo e água pra todo lado.', 'A', 'h'],
+    ['Bater perninhas', async () => {
+      place.hideLili = true;
+      const hits = await timing({ theme: 'perninha', rounds: 5, title: 'BATE PERNINHA!' });
+      place.hideLili = false;
+      add({ diversao: 12 + hits * 4, higiene: 12, sono: -6, carinho: 6 }); grant('natacao'); sfx('splash');
+      await say(hits >= 4 ? 'Chuá, chuá, chuá! A Lilívia atravessou a piscina só na perninha. A professora comemorou!' : 'Chuá, chuá! Foi água para todo lado, e a professora saiu toda molhada.', { who: 'PROFESSORA DÉBORA' });
+      await rewardStars('natacao', 1 + hits);
+    }],
     ['Fazer bolhas', 'Blub, blub... A Lilívia soprou bolhinhas e se assustou com a própria bolha.', 'B'],
     ['Boiar', 'Com a professora segurando, a Lilívia boiou olhando o teto.', 'R'],
     ['Pato de borracha', 'O patinho fugiu e a Lilívia nadou atrás dele.', 'B'],

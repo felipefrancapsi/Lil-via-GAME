@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v128';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v130';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -621,7 +621,7 @@ function drawPlace(c) {
   });
 
   if (place.reading && place.actors[0]) { const x = place.actors[0].x - 14; box(c, x, 4, 28, 17, { inner: '#fff8e0' }); c.drawImage(ICON.book, x + 4, 8); Font.draw(c, ((T >> 4) % 3 === 0 ? '.' : (T >> 4) % 3 === 1 ? '..' : '...'), x + 14, 12, '#6a6a88'); }
-  if (!place.hideLili) {
+  if (!place.hideLili && !place.borda) {
     const st = curStage(), hop = place.hop ? -Math.round(Math.abs(Math.sin(T / 3)) * 10) : 0;
     const al = typeof animLili === 'function' ? animLili(st) : null;
     const po = { stage: st, swim: ['clube', 'laranjais', 'piscina'].includes(place.bg) ? 'biquini' : null, mood: (al && al.mood) || place.mood || mood(), eating: al ? al.eating : false, bow: S.bow, nails: S.nails, hair: S.hair, job: place.working ? S.job : null, t: T, pose: al ? al.pose : place.hop ? 'up' : (place.pose === 'idle' ? undefined : place.pose) };
@@ -645,16 +645,28 @@ function drawPlace(c) {
     }
     if (place.brinde && place.bg !== 'carro') { const pulo = Math.abs(Math.sin(T / 9)) * 14, bx = al ? al.x : place.lx, by = al ? al.y : 108; drawPresente(c, place.brinde, bx + (bx > 200 ? -16 : 16), by - (place.brinde === 'sapinho' ? 6 + pulo : 4)); }
     if (place.bg === 'carro' && place.novos) place.novos.slice(0, 6).forEach((id, i) => drawPresente(c, id, i % 2 ? 160 + (i >> 1) * 16 : 80 - (i >> 1) * 16, 106));
-    if (['clube', 'laranjais'].includes(place.bg) && place.boia) { const dm = DIMS[st] || { leg: 4, torso: 8 }; big(c, 'float', lx - 16, ly - 2 * (dm.leg + 2 + Math.floor(dm.torso * 0.4)) - 12, 4); }
+    if (['clube', 'laranjais'].includes(place.bg) && place.boia && !place.borda) { const dm = DIMS[st] || { leg: 4, torso: 8 }; big(c, 'float', lx - 16, ly - 2 * (dm.leg + 2 + Math.floor(dm.torso * 0.4)) - 12, 4); }
     if (place.curativo && place.bg === 'hospital') { R(c, place.lx + 6, 108 - PSC[st] * 9, 7, 3, '#f2c090'); R(c, place.lx + 8, 108 - PSC[st] * 9, 3, 3, '#fff'); }
     if (place.pans) { c.drawImage(ICON.pan, place.lx - 30, 94 + ((T >> 3) & 1) * 2, 16, 16); c.drawImage(ICON.pan, place.lx + 16, 94 + ((T >> 3) & 1 ? 0 : 2), 16, 16); }
   }
   if (typeof drawFesta === 'function') drawFesta(c);
   if (place.bg === 'piscina') {   // a água na cintura, e a boia boiando em cima dela
     R(c, 0, 90, 240, 22, 'rgba(58,168,216,.55)'); for (let x = (T >> 3) % 16; x < 240; x += 16) R(c, x, 90, 8, 1, '#c8f0fc');
-    if (!place.hideLili) { const x = Math.round(place.lx), y = 90 + ((T >> 4) & 1); for (let i = 0; i < 56; i++) { const a = i / 56 * 6.283, s = Math.sin(a); R(c, Math.round(x + Math.cos(a) * 19) - 2, Math.round(y + s * 5) - 2, 5, s < -.35 ? 2 : 5, ((i / 7) | 0) % 2 ? '#ffffff' : '#f0506a'); } }
+    if (!place.hideLili && !place.borda) { const x = Math.round(place.lx), y = 90 + ((T >> 4) & 1); for (let i = 0; i < 56; i++) { const a = i / 56 * 6.283, s = Math.sin(a); R(c, Math.round(x + Math.cos(a) * 19) - 2, Math.round(y + s * 5) - 2, 5, s < -.35 ? 2 : 5, ((i / 7) | 0) % 2 ? '#ffffff' : '#f0506a'); } }
   }
+  if (place.borda) naBorda(c);
   box(c, 0, 112, W, 48);
+}
+// sentada na borda (de frente), batendo os pezinhos na água
+function naBorda(c) {
+  const st = curStage(), x = Math.round(Math.min(190, Math.max(60, place.lx - 8))), y = 82, ch = Math.round(Math.sin(T / 5) * 3);
+  R(c, x - 34, y, 68, 7, '#eef4f8'); R(c, x - 34, y, 68, 2, '#ffffff'); R(c, x - 34, y + 7, 68, 3, '#9ab8c8');
+  c.save(); c.beginPath(); c.rect(0, 0, W, y + 2); c.clip();
+  lili(c, x, y + [2, 6, 10, 13, 16, 18, 20, 22][st], PSC[st], { pose: 'front', swim: 'biquini' });
+  c.restore();
+  [[-8, ch], [3, -ch]].forEach(([dx, d]) => { R(c, x + dx, y + 1, 5, 17 + d, P.skin); R(c, x + dx + 4, y + 1, 1, 17 + d, P.skinSh); R(c, x + dx - 1, y + 16 + d, 7, 4, P.skin); });
+  R(c, x - 24, y + 17, 48, 13, 'rgba(58,168,216,.6)'); R(c, x - 20, y + 17, 40, 1, '#c8f0fc');
+  for (let i = 0; i < 10; i++) { const p = (T + i * 5) % 20; R(c, x + (i % 2 ? 1 : -1) * (8 + (i % 5) * 3), Math.round(y + 17 - Math.sin(p / 20 * Math.PI) * 11), 2, 2, i % 3 ? '#ffffff' : '#a8e4fc'); }
 }
 async function casaDoce(d) {
   town.busy = true;
@@ -878,6 +890,17 @@ function drawMini(c) {
     drawHead(c, 0, -17, { w: 16, h: 17, style: 'pig', pw: 4, ph: 6, mood: 'happy', bow: S.bow, t: T });
     c.restore();
     R(c, 0, y + 8, 240, 30, 'rgba(58,168,216,.65)');
+    R(c, 214, 70, 3, 40, '#fff'); R(c, 214, 70, 12, 6, '#e84a4a');
+  }
+  if (m.theme === 'perninha') {   // de lado, segurando a prancha: cada acerto é um chute e um pedaço de piscina
+    const x = 44 + (prog + (m.res === 'ok' ? 0.5 : 0)) * 28, y = 76 + Math.round(Math.sin(T / 9) * 1.5), forte = m.res === 'ok', ch = Math.sin(T / (forte ? 2 : 6)) * (forte ? 9 : 5);
+    [[-ch, P.skinSh], [ch, P.skin]].forEach(([d, cor]) => { for (let i = 0; i < 22; i++) { const k = i / 22, yy = Math.round(y + 2 - d * k); R(c, Math.round(x - 14 - i), yy, 2, 7, cor); } R(c, Math.round(x - 40), Math.round(y + 3 - d), 7, 6, cor); });
+    disc(c, x - 4, y + 9, 14, 7, P.skin); R(c, Math.round(x - 15), y + 5, 8, 10, '#f04a8a'); R(c, Math.round(x - 1), y + 4, 5, 10, '#f04a8a');
+    R(c, x + 6, y + 8, 22, 5, P.skin); R(c, x + 22, y + 11, 24, 7, '#f8d048'); R(c, x + 22, y + 11, 24, 2, '#fbe8a0');
+    c.save(); c.translate(x + 10, y - 22); c.scale(2, 2); drawHead(c, 0, 0, { w: 16, h: 17, style: 'pig', pw: 4, ph: 6, mood: m.res === 'miss' ? 'sad' : 'happy', bow: S.bow, t: T }); c.restore();
+    R(c, 0, y + 12, 240, 28, 'rgba(58,168,216,.6)'); for (let i = (T >> 2) % 14; i < 240; i += 14) R(c, i, y + 12, 7, 1, '#c8f0fc');
+    for (let i = 0; i < (forte ? 16 : 6); i++) { const p = (T * 2 + i * 7) % 24; R(c, Math.round(x - 38 - (i % 5) * 5 - p / 3), Math.round(y + 10 - Math.sin(p / 24 * Math.PI) * (forte ? 30 : 14)), 3, 3, i % 3 ? '#ffffff' : '#a8e4fc'); }
+    if (forte) Font.draw(c, 'CHUÁ!', Math.max(4, x - 54), y - 22, '#ffffff');
     R(c, 214, 70, 3, 40, '#fff'); R(c, 214, 70, 12, 6, '#e84a4a');
   }
   if (m.theme === 'danca') {
