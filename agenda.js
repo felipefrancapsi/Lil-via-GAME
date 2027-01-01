@@ -204,7 +204,7 @@ async function dormirNoite(apagou) {
   if (apagou) await say('Já é muito tarde... Lilívia apagou de cansaço no colo.', { who: 'MAMALECA' });
   else await say(cedo ? 'Luz baixa, de barriguinha para cima... Boa noite, Lilívia!' : 'Passou da hora, mas agora vai. Boa noite, Lilívia...', { who: 'PAPALECO' });
   await fadeTo(1); sleeping = true; A = {}; await fadeTo(0);
-  for (let i = 0; i < 5; i++) { burst('z', 1, 128, 66); tone(392 - i * 20, .5, 'triangle', .04); S.min = (S.min + 100) % 1440; await wait(800); }
+  for (let i = 0; i < 5; i++) { burst('z', 1, 128, 66); tone(392 - i * 20, .5, 'triangle', .04); S.min = (S.min + 100) % 1440; await wait(800); if (i === 1) await salvarAntesDaNoite(); }
   await fadeTo(1); sleeping = false;
   let acorda = 420 + Math.max(0, Math.min(240, deitou_ - 1230));
   if (fomeDeNoite) acorda += 60;

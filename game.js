@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v144';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v145';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -279,6 +279,7 @@ async function choose(items, o = {}) {
     if (k === 'agenda') { sfx('ok'); res = -2; break; }
     if (k === 'convite') { sfx('ok'); res = -3; break; }
     if (k === 'ajuda') { sfx('ok'); res = -4; break; }
+    if (k === 'salvar') { sfx('ok'); res = -5; break; }
     let s = m.sel;
     const C = m.cols;
     if (k === 'up') s = s - C >= 0 ? s - C : s;
@@ -1616,9 +1617,10 @@ async function homeVolta() {
     naCasa = true;
     const c = await choose(items, {
       cols: 2, boxW: 120, cancel: false, prompt: promptText(), live: true,
-      tap: (x, y) => { if (tocouNaAjuda(x, y)) { press('ajuda'); return true; } if (tocouNoConvite(x, y)) { press('convite'); return true; } const q = relogioCaixa; if (x >= q.x - 4 && x <= q.x + q.w + 4 && y >= q.y - 4 && y <= q.y + q.h + 4) { press('agenda'); return true; } if (tocarBicho(x, y)) return true; if (x >= liliRect.x && x <= liliRect.x + liliRect.w && y >= liliRect.y && y <= liliRect.y + liliRect.h) { add({ carinho: 2 }); burst('heart', 1, x, y - 8); sfx('heart'); return true; } return false; }
+      tap: (x, y) => { if (tocouNoSalvar(x, y)) { press('salvar'); return true; } if (tocouNaAjuda(x, y)) { press('ajuda'); return true; } if (tocouNoConvite(x, y)) { press('convite'); return true; } const q = relogioCaixa; if (x >= q.x - 4 && x <= q.x + q.w + 4 && y >= q.y - 4 && y <= q.y + q.h + 4) { press('agenda'); return true; } if (tocarBicho(x, y)) return true; if (x >= liliRect.x && x <= liliRect.x + liliRect.w && y >= liliRect.y && y <= liliRect.y + liliRect.h) { add({ carinho: 2 }); burst('heart', 1, x, y - 8); sfx('heart'); return true; } return false; }
     });
     naCasa = false; mode = 'home';
+    if (c === -5) { await salvarPeloBotao(); continue; }
     if (c === -4) await oQueFaco();
     else if (c === -3) await abrirConvite();
     else if (c === -2) await fazerCompromisso(await agendaScreen());
@@ -1674,7 +1676,11 @@ async function boot() {
   applyContrast(); vestir(); pedirPersistencia();
   mode = 'title';
   tapHandler = null;
+  let volta = false; try { volta = !!S && sessionStorage.getItem('lilivia_volta') === '1'; sessionStorage.removeItem('lilivia_volta'); } catch (e) { }
   for (; ;) {
+    if (volta) {   // acabou de atualizar: volta direto para casa, de onde parou
+      volta = false; mode = 'home'; fadeA = 0; lastTick = Date.now(); await say('Jogo atualizado! A Lilívia está aqui, com tudo guardadinho.'); await homeLoop(); mode = 'title'; fadeA = 0;
+    }
     window.naCapa = true; await nextPress(); window.naCapa = false;
     if (S) {
       const i = await choose(['CONTINUAR', 'NOVO JOGO'], { cols: 1, boxW: 120, cancel: false, prompt: 'Bem-vinda de volta!' });
@@ -1764,7 +1770,7 @@ function render() {
   if (!semRelogio && S && ((mode === 'home' && !A.nopanel) || (mode === 'place' && EX >= 70))) drawRelogio(c, EX >= 70 ? -65 : 3);
   if (fadeA > 0) R(c, 0, -EX, W, H + EX, 'rgba(14,10,30,' + fadeA.toFixed(3) + ')');   // antes das falas e dos menus: eles nunca ficam escondidos no escuro
   if (menuUI) drawMenu(c);
-  if (mode === 'home' && naCasa && !sleeping && !A.nopanel && !dlg && !S.crianca) drawAjuda(c);
+  if (mode === 'home' && naCasa && !sleeping && !A.nopanel && !dlg && !S.crianca) { drawAjuda(c); drawSalvar(c); }
   if (dlg) drawDialog(c);
   c.setTransform(1, 0, 0, 1, 0, 0);
 }
