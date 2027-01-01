@@ -6,7 +6,9 @@ async function irComodo(bg) {
 const falaDaBisa = t => say(t, { who: 'BISA' });
 async function panelinhas() {
   place.pans = true; if (!(S.presentes || []).includes('panela')) S.presentes = (S.presentes || []).concat('panela'); await falaDaBisa('A Bisa abriu o armário e deu duas panelas e uma colher de pau. Bum, tchaca, bum!');
-  const hits = await timing({ theme: 'danca', rounds: 5, title: 'BATUCANDO NAS PANELAS' }); place.pans = false;
+  place.pans = false; place.hideLili = true;
+  const ritmo = setInterval(() => { if (mini && mini.theme === 'panelas') tone(Math.random() < .5 ? 180 : 320, .08, 'square', .04); }, 320);
+  let hits; try { hits = await timing({ theme: 'panelas', rounds: 5, title: 'BATUCANDO NAS PANELAS' }); } finally { clearInterval(ritmo); place.hideLili = false; }
   add({ diversao: 14 + hits * 5, carinho: 8, sono: -3 }); grant('panelas'); burst('star', 4, place.lx, 70);
   await falaDaBisa(hits >= 4 ? 'Que batuqueira! A Bisa quase dançou junto.' : 'Barulho, risada e uma panela rolando pela cozinha!');
 }

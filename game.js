@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v135';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v136';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -909,6 +909,23 @@ function aulaDeMusica(c, m) {
   }
   for (let k = 0; k < (toca ? 6 : 2); k++) c.drawImage(ICON.note, 72 + ((k * 31 + T) % 150), Math.round(44 - ((T + k * 17) % 44)), 11, 11);
 }
+// a Lilívia de perto, sentada no chão, batucando nas panelas da Bisa com duas colheres de pau
+function batucada(c, m) {
+  const forte = m.res === 'ok' || m.done, v = forte ? 2 : 4, b = (T >> v) & 1, X = 138;
+  R(c, 0, 0, W, 112, '#f6e0a8'); for (let x = 0; x < W; x += 12) for (let y = 66; y < 84; y += 9) R(c, x + ((y / 9) & 1) * 6, y, 6, 9, '#e8cc88');
+  R(c, 0, 84, W, 28, '#c07048'); for (let x = 0; x < W; x += 24) R(c, x, 84, 12, 28, '#b06440');
+  retrato(c, 'bisavo', 34, 110, 1.6, { wave: forte });
+  R(c, X - 18, 60, 36, 32, '#f7f4ee'); R(c, X - 18, 60, 36, 3, '#cfe0cc');
+  c.save(); c.translate(X, 12); c.scale(3, 3); drawHead(c, 0, 0, { w: 16, h: 17, style: 'pig', pw: 4, ph: 6, mood: m.res === 'miss' ? 'sad' : 'happy', bow: S.bow, t: T }); c.restore();
+  [-1, 1].forEach((l, i) => {
+    const bate = i === b, px = X + l * 30, treme = bate && forte ? ((T & 1) ? 1 : -1) : 0, y = 90 + treme;
+    disc(c, px, 106, 24, 5, 'rgba(60,30,20,.3)'); R(c, px - 22, y, 45, 16, '#24243a'); R(c, px - 21, y + 1, 43, 14, '#9aa4b8'); R(c, px - 21, y + 1, 7, 14, '#c8d2e0'); R(c, px + l * 22 - 5, y + 4, 11, 4, '#606a7a'); disc(c, px, y, 22, 5, '#24243a'); disc(c, px, y, 20, 4, '#c8d2e0');
+    const mx = X + l * 22, my = bate ? 72 : 60, tx = px + l * 2, ty = bate ? y - 3 : 56;   // a colher desce e sobe
+    for (let k = 0; k <= 18; k++) R(c, Math.round(mx + (tx - mx) * k / 18) - 2, Math.round(my + (ty - my) * k / 18) - 2, 4, 4, '#a8703c');
+    disc(c, tx, ty, 5, 4, '#c89050'); disc(c, mx, my, 5, 5, P.skin);
+    if (bate) { [[-16, -8], [16, -8], [0, -13], [-9, -12], [9, -12]].forEach(([dx, dy]) => R(c, tx + dx, ty + dy, 3, 3, '#ffffff')); if (forte) Font.draw(c, i ? 'TCHA!' : 'BUM!', px - 12, 38, '#c8303a', '#ffffff'); }
+  });
+}
 function drawMini(c) {
   const m = mini; if (!m) return;
   const prog = m.hits, done = m.done;
@@ -942,6 +959,7 @@ function drawMini(c) {
     R(c, 214, 70, 3, 40, '#fff'); R(c, 214, 70, 12, 6, '#e84a4a');
   }
   if (m.theme === 'musica') aulaDeMusica(c, m);
+  if (m.theme === 'panelas') batucada(c, m);
   if (m.theme === 'danca') {
     for (let i = 0; i < 5; i++) { const yy = 14 + ((T * 0.8 + i * 22) % 70), xx = 40 + i * 36; c.drawImage(ICON.note, xx, Math.round(yy), 12, 12); }
   }
