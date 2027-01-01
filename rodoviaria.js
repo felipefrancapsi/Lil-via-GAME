@@ -156,8 +156,8 @@ function onibusDeCima(c, x, y, d, emp) {   // (x, y) = meio; d: 1 descendo, -1 s
   R(c, x - 9, d > 0 ? y + 18 : y - 26, 19, 8, J); for (let j = -14; j < 14; j += 8) { R(c, x - 10, y + j, 2, 5, J); R(c, x + 9, y + j, 2, 5, J); }
   [-8, 5].forEach(a => { R(c, x + a, d > 0 ? y + 27 : y - 28, 4, 2, '#fff6a0'); R(c, x + a, d > 0 ? y - 28 : y + 27, 4, 2, '#e83838'); });
 }
-const onibusNaEstrada = v => [0, 1].map(i => {
-  const volta = 620, passo = v.d + T * 1.4 + i * 310, n = Math.floor(passo / volta), off = 260 - (passo - n * volta), w = v.d + off;
+const onibusNaEstrada = v => [0].map(i => {   // um de vez em quando
+  const volta = 2600, passo = v.d + T * 1.4, n = Math.floor(passo / volta), off = 260 - (passo - n * volta), w = v.d + off;
   return { w, y: yDoCarro(v) + (v.sobe ? -off : off) - 20, x: xDaRua(w) + (v.sobe ? -15 : 15), d: v.sobe ? 1 : -1, emp: ['sc', 'gar', 'com'][Math.abs(n + i) % 3] };
 }).filter(b => b.y > -EX + 55 && b.y < 84 && !v.coisas.some(q => q.tipo === 'caminhao' && Math.abs(q.w - b.w) < 90));
 const _estradaAntesDoFarol = drawEstrada;
