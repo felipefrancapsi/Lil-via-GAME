@@ -36,8 +36,8 @@ VENDE.baraviao = [['Mandioca cozida', 2, 'Macia e quentinha, olhando o avião pe
 
 async function comprarNaLoja(id) {
   const estoque = VENDE[id], nome = PLACE_NAMES[id].replace(/ \(.*/, '');
-  // sorveteria e gelateria: só o zero (sem açúcar), a partir dos 4 meses
-  if (/^(sor|gel)_/.test(id) && ageM() < 4) { await say('Antes dos 4 meses, a Lilívia só olha a vitrine e sente o cheirinho!', { who: 'MAMALECA' }); return; }
+  // sorveteria e gelateria: só o zero (sem açúcar), a partir dos 6 meses
+  if (/^(sor|gel)_/.test(id) && ageM() < 6) { await say('Antes dos 6 meses, a Lilívia só olha a vitrine e sente o cheirinho!', { who: 'MAMALECA' }); return; }
   for (let sel = 0; ;) {
     const lista = estoque.map(v => typeof v === 'string' ? (tem(v) ? { t: itemDe(v).nome + ' (já é seu)', off: true } : itemDe(v).nome + ': ' + itemDe(v).preco + ' ★') : v[0] + ': ' + v[1] + ' ★');
     const i = await choose(lista.concat('Voltar'), { cols: 1, rows: Math.min(5, lista.length + 1), start: sel, prompt: 'Você tem ' + S.stars + ' ★' });

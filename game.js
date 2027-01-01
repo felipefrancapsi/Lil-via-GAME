@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v142';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v143';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -771,8 +771,8 @@ async function cookMenu(list, who, verb, ach, starId, fx) {
   await rewardStars(starId, 1 + hits); await conferirColecao('receita');
   return hits >= 1 ? r.n : null;
 }
-// a idade manda na comida: até 4 meses só cheira; sem açúcar a partir dos 4; introdução alimentar aos 6; fritura com 1 ano; açúcar aos 2
-const idadeDoPrato = n => /salada de frutas|sopinha|sorvete de frutas|zero|maçã/i.test(n) ? 4 : /bolo|pudim|brigadeiro|beijinho|cupcake|biscoit|torta|mousse|leite ninho|na tigela/i.test(n) ? 24 : /coxinha|pizza/i.test(n) ? 12 : 6;
+// a idade manda na comida: até 6 meses só cheira (só leite); introdução alimentar aos 6, sem açúcar; fritura com 1 ano; açúcar aos 2
+const idadeDoPrato = n => /bolo|pudim|brigadeiro|beijinho|cupcake|biscoit|torta|mousse|leite ninho|na tigela/i.test(n) ? 24 : /coxinha|pizza/i.test(n) ? 12 : 6;
 const podeProvar = n => ageM() >= idadeDoPrato(n);
 // o prato pronto na mesa e a Lilívia provando, de colherada (ou só cheirando)
 async function provar(r, who) {
@@ -1063,13 +1063,12 @@ async function comer(k) {
   const st = curStage(), n = S.needs;
   if (k === 'peito' || k === 'bottle') { await mamar(k === 'peito'); return; }
   if (k === 'agua') {
-    if (mesAtual() < 4) { await say('Ainda não é hora de água: o leite já mata a sede. Na sede, é o peito.', { who: 'LELÊ' }); return; }
+    if (mesAtual() < 6) { await say('Ainda não é hora de água: o leite já mata a sede. Na sede, é o peito.', { who: 'LELÊ' }); return; }
     A = { pose: 'front', prop: 'bottle', eating: true }; sfx('splash'); await wait(500); sfx('eat'); await wait(600); A = {};
     bebeuAgora(); add({ carinho: 4 }); passar(5); burst('bubble', 4, liliRect.x + 22, liliRect.y + 8); save();
     await say(pick(['Glub, glub! Água fresquinha. Passou a sede!', 'A Lilívia tomou a aguinha toda e fez "ah!".'])); return;
   }
-  if (ageM() < 4) { await say('A Lilívia ainda não pode: só olha e sente o cheirinho. Por enquanto, é leitinho!'); return; }
-  if (st === 0 && k !== 'apple') { await say('Por enquanto, só coisinha sem açúcar, como uma maçã raspadinha. A comidinha começa aos 6 meses.'); return; }
+  if (st === 0) { await say('A Lilívia ainda não pode: só olha e sente o cheirinho. Até os 6 meses é só leitinho!'); return; }
   if (k === 'grapes' && st < 2) { await say('As uvinhas precisam ser cortadinhas e ela ainda é pequena. Vamos esperar crescer!'); return; }
   if (k === 'sweet' && st < 2) { await say('Docinho só quando ela estiver maiorzinha, tá?'); return; }
   if (n.fome >= 97) { await say('Lilívia está de barriguinha cheia, não quer comer agora.'); return; }
@@ -1094,7 +1093,7 @@ async function comer(k) {
 }
 async function comerMenu() {
   const m = mesAtual();
-  const it = m < 6 ? [['Mamar no peito', 'peito'], ['Mamadeira', 'bottle'], ['Água', 'agua']].concat(m >= 4 ? [['Maçã', 'apple']] : [])
+  const it = m < 6 ? [['Mamar no peito', 'peito'], ['Mamadeira', 'bottle'], ['Água', 'agua']]
     : (m < 24 ? [['Mamar no peito', 'peito']] : []).concat([['Água', 'agua'], ['Comidinha', 'comida']], m < 36 ? [['Mamadeira', 'bottle']] : [], [['Maçã', 'apple'], ['Uvinhas', 'grapes'], ['Açaí', 'acai'], ['Docinho', 'sweet']]);
   const i = await choose(it.map(x => x[0]), { cols: m < 6 ? 1 : 2 });
   if (i >= 0) await comer(it[i][1]);

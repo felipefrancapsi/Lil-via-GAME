@@ -35,7 +35,7 @@ function passar(min) { if (!S) return; S.min = Math.min(1439, S.min + min); deca
 // depois de mamar ou beber vem o xixi; e, a partir dos 6 meses, ela sente sede (antes disso o leite basta)
 const agoraAbs = () => (S.dia || 1) * 1440 + S.min;
 const molhada = () => !!S.xixi && ageM() < 36;
-const comSede = () => ageM() >= 4 && agoraAbs() - (S.bebeu || 0) >= 180;
+const comSede = () => ageM() >= 6 && agoraAbs() - (S.bebeu || 0) >= 180;
 const bebeuAgora = () => { S.bebeu = agoraAbs(); if (ageM() < 36) S.xixiEm = agoraAbs() + 30; };
 function conferirXixi() { if (S.xixiEm && agoraAbs() >= S.xixiEm) { S.xixiEm = 0; if (ageM() < 36) { S.xixi = true; if (mode === 'home' && menuUI && menuUI.prompt !== undefined) menuUI.prompt = promptText(); } } }
 const avisoDoCorpo = () => (S.poop && ageM() < 36) ? 'poop' : molhada() ? 'xixi' : comSede() ? 'sede' : worst();
