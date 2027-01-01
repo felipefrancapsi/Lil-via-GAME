@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v106';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v107';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -240,6 +240,7 @@ async function say(text, o = {}) {
   return tecla;
 }
 async function choose(items, o = {}) {
+  if (falaPendente && mode === 'place') { const nova = proximaFalaDoLugar(falaPendente); falaPendente = null; if (nova) await say(nova.txt, { who: nova.who }); }
   const boxW = o.boxW || 240, lista = items.map(i => typeof i === 'string' ? { t: i } : i);
   let cols = o.cols || 2;
   // nome que não cabe na coluna: passa para uma coluna só, para nunca sobrepor

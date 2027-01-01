@@ -92,8 +92,8 @@ TOWN.lotes = [];       // a praça de brincar de cada pedaço (pracas.js)
 // pontos turísticos que ficam no centro (ou no bairro) deles: o jogo procura o lugar vago
 TOWN.noPedaco = {
   'PARAGUAÇU': ['pg_praca', 'pg_museu', 'pg_casarao', 'pg_capcem', 'es_aep'],
-  'VARGINHA': ['vg_estacao', 'vg_matriz', 'vg_capitolio', 'vg_concha', 'vg_mercado', 'es_melao', 'es_vtc'],
-  'POÇOS DE CALDAS': ['pc_palace', 'pc_macacos', 'es_ronaldao'],
+  'VARGINHA': ['vg_estacao', 'vg_matriz', 'vg_capitolio', 'vg_concha', 'vg_mercado', 'es_melao', 'es_vtc', 'tet_vg'],
+  'POÇOS DE CALDAS': ['pc_palace', 'pc_macacos', 'es_ronaldao', 'rio_pc'],
   'FRANCA': ['fr_museu', 'fr_fonte', 'fr_capelinha', 'es_lanchao'],
   'POUSO ALEGRE': ['pa_teatro', 'pa_joao', 'pa_santuario'],
   'UBERLÂNDIA': ['ub_rosario'],
