@@ -129,6 +129,7 @@ async function escolherNoMapa(origem) {
       if (c === 1) { await trocarDeCidade(-1); res = 'casa'; break; }
       continue; }
     if (k === 'bairros') { await escolherBairro(); continue; }
+    if (k === 'fimdarua' || (k === 'chegou' && v.chegarEm === 'fimdarua')) { await escolherBairro(true); continue; }
     if (await teclaDoMapa(k)) continue;
     if (k === 'a') { if (v.perto) { sfx('ok'); res = v.perto.id; break; } irAte(v.sel); continue; }
     if (k === 'sair' || (k === 'chegou' && v.chegarEm === 'saida')) abrirCidades();
