@@ -160,7 +160,7 @@ function drawHead(c, cx, top, o) {
   else if (mood === 'sleepy') { R(c, cx - 1, my, 3, 2, P.mouthIn); }
   else { R(c, cx - 1, my, 3, 1, P.mouth); }
   R(c, L, top + h - 4, 1, 1, P.gold); R(c, Rr - 1, top + h - 4, 1, 1, P.gold);
-  if (!_amigo && !o.swim && !o.job && typeof adornoLili === 'function') adornoLili(c, cx, top, { w, h, eyeY: o.eyeY, eyeDx: o.eyeDx, closed: o.closed });
+  if (!_amigo && !o.swim && !o.job && typeof adornoLili === 'function') adornoLili(c, cx, top, { w, h, eyeY: o.eyeY, eyeDx: o.eyeDx, closed: o.closed, style: o.style });
 }
 
 // ---------- corpo de pé (2 anos pra cima) ----------
@@ -261,6 +261,9 @@ function drawBaby(c, cx, fy, o) {
   else if (pose === 'front' || pose === 'hug') { limb(c, cx - 8, fy - 15, cx - 4, fy - 10, P.skin, 3); limb(c, cx + 7, fy - 15, cx + 3, fy - 10, P.skin, 3); }
   else { limb(c, cx - 8, fy - 15, cx - 11, fy - 9 + f, P.skin, 3); limb(c, cx + 7, fy - 15, cx + 10, fy - 9 + (1 - f), P.skin, 3); }
   drawHead(c, cx, fy - 37, { w: 20, h: 19, style: 'tuft', mood: o.mood, bow: o.bow, closed: o.closed, eating: o.eating, eyeDx: 6, eyeY: 11, t, swim: o.swim });
+  if (!_amigo && !o.swim) {   // o colarzinho rosa com anjinho, no pescoço
+    [[-5, -18], [-4, -17], [-3, -16], [-2, -15], [4, -18], [3, -17], [2, -16], [1, -15]].forEach(([a, b]) => R(c, cx + a, fy + b, 1, 1, P.bead)); R(c, cx - 1, fy - 15, 2, 1, P.beadD); R(c, cx - 1, fy - 14, 2, 2, '#fbd6e4');
+  }
   return { top: fy - 41, h: 41, mx: 0, my: -21 };
 }
 
