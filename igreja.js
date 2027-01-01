@@ -93,6 +93,9 @@ async function tocarSino() {
   await say('Blém, blém, blém! Ela puxou a cordinha com o padre e a praça inteira ouviu.');
 }
 
+// o Tio Matheus e a família aparecem de surpresa na igreja e na praça, mas não toda hora: no máximo uma vez a cada 3 dias do jogo
+function tiosPorAqui() { const d = S.dia || 1; if (S.tiosDia !== undefined && d >= S.tiosDia && d - S.tiosDia < 3) return false; S.tiosDia = d; save(); return true; }
+
 // ---------- a praça da Igreja São Pedro ----------
 PREDIOS.saopedro = function (c, x, y) {
   R(c, x, y + 11, 36, 22, '#24243a'); R(c, x + 1, y + 12, 34, 21, '#f6f1ea'); R(c, x + 8, y + 7, 16, 5, '#f6f1ea');
@@ -102,9 +105,10 @@ PREDIOS.saopedro = function (c, x, y) {
   placa(c, x, y + 7, 'IGREJA\nSÃO PEDRO');
 };
 PLACES.saopedro = async function () {
-  place.ganhouTios = false; place.lx = 208; place.actors = [actor('padre', 26), actor('matheus', 76), actor('amalia', 124), actor('mary', 166)];
+  const tios = tiosPorAqui(), soDosTios = ['Tio Matheus', 'Tia Amália', 'Mary'];
+  place.ganhouTios = false; place.lx = 208; place.actors = [actor('padre', tios ? 26 : 90)].concat(tios ? [actor('matheus', 76), actor('amalia', 124), actor('mary', 166)] : []);
   await say(sortear('padre1', ['Olha quem veio à casa de Deus! Que alegria, Lilívia!', 'A minha amiguinha chegou! A missa fica mais bonita com você.', 'Deus te abençoe! Entra, que a igreja é sua também.']), { who: 'PADRE RHILTON' });
-  await presenteDosTios();
+  if (tios) await presenteDosTios();
   await comQuem([
     { t: 'Ver o Papaleco tocar', who: '', ja: missaComBanda },
     { t: 'Padre Rhilton', who: 'PADRE RHILTON', ach: 'missa', semExtras: true, a: [
@@ -123,16 +127,19 @@ PLACES.saopedro = async function () {
     { t: 'Mary', who: 'MARY', ach: 'matheus', semExtras: true, a: [
       ['Selfie', 'Xis na frente da igreja! A torre saiu inteirinha na foto.', 'B'],
       ['Correr na praça', 'As duas deram a volta na praça. A Mary deixou a prima ganhar.', 'A', 'h']] }
-  ]);
+  ].filter(p => tios || !soDosTios.includes(p.t)));
   place.lx = 190;
 };
 
 // ---------- a praça de Alfenas: a fonte luminosa e a Matriz ----------
 TOWN.doors.push({ id: 'praca', x: TOWN.praca.x + 6, y: TOWN.praca.y + 2, label: 'Praça de Alfenas' });
 PLACES.praca = async function () {
-  place.ganhouTios = false; place.lx = 202; place.actors = [actor('matheus', 36), actor('amalia', 92), actor('mary', 142)];
+  const tios = tiosPorAqui(), soDosTios = ['Tio Matheus', 'Tia Amália', 'Mary'];
+  place.ganhouTios = false; place.lx = 202; place.actors = tios ? [actor('matheus', 36), actor('amalia', 92), actor('mary', 142)] : [actor('papaleco', 40), actor('mamaleca', 96)];
+  if (tios) {
   await say(sortear('praca1', ['Olha a minha sobrinha na praça! Que coincidência boa!', 'Vimos vocês lá da fonte! Vem cá, princesa!', 'Praça sem a Lilívia não tem graça. Chegou na hora!']), { who: 'TIO MATHEUS' });
   await presenteDosTios();
+  } else await say('A praça está cheia de sol e de pombo. Vamos ver a fonte, filha?', { who: 'MAMALECA' });
   await comQuem([
     { t: 'Fonte luminosa', who: '', semExtras: true, a: [
       ['Ver a fonte', async () => { burst('note', 4, place.lx, 60); add({ diversao: 16, carinho: 6 }); await say(isNight() ? 'As luzes acenderam: água amarela, rosa, verde... Ela nem piscou.' : 'A água subiu bem alto e uns respingos caíram no nariz dela. Que festa!'); }],
@@ -149,7 +156,7 @@ PLACES.praca = async function () {
     { t: 'Mary', who: 'MARY', ach: 'matheus', semExtras: true, a: [
       ['Selfie na fonte', 'Xis! A fonte saiu linda e as duas, fazendo biquinho.', 'B'],
       ['Balão', 'A Mary amarrou um balão vermelho no bracinho dela.', 'B']] }
-  ]);
+  ].filter(p => tios || !soDosTios.includes(p.t)));
   place.lx = 190;
 };
 function drawPracaCena(c, t) {
