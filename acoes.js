@@ -783,6 +783,7 @@ const GENTE_DA_THAMIREZ = () => [
     { t: 'Titia Thamirez', who: 'TITIA THAMIREZ', a: [
       ['Fazer doces', doces],
       ['Colo da Titia', 'A Titia fez cafuné e sussurrou: "Você é a minha docinha favorita."', 'C'],
+      ['Quadro do Marlon', 'Este é o Marlon, o poodle. Ele virou estrelinha. A Titia acendeu a velinha e a Lilívia fez carinho no vidro.', 'C'],
       ['Enfeitar bolo', async () => { if (await enfeitarBolo('TITIA THAMIREZ')) await entrega('bolo', 'bruno', 'TITIA THAMIREZ'); }],
       ['Maquiagem', 'A Titia passou o pincel sem nada no narizinho. A Lilívia se achou chiquérrima.', 'B'],
       ['Cantar', async () => { await cantar('A Titia cantou usando a colher de microfone.', 'TITIA THAMIREZ'); }],
@@ -803,12 +804,13 @@ PLACES.thamirez = async function () {
 
 // ---------- Nany e Maciel ----------
 PLACES.nany = async function () {
-  place.actors = [actor('nany', 50), actor('maciel', 112)];
+  place.actors = [actor('nany', 50), actor('maciel', 130)];
   await say(pick(['Chegou a minha açaizeira favorita! Vamos montar o açaí? O Tio Maciel cuida das frutas.', 'Lilívia! O açaí está geladinho esperando você!', 'Acabei de chegar da aula de Direito na Unifenas! Hora do açaí!']), { who: 'TIA NANY' });
   await comQuem([
     { t: 'Tia Nany', who: 'TIA NANY', a: [
       ['Fazer açaí', async () => { if (curStage() === 0) { add({ diversao: 12, carinho: 10 }); await say('Bebezinha ainda não toma açaí: ela só olhou a Tia Nany montar a tigela.', { who: 'TIA NANY' }); return; } const feito = await cookMenu(RECIPES_N, 'TIA NANY', 'montar', 'acai', 'nany', { higiene: -8, fome: 14 }); if (feito) await entrega(feito, 'maciel', 'TIA NANY'); }],
       ['Colo da Tia', 'A Tia Nany deu um abraço de açaí: bem gostoso e meio grudento.', 'C'],
+      ['Quadro do Marlon', 'Este é o Marlon, o poodle. Ele virou estrelinha. A Lilívia mandou um beijo e a Tia Nany sorriu.', 'C'],
       ['Estudar Direito', 'A Tia Nany estuda Direito na Unifenas. Abriu o caderno, explicou uma lei e a Lilívia "assinou" a página com um rabisco roxo.', 'S'],
       ['Escolher frutas', 'Banana, morango, uva... A Lilívia apontou tudo de uma vez.', 'S'],
       ['Penteado', 'A Tia Nany fez duas chuquinhas e deu um beijo em cada uma.', 'C'],

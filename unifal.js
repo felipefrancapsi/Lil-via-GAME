@@ -53,7 +53,10 @@ Object.assign(CENAS, {
   }
 });
 CENAS.unifal_aula = (c, t) => CENAS.unifal_mest(c, t, true);
-COBERTOS.push('unifal_aula', 'unifal_bib', 'unifal_lab', 'unifal_mest');
+CENAS.unifal_ru = c => { chaoDaSala(c, '#f4f0e4', '#c87838', '#d8c8a8'); sinal(c, 20, 24, 200, 28, '#c8d0d8'); for (let x = 30; x < 214; x += 30) { sinal(c, x, 32, 22, 12, '#8a92a4'); disc(c, x + 11, 38, 8, 3, ['#ffffff', '#6a3a22', '#3a8a4a', '#f8a030'][(x / 30 | 0) % 4]); } [24, 132].forEach(x => { R(c, x, 78, 84, 7, '#a87850'); R(c, x + 6, 85, 5, 18, '#6a4428'); R(c, x + 73, 85, 5, 18, '#6a4428'); R(c, x + 24, 73, 30, 5, '#4a86d0'); }); placaDaSala(c, 'RESTAURANTE UNIVERSITÁRIO', '#c87838'); };
+CENAS.unifal_palco = (c, t) => { patioUnifal('PALQUINHO')(c, t); sinal(c, 44, 70, 152, 22, '#8a5a34'); R(c, 44, 70, 152, 4, '#c89a68'); for (let x = 48; x < 196; x += 13) disc(c, x, 24 + (x % 26 ? 3 : 0), 3, 3, ['#e84a5a', '#f8c830', '#3a8ae0'][(x / 13 | 0) % 3]); [60, 176].forEach(x => { R(c, x, 40, 2, 30, '#5a6270'); disc(c, x + 1, 38, 4, 4, '#24243a'); }); };
+CENAS.unifal_quadra = (c, t) => { CENAS.uni_quadra ? CENAS.uni_quadra(c, t) : SALAS.uni_quadra(c, t); placaDaSala(c, 'QUADRA DA UNIFAL', '#1f4488'); };
+COBERTOS.push('unifal_ru', 'unifal_aula', 'unifal_bib', 'unifal_lab', 'unifal_mest');
 const beca = { top: '#24243a', ml: true, gola: 'v', prop: null, arte: (c, q) => { R(c, q.hl - 3, q.hy - 3, 20, 3, '#24243a'); R(c, q.hl + 1, q.hy - 1, 12, 3, '#34344c'); R(c, q.hl + 15, q.hy - 1, 1, 7, '#f0c040'); R(c, q.hl + 14, q.hy + 6, 3, 3, '#f0c040'); } };
 const SALAS_UNIFAL = [
   ['unifal_mest', 'Sala do mestrado', [
@@ -65,7 +68,12 @@ const SALAS_UNIFAL = [
 const AULA_VARGINHA = ['unifal_aula', 'Sala de aula', [['Aula da Tia Tê', 'A Tia Tê contou que fez o mestrado em História na Unifal de Alfenas. Aqui em Varginha, ela veio só passear com a aluna preferida.', 'C'], ...SALAS_UNIFAL[0][2].slice(1)]];
 PLACE_NAMES.unifal_aula = 'Unifal';
 const PATIO_UNIFAL = [['Piquenique na grama', 'Toalha no gramado do campus, frutinha e estudante passando e dando tchau.', 'F', 'f'], ['Correr no pátio', 'Ela correu de um prédio ao outro. Aprovada em educação física!', 'A']];
-for (const id of SALAS_UNIFAL.map(s => s[0])) PLACE_NAMES[id] = 'Unifal';
+const SALAS_DA_SEDE = [
+  ['unifal_ru', 'Restaurante Universitário', [['Almoçar no bandejão', 'Arroz, feijão e couve na bandeja. Ela bateu a colher pedindo mais feijão.', 'F', 'f'], ['Entrar na fila', 'A fila andou, ela andou, a fila parou, ela sentou. Fila de universitário!', 'S'], ['Jogar o lixo na lixeira', 'Ela jogou o guardanapo na lixeira do RU e olhou em volta esperando palmas. Ganhou.', 'S']]],
+  ['unifal_palco', 'Palquinho', [['Cantar no palquinho', 'Subiu no palquinho e cantou uma música inteira de "lá lá". Foi aplaudida de pé.', 'B'], ['Dançar com a Tia Tê', 'Rodaram tanto que as duas ficaram tontas e sentaram na grama.', 'A'], ['Assistir sentadinha', 'Ficou olhando o violão, sem piscar. Lembrou o papai cantando.', 'C']]],
+  ['unifal_quadra', 'Quadra da Unifal', [['Rolar a bola', 'A Tia Tê rolou a bola, ela abraçou a bola e não devolveu. Jogo encerrado.', 'A'], ['Correr atrás da Tê', 'A titia fingiu que não conseguia fugir. Foi alcançada três vezes.', 'A', 'a']]]
+];
+for (const id of SALAS_UNIFAL.concat(SALAS_DA_SEDE).map(s => s[0])) PLACE_NAMES[id] = 'Unifal';
 [['unifal', 78, 11, 'Unifal, a sede (Alfenas)', 'UNIFAL', 'A Unifal! O arco azul é a entrada. Foi aqui que a titia fez mestrado em História.'],
 ['unifal_vga', 327, 56, 'Unifal, o campus (Varginha)', 'UNIFAL', 'Este é o campus da Unifal em Varginha. Olha a torre com o nome lá no alto!']].forEach(([id, x, y, nome, placaDele, fala]) => {
   noMapaComercio(id, x, y, 0, placaDele, c => c); NOMES_CURTOS[id] = 'UNIFAL'; PLACE_NAMES[id] = nome; VIAGEM[id] = 15;
@@ -73,13 +81,14 @@ for (const id of SALAS_UNIFAL.map(s => s[0])) PLACE_NAMES[id] = 'Unifal';
   PLACES[id] = async function () {
     const gente = () => { place.actors = [actor('tia_te', 34), actor('mamaleca', 86)]; place.lx = 190; }; gente(); await say(fala, { who: 'TIA TÊ' });
     let no = null, sel = 0;
+    const salasDaqui = id === 'unifal' ? SALAS_UNIFAL.concat(SALAS_DA_SEDE) : SALAS_UNIFAL;
     for (; ;) {
-      const ajuda = socorro(), n = ajuda.length, acoes = daIdade(no ? no[2] : PATIO_UNIFAL), op = no ? acoes.map(a => a[0]).concat('Voltar ao campus') : SALAS_UNIFAL.map((s, i) => id === 'unifal_vga' && !i ? AULA_VARGINHA[1] : s[1]).concat(acoes.map(a => a[0]), 'Tirar foto', 'Ir embora');
+      const ajuda = socorro(), n = ajuda.length, acoes = daIdade(no ? no[2] : PATIO_UNIFAL), op = no ? acoes.map(a => a[0]).concat('Voltar ao campus') : salasDaqui.map((s, i) => id === 'unifal_vga' && !i ? AULA_VARGINHA[1] : s[1]).concat(acoes.map(a => a[0]), 'Tirar foto', 'Ir embora');
       const r = await choose(ajuda.map(a => a[0]).concat(op), { cols: 2, start: no || n ? 0 : sel, prompt: avisoSocorro(ajuda) || (no ? no[1] : PLACE_NAMES[id]) }), k = r < 0 ? -1 : r - n, faz = a => fazerAcao({ who: 'TIA TÊ', t: 'Tia Tê', semExtras: true }, a);
       if (r >= 0 && r < n) { await ajuda[r][1](); continue; }
       if (no) { if (k >= 0 && k < acoes.length) { await faz(acoes[k]); continue; } no = null; await irComodo(id); gente(); continue; }
       if (k === op.length - 2) { await tirarFoto(); await flushAch(); await conferirDesejo(); continue; } if (k < 0 || k === op.length - 1) return; sel = k;
-      if (k < SALAS_UNIFAL.length) { no = id === 'unifal_vga' && k === 0 ? AULA_VARGINHA : SALAS_UNIFAL[k]; await irComodo(no[0]); gente(); } else await faz(acoes[k - SALAS_UNIFAL.length]);
+      if (k < salasDaqui.length) { no = id === 'unifal_vga' && k === 0 ? AULA_VARGINHA : salasDaqui[k]; await irComodo(no[0]); gente(); } else await faz(acoes[k - salasDaqui.length]);
     }
   };
 });

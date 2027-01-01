@@ -613,6 +613,19 @@ function drawRoom(c, o) {
 }
 
 // ---------- interiores das visitas ----------
+// o quadro do Marlon, o poodle que virou estrelinha: moldura, fitinha preta e velinha, como o do Biso
+function quadroDoMarlon(c, px, py, t) {   // (px, py) = canto do quadro; o desenho é encolhido, o nome não
+  const x = 0, y = 0; c.save(); c.translate(px, py); c.scale(.65, .65);
+  R(c, x, y, 34, 41, '#5a3a22'); R(c, x + 1, y + 1, 32, 1, '#8a6040'); R(c, x + 3, y + 3, 28, 35, '#9ac0e0');
+  const p = '#ffffff', s = '#d8d4dc', o = '#24202a', cx = x + 17;
+  disc(c, cx, y + 33, 10, 6, p); disc(c, cx - 9, y + 20, 5, 7, s); disc(c, cx + 9, y + 20, 5, 7, s); disc(c, cx, y + 18, 8, 8, p); disc(c, cx, y + 10, 6, 5, p); disc(c, cx, y + 24, 5, 4, s);
+  const rosa = '#f860a8'; disc(c, cx - 4, y + 6, 4, 3, rosa); disc(c, cx + 4, y + 6, 4, 3, rosa); R(c, cx - 1, y + 5, 3, 3, '#c83880'); R(c, cx - 3, y + 8, 2, 3, rosa); R(c, cx + 2, y + 8, 2, 3, rosa);   // o lacinho rosa
+  R(c, cx - 4, y + 16, 2, 2, o); R(c, cx + 3, y + 16, 2, 2, o); R(c, cx - 1, y + 22, 3, 2, o); R(c, cx - 1, y + 25, 3, 2, '#e86a8a'); R(c, cx - 7, y + 29, 14, 2, '#d8404a');
+  R(c, x, y, 9, 3, '#111'); R(c, x, y + 3, 3, 7, '#111');
+  R(c, x - 8, y + 38, 7, 3, '#8a5a38'); R(c, x - 6, y + 32, 3, 6, '#fff4d0'); R(c, x - 5, y + 29, 1, 3, (t >> 3) & 1 ? '#f6a030' : '#f8d060');
+  c.restore();
+  const w = Font.width('MARLON') + 4, meio = px + 11; R(c, meio - (w >> 1) - 1, py + 28, w + 2, 11, '#5a3a22'); R(c, meio - (w >> 1), py + 29, w, 9, '#fff6c0'); Font.draw(c, 'MARLON', meio - (Font.width('MARLON') >> 1), py + 30, '#24202a');
+}
 function drawInterior(c, kind, t) {
   if (kind === 'thamirez') kind = 'titias';
   const wave = (Math.sin(t / 20) * 1.5) | 0;
@@ -647,6 +660,7 @@ function drawInterior(c, kind, t) {
     R(c, 100, 12, 36, 28, '#fff'); R(c, 102, 14, 32, 24, '#cfe8f6'); R(c, 117, 14, 2, 24, '#fff');
     R(c, 150, 44, 74, 28, '#c88aa8'); R(c, 146, 52, 12, 24, '#a86888'); R(c, 216, 52, 12, 24, '#a86888'); R(c, 156, 56, 62, 14, '#e8b0c8');
     [[160, 44], [176, 44], [192, 44]].forEach(([x, y], i) => { R(c, x, y - 8, 12, 10, ['#f8d95e', '#8fc6f2', '#f6a6c4'][i]); });
+    quadroDoMarlon(c, 156, 4, t);
     disc(c, 120, 100, 60, 8, '#e8b0c8'); disc(c, 120, 100, 50, 6, '#f6d0e0');
   } else if (kind === 'tia_te') {
     R(c, 0, 0, 240, 112, '#f2e2c2'); R(c, 0, 62, 240, 50, '#c8a070'); R(c, 0, 62, 240, 3, '#8a5a38');

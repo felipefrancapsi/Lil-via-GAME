@@ -61,6 +61,32 @@ const SALAS = {
     R(c, 132, 66, 16, 5, '#5a3018'); R(c, 138, 60, 5, 7, '#5a3018'); R(c, 134, 57, 13, 4, '#5a3018');
   }
 };
+const ceuDoCampus = c => { R(c, 0, 0, 240, 50, isNight() ? '#2a2c5a' : '#bfe4f8'); for (let x = 8; x < 240; x += 34) disc(c, x, 50, 20, 14, '#3f8a48'); R(c, 0, 50, 240, 62, '#7ac860'); };
+Object.assign(SALAS, {
+  uni_lago(c, t) {
+    ceuDoCampus(c); disc(c, 130, 78, 108, 24, '#d8c890'); disc(c, 130, 78, 104, 21, isNight() ? '#2a5a8a' : '#58b8e8');
+    for (let i = 0; i < 9; i++) R(c, 48 + (i * 47 + (t >> 3)) % 160, 68 + (i * 11) % 22, 8, 1, '#c8ecff');
+    [[96, 74, 1], [158, 84, -1]].forEach(([x, y, d]) => { const px = x + Math.round(Math.sin(t / 70 + x) * 14); disc(c, px, y, 7, 4, '#ffffff'); disc(c, px + d * 6, y - 5, 3, 3, '#ffffff'); R(c, px + d * 9, y - 5, 3, 2, '#f8a030'); });
+    R(c, 0, 98, 240, 14, '#8a9a5a'); placaDaSala(c, 'LAGO DA UNIFENAS', '#2a6ab0');
+  },
+  uni_quadra(c) {
+    ceuDoCampus(c); R(c, 10, 60, 220, 52, '#c8663a'); R(c, 14, 64, 212, 1, '#ffffff'); R(c, 119, 64, 2, 48, '#ffffff'); for (let i = 0; i < 48; i++) { const a = i / 48 * 6.283; R(c, 120 + Math.cos(a) * 26, 88 + Math.sin(a) * 12, 2, 1, '#ffffff'); }
+    [[16, 1], [224, -1]].forEach(([x, d]) => { R(c, x - 1, 28, 3, 44, '#8a94a4'); R(c, x - 8, 22, 17, 13, '#ffffff'); R(c, x + d * 6 - 5, 35, 11, 2, '#e8602a'); });
+    placaDaSala(c, 'QUADRA', '#c8502a');
+  },
+  uni_vet(c) {
+    chaoDaSala(c, '#e4f4ea', '#6aa880', '#d0dcd4'); placaDaSala(c, 'HOSPITAL VETERINÁRIO', '#2a7a4a');
+    R(c, 16, 24, 30, 30, '#ffffff'); R(c, 27, 28, 8, 22, '#2a9a5a'); R(c, 20, 35, 22, 8, '#2a9a5a');
+    R(c, 96, 74, 66, 6, '#c8d0d8'); [100, 154].forEach(x => R(c, x, 80, 4, 24, '#8a92a4')); desenharBicho(c, { a: 128, larg: 1, y: 74, x0: 0, v: .01, cor: '#c87838' }); desenharBicho(c, { gato: true, a: 60, larg: 1, y: 100, x0: 300, v: .01, cor: '#e8a040' });
+    R(c, 182, 50, 46, 38, '#8a5a38'); R(c, 185, 53, 40, 32, '#c8a068'); disc(c, 198, 70, 8, 7, '#6a4426'); R(c, 206, 66, 14, 12, '#6a4426'); R(c, 192, 72, 4, 3, '#24243a');
+  },
+  uni_fazenda(c, t) {
+    ceuDoCampus(c); R(c, 150, 26, 60, 34, '#b8442e'); R(c, 146, 20, 68, 8, '#6a2a1e'); R(c, 170, 40, 20, 20, '#f4e8d8');
+    for (let x = 0; x < 140; x += 16) R(c, x + 4, 56, 3, 16, '#8a5a34'); R(c, 0, 59, 140, 3, '#a87040'); R(c, 0, 66, 140, 3, '#a87040');
+    [[50, 90], [180, 94]].forEach(([x, y]) => { R(c, x - 20, y - 14, 34, 16, '#ffffff'); R(c, x - 12, y - 10, 9, 8, '#24243a'); R(c, x + 12, y - 22, 14, 13, '#ffffff'); R(c, x + 20, y - 14, 8, 5, '#f8b0a8'); R(c, x + 16, y - 18, 2, 2, '#24243a'); [-18, -8, 2, 9].forEach(a => R(c, x + a, y + 2, 4, 9, '#d8d4cc')); });
+    placaDaSala(c, 'FAZENDA ESCOLA', '#8a6a2a');
+  }
+});
 const _interiorAntesDaUnifenas = drawInterior2;
 drawInterior2 = function (c, kind, t) { return kind === 'unifenas' ? fundoUnifenas(c, t) : SALAS[kind] ? SALAS[kind](c, t) : kind === 'campo' ? campoDoAmerica(c, t) : _interiorAntesDaUnifenas(c, kind, t); };
 
@@ -73,6 +99,11 @@ const CURSOS = {
   uni_psi: ['Psicologia', [['Escutar o papai', 'Ela sentou na poltrona, ouviu com toda a atenção e respondeu com um abraço.', 'C'], ['Fazer carinhas', 'Feliz, brava, curiosa e com sono: a carinha de sono ficou perfeita.', 'B'], ['Lembrar da faculdade', 'O Papaleco olhou em volta: "Foi aqui na Unifenas que o papai se formou, para aprender a escutar as pessoas."', 'C']]],
   uni_odonto: ['Odontologia', [['Cadeira que sobe', 'Zuuum! A cadeira subiu, desceu, subiu. Ela pediu "mais!" com as duas mãos.', 'B'], ['Escovar o dentão', 'Com uma escova maior que o braço, ela escovou o dente gigante até brilhar.', 'S'], ['Contar os dentinhos', 'Um, dois, três... e uma mordidinha no dedo de quem estava contando.', 'B']]],
   uni_dir: ['Direito', [['Aula da Tia Nany', aulaDaNany], ['Lembrar da faculdade', 'A Mamaleca sorriu para a sala de aula: "Foi aqui na Unifenas que a mamãe se formou em Direito, filha."', 'C'], ['Martelinho do juiz', 'Toc, toc, toc! Ela decretou que hoje tem bolo.', 'B'], ['Defender o urso', 'O ursinho foi acusado de comer o biscoito. Ela deu um abraço nele, e o caso foi encerrado.', 'C']]]
+,
+  uni_lago: ['Lago', [['Dar tchau aos patos', 'Os patos vieram nadando. Ela deu tchau, eles responderam "quá", e a conversa foi longa.', 'B'], ['Piquenique na beira', 'Toalha na grama, frutinha e o lago brilhando. O papai cochilou.', 'F', 'f'], ['Contar os patos', 'Um, dois... o terceiro mergulhou. Ficaram dois.', 'C']]],
+  uni_quadra: ['Quadra', [['Arremessar na cesta', 'O papai levantou a Lilívia bem alto: ela largou a bola dentro da cesta. Ponto!', 'A'], ['Correr na quadra', 'Correu de uma linha à outra e se jogou no colo da mamãe na chegada.', 'A', 'a'], ['Torcer pelo time', 'Ela bateu palma para os estudantes. Errou o time, mas torceu muito.', 'B']]],
+  uni_vet: ['Hospital veterinário', [['Visitar o cachorro', 'O cachorro abanou o rabo. Ela abanou a mão. Entenderam-se muito bem.', 'C'], ['Carinho no gatinho', 'Carinho bem de leve, na cabecinha. O gato ronronou e ela fez "prrr" junto.', 'C'], ['Curativo no bichinho', 'Ajudou a pôr o curativo no cachorro de pelúcia. Alta concedida.', 'B']]],
+  uni_fazenda: ['Fazenda escola', [['Ver as vaquinhas', 'A vaca fez "muuu". Ela fez um "muuu" maior ainda.', 'B'], ['Cheiro de roça', 'Ela torceu o narizinho, depois riu: cheiro de vaca é forte!', 'S'], ['Mamadeira do bezerro', 'O bezerro mamou a mamadeira gigante. Ela quis conferir a dela.', 'C']]]
 };
 async function visitarUnifenas() {
   const p = PONTOS.unifenas, fazer1 = async a => { if (typeof a[1] === 'function') await a[1](); else await fazerAcao({ who: '', t: p.curto }, a); };
