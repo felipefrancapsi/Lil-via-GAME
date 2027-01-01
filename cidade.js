@@ -17,7 +17,7 @@ const TOWN = {
   blds: [
     { id: 'clube', x: 4, y: 2, label: 'Alfenas Tênis Clube' }, { id: 'piscina', x: 33, y: 2, label: 'Aula de natação' }, { id: 'cemiterio', x: 52, y: 2, label: 'Cemitério de Alfenas' }, { id: 'musica', x: 59, y: 2, label: 'Aula de música' }, { id: 'lago', x: 84, y: 2, label: 'Pesqueiro' }, { id: 'ingles', x: 108, y: 2, label: 'Aula de inglês' },
     { id: 'voinha', x: 3, y: 11, label: 'Casa da Voinha' }, { id: 'bisavo', x: 7, y: 11, label: 'Casa da Bisa' }, { id: 'bar', x: 11, y: 11, label: 'Bar do Zé Soldado' }, { id: 'thamirez', x: 15, y: 11, label: 'Doce Sonho' },   // vizinhos, um colado no outro
-    { id: 'estudio', x: 31, y: 11, label: 'Estúdio do Papaleco' }, { id: 'casa_henry', x: 33, y: 29, label: 'Casa do Henry' }, { id: 'casa_livia', x: 63, y: 29, label: 'Casa da Lívia' }, { id: 'consultorio', x: 67, y: 29, label: 'Consultório do Papaleco' }, { id: 'kadu', x: 85, y: 11, label: 'Casa da Dudinha' },
+    { id: 'estudio', x: 31, y: 11, label: 'Estúdio do Papaleco' }, { id: 'casa_henry', x: 33, y: 29, label: 'Casa do Henry' }, { id: 'casa_livia', x: 63, y: 29, label: 'Casa da Lívia' }, { id: 'consultorio', x: 67, y: 26, label: 'Consultório do Papaleco' }, { id: 'kadu', x: 85, y: 11, label: 'Casa da Dudinha' },
     { id: 'edilene', x: 8, y: 20, label: 'Coxinha da Rafa e Miguel' }, { id: 'academia', x: 108, y: 20, label: 'Academia do Tio Petrous' },
     { id: 'tia_te', x: 6, y: 29, label: 'Casa da Tia Tê' }, { id: 'distrib', x: 28, y: 29, label: 'Distribuidora do Edson' }, { id: 'casa', x: 51, y: 29, label: 'Nossa Casa' }, { id: 'rayssa', x: 55, y: 29, label: 'Casa do Benício e da Tia Rayssa' },
     { id: 'jhow', x: 11, y: 38, label: 'Casa dos Padrinhos' }, { id: 'casaedson', x: 33, y: 38, label: 'Casa do Tio Edson e da Tia Iraídes' }, { id: 'nany', x: 107, y: 38, label: 'Açaí Doce Sonho' }, { id: 'napoliana', x: 92, y: 29, label: 'Casa da Tia Napoliana' }, { id: 'casaamalia', x: 52, y: 11, label: 'Casa do Tio Matheus e da Tia Amália' },
@@ -69,7 +69,7 @@ const TOWN = {
   vacas: [[124, 9], [127, 11], [124, 45], [124, 20], [150, 9], [160, 20], [150, 34], [168, 34], [232, 12], [297, 14], [366, 10], [378, 20], [200, 45], [264, 50], [328, 45]],
   rio: 132,   // o rio passa por baixo das estradas
   // onde não nasce árvore: [x, y, x, y]
-  livres: [[7, 55, 87, 63], [120, 0, 134, 4], [119, 36, 131, 40], [130, 0, 135, 63], [137, 27, 143, 32], [232, 28, 240, 32], [194, 27, 224, 32], [160, 27, 186, 31], [230, 33, 250, 36], [262, 27, 282, 31], [355, 27, 385, 31], [290, 34, 299, 40], [309, 34, 320, 40], [356, 34, 365, 40], [321, 7, 338, 14], [303, 1, 317, 5], [341, 19, 351, 23], [113, 23, 132, 32], [135, 33, 145, 41], [212, 0, 224, 4]],
+  livres: [[66, 24, 71, 28], [7, 55, 87, 63], [120, 0, 134, 4], [119, 36, 131, 40], [130, 0, 135, 63], [137, 27, 143, 32], [232, 28, 240, 32], [194, 27, 224, 32], [160, 27, 186, 31], [230, 33, 250, 36], [262, 27, 282, 31], [355, 27, 385, 31], [290, 34, 299, 40], [309, 34, 320, 40], [356, 34, 365, 40], [321, 7, 338, 14], [303, 1, 317, 5], [341, 19, 351, 23], [113, 23, 132, 32], [135, 33, 145, 41], [212, 0, 224, 4]],
   blocked(x, y) {
     if (x < 0 || y < 0 || x >= this.fim || y >= FILA * this.filas) return true;
     if (this.doors.some(d => d.x === x && d.y === y)) return false;
