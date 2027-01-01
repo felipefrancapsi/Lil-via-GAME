@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v146';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v147';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -250,7 +250,7 @@ async function say(text, o = {}) {
 }
 async function choose(items, o = {}) {
   if (place.falaChegada && mode === 'place') await contarChegada();
-  if (falaPendente && mode === 'place') { const nova = proximaFalaDoLugar(falaPendente); falaPendente = null; if (nova) await say(nova.txt, { who: nova.who }); }
+  if (falaPendente && mode === 'place') { const nova = proximaFalaDoLugar(falaPendente); falaPendente = null; if (nova) for (const f of nova) await say(f.txt, { who: f.who }); }
   const boxW = o.boxW || 240, lista = items.map(i => typeof i === 'string' ? { t: i } : i);
   let cols = o.cols || 2;
   // nome que não cabe na coluna: passa para uma coluna só, para nunca sobrepor
@@ -616,6 +616,7 @@ function drawPlace(c) {
   if (place.actors.length && !place.actors._ok) espacar(place.actors);
   drawInterior(c, place.bg, T); _fundo.getContext('2d').drawImage(cv, 0, EX, W, 1, 0, 0, W, 1);   // o céu de cima é copiado antes da chuva, senão cada gota vira um risco
   tempoNoLugar(c, place.bg); if (place.decor) drawDecor(c, place.decor);
+  const naPorta = place.naPorta === place.bg && !menuUI; c.save(); if (naPorta) { c.translate(120, 106); c.scale(.5, .5); c.translate(-120, -108); }   // na calçada do estádio, a família aparece pequena
   if (place.moto && (place.bg === 'quintal' || place.bg === 'casa')) drawMoto(c, place.moto.x, 108);
   if (place.bg === 'bar') drawFregueses(c);
   place.actors.forEach((a, ai) => {
@@ -672,6 +673,7 @@ function drawPlace(c) {
     if (!place.hideLili && !place.borda) { const x = Math.round(place.lx), y = 90 + ((T >> 4) & 1); for (let i = 0; i < 56; i++) { const a = i / 56 * 6.283, s = Math.sin(a); R(c, Math.round(x + Math.cos(a) * 19) - 2, Math.round(y + s * 5) - 2, 5, s < -.35 ? 2 : 5, ((i / 7) | 0) % 2 ? '#ffffff' : '#f0506a'); } }
   }
   if (place.borda) naBorda(c);
+  c.restore();
   box(c, 0, 112, W, 48);
 }
 // sentada na borda (de frente), batendo os pezinhos na água
@@ -728,7 +730,7 @@ async function enterPlace(d) {
   if (d.id === 'casa') { town.busy = false; await casaDoce(d); return; }
   grant('passeio'); if (S) { S.visited = S.visited || {}; S.visited[d.id] = 1; marcar('v_' + d.id); }
   await fadeTo(1);
-  place.bg = d.id; lugarLimpo(); place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false;
+  place.bg = d.id; place.naPorta = FRENTE[d.id] ? d.id : null; lugarLimpo(); place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false;
   mode = 'place';
   await fadeTo(0); await chegada(d.id, false);
   try { await PLACES[d.id](); await contarChegada(); } catch (e) { limparTela(e); }
