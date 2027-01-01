@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v138';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v139';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -385,9 +385,9 @@ function drawHome(c) {
     if (A.prop === 'blocos') { const n = 1 + ((T >> 5) % 5); ['#e86a6a', '#4a86d0', '#f2c230', '#5aa86a', '#c07ad8'].slice(0, n).forEach((cl, i) => { R(c, 60 + (i % 2) * 2, 102 - i * 9, 18, 9, cl); R(c, 62 + (i % 2) * 2, 104 - i * 9, 4, 3, 'rgba(255,255,255,.4)'); }); }
     if (A.prop === 'boneca') { const bx = 86, by = 98; R(c, bx - 1, by - 14, 12, 5, '#4a2a1a'); disc(c, bx + 5, by - 9, 6, 6, '#f0cdb0'); R(c, bx + 2, by - 9, 2, 2, '#222'); R(c, bx + 7, by - 9, 2, 2, '#222'); R(c, bx + 4, by - 5, 3, 1, '#c8505a'); R(c, bx, by - 3, 11, 12, '#f6a6c4'); R(c, bx - 3, by - 2, 4, 3, '#f0cdb0'); R(c, bx + 10, by - 2, 4, 3, '#f0cdb0'); R(c, bx + 1, by + 9, 3, 3, '#f0cdb0'); R(c, bx + 7, by + 9, 3, 3, '#f0cdb0'); }
     // balão de necessidade
-    const w = S.sick ? 'febre' : (S.poop && ageM() < 36) ? 'poop' : worst();
+    const w = S.sick ? 'febre' : avisoDoCorpo();
     if (w && !A.pose && !A.tub && (T % 90) < 64) {
-      const ic = w === 'febre' ? null : w === 'poop' ? 'poop' : NEEDS.find(n => n.k === w).ic, bx = liliRect.x + 62, by = Math.max(4, liliRect.y - 8);
+      const ic = w === 'febre' ? null : iconeDoAviso(w), bx = liliRect.x + 62, by = Math.max(4, liliRect.y - 8);
       box(c, bx, by, 16, 15, { inner: '#c8d4f0' }); if (ic) c.drawImage(ICON[ic], bx + 4, by + 3); else { R(c, bx + 7, by + 2, 3, 8, '#383848'); R(c, bx + 8, by + 4, 1, 7, '#e84a4a'); disc(c, bx + 8, by + 11, 2, 2, '#e84a4a'); } R(c, bx + 3, by + 15, 3, 2, '#383848'); R(c, bx + 4, by + 14, 1, 1, '#f8f8f4');
     }
   }
@@ -643,8 +643,8 @@ function drawPlace(c) {
     else drawSized(c, lx, ly, PSC[st] * (place.actors._k || 1), pintar);
     if (al) drawAnimFx(c, st);
     else {   // fora de casa também aparece por que ela está chorando
-      const w = (S.poop && ageM() < 36) ? 'poop' : worst();
-      if (w && (T % 90) < 64) { const ic = w === 'poop' ? 'poop' : NEEDS.find(n => n.k === w).ic, bx = Math.round(Math.min(220, place.lx + 10)), by = Math.round(108 - alturaLili(st) * (place.actors._k || 1) - 16); box(c, bx, by, 16, 15, { inner: '#c8d4f0' }); if (ICON[ic]) c.drawImage(ICON[ic], bx + 4, by + 3); }
+      const w = avisoDoCorpo();
+      if (w && (T % 90) < 64) { const ic = iconeDoAviso(w), bx = Math.round(Math.min(220, place.lx + 10)), by = Math.round(108 - alturaLili(st) * (place.actors._k || 1) - 16); box(c, bx, by, 16, 15, { inner: '#c8d4f0' }); if (ICON[ic]) c.drawImage(ICON[ic], bx + 4, by + 3); }
     }
     const v = place.vestida;
     if (v && v.bg === place.bg && v.dia === S.dia && S.min <= v.ate && !(place.cena && place.cena.roupa)) drawRoupa(c, 'vagalume', al || { x: place.lx, y: 108 }, alturaLili(st), T);
@@ -1048,6 +1048,12 @@ const TXT = {
 async function comer(k) {
   const st = curStage(), n = S.needs;
   if (k === 'peito' || k === 'bottle') { await mamar(k === 'peito'); return; }
+  if (k === 'agua') {
+    if (mesAtual() < 6) { await say('Antes dos 6 meses, bebê que mama não precisa de água: o leite já mata a sede. Na sede, é o peito.', { who: 'LELÊ' }); return; }
+    A = { pose: 'front', prop: 'bottle', eating: true }; sfx('splash'); await wait(500); sfx('eat'); await wait(600); A = {};
+    bebeuAgora(); add({ carinho: 4 }); passar(5); burst('bubble', 4, liliRect.x + 22, liliRect.y + 8); save();
+    await say(pick(['Glub, glub! Água fresquinha. Passou a sede!', 'A Lilívia tomou a aguinha toda e fez "ah!".'])); return;
+  }
   if (st === 0) { await say('Lilívia ainda é bebezinha: por enquanto, só mamadeira!'); return; }
   if (k === 'grapes' && st < 2) { await say('As uvinhas precisam ser cortadinhas e ela ainda é pequena. Vamos esperar crescer!'); return; }
   if (k === 'sweet' && st < 2) { await say('Docinho só quando ela estiver maiorzinha, tá?'); return; }
@@ -1073,8 +1079,8 @@ async function comer(k) {
 }
 async function comerMenu() {
   const m = mesAtual();
-  const it = m < 6 ? [['Mamar no peito', 'peito'], ['Mamadeira', 'bottle']]
-    : (m < 24 ? [['Mamar no peito', 'peito']] : []).concat([['Comidinha', 'comida']], m < 36 ? [['Mamadeira', 'bottle']] : [], [['Maçã', 'apple'], ['Uvinhas', 'grapes'], ['Açaí', 'acai'], ['Docinho', 'sweet']]);
+  const it = m < 6 ? [['Mamar no peito', 'peito'], ['Mamadeira', 'bottle'], ['Água', 'agua']]
+    : (m < 24 ? [['Mamar no peito', 'peito']] : []).concat([['Água', 'agua'], ['Comidinha', 'comida']], m < 36 ? [['Mamadeira', 'bottle']] : [], [['Maçã', 'apple'], ['Uvinhas', 'grapes'], ['Açaí', 'acai'], ['Docinho', 'sweet']]);
   const i = await choose(it.map(x => x[0]), { cols: m < 6 ? 1 : 2 });
   if (i >= 0) await comer(it[i][1]);
 }
@@ -1218,7 +1224,7 @@ async function cuidar(k) {
   if (k === 'dentes' && st >= 1) marcar('dentes');
   passar(k === 'banho' ? 25 : 10);
   if (k === 'banho') {
-    const sujou = S.poop && ageM() < 36;
+    const sujou = S.poop && ageM() < 36; S.xixi = false;
     if (n.higiene > 92 && !noite && !sujou) { await say('Lilívia já está cheirosinha, não precisa de banho agora!'); return; }
     await fadeTo(1); A = { tub: true }; await fadeTo(0);
     await say(sujou ? 'Fez cocô? Então vai direto para o banho! A água está morninha.' : st < 2 ? 'Hora do banho! A água está morninha.' : 'Hora do banho de espuma!');
@@ -1232,12 +1238,16 @@ async function cuidar(k) {
     if (ageM() >= 36) {
       A = { pose: 'front' }; sfx('ok'); await wait(1100); A = {};
       add({ higiene: 28, carinho: 4 }); await say('Roupinha trocada! Lilívia gira pra mostrar o vestido novo.');
+    } else if (!S.poop && S.xixi) {
+      await say('A fralda está pesadinha: muito xixi! Sinal de que mamou bem.');
+      A = { pose: 'front' }; sfx('ok'); await wait(900); A = {}; S.xixi = false; save(); add({ higiene: 30, carinho: 6 }); burst('heart', 3, 150, 70); grant('fralda');
+      await say('Fralda seca e limpinha! Xixi resolvido.');
     } else if (!S.poop) {
       add({ carinho: 3 }); await say(pick(['A fralda ainda está sequinha e limpinha! Só um cheirinho de bebê.', 'Papaleco conferiu: fralda seca. Nada de cocô por enquanto!', 'Fralda limpa! Quando a Lilívia fizer cocô, ela vai chorar e avisar.']));
     } else {
       await say('Eita! Que cheirinho... A Lilívia chorou e levantou as perninhas. Hora de trocar!');
       A = { pose: 'front' }; sfx('ok'); await wait(900); sfx('splash'); await wait(900); A = {};
-      S.poop = false; S.trocou = (S.dia || 1) * 1440 + S.min; save(); add({ higiene: 55, carinho: 8, diversao: 4 }); burst('heart', 4, 150, 70); grant('fralda');
+      S.poop = S.xixi = false; S.trocou = (S.dia || 1) * 1440 + S.min; save(); add({ higiene: 55, carinho: 8, diversao: 4 }); burst('heart', 4, 150, 70); grant('fralda');
       await say(pick(['Fralda nova, lencinho e pomadinha: trocada! Agora é só sorriso.', 'Prontinho! Bumbum limpinho e cheiroso. A Lilívia parou de chorar na hora.', 'Missão cumprida! O Papaleco jogou a fralda fora e fez cócegas na barriguinha.']));
     }
   } else if (k === 'colo') {
@@ -1566,6 +1576,8 @@ function promptText() {
   if (S.sick) return 'Lilívia está dodói! Leve na Dra. Lelê (PASSEAR).';
   if (S.min >= 20 * 60) return 'Já passou das 20h: hora de DORMIR.';
   if (S.poop && ageM() < 36) return 'Lilívia fez cocô! Hora de trocar a fralda.';
+  if (molhada()) return 'Lilívia fez xixi! Troque a fralda em CUIDAR.';
+  if (comSede()) return 'Lilívia está com sede! Dê água em COMER.';
   const w = worst(), m = mood();
   if (w) return { fome: 'Lilívia está com fome!', sono: 'Lilívia está com soninho...', higiene: 'Lilívia precisa de um banho!', diversao: 'Lilívia quer brincar!', carinho: 'Lilívia quer colo!' }[w];
   if (S.bicho && S.bicho.fome < 30 && (T >> 9) % 3 === 1) return S.bicho.nome + ' está com fome! Cuide em MAIS.';
@@ -1676,7 +1688,7 @@ function update() {
     if (typeof relogio === 'function') relogio();
     // 1 segundo parado = pouco mais de 1 minuto do dia dela (um dia leva uns 12 minutos); o tempo espera enquanto há conversa ou jogo na tela
     if (!sleeping && !dlg && !overlay && dt > 0 && dt < 0.05 /* fora do jogo o relógio não anda */ && (mode === 'home' || mode === 'town' || mode === 'place')) {
-      const min = dt * 72 * (S.rate || 1); S.min = Math.min(1439, S.min + min); decay(min * 0.45, 0); if (mode === 'home') maybePoop(min / 4);
+      const min = dt * 72 * (S.rate || 1); S.min = Math.min(1439, S.min + min); decay(min * 0.45, 0); conferirXixi(); if (mode === 'home') maybePoop(min / 4);
     }
   } else lastTick = now;
   if (dlg && dlg.n < dlg.total) dlg.n = Math.min(dlg.total, dlg.n + (S && S.fast ? 2.4 : 0.9));

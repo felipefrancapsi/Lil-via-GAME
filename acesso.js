@@ -151,7 +151,7 @@ function botoesCrianca() {
 }
 function carinhaCarro(c, cx, y) { R(c, cx - 11, y + 7, 22, 12, '#24243a'); R(c, cx - 9, y + 9, 8, 8, '#8fc6f2'); R(c, cx + 1, y + 9, 8, 8, '#8fc6f2'); R(c, cx - 21, y + 18, 42, 12, '#24243a'); R(c, cx - 19, y + 20, 38, 8, '#c6ccd6'); R(c, cx + 16, y + 21, 3, 3, '#f8d95e'); [-11, 11].forEach(d => { disc(c, cx + d, y + 31, 6, 6, '#24243a'); disc(c, cx + d, y + 31, 2, 2, '#c8c8d4'); }); }
 async function criancaComer() { await comer(mesAtual() < 6 ? 'bottle' : pick(['comida', 'apple'])); }
-async function criancaBanho() { await cuidar(S.poop && ageM() < 36 ? 'fralda' : 'banho'); }
+async function criancaBanho() { await cuidar((S.poop && ageM() < 36) || molhada() ? 'fralda' : 'banho'); }
 async function criancaBrincar() {
   const jogos = ['quem', 'bolhas', 'cosquinha', 'ritmo', 'esconde'];
   const j = sortear('crianca_brincar', jogos);
@@ -196,6 +196,8 @@ function proximoPasso() {
   const n = S.needs;
   if (S.sick) return ['A Lilívia está dodói. Vamos cuidar disso com a Dra. Lelê?', () => passear()];
   if (S.poop && ageM() < 36) return ['A Lilívia fez cocô. Vamos trocar a fralda?', () => cuidar('fralda')];
+  if (molhada()) return ['A Lilívia fez xixi. Vamos trocar a fralda?', () => cuidar('fralda')];
+  if (comSede()) return ['A Lilívia está com sede. Vamos dar água?', () => comer('agua')];
   if (S.min >= 20 * 60) return ['Já é noite. Vamos dormir?', () => dormirNoite()];
   if (n.fome < 45) return ['A Lilívia está com fome. Vamos dar de comer?', () => comerMenu()];
   if (n.higiene < 45) return ['A Lilívia precisa de um banho. Vamos?', () => cuidar('banho')];

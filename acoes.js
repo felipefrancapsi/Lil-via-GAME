@@ -297,8 +297,9 @@ function drawPresente(c, id, x, y) {   // (x, y) é o pé do brinquedo
 // se ela precisar de algo durante a visita, a solução aparece no próprio menu
 function socorro() {
   const L = [];
-  if (S.poop && ageM() < 36) L.push(['Trocar fralda', async () => {
-    sfx('splash'); S.poop = false; S.trocou = (S.dia || 1) * 1440 + S.min; passar(10); add({ higiene: 55, carinho: 8 }); grant('fralda'); save(); burst('heart', 4, place.lx, 70);
+  if (comSede()) L.push(['Dar água', async () => { sfx('splash'); bebeuAgora(); add({ carinho: 4 }); passar(5); save(); burst('bubble', 4, place.lx, 70); await say('A Mamaleca tirou a garrafinha da bolsa. Glub, glub, glub!', { who: 'MAMALECA' }); }]);
+  if ((S.poop && ageM() < 36) || molhada()) L.push(['Trocar fralda', async () => {
+    sfx('splash'); S.poop = S.xixi = false; S.trocou = (S.dia || 1) * 1440 + S.min; passar(10); add({ higiene: 55, carinho: 8 }); grant('fralda'); save(); burst('heart', 4, place.lx, 70);
     await say('Fralda trocada ali mesmo, com lencinho e pomadinha. Passou o choro!', { who: 'MAMALECA' });
   }]);
   if (S.needs.fome < 35) {

@@ -721,3 +721,5 @@ drawPerson = function (c, cx, fy, o) {
   [cx - 10, cx + 7].forEach(x => { R(c, x, cab + 4, 3, 10, '#c8303a'); R(c, x, cab + 4, 1, 10, '#8a1c24'); });
   R(c, cx - 7, cab + 14, 14, 1, '#24243a');   // a tira no queixo
 };
+
+ICON.xixi = mk('...y..../...yy.../..yyyy../..ywyy../.ywyyyy./.yyyyyy./..yyyy../........', { y: '#f0b820', w: '#fff4c0' });   // aviso de fralda com xixi

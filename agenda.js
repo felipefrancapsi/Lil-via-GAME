@@ -31,7 +31,15 @@ const hhmm = min => String(Math.floor(min / 60) % 24).padStart(2, '0') + ':' + S
 const feito = k => S.feito[k] || 0;
 function marcar(k) { S.feito[k] = feito(k) + 1; contarVida(k); }
 // gasta tempo do dia dela (e as barrinhas acompanham)
-function passar(min) { if (!S) return; S.min = Math.min(1439, S.min + min); decay(min, 0); decairBicho(min); relogio(); }
+function passar(min) { if (!S) return; S.min = Math.min(1439, S.min + min); decay(min, 0); decairBicho(min); conferirXixi(); relogio(); }
+// depois de mamar ou beber vem o xixi; e, a partir dos 6 meses, ela sente sede (antes disso o leite basta)
+const agoraAbs = () => (S.dia || 1) * 1440 + S.min;
+const molhada = () => !!S.xixi && ageM() < 36;
+const comSede = () => ageM() >= 6 && agoraAbs() - (S.bebeu || 0) >= 180;
+const bebeuAgora = () => { S.bebeu = agoraAbs(); if (ageM() < 36) S.xixiEm = agoraAbs() + 30; };
+function conferirXixi() { if (S.xixiEm && agoraAbs() >= S.xixiEm) { S.xixiEm = 0; if (ageM() < 36) { S.xixi = true; if (mode === 'home' && menuUI && menuUI.prompt !== undefined) menuUI.prompt = promptText(); } } }
+const avisoDoCorpo = () => (S.poop && ageM() < 36) ? 'poop' : molhada() ? 'xixi' : comSede() ? 'sede' : worst();
+const iconeDoAviso = w => w === 'poop' || w === 'xixi' ? w : w === 'sede' ? 'drop' : NEEDS.find(n => n.k === w).ic;
 
 // ---------- a lista de hoje ----------
 const JANELAS = { cafe: [360, 570], almoco: [630, 840], lanche: [840, 1050], jantar: [1050, 1260] };
@@ -151,7 +159,7 @@ async function mamar(peito) {
   await say(peito ? 'Barriga com barriga, boca bem aberta pegando quase toda a aréola. Aperte A no verde!' : 'No colo, meio sentadinha, sem pressa. Aperte A no verde!', { who: 'MAMALECA' });
   const hits = await timing({ theme: 'mamada', rounds: 3, title: 'MAMADA EFETIVA' });
   passar(25);
-  S.ultMamada = { dia: S.dia, min: S.min };
+  S.ultMamada = { dia: S.dia, min: S.min }; bebeuAgora();
   if (hits >= 2) { marcar('mamada'); sfx('eat'); add({ fome: mesAtual() < 6 ? 45 : 22, carinho: 14, sono: -3 }); burst('heart', 5, 150, 70); grant('mamadeira'); await say('Mamada efetiva! Sugou com calma, engoliu e soltou satisfeita.', { who: 'MAMALECA' }); }
   else { add({ fome: 14, carinho: 6 }); await say('A pega não ficou boa: mamou pouquinho. Vamos tentar de novo mais tarde.', { who: 'MAMALECA' }); }
 }
@@ -201,7 +209,7 @@ async function dormirNoite(apagou) {
   let acorda = 420 + Math.max(0, Math.min(240, deitou_ - 1230));
   if (fomeDeNoite) acorda += 60;
   S.stars += estrelas;
-  S.dia++; semanaPassou(); S.min = acorda; S.feito = {}; S.ultMamada = null; S.beliscou = null; S.poop = ageM() < 36 && Math.random() < 0.5;
+  S.dia++; semanaPassou(); S.min = acorda; S.feito = {}; S.ultMamada = null; S.beliscou = null; S.poop = ageM() < 36 && Math.random() < 0.5; S.xixi = ageM() < 36; S.xixiEm = 0;
   S.needs.sono = Math.max(30, 100 - Math.max(0, deitou_ - 1230) / 3 - (fomeDeNoite ? 30 : 0));
   S.needs.fome = fomeDeNoite ? 15 : 45; S.needs.higiene = Math.max(45, S.needs.higiene - 10); S.needs.carinho = Math.max(55, S.needs.carinho); S.needs.diversao = Math.max(55, S.needs.diversao);
   save(); guardarCopia(); await fadeTo(0); sfx('good');
