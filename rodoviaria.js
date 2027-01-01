@@ -23,12 +23,22 @@ function onibusDeLado(c, x, y, s, emp) {   // (x, y) = meio, no chão
   [-19, 18].forEach(a => { R(c, x + a - 4, y - 5, 9, 7, O); R(c, x + a - 1, y - 3, 3, 3, '#c8c8d4'); });
   R(c, s > 0 ? x + 27 : x - 29, y - 8, 2, 3, '#fff6a0'); R(c, s > 0 ? x - 29 : x + 27, y - 8, 2, 3, '#e83838');
 }
+// na rua de cima para baixo o ônibus é visto um pouco de cima: teto curtinho e a frente (descendo) ou a traseira (subindo)
+function onibusEmPe(c, x, y, s, cor, faixa) {
+  const O = '#24243a', J = '#bfe4f8', topo = y - 16;
+  disc(c, x, y + 16, 8, 2, 'rgba(0,0,0,.2)');
+  R(c, x - 7, topo, 15, 31, O); R(c, x - 6, topo + 1, 13, 14, cor); R(c, x - 3, topo + 4, 7, 8, faixa); R(c, x - 2, topo + 6, 5, 4, '#c8ccd8');   // teto
+  R(c, x - 6, topo + 16, 13, 14, cor); R(c, x - 5, topo + 17, 11, 7, J); R(c, x, topo + 17, 1, 7, O); R(c, x - 6, topo + 25, 13, 2, faixa);   // a face, com o vidro
+  const luz = s > 0 ? '#fff6a0' : '#e83838'; R(c, x - 5, topo + 28, 3, 2, luz); R(c, x + 3, topo + 28, 3, 2, luz);
+  R(c, x - 6, topo + 31, 3, 2, O); R(c, x + 4, topo + 31, 3, 2, O);
+  R(c, x - 8, topo + 18, 1, 4, O); R(c, x + 8, topo + 18, 1, 4, O);   // retrovisores
+}
 const _veiculoAntesDoOnibus = veiculo;
 veiculo = function (c, q) {
   if (q.tipo === 'lixo') return caminhaoDeLixo(c, q);
+  if (q.tipo === 'onibus' && q.vert) return onibusEmPe(c, q.fixo, Math.round(q.p), q.sentido, q.emp ? EMPRESAS[q.emp][1] : q.cor, q.emp ? EMPRESAS[q.emp][2] : '#f4f4f8');
   if (q.tipo !== 'onibus' || !q.emp) return _veiculoAntesDoOnibus(c, q);
-  if (!q.vert) return onibusDeLado(c, Math.round(q.p), q.fixo + 4, q.sentido, q.emp);
-  _veiculoAntesDoOnibus(c, Object.assign({}, q, { cor: EMPRESAS[q.emp][1] })); R(c, q.fixo - 2, Math.round(q.p) - 12, 5, 24, EMPRESAS[q.emp][2]);
+  onibusDeLado(c, Math.round(q.p), q.fixo + 4, q.sentido, q.emp);
 };
 function caminhaoDeLixo(c, q) {
   const O = '#24243a', J = '#bfe4f8', s = q.sentido, len = q.len, x = Math.round(q.p), y = q.fixo + 4;
