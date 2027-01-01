@@ -409,7 +409,8 @@ function cenaDaSaida(c) {
   for (let x = 4; x < W; x += 12) R(c, x, 70, 2, 12, '#5a6270'); R(c, 0, 72, W, 1, '#5a6270'); R(c, 0, 77, W, 1, '#5a6270');
   R(c, 0, 82, W, 30, '#6a6e7a'); R(c, 0, 82, W, 2, '#d8d0c0'); for (let x = 0; x < W; x += 30) R(c, x, 97, 16, 2, '#f8d95e');
   placaEstrada(c, 44, 66, P5[0]);
-  c.save(); c.translate(Math.round(-40 + f * (W + 80)), 100); c.scale(1.5, 1.5); drawCarrinho(c, 0, 0, 'lado'); c.restore();
+  const volta = viagem.car && viagem.car.s === 'volta';   // saiu pela esquerda: atravessa da direita para a esquerda, na pista de cima
+  c.save(); c.translate(Math.round(volta ? W + 40 - f * (W + 80) : -40 + f * (W + 80)), volta ? 95 : 100); c.scale(1.5, 1.5); drawCarrinho(c, 0, 0, volta ? 'volta' : 'lado'); c.restore();
   if (noite) R(c, 0, -EX, W, EX + 112, 'rgba(8,12,48,.4)');
   R(c, 0, 112, W, 48, '#24243a'); R(c, 2, 114, W - 4, 44, '#fffaf0'); Font.draw(c, 'Saindo da cidade...', 10, 121, '#303040'); Font.draw(c, P5[1], 10, 134, '#6a6a88');
 }
