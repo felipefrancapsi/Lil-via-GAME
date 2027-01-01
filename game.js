@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v136';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v137';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -766,8 +766,33 @@ async function cookMenu(list, who, verb, ach, starId, fx) {
   const hits = await timing({ theme: 'bolo', title: r.n.toUpperCase(), ings: r.i });
   add(Object.assign({ fome: 10 + hits * 4, diversao: 12 + hits * 3, carinho: 8 }, fx || {})); grant(ach); grant('cozinha'); burst('heart', 4, place.lx, 70);
   await say(hits >= r.i.length - 1 ? r.n + ' ficou uma delícia! Todo mundo quis repetir.' : hits >= 1 ? r.n + ' ficou gostoso, só um pouquinho bagunçado!' : 'Ops, caiu tudo no chão! Mas foi muito divertido, e a gente limpa juntos.', { who });
+  if (hits >= 1) await provar(r, who);
   const nota = hits >= r.i.length ? 3 : hits >= r.i.length / 2 ? 2 : 1, tinha = S.col.receita[r.n] || 0; if (nota > tinha) S.col.receita[r.n] = nota; if (!tinha) await say('Receita nova no caderno: ' + r.n + '! ' + '★'.repeat(nota));
   await rewardStars(starId, 1 + hits); await conferirColecao('receita');
+}
+// o prato pronto na mesa e a Lilívia provando, de colherada
+async function provar(r, who) {
+  const t0 = T; overlay = c => pratoPronto(c, r, T - t0);
+  const nham = setInterval(() => sfx('eat'), 900);
+  try { sfx('good'); burst('heart', 4, 120, 40); await say('Prontinho: ' + r.n.toLowerCase() + '! A Lilívia pegou a colher. Nham, nham!', { who }); }
+  finally { clearInterval(nham); overlay = null; }
+}
+function pratoPronto(c, r, t) {
+  const X = 120, vai = (t % 48) / 48, sobe = vai < .5 ? vai * 2 : 2 - vai * 2, falta = Math.max(.25, 1 - t / 500);
+  R(c, 0, 0, W, 112, '#f9e6b0'); R(c, 0, 80, W, 32, '#c89858'); R(c, 0, 80, W, 3, '#a87838');
+  R(c, X - 18, 58, 36, 30, '#f7f4ee'); R(c, X - 18, 58, 36, 3, '#cfe0cc');
+  c.save(); c.translate(X, 8); c.scale(3, 3); drawHead(c, 0, 0, { w: 16, h: 17, style: 'pig', pw: 4, ph: 6, mood: 'happy', bow: S.bow, eating: sobe > .7, t: T }); c.restore();
+  const salada = r.n === 'Salada de frutas', acai = r.ic === 'acai', cores = salada ? ['#e8404a', '#f8c830', '#8a48b8', '#78c848', '#f88a30'] : ['#5a2a68', '#e8404a', '#f8f0d8', '#78c848'];
+  if (salada || acai || r.ic === 'drop') {   // na tigela
+    const q = Math.round(26 * falta); disc(c, X, 90, 34, 7, '#24243a'); disc(c, X, 90, 32, 6, acai ? '#4a1a58' : salada ? '#ffe8a0' : '#e8a848');
+    for (let i = 0; i < q; i++) { const x = X - 26 + (i * 19) % 52, y = 84 + (i * 7) % 8; disc(c, x, y, 4, 3, '#24243a'); disc(c, x, y, 3, 2, cores[i % cores.length]); }
+    for (let k = 0; k < 16; k++) { const m = 34 - Math.round(k * k / 14); R(c, X - m, 92 + k, m * 2 + 1, 1, k < 2 ? '#8ad0f0' : '#4a90d0'); }
+  } else {   // no prato
+    disc(c, X, 100, 40, 9, '#24243a'); disc(c, X, 100, 38, 8, '#ffffff'); disc(c, X, 99, 28, 5, '#e8f0f4'); big(c, r.ic, X - 16, 74, 4);
+  }
+  const hx = X + 30 - sobe * 28, hy = 86 - sobe * 38;   // a colher: da tigela até a boca
+  for (let k = 0; k < 18; k++) R(c, Math.round(hx + k), Math.round(hy + k * .5), 3, 3, '#c8c8d8'); disc(c, hx, hy, 5, 3, '#e8e8f4'); if (vai < .55) disc(c, hx, hy - 2, 3, 2, cores[(t / 48 | 0) % cores.length]);
+  disc(c, hx + 17, hy + 9, 5, 4, P.skin);
 }
 // ----- melodia, oração e terço -----
 const PAI_NOSSO = 'Pai nosso, que estais no céu, santificado seja o vosso nome; venha a nós o vosso reino; seja feita a vossa vontade, assim na terra como no céu. O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal. Amém.';
