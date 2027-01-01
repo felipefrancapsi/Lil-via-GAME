@@ -29,7 +29,7 @@ let _cal = null, _calDia = '';
 function calHoje() { const k = diaReal(hojeDela()) + JSON.stringify((S && S.niver) || 0); if (k !== _calDia) { _calDia = k; _cal = calendario(); } return _cal; }
 const festasDeHoje = () => calHoje().filter(x => x.hoje);
 const festasDaSemana = () => calHoje().filter(x => x.vale);
-const enfeiteDaEpoca = () => { if (_decorTeste !== undefined) return _decorTeste; const v = festasDaSemana(), n = v.find(x => !/^niver/.test(x.id)); return n ? n.id : v.length ? 'niver' : ehNatal() ? 'natal' : null; };   // os enfeites de Natal ficam o mês todo
+const enfeiteDaEpoca = () => { if (_decorTeste !== undefined) return _decorTeste; if (ehViradaDoAno()) return 'anonovo'; const v = festasDaSemana(), n = v.find(x => !/^niver/.test(x.id)); return n ? n.id : v.length ? 'niver' : ehNatal() ? 'natal' : null; };   // os enfeites de Natal ficam o mês todo
 let _decorTeste;
 
 // ---------- enfeites da casa ----------
@@ -43,10 +43,16 @@ const bandeirinhas = (c, y0) => { for (let i = 0; i < 20; i++) { const x = i * 1
 const ovo = (c, x, y, a, b) => { disc(c, x, y, 4, 5, a); R(c, x - 3, y - 1, 7, 1, b); R(c, x - 3, y + 2, 7, 1, b); };
 function drawDecor(c, id) {
   if (!id) return;
-  if (id === 'natal' || id === 'anonovo') {
+  if (id === 'anonovo') {   // sem árvore: balões brancos e dourados, fogos e o ano que está entrando
+    const d = hojeDela(), ano = String(d.getFullYear() + (d.getMonth() === 11 ? 1 : 0)), px = mode === 'place' ? 164 : 92;
+    [[46, 16, '#f8d048'], [196, 12, '#ffffff'], [128, 20, '#f8d048']].forEach(([x, y, k], i) => { const f = ((T + i * 37) % 90) / 90; if (f < .7) for (let j = 0; j < 10; j++) { const a = j / 10 * 6.283, r = 4 + f * 18; R(c, x + Math.cos(a) * r, y + Math.sin(a) * r * .7, 2, 2, k); } });
+    [[-16, 46, '#ffffff'], [-6, 38, '#f8c840'], [28, 44, '#ffffff'], [38, 36, '#f8c840']].forEach(([a, y, k], i) => { const yy = y + Math.round(Math.sin(T / 20 + i * 2) * 2); R(c, px + a, yy + 7, 1, 88 - yy, '#b8b0c0'); disc(c, px + a, yy, 6, 7, '#8a7a4a'); disc(c, px + a, yy, 5, 6, k); });
+    const w = Font.width('FELIZ ' + ano) + 10; R(c, 120 - (w >> 1) - 1, 3, w + 2, 13, '#8a6a20'); R(c, 120 - (w >> 1), 4, w, 11, '#fffaf0'); Font.draw(c, 'FELIZ ' + ano, 125 - (w >> 1), 6, '#8a6a20');
+    for (let i = 0; i < 22; i++) { const b = (i * 37 + T * .5) % 100; R(c, (i * 61) % 238, b, 2, 2, ['#f8d048', '#ffffff', '#c8d0e0'][i % 3]); }
+  }
+  if (id === 'natal') {
     for (let i = 0; i < 30; i++) { const x = i * 8, y = 2 + Math.round(Math.sin(i / 29 * Math.PI * 4) ** 2 * 6); disc(c, x + 4, y, 5, 2, '#2f8a4a'); if (i % 3 === 1) disc(c, x + 4, y + 3, 2, 2, ['#e83a4a', '#f8d048', '#e8f0f8'][(i / 3 | 0) % 3]); }
     const px = mode === 'place' ? 164 : 92, k = mode === 'place' ? 1.5 : 1; drawPinheiro(c, px, 92, k); presenteBox(c, px - 20, 98, '#e84a5a', '#ffe04a'); presenteBox(c, px + 8, 99, '#4a8ae0', '#ffffff', 9);
-    if (id === 'anonovo') for (let i = 0; i < 16; i++) { const b = (i * 37 + T * .5) % 100; R(c, (i * 61) % 238, b, 2, 2, ['#f8d048', '#ffffff', '#c8d0e0'][i % 3]); }
   }
   if (id === 'junina') { bandeirinhas(c, 3); [[88, 30], [178, 18]].forEach(([x, y], i) => { const yy = y + Math.round(Math.sin(T / 24 + i) * 2); for (let j = 0; j < 7; j++) R(c, x - j, yy + j, j * 2 + 1, 1, '#f8c830'); for (let j = 0; j < 7; j++) R(c, x - 6 + j, yy + 7 + j, 13 - j * 2, 1, '#e84a5a'); R(c, x - 1, yy + 13, 3, 3, '#ffb040'); }); R(c, 74, 90, 18, 9, '#d8a058'); R(c, 74, 90, 18, 2, '#f0c888'); for (let i = 0; i < 6; i++) disc(c, 76 + i * 3, 89, 2, 2, '#fffaf0'); }
   if (id === 'pascoa') { R(c, 72, 92, 26, 9, '#c89050'); R(c, 72, 92, 26, 2, '#e8b878'); ovo(c, 78, 89, '#f48ab4', '#fff'); ovo(c, 86, 88, '#7ac0f0', '#f8e05a'); ovo(c, 93, 89, '#b48ae4', '#fff'); for (let i = 0; i < 9; i++) { ovo(c, 12 + i * 27, 9 + (i % 2) * 3, ['#f8b0c8', '#a8d8f8', '#f8e08a'][i % 3], '#fff'); R(c, 12 + i * 27, 0, 1, 5 + (i % 2) * 3, '#c8b8a8'); } }

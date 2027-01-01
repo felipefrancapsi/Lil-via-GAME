@@ -257,7 +257,8 @@ function drawPraca(c) {
   [[16, 24], [36, 40], [14, 54]].forEach(([a, b]) => arvore(x + a, y + b));
   [[24, 55], [50, 55], [110, 55]].forEach(([a, b]) => { R(c, x + a, y + b - 5, 18, 2, '#c8955a'); R(c, x + a, y + b, 18, 3, '#a87a50'); [2, 14].forEach(k => R(c, x + a + k, y + b + 3, 2, 3, '#5a3a2a')); }); [[60, 6], [180, 52], [114, 10]].forEach(([a, b]) => { disc(c, x + a + 6, y + b + 3, 9, 4, '#4a9a5a'); florzinhas(c, x + a, y + b); });
   const ef = typeof enfeiteDaEpoca === 'function' && S ? enfeiteDaEpoca() : null;
-  if (ef === 'natal' || ef === 'anonovo') drawPinheiro(c, x + 44, y + 58, 1.2);
+  if (ef === 'natal') drawPinheiro(c, x + 44, y + 58, 1.2);
+  if (ef === 'anonovo') [[112, '#ffffff'], [121, '#f8c840'], [130, '#ffffff'], [139, '#f8c840']].forEach(([a, k], i) => { const yy = y + 18 + (i % 2) * 6; R(c, x + a, yy + 5, 1, 20, '#8a8294'); disc(c, x + a, yy, 5, 6, '#8a7a4a'); disc(c, x + a, yy, 4, 5, k); });
   if (ef === 'junina' || ef === 'carnaval') for (let i = 0; i < 16; i++) { const px = x + 70 + i * 8, py = y + 4 + Math.round(Math.sin(i / 15 * Math.PI) * 6), k = ['#e84a5a', '#f8c830', '#3a8ae0', '#3ab070'][i % 4]; R(c, px, py, 8, 1, '#8a7a6a'); R(c, px + 1, py + 1, 5, 4, k); }
   const t = 'PRAÇA DE ALFENAS', tw = Font.width(t) + 4; R(c, x + 104 - (tw >> 1) - 1, y + h + 1, tw + 2, 11, '#24243a'); R(c, x + 104 - (tw >> 1), y + h + 2, tw, 9, '#fffaf0'); Font.draw(c, t, x + 106 - (tw >> 1), y + h + 3, '#303040');
 }

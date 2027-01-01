@@ -611,7 +611,8 @@ PLACES.academia = async function () {
   ].concat(bebe ? [{ t: 'Pietro', who: 'PIETRO', ach: 'amigos', a: AMIGOS.pietro }] : []));
 };
 // casa da Dudinha, com o Tio KaDu e a Tia Carol. No Natal tem árvore para enfeitar
-const ehNatal = () => { const d = hojeDela(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 6); };
+const ehNatal = () => hojeDela().getMonth() === 11;
+const ehViradaDoAno = () => { const d = hojeDela(); return d.getMonth() === 0 && d.getDate() <= 6; };
 const anoDaArvore = () => { const d = hojeDela(); return d.getFullYear() - (d.getMonth() === 0 ? 1 : 0); };
 const minhasBolas = () => S && S.arvore && S.arvore.ano === anoDaArvore() && Array.isArray(S.arvore.b) ? S.arvore.b : [];
 const COR_BOLA = ['#c8202c', '#f0b828', '#ffffff', '#4a9ae8', '#e878b0'];
