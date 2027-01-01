@@ -132,6 +132,9 @@ const MUSICAS_DA_MISSA = [
   ['Canto das oferendas', [392, 440, 494, 523, 0, 587, 523, 494, 440, 0, 494, 523, 587, 523, 494, 0, 440], .28],
   ['Canto da comunhão', [659, 0, 587, 523, 0, 587, 659, 0, 659, 698, 659, 587, 0, 523, 494, 523, 0], .34]
 ];
+// cada música da missa dura 10 segundos: a melodia se repete no mesmo ritmo e termina na primeira nota
+const DUR_NA_MISSA = 10;
+const emDezSegundos = (notas, passo) => { const n = Math.round(DUR_NA_MISSA / passo), L = Array.from({ length: n }, (_, i) => notas[i % notas.length]); L[n - 1] = notas[0]; return L; };
 const JEITOS_NA_MISSA = [['Bater palminhas', 'palmas'], ['Cantar junto', 'grito'], ['Mandar beijo', 'maos']];
 
 async function missaComBanda() {
@@ -143,8 +146,9 @@ async function missaComBanda() {
       const ops = calma ? [['Juntar as mãozinhas', null], ['Ouvir quietinha', null], ['Cantar baixinho', 'grito']] : JEITOS_NA_MISSA;
       const i = await choose(ops.map(x => x[0]), { cols: 1, cancel: false, prompt: nome + ': e a Lilívia?' });
       o.toca = true; o.gesto = (ops[Math.max(0, i)] || ops[0])[1]; A = {};
-      if (o.gesto === 'palmas') for (let j = 0; j < 8; j++) tone(900, .03, 'square', .025, j * passo * 2);
-      await playMelody(notas, passo); o.toca = false; o.gesto = null; sfx('heart'); await wait(300);
+      const musica = emDezSegundos(notas, passo);
+      if (o.gesto === 'palmas') for (let j = 0; j * 2 < musica.length; j++) tone(900, .03, 'square', .025, j * passo * 2);
+      await playMelody(musica, passo); o.toca = false; o.gesto = null; sfx('heart'); await wait(300);
     }
     o.gesto = 'palmas';
     await say('No fim, o Papaleco olhou para o banco e sorriu: "Toquei pensando em você, filha."', { who: 'PAPALECO' });

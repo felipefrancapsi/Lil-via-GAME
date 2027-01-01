@@ -79,7 +79,7 @@ async function missa() {
     }
     await say('O Papaleco e a banda tocaram o canto. A Lilívia acompanhou: "aaaa... amém!"');
     semRelogio = true; cenaDaBanda({ onde: 'igreja', modo: 'som', toca: true, gesto: 'palmas' });
-    try { await playMelody(HINO, .28); } finally { overlay = null; semRelogio = false; }
+    try { await playMelody(emDezSegundos(HINO, .28), .28); } finally { overlay = null; semRelogio = false; }
     burst('note', 5, place.lx, 60);
     await say('A paz de Cristo! A Lilívia mandou beijo para o banco inteiro.');
     await say('Vem cá receber a bênção. Deus te guarde, pequena.', { who: 'PADRE RHILTON' });
