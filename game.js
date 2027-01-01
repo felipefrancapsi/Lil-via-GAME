@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v174';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v175';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1646,13 +1646,13 @@ async function homeVolta() {
 
 // ---------- tela de título ----------
 function drawTitle(c) {
-  R(c, 0, 0, W, H, '#241c4e');
-  for (let y = 0; y < 100; y += 4) R(c, 0, y, W, 4, ['#241c4e', '#2c2260', '#382a72', '#4a3584', '#614094', '#7a4aa0'][Math.min(5, y / 20 | 0)]);
-  for (let i = 0; i < 40; i++) { const x = (i * 53) % 240, y = (i * 29) % 90; if (((T + i * 13) % 80) < 60) R(c, x, y, 1 + (i % 2), 1 + (i % 2), i % 3 ? '#fff8c0' : '#ffd0e8'); }
-  disc(c, 214, 22, 12, 12, '#fff2b0'); disc(c, 218, 19, 10, 10, '#7a4aa0');
+  R(c, 0, 0, W, H, '#0E0C1F');
+  for (let y = 0; y < 128; y += 4) R(c, 0, y, W, 4, ['#0E0C1F', '#131027', '#1D1838', '#272048', '#3A3060', '#4a3a72'][Math.min(5, y / 20 | 0)]);
+  for (let i = 0; i < 40; i++) { const x = (i * 53) % 240, y = (i * 29) % 90 + 2;   /* nunca na linha 0: ela se estica até o alto da tela */ if (((T + i * 13) % 80) < 60) R(c, x, y, 1 + (i % 2), 1 + (i % 2), i % 3 ? '#fff8c0' : '#ffd0e8'); }
+  disc(c, 214, 22, 12, 12, '#fff2b0'); disc(c, 218, 19, 10, 10, '#131027');
   R(c, 0, 128, W, 32, '#3f8f48'); R(c, 0, 128, W, 3, '#58a85c');
   disc(c, 30, 134, 40, 12, '#fff'); disc(c, 205, 138, 44, 12, '#fff');
-  c.save(); c.scale(2, 2); const ow = Font.width('O mundo da'); Font.draw(c, 'O mundo da', ((W / 2 - ow) / 2) | 0, 1, '#ffd0e8', '#241c4e'); c.restore();
+  c.save(); c.scale(2, 2); const ow = Font.width('O mundo da'); Font.draw(c, 'O mundo da', ((W / 2 - ow) / 2) | 0, 1, '#ffd0e8', '#0E0C1F'); c.restore();
   c.save(); c.scale(3, 3); const lw = Font.width('LILÍVIA'); Font.draw(c, 'LILÍVIA', ((W / 3 - lw) / 2) | 0, 8, '#fff6c8', '#a04a7a'); c.restore();
   const st = S ? curStage() : 0;
   const o = { stage: st, mood: 'happy', t: T, bow: S ? S.bow : 'verde', nails: S ? S.nails : null, hair: S ? S.hair : null };
@@ -1660,7 +1660,7 @@ function drawTitle(c) {
   c.save(); c.translate(120, 134 + bob); c.scale(2, 2);
   if (st === 0) drawBaby(c, 0, 0, o); else if (st === 1) drawCrawler(c, 0, 0, o); else drawGirl(c, 0, 0, o);
   c.restore();
-  if ((T >> 5) & 1) { const t = 'Toque ou aperte A'; Font.draw(c, t, (W - Font.width(t)) >> 1, 148, '#ffffff', '#241c4e'); }
+  if ((T >> 5) & 1) { const t = 'Toque ou aperte A'; Font.draw(c, t, (W - Font.width(t)) >> 1, 148, '#ffffff', '#0E0C1F'); }
   Font.draw(c, VERSAO, 4, 4, '#ffffff', '#383848');
 }
 async function tutorial() {
