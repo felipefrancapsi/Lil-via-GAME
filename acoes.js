@@ -920,7 +920,7 @@ PLACES.clube = async function () {
 
 // ---------- aulas ----------
 PLACES.piscina = async function () {
-  place.actors = [actor('debora', 60)];
+  place.actors = [Object.assign(actor('debora', 60), { swim: 'maio', top: '#e84a4a', shoe: '#e0b090' })];
   await say('Bem-vinda à aula de natação, Lilívia! Aqui é a professora Débora. Vamos bater as perninhas?', { who: 'PROFESSORA DÉBORA' });
   await comPessoa({ who: 'PROFESSORA DÉBORA', a: [
     ['Nadar!', async () => {

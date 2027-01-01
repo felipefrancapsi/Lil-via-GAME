@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v126';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v127';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -624,9 +624,9 @@ function drawPlace(c) {
   if (!place.hideLili) {
     const st = curStage(), hop = place.hop ? -Math.round(Math.abs(Math.sin(T / 3)) * 10) : 0;
     const al = typeof animLili === 'function' ? animLili(st) : null;
-    const po = { stage: st, swim: ['clube', 'laranjais'].includes(place.bg) ? 'biquini' : null, mood: (al && al.mood) || place.mood || mood(), eating: al ? al.eating : false, bow: S.bow, nails: S.nails, hair: S.hair, job: place.working ? S.job : null, t: T, pose: al ? al.pose : place.hop ? 'up' : (place.pose === 'idle' ? undefined : place.pose) };
+    const po = { stage: st, swim: ['clube', 'laranjais', 'piscina'].includes(place.bg) ? 'biquini' : null, mood: (al && al.mood) || place.mood || mood(), eating: al ? al.eating : false, bow: S.bow, nails: S.nails, hair: S.hair, job: place.working ? S.job : null, t: T, pose: al ? al.pose : place.hop ? 'up' : (place.pose === 'idle' ? undefined : place.pose) };
     const esc = ['clube', 'laranjais'].includes(place.bg) && place.escorrega != null ? Math.min(1, (T - place.escorrega) / 100) : null;
-    const lx = esc !== null ? 220 - esc * 72 : al ? al.x : place.lx, ly = esc !== null ? 40 + esc * 56 : al ? al.y : 108 + hop;
+    const lx = esc !== null ? 220 - esc * 72 : al ? al.x : place.lx, ly = esc !== null ? 40 + esc * 56 : al ? al.y : place.bg === 'piscina' ? (st === 0 ? 100 : 108) + hop : 108 + hop;
     const carregada = al && place.anim && ['alto', 'colo', 'ombro', 'aviao', 'album'].includes(place.anim.tipo);
     const pintar = (cc) => { if (st === 0 || (st === 1 && carregada)) drawBaby(cc, 0, 0, po); else if (st === 1) drawCrawler(cc, 0, 0, po); else drawGirl(cc, 0, 0, po); };
     if (al && al.rot) { const meio = alturaLili(st) / 2; c.save(); c.translate(lx, ly - meio); c.rotate(al.rot); drawSized(c, 0, meio, PSC[st], pintar); c.restore(); }
@@ -648,10 +648,12 @@ function drawPlace(c) {
     if (['clube', 'laranjais'].includes(place.bg) && place.boia) { const dm = DIMS[st] || { leg: 4, torso: 8 }; big(c, 'float', lx - 16, ly - 2 * (dm.leg + 2 + Math.floor(dm.torso * 0.4)) - 12, 4); }
     if (place.curativo && place.bg === 'hospital') { R(c, place.lx + 6, 108 - PSC[st] * 9, 7, 3, '#f2c090'); R(c, place.lx + 8, 108 - PSC[st] * 9, 3, 3, '#fff'); }
     if (place.pans) { c.drawImage(ICON.pan, place.lx - 30, 94 + ((T >> 3) & 1) * 2, 16, 16); c.drawImage(ICON.pan, place.lx + 16, 94 + ((T >> 3) & 1 ? 0 : 2), 16, 16); }
-    if (place.bg === 'piscina') { const dm = DIMS[st] || { leg: 4, torso: 8 }; big(c, 'float', (al ? al.x : place.lx) - 16, 108 - 2 * (dm.leg + 2 + Math.floor(dm.torso * 0.4)) - 12, 4); }
   }
   if (typeof drawFesta === 'function') drawFesta(c);
-  if (place.bg === 'piscina') R(c, 0, 76, 240, 36, 'rgba(58,168,216,.5)');
+  if (place.bg === 'piscina') {   // a água na cintura, e a boia boiando em cima dela
+    R(c, 0, 90, 240, 22, 'rgba(58,168,216,.55)'); for (let x = (T >> 3) % 16; x < 240; x += 16) R(c, x, 90, 8, 1, '#c8f0fc');
+    if (!place.hideLili) { const x = Math.round(place.lx), y = 90 + ((T >> 4) & 1); for (let i = 0; i < 56; i++) { const a = i / 56 * 6.283, s = Math.sin(a); R(c, Math.round(x + Math.cos(a) * 19) - 2, Math.round(y + s * 5) - 2, 5, s < -.35 ? 2 : 5, ((i / 7) | 0) % 2 ? '#ffffff' : '#f0506a'); } }
+  }
   box(c, 0, 112, W, 48);
 }
 async function casaDoce(d) {
