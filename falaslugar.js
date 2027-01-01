@@ -5,6 +5,7 @@
 const FALAS_LUGAR = {};
 const falasDe = (id, etapa, texto) => { (FALAS_LUGAR[id] = FALAS_LUGAR[id] || {})[etapa] = texto.trim().split('\n'); };
 const QUEM_FALA = { P: 'PAPALECO', M: 'MAMALECA', L: 'LILÍVIA' };
+let falaPendente = null;   // o lugar em que acabamos de chegar: a fala sai antes do primeiro menu
 function proximaFalaDoLugar(id) {
   const f = FALAS_LUGAR[id]; if (!f) return null;
   const etapa = Object.keys(f).map(Number).filter(k => k <= curStage()).sort((a, b) => b - a)[0];   // a mais nova que já vale

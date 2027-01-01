@@ -152,7 +152,6 @@ Object.entries(CIDADES).forEach(([cid, k]) => {
 // o que fazer num ponto turístico: as brincadeiras dele, direto
 async function noPonto(l) {
   const p = { t: l.curto, who: '', semExtras: true, a: l.acoes }; let sel = 0; place.anim = null; place.aconteceu = false; await imprevisto(true);
-  const nova = proximaFalaDoLugar(place.bg); if (nova) await say(nova.txt, { who: nova.who });
   for (; ;) {
     const ajuda = socorro(), lista = ajuda.concat(l.acoes), i = await choose(lista.map(x => x[0]).concat(['Tirar foto', 'Ir embora']), { cols: 2, start: ajuda.length ? 0 : sel, prompt: avisoSocorro(ajuda) || l.nome });
     if (i < 0 || i > lista.length) return;
