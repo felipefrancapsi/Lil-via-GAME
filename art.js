@@ -89,6 +89,7 @@ const NEEDS = [
 ];
 const big = (c, ic, x, y, s = 2) => { c.drawImage(ICON[ic], Math.round(x), Math.round(y), ICON[ic].width * s, ICON[ic].height * s); };
 
+const tirou = k => !_amigo && typeof S !== 'undefined' && !!S && !!S[k];   // colar ou brinco que ela tirou no Visual
 let _amigo = 0;   // maior que zero enquanto desenha um amiguinho: ele não usa as coisas da Lilívia
 // ---------- cabeça ----------
 function drawHead(c, cx, top, o) {
@@ -161,7 +162,7 @@ function drawHead(c, cx, top, o) {
   else if (mood === 'sleepy') { R(c, cx - 1, my, 3, 2, P.mouthIn); }
   else { R(c, cx - 1, my, 3, 1, P.mouth); }
   if (!_amigo && !o.job && typeof S !== 'undefined' && S && S.age0 >= 6 && (o.eating || mood === 'happy' || mood === 'cry')) { const dy = o.eating ? my + 1 : mood === 'cry' ? my - 1 : my + 1; R(c, cx - 1, dy, 1, 1, '#ffffff'); R(c, cx + 1, dy, 1, 1, '#ffffff'); }   // os primeiros dentinhos
-  R(c, L, top + h - 4, 1, 1, P.gold); R(c, Rr - 1, top + h - 4, 1, 1, P.gold);
+  if (!tirou('semBrinco')) { R(c, L, top + h - 4, 1, 1, P.gold); R(c, Rr - 1, top + h - 4, 1, 1, P.gold); }
   if (!_amigo && !o.swim && !o.job && typeof adornoLili === 'function') adornoLili(c, cx, top, { w, h, eyeY: o.eyeY, eyeDx: o.eyeDx, closed: o.closed, style: o.style });
 }
 
@@ -217,7 +218,7 @@ function drawGirl(c, cx, fy, o) {
   R(c, cx - 9, torsoTop, 4, 3, P.dress); R(c, cx - 9, torsoTop + 2, 4, 1, P.dressD); R(c, cx - 8, torsoTop, 1, 1, P.pearl);
   R(c, cx + 5, torsoTop, 4, 3, P.dress); R(c, cx + 5, torsoTop + 2, 4, 1, P.dressD); R(c, cx + 7, torsoTop, 1, 1, P.pearl);
   // colar rosa com anjinho
-  if (d.torso >= 9) {
+  if (d.torso >= 9 && !tirou('semColar')) {
     R(c, cx - 3, torsoTop + 2, 1, 1, P.bead); R(c, cx - 3, torsoTop + 3, 1, 1, P.beadD); R(c, cx - 2, torsoTop + 4, 1, 1, P.bead);
     R(c, cx + 2, torsoTop + 2, 1, 1, P.bead); R(c, cx + 2, torsoTop + 3, 1, 1, P.beadD); R(c, cx + 1, torsoTop + 4, 1, 1, P.bead);
     R(c, cx - 1, torsoTop + 5, 2, 1, P.beadD); R(c, cx - 1, torsoTop + 6, 2, 2, '#fbd6e4');
@@ -267,7 +268,7 @@ function drawBaby(c, cx, fy, o) {
   else if (pose === 'front' || pose === 'hug') { limb(c, cx - 8, fy - 15, cx - 4, fy - 10, P.skin, 3); limb(c, cx + 7, fy - 15, cx + 3, fy - 10, P.skin, 3); }
   else { limb(c, cx - 8, fy - 15, cx - 11, fy - 9 + f, P.skin, 3); limb(c, cx + 7, fy - 15, cx + 10, fy - 9 + (1 - f), P.skin, 3); }
   drawHead(c, cx, fy - 37, { w: 20, h: 19, style: 'tuft', mood: o.mood, bow: o.bow, closed: o.closed, eating: o.eating, eyeDx: 6, eyeY: 11, t, swim: o.swim });
-  if (!_amigo && !o.swim) {   // o colarzinho rosa com anjinho, no pescoço
+  if (!_amigo && !o.swim && !tirou('semColar')) {   // o colarzinho rosa com anjinho, no pescoço
     [[-5, -18], [-4, -17], [-3, -16], [-2, -15], [4, -18], [3, -17], [2, -16], [1, -15]].forEach(([a, b]) => R(c, cx + a, fy + b, 1, 1, P.bead)); R(c, cx - 1, fy - 15, 2, 1, P.beadD); R(c, cx - 1, fy - 14, 2, 2, '#fbd6e4');
   }
   return { top: fy - 41, h: 41, mx: 0, my: -21 };

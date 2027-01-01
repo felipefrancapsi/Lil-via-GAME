@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v178';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v179';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1301,8 +1301,9 @@ async function cuidar(k) {
 }
 const HAIRS = [['pig', 'Maria-chiquinha'], ['tail', 'Rabo de cavalo'], ['long', 'Solto'], ['bun', 'Coque']];
 async function visual() {
-  const st = curStage(), op = (st >= 5 ? HAIRS.map(h => [h[1], 'h', h[0]]) : []).concat([['Cor do laço', 'l'], ['Cor do vestido', 'v'], ['Guarda-roupa', 'g'], ['Voltar', '']]);
+  const st = curStage(), op = (st >= 5 ? HAIRS.map(h => [h[1], 'h', h[0]]) : []).concat([['Cor do laço', 'l'], ['Cor do vestido', 'v'], [S.semColar ? 'Pôr o colar' : 'Tirar o colar', 'semColar'], [S.semBrinco ? 'Pôr o brinco' : 'Tirar o brinco', 'semBrinco'], ['Guarda-roupa', 'g'], ['Voltar', '']]);
   const i = await choose(op.map(x => x[0]), { cols: 2, prompt: 'Visual da Lilívia' }), o = op[i]; if (!o || !o[1]) return; if (o[1] === 'g') { await guardaRoupa(); return; }
+  if (o[1] === 'semColar' || o[1] === 'semBrinco') { const k = o[1], coisa = k === 'semColar' ? 'o colar' : 'o brinco'; S[k] = !S[k]; add({ carinho: 3 }); sfx('good'); save(); await say(S[k] ? `A Mamaleca guardou ${coisa} na caixinha.` : `Prontinho, ${coisa} no lugar. Que graça!`); return; }
   if (o[1] === 'h') { S.hair = o[2]; add({ diversao: 8, carinho: 6 }); grant('cabelo'); burst('heart', 3, 150, 70); await say('Penteado novo! Lilívia se olhou no espelho toda orgulhosa.'); return; }
   const laco = o[1] === 'l', k = Object.keys(laco ? BOWS : VESTIDOS), nome = x => laco ? x[0].toUpperCase() + x.slice(1) : VESTIDOS[x][0];
   const c = await choose(k.map(nome), { cols: 2, prompt: laco ? 'Cor do laço' : 'Cor do vestido' }); if (c < 0) return;
