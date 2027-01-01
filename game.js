@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v121';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v122';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -331,7 +331,7 @@ function drawHome(c) {
     R(c, 0, 0, 240, 112, 'rgba(10,12,50,0.38)');
   } else {
     const m = mood(), SC = 2;
-    const o = { stage, mood: m, t: T, bow: S.bow, nails: S.nails, hair: S.hair, pose: A.pose, eating: A.eating, hop: 0, crawl: false };
+    const o = { stage, mood: m, t: T, bow: S.bow, nails: S.nails, hair: S.hair, pose: A.pose, eating: A.eating, hop: 0, crawl: false, tapete: true };
     if (m === 'happy' && T % 300 < 26) o.hop = -Math.round(Math.abs(Math.sin(T / 4)) * 3);
     if (A.hop) o.hop = -Math.round(Math.abs(Math.sin(T / 5)) * 4);
     let cx = 150, fy = 106, r;

@@ -243,7 +243,7 @@ function roupaDeBanho(c, cx, topo, alt, hw, tipo) {
 function drawBaby(c, cx, fy, o) {
   const t = o.t || 0, hop = o.hop || 0;
   fy += hop;
-  disc(c, cx, fy - 1, 30, 5, '#f7cfdc'); disc(c, cx, fy - 2, 26, 4, '#fbe3ea');
+  if (o.tapete) { disc(c, cx, fy - 1, 30, 5, '#f7cfdc'); disc(c, cx, fy - 2, 26, 4, '#fbe3ea'); }   // o tapetinho é só de casa: no colo ele voava junto
   // pernas e pés
   [-1, 1].forEach(s => { disc(c, cx + s * 7, fy - 4, 5, 3, P.skin); disc(c, cx + s * 10, fy - 3, 3, 2, P.skin); R(c, cx + s * 7 - 3, fy - 1, 6, 1, P.skinSh); });
   R(c, cx - 8, fy - 6, 1, 1, P.skinSh); R(c, cx + 7, fy - 6, 1, 1, P.skinSh);
