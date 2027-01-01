@@ -60,6 +60,7 @@ async function viverEvento(id, tipo) {
   place.mesa = null; Object.assign(place, keep);
   if (ageM() >= 6) add({ fome: 18 });
   add({ diversao: 18, carinho: 18 }); marcar('ev_' + tipo); save();
+  for (const d of donos) await ganharAmizade(PEOPLE[d].nm, 2);
 }
 // o que dá para viver nesta casa agora: o convite do dia, um aniversário cadastrado ou a hora da refeição
 function eventoAgora(id) {
@@ -108,7 +109,7 @@ setInterval(() => {
 }, 500);
 function drawGritoChuva(c, y) {
   const g = _gritoChuva; if (!g || dlg || T - g.t0 > 260) return;
-  const t = 'A chuuuuva!', w = Math.max(Font.width(t), Font.width(g.quem)) + 14, x = (W - w) >> 1, O = '#24243a';
+  const t = g.txt || 'A chuuuuva!', w = Math.max(Font.width(t), Font.width(g.quem)) + 14, x = (W - w) >> 1, O = '#24243a';
   R(c, x - 1, y - 1, w + 2, 30, O); R(c, x, y, w, 12, '#e8407a'); Font.draw(c, g.quem, x + ((w - Font.width(g.quem)) >> 1), y + 3, '#ffffff');
   R(c, x, y + 12, w, 16, '#fffaf0'); Font.draw(c, t, x + ((w - Font.width(t)) >> 1), y + 17, '#2a5a9a');
   for (let i = 0; i < 4; i++) R(c, x + (w >> 1) - 4 + i, y + 29 + i, 8 - i * 2, 1, '#fffaf0');
