@@ -23,7 +23,7 @@ PREDIOS.furnas = function (c, x, y) {
   // a margem de cima fica abaixo do asfalto: o carro passa ao lado do lago, nunca por dentro
   disc(c, x + 56, y - 28, 84, 31, '#c8b888'); disc(c, x + 56, y - 28, 80, 28, '#4aa8d8'); disc(c, x + 66, y - 33, 48, 15, '#6ac0e8');
   [[6, -44], [30, -8], [88, -48], [98, -12], [2, -22]].forEach(([a, b]) => R(c, x + a, y + b, 8, 1, '#d8f4ff'));
-  // só a água: sem ponte e sem barcos, que confundiam com a trilha ao lado
+  barco(c, x + 74 + Math.round(Math.sin(T / 60) * 10), y - 30 + Math.round(Math.sin(T / 22)));   // a barquinha passeando no lago
   R(c, x + 6, y + 6, 36, 27, '#24243a'); R(c, x + 7, y + 14, 34, 18, '#f8ecd4'); toldo(c, x, y + 8, '#2a6ab8', '#fff'); R(c, x + 18, y + 19, 12, 13, '#8a5a30');
   placa(c, x, y - 2, 'LAGO DE\nFURNAS');
 };
