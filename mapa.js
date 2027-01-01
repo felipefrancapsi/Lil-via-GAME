@@ -17,7 +17,10 @@ Object.keys(SUPER_DE).forEach(id => { NOMES_CURTOS[id] = 'MERCADO'; });
 const noPedaco = (l, x0, x1, r0, r1) => { const tx = l.x / 16, f = Math.floor(l.y / 16 / 9); return tx >= x0 && tx <= x1 + 1 && f >= r0 && f <= r1; };
 const areaDe = l => {   // o número da cidade, contando os bairros dela; -1: Alfenas e arredores
   const i = TOWN.areas.findIndex(([, x0, x1, r0, r1]) => noPedaco(l, x0, x1, r0, r1)); if (i >= 0) return i;
-  const b = TOWN.bairros.find(([, , x0, x1, r0, r1]) => noPedaco(l, x0, x1, r0, r1)); return b ? TOWN.areas.findIndex(a => a[0] === b[0]) : -1;
+  const b = TOWN.bairros.find(([, , x0, x1, r0, r1]) => noPedaco(l, x0, x1, r0, r1)); if (b) return TOWN.areas.findIndex(a => a[0] === b[0]);
+  if (l.x / 16 < 140) return -1;
+  const fila = l.y / 16 / 9, longe = a => Math.max(a[1] - l.x / 16, l.x / 16 - a[2], 0) + Math.max(a[3] - fila, fila - a[4] - 1, 0) * 99;
+  return TOWN.areas.indexOf(TOWN.areas.slice().sort((a, c) => longe(a) - longe(c))[0]);
 };
 const bairrosDe = k => k < 0 ? [] : TOWN.bairros.filter(b => b[0] === TOWN.areas[k][0]);
 const pedacoDe = l => bairrosDe(areaDe(l)).findIndex(([, , x0, x1, r0, r1]) => noPedaco(l, x0, x1, r0, r1)) + 1;   // 0: o centro da cidade

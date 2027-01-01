@@ -4,6 +4,7 @@ const EMPRESAS = { alf: ['ALFETUR', '#009241', '#ffffff'], sc: ['SANTA CRUZ', '#
   // o ônibus de cada cidade
   floramar: ['FLORAMAR', '#2a62b8', '#ffffff'], planalto: ['PLANALTO', '#e0701c', '#ffffff'], real: ['REAL', '#8a2a8a', '#ffffff'], mov: ['MOV', '#1f8a4a', '#d8dce4'],
   sorriso: ['SORRISO', '#f0b418', '#24243a'], autotrans: ['AUTOTRANS', '#c0303a', '#ffffff'], sptrans: ['SPTRANS', '#c8202c', '#ffffff'], circular: ['CIRCULAR', '#2a9a9a', '#ffffff'] };
+TAM.onibus = 60;   // o tamanho que ele é desenhado
 const MUNICIPAL = { 'ALFENAS': ['alf'], 'POÇOS DE CALDAS': ['floramar'], 'POUSO ALEGRE': ['planalto'], 'VARGINHA': ['real'], 'FRANCA': ['mov'], 'UBERLÂNDIA': ['sorriso', 'autotrans'], 'SÃO PAULO': ['sptrans'], 'PARAGUAÇU': ['circular'], 'OLÍMPIA': ['circular'] };
 
 // ---------- o ônibus com o nome da empresa (indo para a direita quando s > 0) ----------
@@ -60,6 +61,10 @@ function mobiliario() {
     for (let i = 0; i < 5; i++) { const t = T_[i % T_.length], a = t.de + 60 + ((n * 197 + i * 311) % Math.max(80, t.ate - t.de - 180));
       bichos.push({ gato: i > 2, a, larg: 60 + (i * 37) % 70, y: meioAv(t.r) + (i % 2 ? -27 : 31), x0: i * 71, v: (i % 2 ? 1 : -1) * (.18 + i * .02), cor: (i > 2 ? ['#e8a040', '#3a3a46', '#d8d4cc'] : ['#a8743a', '#e8dcc0', '#2e2a2a', '#c87838'])[(n + i) % (i > 2 ? 3 : 4)] }); }
   });
+  // sem fila: em cada faixa, os veículos começam bem afastados
+  const vez = q => q.emp ? 0 : ['lixo', 'viatura', 'ambulancia', 'bombeiro'].includes(q.tipo) ? 1 : 2, fica = [];
+  L.slice().sort((a, b) => vez(a) - vez(b)).forEach(q => { if (!fica.some(o => o.vert === q.vert && o.fixo === q.fixo && Math.abs(o.p - q.p) < (o.len + q.len) / 2 + 330)) fica.push(q); });
+  for (let i = L.length - 1; i >= 0; i--) if (!fica.includes(L[i])) L.splice(i, 1);
   return _mob = { pontos, lixeiras, bichos };
 }
 const _transitoAntesDoOnibus = transito; let _comEmpresa = false;
@@ -72,9 +77,11 @@ andarTransito = function () {
   transito().forEach(q => {
     if (q.vert) return;
     const lista = q.tipo === 'onibus' ? M.pontos : q.tipo === 'lixo' ? M.lixeiras : null; if (!lista) return;
+    const atras = d => transito().some(o => o !== q && !o.vert && o.fixo === q.fixo && (q.p - o.p) * q.sentido > 0 && (q.p - o.p) * q.sentido < (o.len + q.len) / 2 + d);
+    if (q.espera > 30 && atras(14)) q.espera = 30;   // vem gente atrás: embarca depressa e sai
     if (q.espera > 0) { q.espera--; if (!q.espera && q.tipo === 'onibus' && q.parada) q.parada.saiu = T; parados.push([q, q.p]); return; }
     const s = lista.find(s => s.fixo === q.fixo && s !== q.parada && (q.p - s.x) * q.sentido >= 0 && (q.p - s.x) * q.sentido < 3);
-    if (s) { q.parada = s; q.espera = q.tipo === 'onibus' ? 210 : 100; parados.push([q, q.p]); }
+    if (s && !atras(130)) { q.parada = s; q.espera = q.tipo === 'onibus' ? 210 : 100; parados.push([q, q.p]); }
   });
   _andarAntesDoOnibus(); parados.forEach(([q, p]) => { if (!q.re) q.p = p; });
 };
@@ -184,13 +191,6 @@ const cenaTerminalUrbano = (titulo, emps) => (c, t) => {   // o portal branco co
   ['TERMINAL DE EMBARQUE', 'E DESEMBARQUE URBANO'].forEach((s, i) => Font.draw(c, s, 91 - (Font.width(s) >> 1), 24 + i * 8, '#1a7a3a'));
   coqueiroATC(c, 196, 62, 38); R(c, 170, 46, 66, 4, '#8a94a4'); [174, 230].forEach(x => R(c, x, 50, 2, 12, '#8a94a4')); letreiroRodo(c, titulo, 3, '#009241'); plataforma(c, emps, t);
 };
-const cenaAterro = (c, t) => {
-  ceuDaqui(c); for (let x = -10; x < 250; x += 46) { disc(c, x, 52, 34, 16, '#5a9a5a'); }
-  R(c, 0, 58, 240, 54, '#b8845a'); [[60, 78, 52, 18], [150, 72, 40, 14], [206, 84, 34, 12]].forEach(([x, y, w, h]) => { disc(c, x, y, w, h, '#8a6a4a'); disc(c, x, y - 4, w - 8, h - 6, '#9a7a58'); for (let i = 0; i < 16; i++) R(c, x - w + 10 + (i * 23) % (2 * w - 22), y - 8 + (i * 7) % 12, 3, 2, ['#f4f4f8', '#3a6ad0', '#d8403a', '#3a9a58', '#f2c230'][i % 5]); });
-  for (let i = 0; i < 4; i++) { const x = (t * (.4 + i * .1) + i * 63) % 260 - 10, y = 16 + i * 8 + Math.sin(t / 20 + i) * 3; R(c, x - 3, y, 3, 1, '#24243a'); R(c, x, y + 1, 1, 1, '#24243a'); R(c, x + 1, y, 3, 1, '#24243a'); }
-  c.save(); c.translate(120, 98); c.scale(1.5, 1.5); caminhaoDeLixo(c, { p: 0, fixo: -6, sentido: 1, len: 38, vert: false }); c.restore();
-  letreiroRodo(c, 'ATERRO SANITÁRIO', 3, '#5a6a2a');
-};
 const usados = [];
 function tomarLote(ordem) {   // troca uma casa de enfeite por um lugar de verdade
   const v = TOWN.vizinhas.filter(q => !usados.includes(q)).sort(ordem)[0]; if (!v) return null;
@@ -206,7 +206,6 @@ function loteVago(x0, x1, filas, s1, m = 7) {   // onde não há casa de enfeite
 }
 const LIXO_NA_LIXEIRA = ['Jogar o lixo na lixeira', 'Ela segurou o papelzinho com as duas mãos, andou até a lixeira e... acertou! Todo mundo bateu palma.', 'S'];
 const ACOES_DA_RODOVIARIA = [['Ver os ônibus', 'Passou um, passou outro. Para cada ônibus ela dava tchau, e o motorista respondia com a buzina.', 'B'], ['Comprar passagem', 'A Mamaleca pediu duas passagens e meia. A meia era ela, e não gostou da conta.', 'C'], ['Pão de queijo', 'Pão de queijo de rodoviária, quentinho. Ela cheirou e lambeu os dedinhos.', 'F', 'f'], LIXO_NA_LIXEIRA];
-const ACOES_DO_ATERRO = [['Ver o caminhão', 'O caminhão levantou a caçamba devagarinho. Ela abriu a boca e não fechou mais.', 'S'], ['Aprender a separar', 'Papel no azul, vidro no verde, plástico no vermelho, lata no amarelo. Ela pôs o sapato no azul.', 'S'], ['Dar tchau aos garis', 'Os garis deram tchau de volta e buzinaram. Novos melhores amigos.', 'C']];
 function criarParada(id, lote, nome, placaDele, cena, mini, acoes, fala) {
   if (!lote) return;
   noMapaComercio(id, lote[0], lote[1], 0, placaDele, mini); NOMES_CURTOS[id] = placaDele.replace('\n', ' '); PLACE_NAMES[id] = nome; CENAS[id] = cena;
@@ -227,18 +226,31 @@ function criarParada(id, lote, nome, placaDele, cena, mini, acoes, fala) {
 const miniRodoviaria = (c, x, y) => { R(c, x - 2, y + 10, 52, 5, '#b8442e'); R(c, x, y + 15, 48, 17, '#f0e8d8'); for (let i = 4; i < 44; i += 10) R(c, x + i, y + 19, 6, 9, '#7ab0d0'); c.save(); c.translate(x + 22, y + 33); c.scale(.6, .6); onibusDeLado(c, 0, 0, 1, 'sc'); c.restore(); };
 const miniUrbano = (c, x, y) => { R(c, x - 2, y + 9, 52, 23, '#f4f4f0'); R(c, x + 2, y + 13, 44, 3, '#1a7a3a'); for (let i = 4; i < 44; i += 10) R(c, x + i, y + 20, 6, 12, '#5a7a8a'); c.save(); c.translate(x + 22, y + 34); c.scale(.6, .6); onibusDeLado(c, 0, 0, 1, 'alf'); c.restore(); };
 const miniTiete = (c, x, y) => { for (let i = 0; i < 3; i++) disc(c, x + 8 + i * 16, y + 14, 9, 6, i % 2 ? '#d8d8dc' : '#c4c4cc'); R(c, x - 1, y + 14, 50, 18, '#a8a4a0'); for (let i = 3; i < 46; i += 8) R(c, x + i, y + 20, 5, 10, '#5a7a92'); };
-const miniAterro = (c, x, y) => { disc(c, x + 16, y + 28, 20, 9, '#8a6a4a'); disc(c, x + 38, y + 30, 13, 7, '#9a7a58'); for (let i = 0; i < 12; i++) R(c, x + 2 + (i * 19) % 44, y + 24 + (i * 5) % 9, 3, 2, ['#f4f4f8', '#3a6ad0', '#d8403a', '#3a9a58'][i % 4]); };
+const miniIluminar = (c, x, y) => { R(c, x - 2, y + 9, 52, 23, '#24243a'); R(c, x - 1, y + 10, 50, 21, '#fff6e0'); R(c, x - 1, y + 10, 50, 4, '#f8a81a'); [2, 13, 24, 35].forEach(a => painelSolar(c, x + a, y + 2)); R(c, x + 5, y + 18, 14, 9, '#7ab0d0'); R(c, x + 30, y + 18, 9, 13, '#8a5a3a'); disc(c, x + 45, y + 3, 4, 4, '#ffd830'); };
+const cenaIluminar = (c, t) => {
+  R(c, 0, 0, 240, 112, '#fff4dc'); R(c, 0, 76, 240, 36, '#c8c4bc'); R(c, 0, 76, 240, 3, '#9a968e'); sinal(c, 14, 24, 60, 40, isNight() ? '#2a2c5a' : '#bfe4f8'); disc(c, 56, 34, 7, 7, '#ffd830');
+  [150, 176, 202].forEach(x => [22, 44].forEach(y => { c.save(); c.translate(x, y); c.scale(2.4, 2.2); painelSolar(c, 0, 0); c.restore(); })); letreiroRodo(c, 'ILUMINAR - ENERGIA SOLAR', 3, '#d8860a');
+};
 (function abrirParadas() {
   const dist = (v, x, y) => Math.hypot(v[0] - x, (v[1] - y) * 2), deAlfenas = v => v[0] < TOWN.fim && v[1] < FILA * TOWN.filas;
   const perto = (x, y) => (a, b) => (deAlfenas(b) - deAlfenas(a)) || dist(a, x, y) - dist(b, x, y);
+  const obra = OBRAS_SOL.findIndex(o => o.cidade === 'ALFENAS'), casaDaObra = obra < 0 ? null : TOWN.vizinhas.find(v => v[0] * 16 === OBRAS_SOL[obra].x && v[1] * 16 === OBRAS_SOL[obra].y);
+  if (casaDaObra) { usados.push(casaDaObra); TOWN.vizinhas.splice(TOWN.vizinhas.indexOf(casaDaObra), 1); OBRAS_SOL.splice(obra, 1); }
+  criarParada('iluminar', casaDaObra || tomarLote(perto(53, 20)), 'Iluminar, onde o Tio Nilson trabalha', 'ILUMINAR', cenaIluminar, miniIluminar, [], '');
+  PLACES.iluminar = async function () {
+    place.lx = 200; place.actors = [actor('papaleco', 22), actor('mamaleca', 60), actor('nilson', 128)];
+    await say('Bora lá! Chegou a visita mais iluminada da Iluminar!', { who: 'TIO NILSON' });
+    await comQuem([{ t: 'Tio Nilson', who: 'TIO NILSON', a: [['Ver as placas', 'O Tio Nilson mostrou a placa que guarda o sol. Ela encostou o dedinho e olhou para cima, procurando o dono da luz.', 'S'],
+      ['Ajudar o tio', 'Ela entregou a chave de brinquedo na hora certa. "Essa ajudante eu contrato!", disse o tio.', 'C'], ['Acender a luz', 'Ela apertou o botão e a lâmpada acendeu. Apagou, acendeu, apagou... dez vezes.', 'A']] }]);
+    place.lx = 190;
+  };
   criarParada('terminal_urbano', tomarLote(perto(53, 20)), 'Terminal dos ônibus da cidade (Alfenas)', 'TERMINAL\nURBANO', cenaTerminalUrbano('ALFETUR - CENTRO', ['alf', 'alf']), miniUrbano, ACOES_DA_RODOVIARIA, 'O terminal da Alfetur, pertinho da prefeitura. Daqui sai ônibus para a cidade toda!');
   criarParada('rodo_alfenas', tomarLote(perto(118, 2)), 'Rodoviária de Alfenas', 'RODOVIÁRIA', cenaRodoviaria('ALFENAS', ['sc', 'gar']), miniRodoviaria, ACOES_DA_RODOVIARIA, 'A rodoviária! É aqui que chegam os ônibus de viagem.');
-  criarParada('aterro', tomarLote(perto(0, 53)), 'Aterro sanitário de Alfenas', 'ATERRO\nSANITÁRIO', cenaAterro, miniAterro, ACOES_DO_ATERRO, 'Longe da cidade fica o aterro. É para cá que o caminhão traz o lixo de todo mundo.');
-  const naCidade = (cidade, canto) => {
+  const naCidade = cidade => {
     const q = TOWN.pedacos.find(p => p[0] === cidade); if (!q) return null;
     const [, x0, x1, r0, r1, s1] = q, dentro = v => v[0] >= x0 && v[0] < x1 && v[1] >= r0 * FILA && v[1] < (r1 + 1) * FILA;
-    const alvo = canto ? x0 + 2 : s1 - 4, linha = (canto ? r1 : r0) * FILA + 2;
-    const v = TOWN.vizinhas.some(v => dentro(v) && !usados.includes(v)) ? tomarLote((p, o) => (dentro(o) - dentro(p)) || dist(p, alvo, linha) - dist(o, alvo, linha)) : loteVago(x0, x1, canto ? [r1, r0, r0 + 1, r0 + 2] : [r0, r1, r0 + 1, r0 + 2], alvo + 6);
+    const alvo = s1 - 4, linha = r0 * FILA + 2;
+    const v = TOWN.vizinhas.some(v => dentro(v) && !usados.includes(v)) ? tomarLote((p, o) => (dentro(o) - dentro(p)) || dist(p, alvo, linha) - dist(o, alvo, linha)) : loteVago(x0, x1, [r0, r1, r0 + 1, r0 + 2], alvo + 6);
     return v && dentro(v) ? v : null;
   };
   // [sufixo, cidade, nome curto, empresas de viagem, como chama a rodoviária]
@@ -252,8 +264,129 @@ const miniAterro = (c, x, y) => { disc(c, x + 16, y + 28, 20, 9, '#8a6a4a'); dis
     ['uber', 'UBERLÂNDIA', 'UBERLÂNDIA', ['com', 'gar'], 'A rodoviária de Uberlândia, a Castelo Branco!']].forEach(([s, cidade, curto, emps, fala]) => {
     const tiete = s === 'sp';
     criarParada('rodo_' + s, naCidade(cidade), tiete ? 'Terminal Rodoviário do Tietê' : 'Rodoviária de ' + curto, tiete ? 'RODOVIÁRIA\nTIETÊ' : 'RODOVIÁRIA', tiete ? cenaTiete : cenaRodoviaria(curto, emps), tiete ? miniTiete : miniRodoviaria, ACOES_DA_RODOVIARIA, fala);
-    // o aterro de cada cidade, no canto mais afastado
-    criarParada('aterro_' + s, naCidade(cidade, true), 'Aterro sanitário de ' + (tiete ? 'São Paulo' : curto), 'ATERRO\nSANITÁRIO', cenaAterro, miniAterro, ACOES_DO_ATERRO, 'Longe do centro fica o aterro. É para cá que o caminhão traz o lixo.');
   });
   [['pouso', 'POUSO ALEGRE', 'planalto'], ['uber', 'UBERLÂNDIA', 'sorriso']].forEach(([s, cidade, emp]) => criarParada('terminal_' + s, naCidade(cidade), 'Terminal Central dos ônibus', 'TERMINAL\nCENTRAL', cenaTerminalUrbano('TERMINAL CENTRAL', [emp, emp === 'sorriso' ? 'autotrans' : emp]), miniUrbano, ACOES_DA_RODOVIARIA, 'O Terminal Central! Os ônibus da cidade param todos aqui.'));
+  [PLACAS_SOL, OBRAS_SOL].forEach(L => { for (let i = L.length - 1; i >= 0; i--) if (usados.some(v => Math.abs(v[0] * 16 - L[i].x) < 70 && Math.abs(v[1] * 16 - L[i].y) < 50)) L.splice(i, 1); });
 })();
+
+// ---------- na saída da cidade, o carro passa pelo aterro e só então abre o mapa ----------
+let _saindo = 0;
+function cenaDaSaida(c) {
+  const f = Math.min(1, (performance.now() - _saindo) / 3600), noite = isNight();
+  R(c, 0, -EX, W, EX + 112, noite ? '#2a2c5a' : '#bfe6fa'); nuvens(c, -EX + 8, .1, .7);
+  disc(c, 30, 40, 90, 34, '#6aaa6a'); disc(c, 220, 44, 100, 38, '#5a9a5a'); R(c, 0, 40, W, 72, '#8ac870');
+  // o aterro grande: os degraus gramados, os drenos e a célula do dia
+  [[236, 52], [204, 40], [170, 28], [134, 16], [96, 4]].forEach(([w, y], n) => { R(c, 118 - w / 2 - 5, y + 8, w + 10, 6, '#3f7a42'); R(c, 118 - w / 2, y - 4, w, 13, n % 2 ? '#6ab85a' : '#7ac862'); });
+  [70, 104, 140, 170].forEach(x => { R(c, x, -14, 2, 18, '#c8ccd8'); R(c, x - 2, -15, 6, 2, '#5a6270'); });
+  R(c, 118, 50, 122, 26, '#a87a52'); disc(c, 180, 66, 52, 10, '#8a6444'); for (let i = 0; i < 30; i++) R(c, 136 + (i * 23) % 92, 59 + (i * 7) % 12, 3, 2, ['#f4f4f8', '#3a6ad0', '#d8403a', '#3a9a58'][i % 4]);
+  const m = Math.sin(T / 20) * 10; R(c, 196 + m, 52, 16, 9, '#f2c230'); R(c, 200 + m, 45, 8, 8, '#24243a'); R(c, 201 + m, 46, 6, 6, '#bfe4f8'); R(c, 192 + m, 55, 3, 10, '#5a6270'); R(c, 196 + m, 61, 18, 4, '#24243a');
+  caminhaoDeLixo(c, { p: 150 - m, fixo: 66, sentido: 1, len: 38, vert: false });
+  for (let i = 0; i < 5; i++) { const x = (T * (.4 + i * .1) + i * 53) % 260 - 10, y = -24 + i * 7 + Math.sin(T / 20 + i) * 3; R(c, x - 3, y, 3, 1, '#24243a'); R(c, x, y + 1, 1, 1, '#24243a'); R(c, x + 1, y, 3, 1, '#24243a'); }
+  for (let x = 4; x < W; x += 12) R(c, x, 70, 2, 12, '#5a6270'); R(c, 0, 72, W, 1, '#5a6270'); R(c, 0, 77, W, 1, '#5a6270');
+  R(c, 0, 82, W, 30, '#6a6e7a'); R(c, 0, 82, W, 2, '#d8d0c0'); for (let x = 0; x < W; x += 30) R(c, x, 97, 16, 2, '#f8d95e');
+  placaEstrada(c, 44, 66, 'ATERRO');
+  c.save(); c.translate(Math.round(-40 + f * (W + 80)), 100); c.scale(1.5, 1.5); drawCarrinho(c, 0, 0, 'lado'); c.restore();
+  if (noite) R(c, 0, -EX, W, EX + 112, 'rgba(8,12,48,.4)');
+  R(c, 0, 112, W, 48, '#24243a'); R(c, 2, 114, W - 4, 44, '#fffaf0'); Font.draw(c, 'Saindo da cidade...', 10, 121, '#303040'); Font.draw(c, 'Olha o aterro: é grandão!', 10, 134, '#6a6a88');
+}
+const _mapaSemSaida = drawMapaEscolha;
+drawMapaEscolha = function (c) { if (viagem.tela === 'saida') cenaDaSaida(c); else _mapaSemSaida(c); };
+async function passarPeloAterro() {
+  const v = viagem, toque = tapHandler; v.tela = 'saida'; v.rota = null; tapHandler = null; _saindo = performance.now(); sfx('ok');
+  await wait(3600); tapHandler = toque;
+}
+
+// ---------- Fama, a cidade vizinha, na beira do lago de Furnas ----------
+const LONGE = { fama: { k: 9, nome: 'FAMA', min: 35 } };
+const longeDe = k => Object.keys(LONGE).find(id => LONGE[id].k === k);
+REGIAO[9] = [[.77, .24], [.79, .16]]; ROTAS[9] = [-1, 9]; _regiaoCv = null;
+
+// o lago largo, o outro lado com árvores
+const lagoDeFama = (c, t, ate = 112) => {
+  ceuDaqui(c); disc(c, 40, 46, 70, 9, '#5a9a5a'); disc(c, 130, 47, 80, 7, '#6aaa6a'); disc(c, 215, 45, 60, 10, '#4a8a52');
+  R(c, 0, 46, 240, ate - 46, isNight() ? '#2a5a8a' : '#6ab4d8'); for (let i = 0; i < 22; i++) R(c, (i * 47 + (t >> 3)) % 232, 50 + (i * 13) % Math.max(10, ate - 54), 7, 1, '#c8ecff');
+};
+const deque = (c, y, cor = '#b88a58') => { R(c, 0, y, 240, 112 - y, cor); R(c, 0, y, 240, 3, '#8a6238'); for (let x = 0; x < 240; x += 20) R(c, x, y + 3, 1, 112 - y, '#8a6238'); };
+const arvoreDeFama = (c, x, y) => { R(c, x - 2, y - 14, 4, 15, '#7a4a30'); disc(c, x, y - 20, 11, 10, '#2f7a48'); disc(c, x - 4, y - 23, 6, 5, '#5aaa62'); };
+// a matriz azul-clara, de torre única com relógio e ponta branca, na praça de pedra
+function igrejaDeFama(c, x, y, s = 1) {   // (x, y) = pé da porta
+  c.save(); c.translate(x, y); c.scale(s, s);
+  const az = '#bcd8ee', br = '#f8f8f4', O = '#24243a', vd = '#7a3a34';
+  R(c, -41, -31, 82, 32, O); R(c, -40, -30, 80, 30, az); R(c, -40, -30, 80, 3, br); R(c, -40, -3, 80, 3, '#9a968e');
+  [-33, -23, 19, 29].forEach(a => { R(c, a - 1, -21, 7, 15, br); R(c, a, -20, 5, 13, '#5a6a92'); R(c, a + 1, -23, 3, 3, br); });
+  R(c, -15, -55, 30, 56, O); R(c, -14, -54, 28, 54, az); [-14, 12].forEach(a => R(c, a, -54, 2, 54, br)); R(c, -14, -32, 28, 2, br);
+  R(c, -5, -16, 10, 16, br); R(c, -4, -15, 8, 15, vd); R(c, -3, -19, 6, 4, br); R(c, -2, -18, 4, 3, vd); [-11, 7].forEach(a => { R(c, a, -14, 4, 14, br); R(c, a + 1, -13, 2, 13, vd); });
+  R(c, -4, -45, 8, 11, br); R(c, -3, -44, 6, 10, '#5a6a92'); disc(c, 0, -50, 3, 3, O); disc(c, 0, -50, 2, 2, br); R(c, 0, -51, 1, 2, O);
+  for (let i = 0; i < 22; i++) { const w = Math.max(1, Math.round(13 * (1 - i / 22))); R(c, -w, -56 - i, w * 2, 1, i % 7 === 0 ? '#c8ccd4' : br); }
+  R(c, 0, -83, 1, 6, O); R(c, -2, -81, 5, 1, O); [-14, 12].forEach(a => { R(c, a, -60, 2, 6, br); });
+  for (let i = 0; i < 4; i++) { R(c, -16 - i * 3, i * 2, 32 + i * 6, 2, i % 2 ? '#c8bca8' : '#ded4c0'); }
+  c.restore();
+}
+const casaraoDeFama = (c, x, y) => { R(c, x - 1, y - 27, 36, 28, '#24243a'); R(c, x, y - 26, 34, 26, '#e0ccac'); R(c, x - 3, y - 32, 40, 6, '#b85a3e'); R(c, x, y - 35, 34, 3, '#a84a32'); [4, 14, 24].forEach(a => { R(c, x + a, y - 22, 6, 7, '#6a8aa0'); R(c, x + a, y - 10, 6, 10, '#7a5a3a'); }); };
+const barDaRita = (c, x, y) => { R(c, x - 31, y - 25, 62, 5, '#a8482e'); for (let i = 0; i < 62; i += 8) R(c, x - 31 + i, y - 20, 4, 3, '#f4e8d8'); [-29, 27].forEach(a => R(c, x + a, y - 20, 2, 20, '#7a5230')); R(c, x - 22, y - 10, 44, 10, '#c89a64'); R(c, x - 22, y - 10, 44, 2, '#7a5230'); const n = 'BAR DA RITA'; R(c, x - (Font.width(n) >> 1) - 3, y - 36, Font.width(n) + 6, 11, '#24243a'); Font.draw(c, n, x - (Font.width(n) >> 1), y - 34, '#fff6c0'); };
+const flutuante = (c, x, y) => { R(c, x - 24, y, 48, 5, '#8a8e9a'); R(c, x - 22, y + 5, 10, 3, '#3a6ad0'); R(c, x + 12, y + 5, 10, 3, '#3a6ad0'); [-20, 18].forEach(a => R(c, x + a, y - 14, 2, 14, '#5a6270')); R(c, x - 23, y - 19, 46, 5, '#f2c230'); for (let a = -20; a < 20; a += 5) R(c, x + a, y - 6, 1, 6, '#c8ccd8'); R(c, x - 22, y - 6, 44, 1, '#c8ccd8'); };
+const jetski = (c, x, y, s, t) => { R(c, x - s * 20, y + 2, 14, 2, '#ffffff'); R(c, x - 11, y - 3, 23, 6, '#24243a'); R(c, x - 10, y - 2, 21, 4, '#e83838'); R(c, x + s * 5, y - 7, 5, 5, '#24243a'); R(c, x - 5, y - 6, 9, 4, '#24243a'); disc(c, x - s * 2, y - 14, 3, 3, '#e8b896'); R(c, x - s * 2 - 3, y - 11, 6, 7, '#f8861a'); };
+Object.assign(CENAS, {
+  fama: (c, t) => { lagoDeFama(c, t, 80); flutuante(c, 152 + Math.round(Math.sin(t / 90) * 12), 66); jetski(c, (t >> 1) % 280 - 20, 54, 1, t);
+    R(c, 0, 72, 240, 40, '#d8c8a8'); for (let y = 76; y < 112; y += 7) for (let x = (y % 14) ? 0 : 6; x < 240; x += 13) R(c, x, y, 11, 1, '#b8a684'); R(c, 0, 72, 240, 2, '#6aaa8a');
+    arvoreDeFama(c, 66, 80); igrejaDeFama(c, 106, 84, .9); barDaRita(c, 170, 86); },
+  fama_igreja: (c, t) => { lagoDeFama(c, t, 86); R(c, 0, 80, 240, 32, '#d8c8a8'); for (let y = 84; y < 112; y += 7) for (let x = (y % 14) ? 0 : 6; x < 240; x += 13) R(c, x, y, 11, 1, '#b8a684'); casaraoDeFama(c, 178, 80); arvoreDeFama(c, 78, 84); igrejaDeFama(c, 128, 84, 1.05); },
+  fama_rita: (c, t) => { lagoDeFama(c, t, 74); jetski(c, 40, 62, 1, t); deque(c, 72); c.save(); c.translate(128, 80); c.scale(1.4, 1.4); barDaRita(c, 0, 0); c.restore(); [[78, 96], [180, 96]].forEach(([x, y]) => { R(c, x - 9, y, 19, 3, '#f4f4f8'); R(c, x, y + 3, 2, 9, '#8a8e9a'); disc(c, x - 3, y - 2, 2, 2, '#f8c030'); R(c, x + 2, y - 4, 3, 4, '#e8505a'); }); },
+  fama_flutuante: (c, t) => { lagoDeFama(c, t, 78); igrejaDeFama(c, 34 - (t >> 4) % 20, 48, .4); jetski(c, 250 - (t % 300), 58, -1, t); deque(c, 76, '#a8a49c'); [6, 60, 176, 232].forEach(x => R(c, x, 30, 3, 46, '#5a6270')); R(c, 0, 24, 240, 8, '#f2c230'); R(c, 0, 62, 240, 2, '#c8ccd8'); for (let x = 4; x < 240; x += 14) R(c, x, 62, 1, 14, '#c8ccd8'); disc(c, 206, 66, 7, 7, '#f8861a'); disc(c, 206, 66, 3, 3, '#6ab4d8'); },
+  fama_jetski: (c, t) => { lagoDeFama(c, t, 88); jetski(c, (t * 1.4) % 300 - 30, 58, 1, t); jetski(c, 270 - (t % 330), 72, -1, t); deque(c, 86); c.save(); c.translate(132, 90); c.scale(2.2, 2.2); jetski(c, 0, 0, -1, t); c.restore(); },
+  fama_pesca: (c, t) => { lagoDeFama(c, t, 82); arvoreDeFama(c, 14, 62); const b = Math.sin(t / 12) > 0 ? 1 : 0; [[126, 64], [160, 72]].forEach(([x, y], i) => { c.fillStyle = '#3a3a46'; c.beginPath(); c.moveTo(x - 46, 84); c.lineTo(x, 40 + i * 8); c.lineTo(x + 1, 41 + i * 8); c.lineTo(x - 44, 84); c.fill(); R(c, x, 40 + i * 8, 1, y - 40 - i * 8, '#f4f4f8'); disc(c, x, y + b, 2, 2, '#e83838'); }); const p = (t % 260); if (p < 40) { const y = 72 - Math.sin(p / 40 * Math.PI) * 18; R(c, 176 + p / 3, y, 9, 4, '#a8b8c8'); R(c, 184 + p / 3, y - 1, 3, 6, '#8a9ab0'); } deque(c, 80); }
+});
+const LUGARES_DE_FAMA = [
+  ['fama_igreja', 'A igreja do lago', 'A Matriz do Sagrado Coração de Jesus, azulzinha, olhando para a água.', [['Ver a torre', 'Ela olhou lá para cima até quase cair para trás. "Alto!", diz o dedinho.', 'C'], ['Subir a escadaria', 'Um degrau, mais um, mais um... no último ela bateu palma para ela mesma.', 'A', 'h'], ['Rezar um pouquinho', 'Juntou as mãozinhas no banco da igreja. Depois disse "amém" bem alto, e a igreja toda sorriu.', 'C']]],
+  ['fama_rita', 'Bar da Rita', 'O Bar da Rita, na beira do lago. Mesa com vista para a água!', [['Comer peixinho', 'A Mamaleca separou um pedacinho sem espinha. Aprovadíssimo.', 'C'], ['Suco geladinho', 'Suco na mão, pé balançando, olho no lago. Vida boa.', 'B'], ['Ver os barcos chegarem', 'Um barco encostou para o almoço. Ela recebeu todo mundo com tchau.', 'S']]],
+  ['fama_flutuante', 'Passeio de flutuante', 'Todo mundo de colete! O flutuante vai passear pelo lago de Furnas.', [['Colocar o colete', 'Colete afivelado. Ela virou uma bolinha laranja muito séria.', 'C'], ['Olhar a água', 'No colo e bem segura, ela viu a espuma do barco e não piscou.', 'S'], ['Apitar com o capitão', 'FOOOM! Ela levou um susto, pensou... e pediu de novo.', 'A']]],
+  ['fama_jetski', 'Jet-ski', 'Os jet-skis no píer. O de vocês está desligado e amarrado: aqui é só para brincar de piloto.', [['Brincar de piloto', 'No colo do Papaleco, com o jet desligado, ela segurou o guidão e fez "vrummm" com a boca.', 'C'], ['Ver passar', 'Passou um jet levantando água. Ela apontou e gritou: "Uaaau!"', 'S'], ['Tchau para o piloto', 'Deu tchau e o piloto respondeu com uma buzinada.', 'B']]],
+  ['fama_pesca', 'Pescaria', 'Silêncio que o peixe escuta! Pescaria na beira do lago.', [['Segurar a varinha', 'A varinha de brinquedo puxou! Era uma folha. Comemoraram igual.', 'C'], ['Ver o peixe pular', 'Um peixe pulou bem na frente. Ela olhou para o Papaleco como quem diz "viu aquilo?"', 'S'], ['Soltar o peixinho', 'Peixinho na água de volta. "Tchau, peixe. Vai pra casa."', 'C']]]];
+PLACE_NAMES.fama = 'Fama, na beira do lago de Furnas'; NOMES_CURTOS.fama = 'FAMA'; VIAGEM.fama = LONGE.fama.min;
+LUGARES_DE_FAMA.forEach(([id, nome]) => { PLACE_NAMES[id] = nome; });
+CAR_DEST.fama = [['PAPALECO', 'Fama é aqui do lado! Vidro aberto para sentir o vento do lago.'], ['MAMALECA', 'Olha pela janela, filha.']];
+CAR_VOLTA.fama = [['MAMALECA', 'Voltando para Alfenas, com cheirinho de lago no cabelo.'], ['PAPALECO', 'Bi-bi! Tchau, Fama.']]; CAR_CHEGADA.fama = 'Chegamos em Fama! Olha o tamanho desse lago!';
+PLACES.fama = async function () {
+  place.actors = [actor('papaleco', 18), actor('mamaleca', 48)]; place.lx = 216;
+  await say('Chegamos em Fama, vizinha de Alfenas, na beira do lago de Furnas!', { who: 'PAPALECO' });
+  const menu = async (titulo, acoes) => {
+    const ajuda = socorro(), n = ajuda.length, r = await choose(ajuda.map(a => a[0]).concat(acoes, 'Tirar foto'), { cols: 2, prompt: avisoSocorro(ajuda) || titulo });
+    if (r >= 0 && r < n) { await ajuda[r][1](); return -2; }
+    if (r >= 0 && r - n === acoes.length) { await tirarFoto(); await flushAch(); await conferirDesejo(); return -2; }
+    return r - n;
+  };
+  for (; ;) {
+    const k = await menu('Onde vamos em Fama?', LUGARES_DE_FAMA.map(l => l[1]).concat('Ir embora'));
+    if (k === -2) continue; if (k < 0 || k >= LUGARES_DE_FAMA.length) break;
+    const [id, nome, fala, lista] = LUGARES_DE_FAMA[k];
+    await fadeTo(1); place.bg = id; place.lx = 216; await fadeTo(0); await say(fala, { who: 'MAMALECA' });
+    for (; ;) {
+      const L = daIdade(lista), i = await menu(nome, L.map(a => a[0]).concat('Voltar'));
+      if (i === -2) continue; if (i < 0 || i >= L.length) break;
+      await fazerAcao({ who: 'MAMALECA', t: nome, semExtras: true }, L[i]);
+    }
+    await fadeTo(1); place.bg = 'fama'; place.lx = 216; await fadeTo(0);
+  }
+  place.lx = 190;
+};
+ICONE_CIDADE[9] = (c, x, y) => { disc(c, x + 2, y - 1, 19, 5, '#24243a'); disc(c, x + 2, y - 1, 18, 4, '#58b8e8'); igrejaDeFama(c, x - 6, y - 3, .34); R(c, x + 7, y - 3, 12, 3, '#a8582e'); R(c, x + 12, y - 15, 1, 12, '#4a3020'); for (let i = 0; i < 8; i++) R(c, x + 13, y - 14 + i, i, 1, '#ffffff'); };
+const _regiaoSemLonge = drawRegiao;
+drawRegiao = function (c) {
+  _regiaoSemLonge(c);
+  const v = viagem;
+  Object.values(LONGE).forEach(({ k, nome }) => {
+    const [x, y] = pontoRegiao(k), sel = v.cidade === k;
+    if (sel) { c.globalAlpha = .55 + .25 * Math.sin(T / 10); disc(c, x, y - (compacto() ? 0 : 6), compacto() ? 14 : 24, compacto() ? 9 : 15, '#fff6a0'); c.globalAlpha = 1; }
+    if (compacto()) { disc(c, x, y, 5, 5, '#24243a'); disc(c, x, y, 4, 4, '#ffffff'); disc(c, x, y, 2, 2, '#e8407a'); } else ICONE_CIDADE[k](c, x, y);
+    placaNome(c, nome, x, y + 4, sel ? '#e8407a' : '#2a6aa8', '#ffffff');
+  });
+};
+const _textoSemLonge = textoRegiao;
+textoRegiao = function () { const id = longeDe(viagem.cidade); return id ? [LONGE[id].nome, 'Pertinho de Alfenas, no lago.'] : _textoSemLonge(); };
+const _montarSemLonge = montarViagem;
+montarViagem = function (id, volta, trecho) {
+  const v = _montarSemLonge(id, volta, trecho), L = !trecho && LONGE[id]; if (!L) return v;
+  v.total = 420; v.titulo = 'Indo para ' + (volta ? 'ALFENAS' : L.nome); v.coisas = v.coisas.filter(q => q.w < v.total - 90);
+  v.placas = [[60, volta ? L.nome : 'ALFENAS', -1], [250, volta ? 'ALFENAS' : L.nome, 1]];
+  return v;
+};

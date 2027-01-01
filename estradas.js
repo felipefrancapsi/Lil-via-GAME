@@ -125,7 +125,8 @@ function drawBotaoMapa(c) {
   for (let i = 0; i < 5; i++) R(c, x + 7 + i, y + 4 + i, 1, 9 - i * 2, '#e8407a'); Font.draw(c, 'VIAJAR', x + 17, y + 5, '#303040');
 }
 // até onde o carro vai: um pouco além dos lugares da cidade; passando disso, é a saída para outra cidade
-function limitesDaCidade() { const m = viagem._lim; if (m && m.k === viagem.cidade) return m.r; viagem._lim = { k: viagem.cidade, r: limitesDe(lugaresDaCidade(), Array.from({ length: bairrosDe(viagem.cidade).length + 1 }, (_, p) => p)) }; return viagem._lim.r; }
+function limitesDaCidade() { const m = viagem._lim; if (m && m.k === viagem.cidade) return m.r; viagem._lim = { k: viagem.cidade, r: limitesDe(lugaresDaCidade(), Array.from({ length: bairrosDe(viagem.cidade).length + 1 }, (_, p) => p)) };
+  if (viagem.cidade < 0) viagem._lim.r[2] = (TOWN.rio + 6) * 16;  /* Alfenas acaba logo depois da ponte */ return viagem._lim.r; }
 const limitesDoBairro = (p = viagem.pedaco) => limitesDe(lugaresDoBairro(p), [p]);
 function limitesDe(L, pedacos) {
   const xs = L.map(l => l.x), ys = L.map(l => l.y);
@@ -177,7 +178,9 @@ function andarPara(car, x, y) {
 }
 // a cada quadro: as setas seguradas dirigem; sem elas, o carro segue o caminho escolhido com o toque
 function dirigir(dt) {
-  const v = viagem, car = v.car; if (v.tela !== 'cidade' || v.parado || dlg || menuUI) return;
+  const v = viagem, car = v.car;
+  v.quieto = andandoOCarro() ? 0 : (v.quieto || 0) + 1; v.encostado = v.quieto > 25;
+  if (v.tela !== 'cidade' || v.parado || dlg || menuUI) return;
   const dx = held.right - held.left, dy = held.down - held.up, antes = [car.x, car.y];
   if (dx || dy) {
     v.rota = null; v.chegarEm = null;
@@ -219,7 +222,7 @@ function irParaOPonto(x, y) {
 }
 function irParaASaida() {   // VIAJAR: o carro vai pela avenida até o fim dela mais perto
   const v = viagem, car = v.car, [x0, , x1] = limitesDaCidade();
-  v.chegarEm = 'saida'; v.perto = null; v.parado = false; const fim = car.x - x0 < x1 - car.x ? x0 : x1; v.rota = rotaDeCarro([car.x, car.y], [clamp(fim, car.x - 620, car.x + 620), avDe(car.y)]); sfx('ok');   // cidade comprida: pega a estrada na primeira saída
+  v.chegarEm = 'saida'; v.perto = null; v.parado = false; const fim = car.x - x0 < x1 - car.x ? x0 : x1; v.rota = rotaDeCarro([car.x, car.y], [v.cidade < 0 && x1 - car.x < 1300 ? x1 : clamp(fim, car.x - 620, car.x + 620), avDe(car.y)]); sfx('ok');   // cidade comprida: pega a estrada na primeira saída
 }
 // põe o carro na cidade i: em Alfenas sai de casa; nas outras, chega pela rua de baixo
 function estacionar(i, p) {
@@ -396,7 +399,7 @@ function drawEstrada(c) {
 function drawFaixaDaViagem(c) {
   const v = viagem, y = -EX + 3, f = Math.min(1, v.d / v.total);
   R(c, 3, y, 234, 24, '#24243a'); R(c, 4, y + 1, 232, 22, '#fffaf0');
-  const nome = v.de !== undefined ? nomeDaCidade(v.de) + ' para ' + nomeDaCidade(v.volta ? -1 : v.area) : v.volta ? 'Voltando para casa' : v.area >= 0 ? 'Alfenas para ' + nomeDaCidade(v.area) : 'Passeio em Alfenas';
+  const nome = LONGE[v.id] ? (v.volta ? LONGE[v.id].nome + ' para ALFENAS' : 'Alfenas para ' + LONGE[v.id].nome) : v.de !== undefined ? nomeDaCidade(v.de) + ' para ' + nomeDaCidade(v.volta ? -1 : v.area) : v.volta ? 'Voltando para casa' : v.area >= 0 ? 'Alfenas para ' + nomeDaCidade(v.area) : 'Passeio em Alfenas';
   Font.draw(c, nome, 9, y + 4, '#303040');
   if (v.km) { const falta = Math.ceil(v.km * (1 - f)) + ' km'; Font.draw(c, falta, 231 - Font.width(falta), y + 4, '#b05a10'); }
   R(c, 10, y + 16, 220, 3, '#c8c8d8'); R(c, 10, y + 16, Math.round(220 * f), 3, '#e8407a');
@@ -443,7 +446,7 @@ function acharNaEstrada(x, y) {
 async function viagemNaEstrada(id, volta, trecho) {
   // a estrada só aparece de uma cidade para outra: dentro da mesma cidade a família chega direto
   const saiDe = trecho ? trecho.de : volta ? areaDoLugar(id) : -1, vaiPara = trecho ? trecho.para : volta ? -1 : areaDoLugar(id);
-  if (saiDe === vaiPara) { viagem = null; gastarTanque(1); sfx('ok'); await wait(500); return; }
+  if (saiDe === vaiPara && !LONGE[id]) { viagem = null; gastarTanque(1); sfx('ok'); await wait(500); return; }
   viagem = montarViagem(id, volta, trecho);
   await fadeTo(1); mode = 'mapa'; await fadeTo(0);
   const v = viagem; let chegar = false;

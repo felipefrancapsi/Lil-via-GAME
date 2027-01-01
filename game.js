@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v158';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v159';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1431,7 +1431,7 @@ async function chegouEmCasa() {
 async function carPasseio(alvo, dirigiu, seguindo) {
   if (!seguindo) place.novos = [];
   const st = curStage();
-  const dest = destinosDeCarro().concat(TOWN.pontos.some(p => p.id === alvo) ? [alvo] : []);
+  const dest = destinosDeCarro().concat(TOWN.pontos.some(p => p.id === alvo) || LONGE[alvo] ? [alvo] : []);
   const i = alvo ? dest.indexOf(alvo) : await choose(dest.map(d => PLACE_NAMES[d]).concat(['Voltar']), { cols: 1, rows: 8, prompt: 'Passeio de carro: para onde?' });
   if (i < 0 || i >= dest.length) return;
   const id = dest[i];
@@ -1442,7 +1442,7 @@ async function carPasseio(alvo, dirigiu, seguindo) {
   };
   const vizinho = ['rayssa', 'casa_livia', 'casa_henry'].includes(id) && !dirigiu;   // os vizinhos da rua: vai a pé, sem carro
   if (vizinho) { marcar('passeio'); const f = sortear('cd:' + id, CAR_DEST[id]); await say(f[1], { who: f[0] }); }
-  else if (dirigiu) {   // já veio dirigindo pelo mapa: é só descer do carro
+  else if (dirigiu && !LONGE[id]) {   // já veio dirigindo pelo mapa: é só descer do carro
     marcar('passeio'); if (!cidadeDe(id) && seguindo !== 'missao') viajar(id); else if (cidadeDe(id) && seguindo === 'mapa') passar(15);
   } else {
   marcar('passeio'); viajar(id);

@@ -370,7 +370,7 @@ function townBackground() {
   drawEstacionados(c); drawParque(c);
   if (typeof drawCidades === 'function') drawCidades(c);
   placaEstrada(c, TOWN.fim * 16 + 16, 40, 'ALFENAS');
-  TOWN.pedacos.forEach(([nome, x0, , r0]) => placaEstrada(c, (x0 - 6) * 16 + (nome.length > 12 ? -8 : 8), ((r0 + 1) * 9 + 2) * 16 + 8, nome));   // a placa na entrada de cada cidade
+  TOWN.pedacos.forEach(([nome, x0, , r0]) => placaEstrada(c, (x0 - 6) * 16 + (nome.length > 12 ? -8 : 8), ((r0 + 1) * 9 + 2) * 16 + 8, x0 === 142 ? 'VIAJAR >' : nome));   // a placa na entrada de cada cidade
   _townCv = cv; _townDe = de; return cv;
 }
 

@@ -117,7 +117,7 @@ async function escolherNoMapa(origem) {
   for (; ;) {
     const k = await nextPress(), v = viagem;
     if (v.tela === 'regiao') {
-      if (k === 'a') await trocarDeCidade(v.cidade);
+      if (k === 'a') { const id = longeDe(v.cidade); if (id) { sfx('ok'); res = id; break; } await trocarDeCidade(v.cidade); }
       else if (k === 'b') voltarParaACidade();
       else if (k === 'left' || k === 'right' || k === 'up' || k === 'down') { const n = cidadeNaDirecao(v.cidade, k); if (n !== null) { v.cidade = n; v.t0 = T; sfx('ok'); } }
       continue;
@@ -132,7 +132,7 @@ async function escolherNoMapa(origem) {
     if (k === 'fimdarua' || (k === 'chegou' && v.chegarEm === 'fimdarua')) { await escolherBairro(true); continue; }
     if (await teclaDoMapa(k)) continue;
     if (k === 'a') { if (v.perto) { sfx('ok'); res = v.perto.id; break; } irAte(v.sel); continue; }
-    if (k === 'sair' || (k === 'chegou' && v.chegarEm === 'saida')) abrirCidades();
+    if (k === 'sair' || (k === 'chegou' && v.chegarEm === 'saida')) { await passarPeloAterro(); tapHandler = toqueNoMapa; abrirCidades(); }
     else if (k === 'chegou') { if (v.chegarEm) { res = v.chegarEm.id; break; } v.parado = false; }
   }
   tapHandler = null;
@@ -149,6 +149,7 @@ function drawViagem(c) {
   const v = viagem; if (!v) return;
   if (v.estrada) { drawEstrada(c); return; }
   drawMapaEscolha(c);
+  if (v.tela === 'saida') return;   // a cena do aterro tem a própria legenda
   box(c, 0, 112, W, 48);
   if (S.letra) { legendaGrande(c, v.tela === 'regiao' ? textoRegiao()[0] : v.perto ? PLACE_NAMES[v.perto.id] : v.titulo, v.tela === 'regiao' ? 'B: voltar' : 'A: ir  B: sair'); return; }
   if (v.tela === 'regiao') { const [t, l] = textoRegiao(); Font.draw(c, t, 10, 121, '#303040'); Font.wrap(l, 222).slice(0, 1).forEach(q => Font.draw(c, q, 10, 134, '#6a6a88')); Font.draw(c, 'Toque na cidade. B: voltar', 10, 146, '#b0306a'); return; }

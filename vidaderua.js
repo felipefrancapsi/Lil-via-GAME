@@ -230,7 +230,7 @@ function transito() {
     });
     l.ruas.forEach(([t, a, b]) => {
       const x = t * 16 + 16, cruzos = []; for (let r = a; r <= b; r++) cruzos.push([meioAv(r), t + r]);
-      faixa(l.nome, true, x - 6, meioAv(a), meioAv(b), 1, cada + 60, cruzos); faixa(l.nome, true, x + 6, meioAv(a), meioAv(b), -1, cada + 60, cruzos);
+      faixa(l.nome, true, x - 8, meioAv(a), meioAv(b), 1, cada + 60, cruzos); faixa(l.nome, true, x + 8, meioAv(a), meioAv(b), -1, cada + 60, cruzos);
     });
   });
   // em cada cidade, uma viatura de ronda, uma ambulância e um caminhão dos bombeiros
@@ -243,8 +243,9 @@ function transito() {
 // ---------- o carro da família no trânsito: anda na faixa da direita e nunca passa por cima de ninguém ----------
 // onde ele é desenhado: na rua, encostado na mão direita; fora dela, onde está
 function posDoCarro(x, y, s) {
-  if (s === 'lado' || s === 'volta') { const m = avDe(y); if (Math.abs(y - m) <= 6) return { x, y: m + (s === 'lado' ? 6 : -6) }; }
-  else { const r = TOWN.ruas.find(([t]) => Math.abs(x - (t * 16 + 16)) <= 6); if (r) return { x: r[0] * 16 + 16 + (s === 'baixo' ? -6 : 6), y }; }
+  const enc = typeof viagem === 'object' && viagem && viagem.encostado;   // parado: encosta no meio-fio e deixa o trânsito passar
+  if (s === 'lado' || s === 'volta') { const m = avDe(y); if (Math.abs(y - m) <= 6) return { x, y: m + (s === 'lado' ? (enc ? 18 : 6) : (enc ? -15 : -6)) }; }
+  else { const r = TOWN.ruas.find(([t]) => Math.abs(x - (t * 16 + 16)) <= 8); if (r) return { x: r[0] * 16 + 16 + (s === 'baixo' ? -1 : 1) * (enc ? 17 : 8), y }; }
   return { x, y };
 }
 // caixas: [meio x, meio y, meia largura, meia altura]
@@ -321,8 +322,11 @@ function andarTransito() {
     }
     // sinal: a avenida para no vermelho (fase 0); a rua só anda nessa hora
     const parado = q.cruzos.some(([c, n]) => { const d = (c - frente) * q.sentido, fase = Math.floor(T / 150 + n) % 3; return d >= 22 && d < 24 + vel && (q.vert ? fase !== 0 : fase === 0); });
-    const naFrente = fila.some(o => o !== q && (o.p - q.p) * q.sentido > 0 && (o.p - q.p) * q.sentido < (o.len + q.len) / 2 + 5);
+    const naFrente = fila.some(o => o !== q && (o.p - q.p) * q.sentido > 0 && (o.p - q.p) * q.sentido < (o.len + q.len) / 2 + 22);
     if (parado || naFrente) return;
+    // não entra no cruzamento com alguém atravessado na frente
+    const aFrente = q.vert ? [q.fixo, q.p + vel * q.sentido, 6, q.len / 2] : [q.p + vel * q.sentido, q.fixo, q.len / 2, 5], aqui = caixaDoVeiculo(q);
+    if (transito().some(o => o.vert !== q.vert && bate(aFrente, caixaDoVeiculo(o)) && !bate(aqui, caixaDoVeiculo(o)))) { q.preso = (q.preso || 0) + 1; if (q.preso < 240) return; } else q.preso = 0;
     if (eu) { const n = q.vert ? [q.fixo, q.p + vel * q.sentido, 6, q.len / 2] : [q.p + vel * q.sentido, q.fixo, q.len / 2, 5]; if (bate(n, eu) && Math.hypot(n[0] - eu[0], n[1] - eu[1]) < Math.hypot((q.vert ? q.fixo : q.p) - eu[0], (q.vert ? q.p : q.fixo) - eu[1])) return; }
     q.p += vel * q.sentido;
     fimDaRua(q);
