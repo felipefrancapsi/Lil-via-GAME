@@ -98,10 +98,35 @@ async function cena(bg, actors, lx, roteiro) {
   passar(60); await fadeTo(1); place.festa = null; place.mood = null; place.hop = false; mode = antes === 'place' ? 'home' : antes; await fadeTo(0);
 }
 const par = (id, x) => Object.assign(actor(id, x), { peer: true });
+// um microtema por mês, revezando: os temas grandes ficam para o aniversário. Cada um: nome, duas cores e o desenho (centro em x, y)
+const TEMAS_MES = [
+  ['Abelhinha', ['#f2c230', '#3a2a20'], (c, x, y) => { disc(c, x - 2, y - 4, 2, 2, '#ffffff'); disc(c, x + 2, y - 4, 2, 2, '#ffffff'); disc(c, x, y, 5, 3, '#f8d048'); R(c, x - 2, y - 3, 2, 7, '#3a2a20'); R(c, x + 2, y - 3, 2, 7, '#3a2a20'); R(c, x - 5, y - 1, 1, 1, '#3a2a20'); }],
+  ['Morceguinho', ['#4a3a7a', '#f2c230'], (c, x, y) => { const k = '#241c3a'; R(c, x - 2, y - 2, 5, 5, k); R(c, x - 2, y - 4, 1, 2, k); R(c, x + 2, y - 4, 1, 2, k); [-1, 1].forEach(d => { R(c, x + d * 4 - 1, y - 2, 3, 3, k); R(c, x + d * 6, y - 1, 1, 4, k); R(c, x + d * 3, y + 1, 1, 2, k); }); R(c, x - 1, y - 1, 1, 1, '#f8e060'); R(c, x + 1, y - 1, 1, 1, '#f8e060'); }],
+  ['Frutinhas', ['#e84a5a', '#5aa86a'], (c, x, y, i) => { const k = (i || 0) % 3; if (k === 0) { disc(c, x, y, 5, 4, '#3a8a4a'); disc(c, x, y - 1, 4, 3, '#e84a5a'); R(c, x - 2, y - 1, 1, 1, '#241c1c'); R(c, x + 1, y, 1, 1, '#241c1c'); } else if (k === 1) { disc(c, x, y, 4, 4, '#f29a30'); R(c, x, y - 5, 2, 2, '#3a8a4a'); } else { [[-2, -2], [2, -2], [0, 0], [-1, 2], [2, 1]].forEach(([a, b]) => disc(c, x + a, y + b, 2, 2, '#8a4ac0')); R(c, x, y - 5, 1, 2, '#3a8a4a'); } }],
+  ['Joaninha', ['#e8303a', '#241c24'], (c, x, y) => { disc(c, x, y, 5, 4, '#e8303a'); R(c, x - 2, y - 5, 5, 2, '#241c24'); R(c, x, y - 3, 1, 8, '#241c24'); [[-3, -1], [2, -1], [-2, 2], [3, 1]].forEach(([a, b]) => R(c, x + a, y + b, 2, 2, '#241c24')); }],
+  ['Fundo do mar', ['#3a9ad0', '#f29a4a'], (c, x, y, i) => { const k = (i || 0) % 2 ? '#f29a4a' : '#3ab8c8'; disc(c, x - 1, y, 4, 3, k); R(c, x + 3, y - 1, 2, 2, k); R(c, x + 5, y - 3, 1, 6, k); R(c, x - 3, y - 1, 1, 1, '#241c24'); }],
+  ['Céu estrelado', ['#3a4a8a', '#f8d048'], (c, x, y, i) => { if ((i || 0) % 2) { disc(c, x, y, 4, 4, '#f8e8a0'); disc(c, x + 2, y - 1, 3, 3, '#3a4a8a'); } else { R(c, x - 1, y - 5, 2, 10, '#f8d048'); R(c, x - 5, y - 2, 10, 2, '#f8d048'); R(c, x - 3, y, 6, 2, '#f8d048'); R(c, x - 4, y + 3, 2, 2, '#f8d048'); R(c, x + 2, y + 3, 2, 2, '#f8d048'); } }],
+  ['Borboletas', ['#c07ad8', '#f6a6c4'], (c, x, y, i) => { const k = (i || 0) % 2 ? '#c07ad8' : '#f27aa8'; [-1, 1].forEach(d => { disc(c, x + d * 3, y - 2, 3, 2, k); disc(c, x + d * 2, y + 2, 2, 2, k); }); R(c, x, y - 3, 1, 7, '#3a2a30'); }],
+  ['Fazendinha', ['#5aa86a', '#c85a3a'], (c, x, y) => { R(c, x - 5, y - 3, 2, 2, '#241c24'); R(c, x + 4, y - 3, 2, 2, '#241c24'); R(c, x - 4, y - 4, 9, 8, '#ffffff'); R(c, x - 4, y - 4, 3, 3, '#241c24'); R(c, x - 2, y - 1, 1, 1, '#241c24'); R(c, x + 2, y - 1, 1, 1, '#241c24'); R(c, x - 3, y + 2, 7, 3, '#f6a6b4'); }],
+  ['Arco-íris', ['#4a86d0', '#e86a8a'], (c, x, y) => { ['#e8505a', '#f8c830', '#4ab870', '#4a86d0'].forEach((k, j) => { const r = 6 - j; R(c, x - r + 1, y + 3 - r, r * 2 - 1, 1, k); R(c, x - r, y + 4 - r, 1, r, k); R(c, x + r, y + 4 - r, 1, r, k); }); }],
+  ['Circo', ['#e83a4a', '#f8f0e0'], (c, x, y) => { for (let j = 0; j < 4; j++) R(c, x - j - 1, y - 4 + j, j * 2 + 3, 1, j % 2 ? '#f8f0e0' : '#e83a4a'); for (let a = -4; a < 5; a++) R(c, x + a, y, 1, 5, a & 1 ? '#f8f0e0' : '#e83a4a'); R(c, x, y - 7, 1, 3, '#8a5a38'); R(c, x + 1, y - 7, 3, 2, '#f8c830'); }],
+  ['Dinossauros', ['#4aa860', '#f2c230'], (c, x, y) => { const k = '#4aa860'; R(c, x - 3, y - 1, 7, 5, k); R(c, x + 2, y - 5, 4, 5, k); R(c, x - 6, y + 1, 3, 2, k); R(c, x - 2, y + 4, 2, 2, k); R(c, x + 2, y + 4, 2, 2, k); R(c, x - 2, y - 3, 1, 2, '#f2c230'); R(c, x, y - 3, 1, 2, '#f2c230'); R(c, x + 4, y - 4, 1, 1, '#241c24'); }],
+  ['Florzinhas', ['#f27aa8', '#f8c830'], (c, x, y, i) => { const k = ['#f27aa8', '#ffffff', '#c07ad8'][(i || 0) % 3]; [[0, -3], [-3, -1], [3, -1], [-2, 3], [2, 3]].forEach(([a, b]) => disc(c, x + a, y + b, 2, 2, k)); disc(c, x, y, 2, 2, '#f8c830'); }]
+];
+const temaDoMes = meses => TEMAS_MES[(Math.max(1, meses) - 1) % TEMAS_MES.length];
+function drawTemaNoAlto(c, f) {   // o nome do tema e o varalzinho, acima das cabeças quando a tela é alta
+  const [nome, cores, des] = TEMAS_MES[f.tema], txt = nome + ' - ' + f.idade, w = Font.width(txt) + 12;
+  const pintar = () => {
+    R(c, 119 - (w >> 1), 2, w + 2, 13, '#24243a'); R(c, 120 - (w >> 1), 3, w, 11, '#fffaf0'); Font.draw(c, txt, 120 - (Font.width(txt) >> 1), 5, '#5a3a6a');
+    for (let i = 0; i < 12; i++) { const x = i * 20 + 10, y = 21 + Math.round(Math.sin(i / 11 * Math.PI * 3) ** 2 * 5); R(c, x - 10, y - 5, 20, 1, cores[i % 2]); des(c, x, y, i); }
+  };
+  if (EX >= 34) _placas.push([30, pintar]); else pintar();
+}
 function drawFesta(c) {
   const f = place.festa; if (!f) return;
-  const cores = ['#e86a8a', '#f2c230', '#4a86d0', '#5aa86a', '#c07ad8'];
-  for (let i = 0; i < 24; i++) { const x = i * 10 + 2, y = 4 + Math.round(Math.sin(i / 23 * Math.PI * 3) ** 2 * 6); R(c, x, y, 7, 2, cores[i % 5]); R(c, x + 2, y + 2, 3, 2, cores[i % 5]); }
+  const tema = f.tema !== undefined ? TEMAS_MES[f.tema] : null;
+  const cores = tema ? [0, 1, 0, 1, 0].map(k => tema[1][k]) : ['#e86a8a', '#f2c230', '#4a86d0', '#5aa86a', '#c07ad8'];
+  if (tema) drawTemaNoAlto(c, f); else for (let i = 0; i < 24; i++) { const x = i * 10 + 2, y = 4 + Math.round(Math.sin(i / 23 * Math.PI * 3) ** 2 * 6); R(c, x, y, 7, 2, cores[i % 5]); R(c, x + 2, y + 2, 3, 2, cores[i % 5]); }
   if (f.baloes) [[14, 24], [40, 18], [200, 20], [224, 28]].forEach(([x, y], i) => { const yy = y + Math.round(Math.sin(T / 18 + i * 2) * 2); R(c, x, yy + 7, 1, 14, '#8a8aa8'); disc(c, x, yy, 6, 8, cores[i]); R(c, x - 3, yy - 4, 2, 3, 'rgba(255,255,255,.6)'); });
   // mesa
   const mx = 100; R(c, mx - 26, 100, 52, 3, '#f6c8d8'); R(c, mx - 24, 103, 48, 6, '#fbe3ee'); R(c, mx - 22, 109, 3, 3, '#8a5a38'); R(c, mx + 19, 109, 3, 3, '#8a5a38');
@@ -113,6 +138,7 @@ function drawFesta(c) {
     for (let i = 0; i < n; i++) { const x = mx - (n - 1) * 2 + i * 4; R(c, x, topo - 5, 1, 5, '#4a86d0'); R(c, x, topo - 7 - ((T >> 3) & 1), 1, 2, '#f2a020'); }
     if (!f.baloes) [-22, -18, 19, 23].forEach(d => disc(c, mx + d, 98, 2, 2, '#6a3a1a'));
   }
+  if (tema) { R(c, mx + 20, 88, 1, 12, '#8a5a38'); tema[2](c, mx + 20, 86, 0); [[14, 26], [224, 30]].forEach(([x, y], i) => { const yy = y + Math.round(Math.sin(T / 18 + i * 2) * 2); R(c, x, yy + 7, 1, 16, '#8a8aa8'); disc(c, x, yy, 7, 8, tema[1][i]); tema[2](c, x, yy, i); }); }   // enfeite da mesa e dois balões do tema
 }
 const PARABENS = [392, 392, 440, 392, 523, 494, 0, 392, 392, 440, 392, 587, 523, 0, 392, 392, 784, 659, 523, 494, 440, 0, 698, 698, 659, 523, 587, 523];
 async function festaAniversario(anos) {
@@ -129,9 +155,10 @@ async function festaAniversario(anos) {
 }
 async function festaMesversario(meses) {
   const doce = meses >= 24, idade = meses < 24 ? meses + (meses === 1 ? ' mês' : ' meses') : ageLong();
-  await cena('thamirez', [actor('thamirez', 26), actor('bruno', 52), actor('mamaleca', 148), actor('papaleco', 176)], 212, async () => {
-    place.festa = { frutas: !doce, velas: 1 }; sfx('good'); burst('heart', 6, 100, 60);
-    await say('Feliz mesversário, Lilívia! ' + idade + ' hoje! ' + (doce ? 'A titia fez bolo e docinhos pra você.' : 'A titia preparou frutinhas picadas, uma mais colorida que a outra.'), { who: 'TITIA THAMIREZ' });
+  await cena('thamirez', [actor('thamirez', 26), actor('bruno', 52), actor('mamaleca', 132), actor('papaleco', 192)], 220, async () => {
+    const tema = TEMAS_MES.indexOf(temaDoMes(meses));
+    place.festa = { frutas: !doce, velas: 1, tema, idade }; sfx('good'); burst('heart', 6, 100, 60);
+    await say('Feliz mesversário, Lilívia! ' + idade + ' hoje! O temazinho é ' + TEMAS_MES[tema][0] + '. ' + (doce ? 'A titia fez bolo e docinhos pra você.' : 'A titia preparou frutinhas picadas, uma mais colorida que a outra.'), { who: 'TITIA THAMIREZ' });
     await playMelody(PARABENS.slice(0, 13), 0.26);
     if (curStage() === 0) { add({ carinho: 30, diversao: 24, fome: 12 }); await say('A Lilívia ainda é bebezinha: olhou as frutinhas, achou lindo e ganhou a mamadeira.', { who: 'MAMALECA' }); }
     else { sfx('eat'); add({ carinho: 30, diversao: 30, fome: doce ? 16 : 30, higiene: -6 }); await say(doce ? 'Bolo, brigadeiro e muita risada. O Tio Bruno provou tudo primeiro!' : 'Banana, mamão e melão em pedacinhos. A Lilívia comeu com as duas mãos!', { who: 'TIO BRUNO' }); }
