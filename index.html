@@ -103,7 +103,18 @@
 <script src="feira.js"></script><script src="saudade.js"></script><script src="bisa.js"></script><script src="unifenas.js"></script><script src="domingo.js"></script><script src="acesso.js"></script><script src="viagens.js"></script><script src="acontece.js"></script><script src="cofre.js"></script>
 <script>
   ['gesturestart','gesturechange','dblclick'].forEach(function (e) { document.addEventListener(e, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    var tinha = !!navigator.serviceWorker.controller, nova = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (tinha) nova = true; tinha = true; });
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      var procura = function () { if (!document.hidden) reg.update().catch(function () {}); };
+      document.addEventListener('visibilitychange', procura); setInterval(procura, 300000);
+    }).catch(function () {});
+    setInterval(function () {   // só recarrega parado, sem fala, menu ou brincadeira; o progresso é salvo antes
+      if (!nova || dlg || menuUI || overlay || mini || !(mode === 'home' || mode === 'town' && !town.busy || mode === 'title')) return;
+      nova = false; if (mode !== 'title') save(); location.reload();
+    }, 2000);
+  }
 </script>
 </body>
 </html>

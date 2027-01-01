@@ -80,7 +80,7 @@ const vender = (who, coisas, bom, ruim) => async () => {
 // ---------- a feira no sábado (nos outros dias, a banca não abre) ----------
 const feiraComum = PLACES.feira;
 PLACES.feira = async function () {
-  if (!ehSabado()) { const n = noitesAteAFeira(); await say('A banca da Bisa, da Voinha e da Thamirez abre no sábado: ' + (n === 1 ? 'falta 1 noite' : 'faltam ' + n + ' noites') + '.', { who: 'MAMALECA' }); return feiraComum(); }
+  if (!ehSabado()) { const n = noitesAteAFeira(); depoisDasPessoas(() => say('A banca da Bisa, da Voinha e da Thamirez abre no sábado: ' + (n === 1 ? 'falta 1 noite' : 'faltam ' + n + ' noites') + '.', { who: 'MAMALECA' })); return feiraComum(); }
   place.lx = 204; place.actors = [actor('voinha', 16), actor('thamirez', 49), actor('bisavo', 82)];
   await say(sortear('feirasab', ['Olha quem chegou na nossa banca! Agora sim, a feira ficou completa.', 'Vem cá, minha bisneta! Guardei um lugar para você do lado do novelo.', 'Chegou a ajudante mais linda da feira!']), { who: 'BISA' });
   await carimbar('feira');

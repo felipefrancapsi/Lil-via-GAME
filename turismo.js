@@ -179,5 +179,5 @@ Object.entries(PONTOS).forEach(([id, p]) => {
   };
 });
 const pracaDeAlfenas = PLACES.praca;
-PLACES.praca = async function () { await carimbar('praca'); await pracaDeAlfenas(); };
+PLACES.praca = async function () { depoisDasPessoas(() => carimbar('praca')); await pracaDeAlfenas(); };
 ACH.push(['turista', 'Turista de Alfenas']);
