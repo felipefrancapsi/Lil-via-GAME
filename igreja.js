@@ -128,7 +128,7 @@ PLACES.saopedro = async function () {
 };
 
 // ---------- a praça de Alfenas: a fonte luminosa e a Matriz ----------
-TOWN.doors.push({ id: 'praca', x: TOWN.praca.x + 5, y: TOWN.praca.y + 2, label: 'Praça de Alfenas' });
+TOWN.doors.push({ id: 'praca', x: TOWN.praca.x + 6, y: TOWN.praca.y + 2, label: 'Praça de Alfenas' });
 PLACES.praca = async function () {
   place.ganhouTios = false; place.lx = 202; place.actors = [actor('matheus', 36), actor('amalia', 92), actor('mary', 142)];
   await say(sortear('praca1', ['Olha a minha sobrinha na praça! Que coincidência boa!', 'Vimos vocês lá da fonte! Vem cá, princesa!', 'Praça sem a Lilívia não tem graça. Chegou na hora!']), { who: 'TIO MATHEUS' });

@@ -77,7 +77,7 @@ const TOWN = {
     if (this.prefeituras.some(([, u, v, w]) => x >= u && x < u + Math.ceil(w / 16) && y >= v - 1 && y < v + 2)) return true;
     if (this.vizinhas.some(v => x >= v[0] && x < v[0] + 3 && y >= v[1] - 1 && y < v[1] + 2)) return true;
     const p = this.park; if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h) return true;
-    const m = this.praca; if (y >= m.y && y < m.y + 2 && x >= m.x + 4 && x < m.x + 7) return true; if (y === m.y + 1 && x > m.x && x < m.x + 4) return true;   // igreja e fonte da praça
+    const m = this.praca; if (y >= m.y && y < m.y + 2 && x >= m.x + 5 && x < m.x + 8) return true; if (y === m.y + 1 && x >= m.x + 2 && x < m.x + 5) return true;   // igreja e fonte da praça
     return this.arv.has(x + ',' + y);
   }
 };
@@ -244,12 +244,12 @@ function drawPraca(c) {
   const x = TOWN.praca.x * 16, y = TOWN.praca.y * 16 - 14, w = TOWN.praca.w * 16, h = 62;
   R(c, x - 2, y - 2, w + 4, h + 4, '#b8ac90'); R(c, x, y, w, h, '#e8dcc0'); for (let j = 0; j < h; j += 8) for (let i = (j / 8 & 1) * 8; i < w; i += 16) R(c, x + i, y + j, 8, 8, '#dccdac');
   // a Matriz de Alfenas: amarela com detalhes vermelhos, duas torres com cúpula, relógio e cruz
-  const ix = x + 62, iy = y + 48; R(c, ix + 10, iy - 34, 28, 35, '#24243a'); R(c, ix + 11, iy - 33, 26, 33, '#f2d488'); R(c, ix + 15, iy - 38, 18, 5, '#f2d488'); R(c, ix + 19, iy - 41, 10, 3, '#b8503a'); R(c, ix + 23, iy - 48, 2, 8, '#8a6a30'); R(c, ix + 21, iy - 46, 6, 2, '#8a6a30');
+  const ix = x + 86, iy = y + 48; R(c, ix + 10, iy - 34, 28, 35, '#24243a'); R(c, ix + 11, iy - 33, 26, 33, '#f2d488'); R(c, ix + 15, iy - 38, 18, 5, '#f2d488'); R(c, ix + 19, iy - 41, 10, 3, '#b8503a'); R(c, ix + 23, iy - 48, 2, 8, '#8a6a30'); R(c, ix + 21, iy - 46, 6, 2, '#8a6a30');
   [0, 34].forEach(a => { R(c, ix + a, iy - 46, 14, 47, '#24243a'); R(c, ix + a + 1, iy - 45, 12, 45, '#f6dc94'); R(c, ix + a + 1, iy - 45, 12, 2, '#b8503a'); R(c, ix + a + 1, iy - 27, 12, 2, '#b8503a'); R(c, ix + a + 4, iy - 40, 6, 9, '#b8503a'); R(c, ix + a + 4, iy - 17, 6, 9, '#b8503a'); disc(c, ix + a + 7, iy - 49, 6, 4, '#7a9a8a'); R(c, ix + a + 6, iy - 57, 2, 5, '#7a9a8a'); R(c, ix + a + 1, iy - 48, 12, 3, '#b8503a'); });
   disc(c, ix + 24, iy - 27, 4, 4, '#b8503a'); disc(c, ix + 24, iy - 27, 3, 3, '#ffffff'); R(c, ix + 24, iy - 29, 1, 3, '#24243a'); R(c, ix + 19, iy - 15, 10, 15, '#b8503a'); R(c, ix + 20, iy - 13, 8, 13, '#6a3a22');
   // fonte, bancos e canteiros
-  const fx_ = x + 32, fy = y + 38; disc(c, fx_, fy, 24, 10, '#8a94a4'); disc(c, fx_, fy - 1, 22, 8, '#c8d0da'); disc(c, fx_, fy - 1, 19, 6, '#5ab4e8'); R(c, fx_ - 3, fy - 16, 7, 15, '#e8e4c8'); disc(c, fx_, fy - 10, 14, 4, '#4a9a6a'); disc(c, fx_, fy - 19, 9, 4, '#4a9a6a'); [['#e8c030', -7], ['#d8403a', -2], ['#3a6ac0', 3]].forEach(([k, a]) => R(c, fx_ + a, fy - 20, 5, 3, k)); [[-7, -12], [7, -12], [-9, -6], [9, -6]].forEach(([a, b]) => R(c, fx_ + a, fy + b, 1, 5, '#e8f8ff'));
-  [[124, 52], [166, 52], [176, 22]].forEach(([a, b]) => { R(c, x + a, y + b - 5, 22, 2, '#c8955a'); R(c, x + a, y + b, 22, 3, '#a87a50'); [2, 18].forEach(k => R(c, x + a + k, y + b + 3, 2, 4, '#5a3a2a')); }); [[124, 6], [184, 44], [152, 8]].forEach(([a, b]) => { disc(c, x + a + 6, y + b + 3, 10, 5, '#4a9a5a'); florzinhas(c, x + a, y + b); });
+  const fx_ = x + 56, fy = y + 38; disc(c, fx_, fy, 24, 10, '#8a94a4'); disc(c, fx_, fy - 1, 22, 8, '#c8d0da'); disc(c, fx_, fy - 1, 19, 6, '#5ab4e8'); R(c, fx_ - 3, fy - 16, 7, 15, '#e8e4c8'); disc(c, fx_, fy - 10, 14, 4, '#4a9a6a'); disc(c, fx_, fy - 19, 9, 4, '#4a9a6a'); [['#e8c030', -7], ['#d8403a', -2], ['#3a6ac0', 3]].forEach(([k, a]) => R(c, fx_ + a, fy - 20, 5, 3, k)); [[-7, -12], [7, -12], [-9, -6], [9, -6]].forEach(([a, b]) => R(c, fx_ + a, fy + b, 1, 5, '#e8f8ff'));
+  [[5, 16], [5, 34], [5, 52]].forEach(([a, b]) => { R(c, x + a, y + b - 5, 22, 2, '#c8955a'); R(c, x + a, y + b, 22, 3, '#a87a50'); [2, 18].forEach(k => R(c, x + a + k, y + b + 3, 2, 4, '#5a3a2a')); }); [[144, 6], [184, 44], [166, 10]].forEach(([a, b]) => { disc(c, x + a + 6, y + b + 3, 10, 5, '#4a9a5a'); florzinhas(c, x + a, y + b); });
   const ef = typeof enfeiteDaEpoca === 'function' && S ? enfeiteDaEpoca() : null;
   if (ef === 'natal' || ef === 'anonovo') drawPinheiro(c, x + 190, y + 58, 1.2);
   if (ef === 'junina' || ef === 'carnaval') for (let i = 0; i < 16; i++) { const px = x + 70 + i * 8, py = y + 4 + Math.round(Math.sin(i / 15 * Math.PI) * 6), k = ['#e84a5a', '#f8c830', '#3a8ae0', '#3ab070'][i % 4]; R(c, px, py, 8, 1, '#8a7a6a'); R(c, px + 1, py + 1, 5, 4, k); }
