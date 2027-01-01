@@ -706,3 +706,18 @@ function drawCosplay(c, cx, fy, ht, tt, lt, qual) {
     disc(c, cx + 13, lt + 3, 5, 6, '#e8782a'); disc(c, cx + 14, lt + 8, 3, 3, '#fbf4e8');                                // rabo
   }
 }
+
+// o Tio Bruno de entregador: mochila térmica nas costas e capacete com a viseira levantada
+const _pessoaSemEntrega = drawPerson;
+drawPerson = function (c, cx, fy, o) {
+  if (!o.entrega) return _pessoaSemEntrega(c, cx, fy, o);
+  const bob = (Math.sin((o.t || 0) / 30 + (o.ph || 0)) > 0.6) ? -1 : 0, y = fy + bob, torso = y - 30, cab = y - 40;
+  R(c, cx - 17, torso - 7, 34, 22, '#24243a'); R(c, cx - 16, torso - 6, 32, 20, '#e8402c'); R(c, cx - 16, torso - 6, 32, 4, '#ff7a58'); R(c, cx + 10, torso - 2, 6, 16, '#b82a1c');
+  _pessoaSemEntrega(c, cx, fy, o);
+  [-8, 6].forEach(a => { R(c, cx + a, torso, 2, 13, '#1a1a22'); R(c, cx + a, torso + 5, 2, 2, '#c8c8d8'); });   // as alças
+  R(c, cx - 1, torso + 1, 2, 13, '#c8c8d8');   // o zíper da jaqueta
+  R(c, cx - 7, cab - 6, 14, 2, '#24243a'); R(c, cx - 9, cab - 4, 18, 2, '#c8303a'); R(c, cx - 10, cab - 2, 20, 7, '#c8303a'); R(c, cx - 6, cab - 4, 8, 2, '#f06068');
+  R(c, cx - 9, cab - 1, 18, 4, '#24243a'); R(c, cx - 8, cab, 16, 2, '#a8dcf8'); R(c, cx - 6, cab, 4, 1, '#ffffff');   // viseira aberta
+  [cx - 10, cx + 7].forEach(x => { R(c, x, cab + 4, 3, 10, '#c8303a'); R(c, x, cab + 4, 1, 10, '#8a1c24'); });
+  R(c, cx - 7, cab + 14, 14, 1, '#24243a');   // a tira no queixo
+};

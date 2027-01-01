@@ -389,7 +389,8 @@ const cantar = async (fala, who) => {
 const doces = async () => {
   if (curStage() === 0) { add({ diversao: 12, carinho: 10 }); comecarAnim('bolo', 'TITIA THAMIREZ'); await say('A Lilívia ainda é bebezinha: só assistiu a titia mexer a panela, de olhos bem abertos.', { who: 'TITIA THAMIREZ' }); place.anim = null; return; }
   if (feito('doce') >= 2) { add({ fome: 14, carinho: 12 }); await say('Hoje já teve bastante docinho! Vamos guardar esses pra depois e comer uma fruta.', { who: 'TITIA THAMIREZ' }); return; }
-  marcar('doce'); S.beliscou = S.min; await cookMenu(RECIPES_T, 'TITIA THAMIREZ', 'fazer', 'titia', 'titia', { diversao: 10 });
+  marcar('doce'); S.beliscou = S.min; const feito = await cookMenu(RECIPES_T, 'TITIA THAMIREZ', 'fazer', 'titia', 'titia', { diversao: 10 });
+  if (feito) await entrega(feito, 'bruno', 'TITIA THAMIREZ');
 };
 const pescar = async () => {
   await say('O Wandinho amarrou a isca, jogou a linha e entregou a varinha: "Quando a boia afundar, puxa!"', { who: 'VOINHO WANDINHO' });
@@ -444,12 +445,12 @@ PLACES.consultorio = async function () {
 // ---------- Voinha e Voinho ----------
 const GENTE_DA_VOINHA = () => [
     { t: 'Voinha Edna', who: 'VOINHA EDNA', a: [
-      ['Cozinhar!', async () => { await cookMenu(RECIPES_V, 'VOINHA EDNA', 'cozinhar', 'bolo', 'voinha'); }],
+      ['Cozinhar!', async () => { const feito = await cookMenu(RECIPES_V, 'VOINHA EDNA', 'cozinhar', 'bolo', 'voinha'); if (/^(Bolo|Pudim)/.test(feito || '')) await entrega(feito, 'bruno', 'VOINHA EDNA'); }],
       ['Festa do buffet', festaBuffet],
       ['Colo da Voinha', 'A Voinha deu um abraço bem apertado e um beijo estalado!|No colo da Voinha tem cheirinho de bolo e muito cafuné.|"Minha netinha linda! Quer um beijo de açúcar?"', 'C'],
       ['Cantiga', 'A Voinha cantou uma musiquinha antiga e a Lilívia balançou no ritmo.', 'R', 'm'],
       ['Regar plantas', 'Com o regador pequeno, a Lilívia molhou as plantas da Voinha... e os próprios pés.', 'B'],
-      ['Enfeitar o bolo', () => enfeitarBolo('VOINHA EDNA')],
+      ['Enfeitar o bolo', async () => { if (await enfeitarBolo('VOINHA EDNA')) await entrega('bolo', 'bruno', 'VOINHA EDNA'); }],
       ['Provar o bolo', 'A Voinha separou um pedacinho fofinho, soprou bem e deu na boquinha.', 'F', 'f'],
       ['Ver fotos', 'A Voinha abriu o álbum e contou quem é quem na família. A Lilívia apontou uma por uma.', 'S']] },
     { t: 'Voinho Wandinho', who: 'VOINHO WANDINHO', ach: 'wandinho', a: [
@@ -778,7 +779,7 @@ const GENTE_DA_THAMIREZ = () => [
     { t: 'Titia Thamirez', who: 'TITIA THAMIREZ', a: [
       ['Fazer doces', doces],
       ['Colo da Titia', 'A Titia fez cafuné e sussurrou: "Você é a minha docinha favorita."', 'C'],
-      ['Enfeitar bolo', () => enfeitarBolo('TITIA THAMIREZ')],
+      ['Enfeitar bolo', async () => { if (await enfeitarBolo('TITIA THAMIREZ')) await entrega('bolo', 'bruno', 'TITIA THAMIREZ'); }],
       ['Maquiagem', 'A Titia passou o pincel sem nada no narizinho. A Lilívia se achou chiquérrima.', 'B'],
       ['Cantar', async () => { await cantar('A Titia cantou usando a colher de microfone.', 'TITIA THAMIREZ'); }],
       ['Provar fruta', 'Um moranguinho bem docinho, cortado em pedacinhos.', 'F', 'f']] },
@@ -802,7 +803,7 @@ PLACES.nany = async function () {
   await say(pick(['Chegou a minha açaizeira favorita! Vamos montar o açaí? O Tio Maciel cuida das frutas.', 'Lilívia! O açaí está geladinho esperando você!', 'Acabei de chegar da aula de Direito na Unifenas! Hora do açaí!']), { who: 'TIA NANY' });
   await comQuem([
     { t: 'Tia Nany', who: 'TIA NANY', a: [
-      ['Fazer açaí', async () => { if (curStage() === 0) { add({ diversao: 12, carinho: 10 }); await say('Bebezinha ainda não toma açaí: ela só olhou a Tia Nany montar a tigela.', { who: 'TIA NANY' }); return; } await cookMenu(RECIPES_N, 'TIA NANY', 'montar', 'acai', 'nany', { higiene: -8, fome: 14 }); }],
+      ['Fazer açaí', async () => { if (curStage() === 0) { add({ diversao: 12, carinho: 10 }); await say('Bebezinha ainda não toma açaí: ela só olhou a Tia Nany montar a tigela.', { who: 'TIA NANY' }); return; } const feito = await cookMenu(RECIPES_N, 'TIA NANY', 'montar', 'acai', 'nany', { higiene: -8, fome: 14 }); if (feito) await entrega(feito, 'maciel', 'TIA NANY'); }],
       ['Colo da Tia', 'A Tia Nany deu um abraço de açaí: bem gostoso e meio grudento.', 'C'],
       ['Estudar Direito', 'A Tia Nany estuda Direito na Unifenas. Abriu o caderno, explicou uma lei e a Lilívia "assinou" a página com um rabisco roxo.', 'S'],
       ['Escolher frutas', 'Banana, morango, uva... A Lilívia apontou tudo de uma vez.', 'S'],
@@ -1282,3 +1283,18 @@ PLACES.hospital = async function () {
     { t: 'Ambulância', who: '', a: AMBULANCIA_ACOES('ENFERMEIRA JÔ') }
   ]);
 };
+
+// o que sai da cozinha é encomenda: o entregador buzina lá fora e entra de capacete e bag (Bruno nos doces, Maciel no açaí)
+async function entrega(feito, quem, who) {
+  const antes = place.actors, e = quem === 'maciel' ? 'Maciel' : 'Bruno', buzina = () => { tone(620, .16, 'square', .07); tone(620, .16, 'square', .07, .24); };
+  buzina(); await say('Bi-bi! Bi-bi!', { who: 'LÁ FORA' });
+  await say('O Tio ' + e + ' chegou! Um pouquinho ficou para a provadora, e a encomenda de ' + feito.toLowerCase() + ' vai para a entrega.', { who });
+  try {
+    place.actors = antes.filter(a => a.id !== quem).concat([Object.assign(actor(quem, 150), { entrega: true, top: '#2a2a34', bottom: '#23252f', shoe: '#14141a', colar: false })]); sfx('ok');
+    await say('Cheguei! Capacete na cabeça, bag nas costas. Pode colocar a encomenda que eu levo bem firme!', { who: 'TIO ' + e.toUpperCase() });
+    await say('Vai devagar, ' + e + ', para não chegar tudo bagunçado.', { who });
+    await say('Pode deixar! Tchau, Lilívia. Dá um toca aqui no tio!', { who: 'TIO ' + e.toUpperCase() });
+    add({ diversao: 10, carinho: 10 }); burst('heart', 4, place.lx, 70);
+  } finally { place.actors = antes; }
+  buzina(); await say('Bi-bi! Lá se vai o Tio ' + e + ' com a entrega. A Lilívia deu tchau da porta.', { who });
+}

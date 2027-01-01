@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v137';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v138';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -769,6 +769,7 @@ async function cookMenu(list, who, verb, ach, starId, fx) {
   if (hits >= 1) await provar(r, who);
   const nota = hits >= r.i.length ? 3 : hits >= r.i.length / 2 ? 2 : 1, tinha = S.col.receita[r.n] || 0; if (nota > tinha) S.col.receita[r.n] = nota; if (!tinha) await say('Receita nova no caderno: ' + r.n + '! ' + '★'.repeat(nota));
   await rewardStars(starId, 1 + hits); await conferirColecao('receita');
+  return hits >= 1 ? r.n : null;
 }
 // o prato pronto na mesa e a Lilívia provando, de colherada
 async function provar(r, who) {
@@ -788,7 +789,12 @@ function pratoPronto(c, r, t) {
     for (let i = 0; i < q; i++) { const x = X - 26 + (i * 19) % 52, y = 84 + (i * 7) % 8; disc(c, x, y, 4, 3, '#24243a'); disc(c, x, y, 3, 2, cores[i % cores.length]); }
     for (let k = 0; k < 16; k++) { const m = 34 - Math.round(k * k / 14); R(c, X - m, 92 + k, m * 2 + 1, 1, k < 2 ? '#8ad0f0' : '#4a90d0'); }
   } else {   // no prato
-    disc(c, X, 100, 40, 9, '#24243a'); disc(c, X, 100, 38, 8, '#ffffff'); disc(c, X, 99, 28, 5, '#e8f0f4'); big(c, r.ic, X - 16, 74, 4);
+    disc(c, X, 100, 40, 9, '#24243a'); disc(c, X, 100, 38, 8, '#ffffff'); disc(c, X, 99, 28, 5, '#e8f0f4');
+    if (/^Bolo/.test(r.n)) {   // bolo inteiro, com cobertura escorrendo e morango
+      R(c, X - 29, 77, 58, 23, '#24243a'); R(c, X - 28, 78, 56, 21, '#8a5030'); R(c, X - 28, 87, 56, 3, '#f8d898'); R(c, X - 28, 78, 56, 6, '#4a2414');
+      for (let k = 0; k < 7; k++) R(c, X - 25 + k * 8, 83, 4, 3 + (k % 3) * 2, '#4a2414');
+      disc(c, X, 78, 28, 5, '#5a2e1a'); [-16, 0, 16].forEach(a => { disc(c, X + a, 74, 4, 4, '#e8303a'); R(c, X + a - 1, 69, 3, 2, '#48a848'); });
+    } else big(c, r.ic, X - 16, 74, 4);
   }
   const hx = X + 30 - sobe * 28, hy = 86 - sobe * 38;   // a colher: da tigela até a boca
   for (let k = 0; k < 18; k++) R(c, Math.round(hx + k), Math.round(hy + k * .5), 3, 3, '#c8c8d8'); disc(c, hx, hy, 5, 3, '#e8e8f4'); if (vai < .55) disc(c, hx, hy - 2, 3, 2, cores[(t / 48 | 0) % cores.length]);
