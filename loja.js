@@ -111,14 +111,14 @@ function drawBrinquedo(c, id, x, y, t = T) {   // (x, y) = chão, no meio
 function drawProva(c, cat, id) {
   drawRoom(c, { stage: Math.max(2, curStage()), night: false, t: T }); drawEnfeites(c);
   if (cat === 'brinquedo' && id) { lili(c, 116, 106, 1.3); drawBrinquedo(c, id, 172, 104); }
-  else lili(c, 150, 106, cat === 'cabeca' || cat === 'estampa' ? (curStage() >= 5 ? 1.9 : 2) : 1.4);
+  else lili(c, 150, 106, ['cabeca', 'estampa', 'sapato', 'laco'].includes(cat) ? (curStage() >= 5 ? 1.9 : 2) : 1.4);
 }
 async function lojaCategoria(cat, soMeus) {
   const [, titulo, todos] = LOJA.find(x => x[0] === cat); let sel = 0;
   for (; ;) {
     const lista = todos.filter(x => soMeus ? tem(x[0]) : !x[3] || tem(x[0]) || true).filter(x => !soMeus || tem(x[0]));
     const emUso = id => cat === 'enfeite' ? !!(S.usa.enfeite && S.usa.enfeite[id]) : S.usa[cat] === id;
-    const rot = lista.map(x => tem(x[0]) ? x[1] + (cat === 'brinquedo' ? ' (meu)' : emUso(x[0]) ? ' (usando)' : ' (guardado)') : x[3] ? x[1] + ({ '!': ': na missão', '#': ': coleção', '@': ': na Iraídes', '&': ': no álbum' }[x[3][0]] || ': na festa') : x[1] + ': ' + x[2] + ' ★');
+    const rot = lista.map(x => tem(x[0]) ? x[1] + (cat === 'brinquedo' ? ' (meu)' : emUso(x[0]) ? ' (usando)' : ' (guardado)') : x[3] ? x[1] + ({ '!': ': na missão', '#': ': coleção', '@': ': na Iraídes', '&': ': no álbum', '%': ': nas lojinhas' }[x[3][0]] || ': na festa') : x[1] + ': ' + x[2] + ' ★');
     const extra = cat !== 'enfeite' && cat !== 'brinquedo' && S.usa[cat] ? ['Tirar'] : [];
     const cena = c => {
       const x = menuUI && lista[menuUI.sel]; _prova = x ? { [cat]: x[0] } : extra.length && menuUI && menuUI.sel === lista.length ? { [cat]: null } : null;
@@ -138,6 +138,7 @@ async function lojaCategoria(cat, soMeus) {
     if (festa && festa[0] === '!') { await say(nome + ' é prêmio de missão! Cumpram "' + festa.slice(1) + '" em MAIS > Missões.'); continue; }
     if (festa && festa[0] === '#') { await say(nome + ' é prêmio da coleção ' + festa.slice(1) + '. Veja quantas faltam em MAIS > Coleções.'); continue; }
     if (festa && festa[0] === '&') { await say(nome + ' é a lembrança de ' + festa.slice(1) + '! Complete a página da cidade no Álbum de viagem.'); continue; }
+    if (festa === '%') { const k = CIDADE_LOJA.find(q => [ROUPINHAS, SAPATINHOS, LACINHOS].some(o => o[q.s][0] === id)); await say(nome + ' vende nas lojinhas de criança de ' + k.nome + '! Vá de carro, pelo mapa.'); continue; }
     if (festa === '@') { await say(nome + ' só vende na Iraídes Decor! Vá de carro ou a pé, pelo mapa.'); continue; }
     if (festa) { await say(nome + ' é presente de festa! Aparece na data: ' + festa + '. Veja em MAIS > Datas especiais.'); continue; }
     if (S.stars < preco) { sfx('miss'); await say('Faltam ' + (preco - S.stars) + ' ★. Para ganhar mais: desejo do dia, agenda completa, histórias, amizades e festas.'); continue; }
@@ -154,7 +155,7 @@ async function lojinha() {
     if (!S.lojaAberta) { S.lojaAberta = 1; S.stars += 10; save(); overlay = c => drawVitrine(c); await say('Bem-vinda à Lojinha das Estrelinhas! De presente de inauguração, a Lilívia ganhou 10 estrelinhas.', { who: 'LOJINHA' }); }
     for (let s = 0; ;) {
       overlay = c => drawVitrine(c);
-      s = await choose(LOJA.map(x => x[1]).concat('Sair da lojinha'), { cols: 2, rows: 4, start: s, prompt: 'O que vamos ver?' });
+      s = await choose(LOJA.map(x => x[1]).concat('Sair da lojinha'), { cols: 2, rows: 5, start: s, prompt: 'O que vamos ver?' });
       if (s < 0 || s >= LOJA.length) break; await lojaCategoria(LOJA[s][0]);
     }
   } finally { overlay = null; A = {}; _prova = null; }
@@ -173,10 +174,10 @@ async function meusBrinquedos() {
   if (m[i]) await brincarCom(m[i][0]);
 }
 async function guardaRoupa() {
-  const cs = ['cabeca', 'estampa'].filter(k => LOJA.find(x => x[0] === k)[2].some(x => tem(x[0])));
+  const cs = ['cabeca', 'estampa', 'sapato', 'laco'].filter(k => LOJA.find(x => x[0] === k)[2].some(x => tem(x[0])));
   if (!cs.length) { await say('O guarda-roupa ainda está vazio. Na Lojinha (MAIS) tem tiara, chapéu, óculos e vestido estampado!'); return; }
   A = { nopanel: true };
-  try { const i = cs.length === 1 ? 0 : await choose(['Na cabeça', 'Vestidos', 'Voltar'], { cols: 1, prompt: 'Guarda-roupa' }); if (cs[i]) await lojaCategoria(cs[i], true); } finally { overlay = null; A = {}; _prova = null; }
+  try { const i = cs.length === 1 ? 0 : await choose(cs.map(k => LOJA.find(x => x[0] === k)[1]).concat('Voltar'), { cols: 1, prompt: 'Guarda-roupa' }); if (cs[i]) await lojaCategoria(cs[i], true); } finally { overlay = null; A = {}; _prova = null; }
 }
 
 // ---------- brincar com os brinquedos comprados ----------

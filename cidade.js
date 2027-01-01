@@ -178,6 +178,10 @@ const DE_PASSEIO = ['ZONA RURAL', 'JARDIM PETRÓPOLIS', 'SERRA', 'SÃO JOÃO', '
       }
     });
   });
+  // as lojinhas de criança (lojinhas.js): [cidade, tipo, coluna, linha]
+  TOWN.lojinhas = [['alf', 'beb', 52, 11], ['alf', 'cal', 40, 11], ['pg', 'beb', 197, 56], ['pg', 'cal', 197, 38], ['pc', 'beb', 197, 20], ['pc', 'cal', 197, 2], ['pa', 'beb', 356, 20], ['pa', 'cal', 338, 20], ['fr', 'beb', 670, 11], ['fr', 'cal', 683, 20],
+    ['sp', 'beb', 440, 47], ['sp', 'cal', 446, 38], ['ol', 'beb', 826, 20], ['ol', 'cal', 845, 20], ['ub', 'beb', 724, 38], ['ub', 'cal', 671, 47], ['vg', 'beb', 322, 56], ['vg', 'cal', 322, 38]];
+  TOWN.lojinhas.forEach(([, , x, y]) => { TOWN.ocupado.push([x, y - 1, x + 3, y + 2]); TOWN.livres.push([x - 1, y - 3, x + 4, y + 3]); });
   TOWN.pedacos.forEach(([nome, x0, x1, r0, r1, s1, s2]) => {
     const meio = { x: s1 + 8, y: (r0 + 1) * 9 + 2 }; TOWN.pracinhas.push(meio); TOWN.livres.push([meio.x - 4, meio.y - 2, meio.x + 7, meio.y + 3]);
     // a praça de brincar: nos centros o lugar já foi guardado; nos bairros é o próprio largo
@@ -218,6 +222,7 @@ const DE_PASSEIO = ['ZONA RURAL', 'JARDIM PETRÓPOLIS', 'SERRA', 'SÃO JOÃO', '
 })();
 // em Alfenas, alguns sobrados entre as casas
 TOWN.vizinhas.forEach((v, i) => { if (v[0] < TOWN.fim && i % 3 === 1) v[4] = 's'; });
+TOWN.vizinhas = TOWN.vizinhas.filter(v => !TOWN.lojinhas.some(q => q[2] === v[0] && q[3] === v[1]));
 TOWN.doors.push({ id: 'parque', x: TOWN.park.door.x, y: TOWN.park.door.y, label: 'Parquinho (Henry e Lívia)' });
 const filaDe = d => Math.floor(d.y / FILA), meioAv = r => (FILA * r + 6) * 16;   // centro do asfalto da avenida r
 // árvores: sorteadas sempre do mesmo jeito, longe de casas, ruas e calçadas

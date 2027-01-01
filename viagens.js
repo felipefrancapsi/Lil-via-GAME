@@ -5,7 +5,7 @@
 const DA_FAMILIA = ['casa', 'casa_livia', 'casa_henry', 'voinha', 'bisavo', 'bar', 'thamirez', 'consultorio', 'dentista', 'kadu', 'edilene', 'academia', 'tia_te', 'distrib', 'estudio', 'rayssa', 'jhow', 'casaedson', 'nany', 'napoliana', 'casaamalia', 'decor', 'casapetrous', 'dede', 'cemiterio', 'agnaldo', 'nana', 'simone', 'pouso', 'binho', 'vovosil', 'casaro', 'cemiterio_fr'];
 const DE_COMER = ['pizzaria', 'feira', 'baraviao', 'lib_lamen', 'luz_cantina', 'fd_cafe', 'sm_espeto', 'sm_pamonha', 'bt_truta', 'bt_doce', 'jo_pastel', 'rio_pc', 'tet_vg', 'roca_pc'];
 const DE_COMPRAR = ['hospital', 'shopping', 'lib_loja', 'luz_bazar', 'fd_atelie', 'sm_sebo', 'bt_cristal', 'jo_loja'];
-const grupoDe = id => DA_FAMILIA.includes(id) ? 'familia' : DE_COMER.includes(id) || /^(pad|ham)_/.test(id) ? 'comida' : DE_COMPRAR.includes(id) || /^(rou|mus|pos|sup|gal|hosp|bomb|deleg)_/.test(id) ? 'lojas' : 'passeio';
+const grupoDe = id => DA_FAMILIA.includes(id) ? 'familia' : DE_COMER.includes(id) || /^(pad|ham)_/.test(id) ? 'comida' : DE_COMPRAR.includes(id) || /^(beb|cal|rou|mus|pos|sup|gal|hosp|bomb|deleg)_/.test(id) ? 'lojas' : 'passeio';
 const semCidade = id => (PLACE_NAMES[id] || nomeCurto(id)).replace(/ \([^)]*\)$/, '');
 const GRUPOS_LUGAR = [['familia', 'Família'], ['passeio', 'Passeios'], ['comida', 'Comidinhas'], ['lojas', 'Lojas e serviços']];
 

@@ -95,6 +95,7 @@ function drawHead(c, cx, top, o) {
   const w = o.w, h = o.h, L = cx - (w >> 1), Rr = L + w;
   const mood = o.mood || 'ok', bw = BOWS[o.bow || 'verde'];
   const bowAt = o.bow === 'none' ? () => {} : (x0, y0) => {
+    const laco = !_amigo && !o.swim && !o.job && typeof desenhaLaco === 'function' && S && usando('laco'); if (laco) { desenhaLaco(c, laco, x0, y0, bw); return; }   // comprado nas lojinhas
     R(c, x0 - 3, y0 - 3, 3, 3, bw[0]); R(c, x0 + 1, y0 - 3, 3, 3, bw[0]);
     R(c, x0 - 3, y0 - 1, 3, 1, bw[1]); R(c, x0 + 1, y0 - 1, 3, 1, bw[1]); R(c, x0, y0 - 2, 1, 2, bw[1]);
   };
@@ -185,6 +186,7 @@ function drawGirl(c, cx, fy, o) {
   R(c, cx - 4, legTop, 3, d.leg, P.skin); R(c, cx + 1, legTop, 3, d.leg, P.skin); R(c, cx - 2, legTop, 1, d.leg, P.skinSh); R(c, cx + 3, legTop, 1, d.leg, P.skinSh);
   R(c, cx - 5, fy - 2 - sw, 4, 2, P.shoe); R(c, cx - 5, fy - 1 - sw, 4, 1, P.shoeD);
   R(c, cx + 1, fy - 2 + sw - 1 + (1 - sw) * 0, 4, 2, P.shoe); R(c, cx + 1, fy - 1 + sw - 1 + (1 - sw) * 0, 4, 1, P.shoeD);
+  if (!_amigo && !o.swim && !o.job && typeof sapatoLili === 'function') sapatoLili(c, 'pe', cx, fy, sw);
   // braços (atrás do vestido)
   const pose = o.pose || 'idle';
   const sy = torsoTop + 3, lx = cx - 7, rx = cx + 6;
@@ -249,6 +251,7 @@ function drawBaby(c, cx, fy, o) {
   // pernas e pés
   [-1, 1].forEach(s => { disc(c, cx + s * 7, fy - 4, 5, 3, P.skin); disc(c, cx + s * 10, fy - 3, 3, 2, P.skin); R(c, cx + s * 7 - 3, fy - 1, 6, 1, P.skinSh); });
   R(c, cx - 8, fy - 6, 1, 1, P.skinSh); R(c, cx + 7, fy - 6, 1, 1, P.skinSh);
+  if (!_amigo && !o.swim && typeof sapatoLili === 'function') sapatoLili(c, 'bebe', cx, fy, 0);
   if (o.swim) roupaDeBanho(c, cx, fy - 18, 13, 7, o.swim);
   else {
   // body onesie
@@ -281,6 +284,7 @@ function drawCrawler(c, cx, fy, o) {
     R(c, x - 3, fy - 9 - s, 6, 6, P.skin); R(c, x - 2, fy - 4 - s, 5, 2, P.skinSh);
     R(c, x + d * 3 - 2, fy - 12 - s, 4, 4, P.skin); R(c, x + d * 3 - 2, fy - 12 - s, 4, 1, P.skinSh);
   });
+  if (!_amigo && !o.swim && typeof sapatoLili === 'function') sapatoLili(c, 'engatinha', cx, fy, st);
   // costas e bumbum com a fralda
   if (o.swim) { R(c, cx - 8, fy - 22, 16, 3, P.skin); R(c, cx - 10, fy - 19, 20, 10, P.skin); R(c, cx - 11, fy - 16, 22, 6, o.swim === 'sunga' ? '#2a6ad8' : '#f04a8a'); R(c, cx - 8, fy - 10, 16, 3, o.swim === 'sunga' ? '#1c4a9a' : '#c82a6a'); }
   else { R(c, cx - 8, fy - 22, 16, 3, P.dressL); R(c, cx - 10, fy - 19, 20, 10, P.dress); R(c, cx - 11, fy - 16, 22, 6, P.dress); R(c, cx - 8, fy - 10, 16, 3, suit); if (!_amigo && typeof estampaLili === 'function') estampaLili(c, cx, fy - 19, 9, () => 10); }

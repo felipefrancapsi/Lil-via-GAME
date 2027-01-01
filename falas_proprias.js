@@ -1026,7 +1026,7 @@ M Ele dá tchau em todas as voltas.
 
 `);
 // de que tipos cada lugar também tira falas
-const TIPO_DAS_LOJAS = { pad: 'padaria', pos: 'posto', rou: 'roupa', mus: 'musica', nut: 'suplemento', fit: 'fitness', ham: 'lanche', sor: 'sorvete', gel: 'gelateria', cin: 'cinema', gal: 'galeria', sup: 'mercado_super', hosp: 'hospital', bomb: 'bombeiros', deleg: 'delegacia' };
+const TIPO_DAS_LOJAS = { pad: 'padaria', pos: 'posto', rou: 'roupa', beb: 'roupinha', cal: 'lacinho', mus: 'musica', nut: 'suplemento', fit: 'fitness', ham: 'lanche', sor: 'sorvete', gel: 'gelateria', cin: 'cinema', gal: 'galeria', sup: 'mercado_super', hosp: 'hospital', bomb: 'bombeiros', deleg: 'delegacia' };
 const TIPO_DO_LUGAR = {};
 Object.entries({
   visita: 'bisavo voinha casaedson casaamalia napoliana tia_te nilson nana simone vovosil binho agnaldo casaro jhow casapetrous',
