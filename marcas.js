@@ -13,28 +13,8 @@ function seta(c, x, y, dir, cor) {
 }
 async function depoisDeBrincar(fx) { add(Object.assign({}, fx)); selo(place.bg); await flushAch(); await conferirDesejo(); }
 
-// ---------- ligar os pontos: serve para a costura e para as estrelas ----------
-async function ligarPontos({ titulo, fundo, pontos, cor, aberto, dica }) {
-  let i = 0;
-  return rodada(c => {
-    fundo(c); Font.draw(c, titulo, 8, 5, '#fff8e0');
-    for (let k = 1; k < i; k++) linha(c, pontos[k - 1], pontos[k], cor);
-    if (i === pontos.length && !aberto) linha(c, pontos[i - 1], pontos[0], cor);
-    pontos.forEach(([x, y], k) => {
-      const r = k === i ? 4 + ((T >> 3) & 1) : 3;
-      disc(c, x, y, r + 1, r + 1, '#24243a'); disc(c, x, y, r, r, k < i ? cor : k === i ? '#ffe060' : '#c8c8d8');
-    });
-    faixa(c, i === pontos.length ? 'Ficou lindo!' : dica, 'B: sair');
-  }, async () => {
-    while (i < pontos.length) {
-      const e = await entrada(); if (e.k === 'b') return false;
-      const [x, y] = pontos[i];
-      if (e.k === 'a' || (e.x !== undefined && Math.hypot(e.x - x, e.y - y) < 18)) { tone(330 + i * 45, .12, 'triangle', .06); burst('star', 1, x, y); i++; }
-    }
-    sfx('good'); await wait(1400); return true;
-  });
-}
-// o crochê é de memória: a Bisa mostra três pontos piscando, e se repete na mesma ordem (toque no ponto, ou setas e A)
+// ---------- ligar os pontos de memória: o crochê, a costura e as estrelas ----------
+// três pontos piscam, e se repete na mesma ordem (toque no ponto, ou setas e A)
 async function pontosDeCabeca({ titulo, fundo, pontos, cor, aberto }) {
   let i = 0, aceso = -1, cursor = 0, setas = false, msg = '';
   return rodada(c => {
@@ -76,14 +56,14 @@ const FORMAS = {
   coracao: [[120, 42], [137, 27], [157, 30], [165, 48], [152, 68], [120, 96], [88, 68], [75, 48], [83, 30], [103, 27]],
   estrela: Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 19 : 44; return [Math.round(120 + Math.cos(a) * r), Math.round(62 + Math.sin(a) * r)]; }),
   casinha: [[86, 96], [86, 58], [120, 28], [154, 58], [154, 96], [130, 96], [130, 72], [110, 72], [110, 96]],
-  pipa: [[120, 22], [154, 52], [120, 94], [86, 52]]
+  pipa: [[120, 22], [137, 37], [154, 52], [137, 73], [120, 94], [103, 73], [86, 52], [103, 37]]
 };
 const NOME_FORMA = { coracao: 'um coração', estrela: 'uma estrela', casinha: 'uma casinha', pipa: 'uma pipa' };
 
 async function costurar() {
   const f = sortear('costura', Object.keys(FORMAS));
   const pano = c => { R(c, 0, 0, W, 112, '#8a5a8a'); R(c, 34, 16, 172, 92, '#f4e6cc'); for (let x = 38; x < 202; x += 8) { R(c, x, 19, 4, 1, '#c8a878'); R(c, x, 104, 4, 1, '#c8a878'); } };
-  if (!await ligarPontos({ titulo: 'COSTURA DA MAÍRA', fundo: pano, pontos: FORMAS[f], cor: '#d8405a', dica: 'Toque no ponto amarelo (ou A)' })) return;
+  if (!await pontosDeCabeca({ titulo: 'COSTURA DA MAÍRA', fundo: pano, pontos: FORMAS[f], cor: '#d8405a' })) return;
   await say('A Maíra deu o nó e mostrou: ' + NOME_FORMA[f] + ' para o vestido da boneca!', { who: 'MAÍRA' });
   await depoisDeBrincar({ diversao: 20, carinho: 12 }); await rewardStars('costura', 3);
 }
@@ -94,7 +74,7 @@ async function verEstrelas() {
     disc(c, 208, 24, 11, 11, '#f8f0c0'); disc(c, 203, 21, 9, 9, '#141a48');
   };
   await say('Olha quanta estrela! Vamos ligar uma por uma e ver que desenho aparece?', { who: 'TIA CARLA' });
-  if (!await ligarPontos({ titulo: 'VER AS ESTRELAS', fundo: ceu, pontos: FORMAS[f], cor: '#ffe060', dica: 'Toque na estrela amarela (ou A)' })) return;
+  if (!await pontosDeCabeca({ titulo: 'VER AS ESTRELAS', fundo: ceu, pontos: FORMAS[f], cor: '#8ad8f8' })) return;
   await say('Apareceu ' + NOME_FORMA[f] + ' no céu! A Lilívia apontou e não quis mais parar de olhar.', { who: 'TIA CARLA' });
   await depoisDeBrincar({ diversao: 18, carinho: 14 }); await rewardStars('estrelas', 3);
 }

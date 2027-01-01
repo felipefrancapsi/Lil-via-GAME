@@ -56,11 +56,14 @@ function dentesDaBoca() {
   n.forEach((q, linha) => { for (let i = 0; i < q; i++) L.push({ x: 120 + (i - (q - 1) / 2) * 15, y: linha ? 80 : 47, baixo: !!linha, sujo: 1 }); });
   return L;
 }
+const bocaAberta = c => {
+  R(c, 0, -EX, W, 112 + EX, '#e9b894'); disc(c, 40, 62, 26, 16, '#f0a08f'); disc(c, 200, 62, 26, 16, '#f0a08f');
+  disc(c, 120, 63, 80, 38, '#c84a5a'); disc(c, 120, 63, 75, 33, '#7a2434'); disc(c, 120, 84, 36, 11, '#e87a88'); R(c, 64, 33, 112, 8, '#f09aa4'); R(c, 64, 87, 112, 7, '#f09aa4');
+};
+const denteDaBoca = (c, d, i) => { const y = d.y; R(c, d.x - 7, y - 9, 14, 18, '#c8ccd8'); R(c, d.x - 6, y - 8, 12, 16, '#ffffff'); if (d.sujo > 0) { c.globalAlpha = Math.min(1, d.sujo); R(c, d.x - 5, y - 5, 5, 4, '#e8c860'); R(c, d.x, y + 1, 5, 4, '#d8b040'); c.globalAlpha = 1; } else if (((T >> 4) + i) % 5 === 0) { R(c, d.x + 2, y - 6, 1, 5, '#a8e0ff'); R(c, d.x, y - 4, 5, 1, '#a8e0ff'); } };
 async function escovarComAMao() {
   const L = dentesDaBoca(), cena = c => {
-    R(c, 0, -EX, W, 112 + EX, '#e9b894'); disc(c, 40, 62, 26, 16, '#f0a08f'); disc(c, 200, 62, 26, 16, '#f0a08f');
-    disc(c, 120, 63, 80, 38, '#c84a5a'); disc(c, 120, 63, 75, 33, '#7a2434'); disc(c, 120, 84, 36, 11, '#e87a88'); R(c, 64, 33, 112, 8, '#f09aa4'); R(c, 64, 87, 112, 7, '#f09aa4');
-    L.forEach((d, i) => { const y = d.y; R(c, d.x - 7, y - 9, 14, 18, '#c8ccd8'); R(c, d.x - 6, y - 8, 12, 16, '#ffffff'); if (d.sujo > 0) { c.globalAlpha = Math.min(1, d.sujo); R(c, d.x - 5, y - 5, 5, 4, '#e8c860'); R(c, d.x, y + 1, 5, 4, '#d8b040'); c.globalAlpha = 1; } else if (((T >> 4) + i) % 5 === 0) { R(c, d.x + 2, y - 6, 1, 5, '#a8e0ff'); R(c, d.x, y - 4, 5, 1, '#a8e0ff'); } });
+    bocaAberta(c); L.forEach((d, i) => denteDaBoca(c, d, i));
     const x = mao ? mao.x : 200, y = mao ? mao.y : 90; R(c, x + 4, y - 2, 60, 6, '#3a86d8'); R(c, x + 4, y - 2, 60, 2, '#7ab8f4'); R(c, x - 9, y - 2, 15, 5, '#3a86d8'); for (let i = 0; i < 5; i++) R(c, x - 8 + i * 3, y - 7, 2, 5, i % 2 ? '#ffffff' : '#a8e8d0');
     box(c, 0, 112, W, 48); drawMao(c);
   };
@@ -172,25 +175,25 @@ async function bolaComAMao(meta = 10) {
   return n;
 }
 // ---------- estrelinhas da rua: quatro por bairro, todo dia em lugares novos; é só passar com o carro ----------
-function estrelasDaRua() {
-  const v = viagem, k = v.cidade + ':' + v.pedaco; if (!S.rua || S.rua.dia !== S.dia) S.rua = { dia: S.dia, p: {}, n: 0 };
-  if (v._er && v._er.k === k && v._er.dia === S.dia) return v._er.L;
-  const [x0, y0, x1, y1] = limitesDaCidade(), L = []; let s = (S.dia * 7919 + (v.cidade + 2) * 104729 + (v.pedaco + 1) * 1299709) % 2147483647;
+function estrelasDaRua(p = viagem.pedaco) {
+  const v = viagem, k = v.cidade + ':' + p; if (!S.rua || S.rua.dia !== S.dia) S.rua = { dia: S.dia, p: {}, n: 0 };
+  if (!v._er || v._er.dia !== S.dia) v._er = { dia: S.dia }; if (v._er[k]) return v._er[k];
+  const [x0, y0, x1, y1] = limitesDoBairro(p), L = []; let s = (S.dia * 7919 + (v.cidade + 2) * 104729 + (p + 1) * 1299709) % 2147483647;
   const sorte = () => (s = s * 16807 % 2147483647) / 2147483647, filas = []; for (let r = 0; r < TOWN.avenidas.length; r++) { const y = meioAv(r); if (y > y0 + 10 && y < y1 - 4) filas.push(y); }
   for (let i = 0; i < 4 && filas.length; i++) for (let t = 0; t < 30; t++) { const x = Math.round(x0 + 70 + sorte() * (x1 - x0 - 140)), y = filas[(i + (t ? Math.floor(sorte() * filas.length) : 0)) % filas.length]; if (!L.some(q => Math.hypot(q[0] - x, q[1] - y) < 90)) { L.push([x, y]); break; } }
-  v._er = { k, dia: S.dia, L }; return L;
+  return v._er[k] = L;
 }
-const pegasNaRua = () => { const k = viagem.cidade + ':' + viagem.pedaco; return S.rua.p[k] || (S.rua.p[k] = []); };
+const pegasNaRua = (p = viagem.pedaco) => { const k = viagem.cidade + ':' + p; return S.rua.p[k] || (S.rua.p[k] = []); };
 function drawEstrelasDaRua(c) {
-  const v = viagem, L = estrelasDaRua(), P = pegasNaRua();
-  L.forEach(([x, y], i) => {
+  const v = viagem;
+  for (let p = 0; p <= bairrosDe(v.cidade).length; p++) { const L = estrelasDaRua(p), P = pegasNaRua(p); L.forEach(([x, y], i) => {
     if (P.includes(i)) return; const b = Math.round(Math.sin(T / 11 + i) * 2);
     disc(c, x, y + 7, 7, 2, 'rgba(0,0,0,.25)'); disc(c, x, y - 4 + b, 9, 9, 'rgba(255,244,150,.45)'); c.drawImage(ICON.star, x - 8, y - 12 + b, 16, 16);
     if (Math.hypot(v.car.x - x, v.car.y - y) < 22 && !v.parado && !dlg) {
       P.push(i); S.stars++; const todas = P.length === L.length; if (todas) S.stars += 3; sfx(todas ? 'grow' : 'good'); add({ diversao: todas ? 6 : 2 });
       v.ganhou = { t0: T, x, y: y - 20, txt: todas ? 'Todas! +4 estrelas' : '+1 estrela' }; save();
     }
-  });
+  }); }
   if (v.ganhou && T - v.ganhou.t0 < 80) { const g = v.ganhou, w = Font.width(g.txt) + 10, y = Math.round(g.y - (T - g.t0) / 5); R(c, g.x - (w >> 1) - 1, y - 1, w + 2, 14, '#24243a'); R(c, g.x - (w >> 1), y, w, 12, '#ffe060'); Font.draw(c, g.txt, g.x - (w >> 1) + 5, y + 3, '#5a3a10'); }
 }
 function drawContaDaRua(c) { const t = pegasNaRua().length + '/' + estrelasDaRua().length; R(c, 2, 95, 38, 14, '#24243a'); R(c, 3, 96, 36, 12, '#fff6c0'); c.drawImage(ICON.star, 5, 98, 8, 8); Font.draw(c, t, 16, 99, '#5a3a10'); }

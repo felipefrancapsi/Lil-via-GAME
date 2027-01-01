@@ -108,7 +108,7 @@ function campoDoAmerica(c, t) {
 function bolaDeFutebol(c, x, y, r) { disc(c, x, y, r + 1, r + 1, '#24243a'); disc(c, x, y, r, r, '#ffffff'); disc(c, x, y, r / 3, r / 3, '#24243a'); [[0, -1], [1, 0], [-1, 0], [0, 1]].forEach(([a, b]) => R(c, x + a * (r - 1) - 1, y + b * (r - 1) - 1, 2, 2, '#24243a')); }
 // o lance do minijogo: gol = ela chuta e o papai agarra; defesa = o papai chuta e ela agarra
 function desenhaLance(c, m) {
-  campoDoAmerica(c, T); const defesa = m.theme === 'defesa', acertou = m.res === 'ok' || (m.done && m.hits > 0);
+  if (place.bg === 'es_alfenense') CENAS.es_alfenense(c, T); else campoDoAmerica(c, T); const defesa = m.theme === 'defesa', acertou = m.res === 'ok' || (m.done && m.hits > 0);
   R(c, 62, 34, 118, 52, 'rgba(255,255,255,.18)'); for (let x = 66; x < 178; x += 8) R(c, x, 36, 1, 50, 'rgba(255,255,255,.55)'); for (let y = 42; y < 86; y += 8) R(c, 64, y, 114, 1, 'rgba(255,255,255,.55)');
   R(c, 60, 32, 122, 4, '#ffffff'); R(c, 60, 32, 4, 56, '#ffffff'); R(c, 178, 32, 4, 56, '#ffffff');
   const balanco = Math.round(Math.sin(T / 14) * 34);

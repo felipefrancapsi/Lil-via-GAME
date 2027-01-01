@@ -2,7 +2,7 @@
 // ===== Viagens: a lista de lugares da cidade, o álbum com carimbos e lembranças, e a gente da rua que conversa =====
 
 // ---------- que tipo de lugar é este ----------
-const DA_FAMILIA = ['casa', 'casa_livia', 'casa_henry', 'voinha', 'bisavo', 'bar', 'thamirez', 'consultorio', 'kadu', 'edilene', 'academia', 'tia_te', 'distrib', 'estudio', 'rayssa', 'jhow', 'casaedson', 'nany', 'napoliana', 'casaamalia', 'decor', 'casapetrous', 'dede', 'cemiterio', 'agnaldo', 'nana', 'simone', 'pouso', 'binho', 'vovosil', 'casaro', 'cemiterio_fr'];
+const DA_FAMILIA = ['casa', 'casa_livia', 'casa_henry', 'voinha', 'bisavo', 'bar', 'thamirez', 'consultorio', 'dentista', 'kadu', 'edilene', 'academia', 'tia_te', 'distrib', 'estudio', 'rayssa', 'jhow', 'casaedson', 'nany', 'napoliana', 'casaamalia', 'decor', 'casapetrous', 'dede', 'cemiterio', 'agnaldo', 'nana', 'simone', 'pouso', 'binho', 'vovosil', 'casaro', 'cemiterio_fr'];
 const DE_COMER = ['pizzaria', 'feira', 'baraviao', 'lib_lamen', 'luz_cantina', 'fd_cafe', 'sm_espeto', 'sm_pamonha', 'bt_truta', 'bt_doce', 'jo_pastel', 'rio_pc', 'tet_vg', 'roca_pc'];
 const DE_COMPRAR = ['hospital', 'shopping', 'lib_loja', 'luz_bazar', 'fd_atelie', 'sm_sebo', 'bt_cristal', 'jo_loja'];
 const grupoDe = id => DA_FAMILIA.includes(id) ? 'familia' : DE_COMER.includes(id) || /^(pad|ham)_/.test(id) ? 'comida' : DE_COMPRAR.includes(id) || /^(rou|mus|pos|sup|gal|hosp|bomb|deleg)_/.test(id) ? 'lojas' : 'passeio';
@@ -16,7 +16,7 @@ function drawBotaoLista(c) {
   for (let i = 0; i < 3; i++) { R(c, x + 5, y + 4 + i * 3, 2, 2, '#e8407a'); R(c, x + 9, y + 4 + i * 3, 5, 1, '#8a8aa0'); } Font.draw(c, 'LUGARES', x + 18, y + 4, '#303040');
 }
 function irParaLugar(l) {
-  const v = viagem, p = pedacoDe(l); if (p !== v.pedaco) { estacionar(v.cidade, p); v.troca = T; }
+  const v = viagem, p = pedacoDe(l); if (Math.abs(p - v.pedaco) > 1) { estacionar(v.cidade, p); v.troca = T; }
   v.livre = false; irAte(l);
 }
 async function listaDeLugares() {
@@ -145,7 +145,7 @@ const PROSA = {
 };
 const PROSA_DE = { crianca: ['Quer ver eu pular num pé só? Ó! Quase.', 'Meu dente caiu e eu fiquei rico!', 'Vou ser astronauta. Ou cachorro.'], idoso: ['No meu tempo isso aqui era tudo mato. Sinto falta do mato.', 'Devagar eu chego antes: saí ontem.', 'Que menina linda! Deus abençoe. Quer uma bala? Pergunta para a mamãe.'], ciclista: ['Trim, trim! Bom dia!', 'Duas rodas, zero pressa.'], cadeirante: ['Quer apostar corrida? Aviso que eu tenho rodas.', 'Essa rampa ficou boa! Já testei três vezes.'] };
 let _pedido = null;   // o favor do momento: achar um cachorro, pegar um balão ou levar uma carta
-const pedidoAqui = () => _pedido && viagem && _pedido.dia === S.dia && _pedido.k === viagem.cidade && _pedido.p === viagem.pedaco ? _pedido : null;
+const pedidoAqui = () => _pedido && viagem && _pedido.dia === S.dia && _pedido.k === viagem.cidade ? _pedido : null;
 function pessoaNoToque(x, y) {
   const [wx, wy] = pontoDaCidade(x, y), d = g => Math.abs(xDaPessoa(g) - wx);
   return genteDaRua().filter(g => d(g) <= g.meia + 5 && wy > yDaPessoa(g) - 23 && wy < yDaPessoa(g) + 4).sort((a, b) => d(a) - d(b))[0];
@@ -162,14 +162,14 @@ async function conversarNaRua(g) {
   } finally { if (viagem === v) { v.falando = null; tapHandler = toqueNoMapa; } }
 }
 async function pedirFavor(g, quem) {
-  const v = viagem, [x0, , x1] = limitesDaCidade(), longe = (x, y) => Math.hypot(x - v.car.x, y - v.car.y);
+  const v = viagem, [x0, y0, x1, y1] = limitesDoBairro(), longe = (x, y) => Math.hypot(x - v.car.x, y - v.car.y);
   const tipo = sortear('favor', ['cao', 'carta', 'balao']);
   await say({ cao: 'Meu cachorrinho escapou! É marrom e atende por Bolota. Me ajuda a achar?', carta: 'Essa carta veio parar na minha casa por engano. Leva até o lugar certo para mim?', balao: 'Meu balão voou! Está por aí, no alto. Consegue pegar?' }[tipo], quem);
   tapHandler = null; const i = await choose(['Ajudar!', 'Agora não'], { cols: 1, rows: 2, prompt: 'Vamos ajudar?' }); if (i !== 0) { await say('Tudo bem! Bom passeio para vocês.', quem); return; }
   const q = { tipo, k: v.cidade, p: v.pedaco, dia: S.dia };
-  if (tipo === 'carta') { const L = lugaresDaCidade().filter(l => l.id !== 'casa' && longe(l.x, l.y) > 150), l = pick(L.length ? L : lugaresDaCidade()); Object.assign(q, { alvo: l.id, x: l.x, y: l.y + 24 }); v.marcar(l); }
+  if (tipo === 'carta') { const L = lugaresDoBairro().filter(l => l.id !== 'casa' && longe(l.x, l.y) > 150), l = pick(L.length ? L : lugaresDoBairro()); Object.assign(q, { alvo: l.id, x: l.x, y: l.y + 24 }); v.marcar(l); }
   else {
-    const L = genteDaRua().map(h => [h.a + 30 + (h.x0 * 7 % Math.max(1, h.larg - 60) + h.larg) % Math.max(1, h.larg - 60), h.y]).filter(([x, y]) => x > x0 + 30 && x < x1 - 30 && y > limitesDaCidade()[1] && y < limitesDaCidade()[3]), bons = L.filter(([x, y]) => longe(x, y) > 170 && longe(x, y) < 520);
+    const L = genteDaRua().map(h => [h.a + 30 + (h.x0 * 7 % Math.max(1, h.larg - 60) + h.larg) % Math.max(1, h.larg - 60), h.y]).filter(([x, y]) => x > x0 + 30 && x < x1 - 30 && y > y0 && y < y1), bons = L.filter(([x, y]) => longe(x, y) > 170 && longe(x, y) < 520);
     const [x, y] = pick(bons.length ? bons : L); Object.assign(q, { x, y });
   }
   S.favores = [S.dia, (S.favores && S.favores[0] === S.dia ? S.favores[1] : 0) + 1]; _pedido = q; save();

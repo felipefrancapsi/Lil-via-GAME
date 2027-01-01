@@ -107,6 +107,73 @@ const FALAS_SO_DAQUI = {};
 const soDaqui = texto => { let id = null; texto.trim().split('\n').forEach(l => { if (l[0] === '#') { id = l.slice(1).trim(); FALAS_SO_DAQUI[id] = []; } else if (l.trim()) FALAS_SO_DAQUI[id].push(l); }); };
 // ALFENAS: a família, os amigos e a cidade
 soDaqui(`
+#dentista
+jessikinha: Oi, família! Gente grande fica aqui, criança entra correndo.
+P E quem tem alma de criança?
+jessikinha: Espera junto com os outros pais, Papaleco.
+L Tia, eu trouxe todos os meus dentes!
+jessikinha: Que bom! Esquecer dente em casa dá um trabalho danado.
+M Ela escovou três vezes hoje só para vir.
+L Uma vez foi no espelho. Não conta.
+P Jaleco bonito esse. Cheio de bolinha!
+jessikinha: É para ninguém ficar com medo de jaleco branco.
+L O meu medo ficou em casa dormindo.
+L Tia, por que você usa um lenço laranja?
+jessikinha: Para você me achar de longe, igual a um farol.
+M Filha, conta para a tia o que você comeu hoje.
+L Maçã. E um segredo.
+jessikinha: O segredo era de chocolate?
+L Como você sabe?
+jessikinha: Dente conta tudo para a dentista.
+P Então eu não abro a boca por aqui.
+L Papai, mostra o seu para ela também!
+jessikinha: Papai não pode, que a cadeira é tamanho criança.
+M Aqui até a cadeira é colorida. No meu tempo não era assim.
+L No seu tempo tinha dente?
+P Tinha, filha. Mas era em preto e branco.
+jessikinha: Quem cuida do dente de leite recebe o dente novo com festa.
+L O leite mora dentro dele?
+jessikinha: Só o nome, meu amor. Mas a pergunta foi ótima.
+M Escova macia, um tiquinho de pasta e paciência. Certo, Jessikinha?
+jessikinha: Certíssimo. A paciência pode ser do tamanho de um bolo.
+L Tem bolo?
+P Ela só escutou a última palavra.
+L Essa árvore da parede dá dente?
+jessikinha: Dá sorriso. Precisa regar com água e escovação.
+M Não esquece de dizer bom dia para a turminha.
+L Bom dia, turminha! Cheguei com a boca!
+P Lá vai ela. Nem olhou para trás.
+M Olhou sim. Foi para ver se você estava chorando.
+jessikinha: Pode deixar, que eu devolvo ela com o sorriso polido.
+L Vai brilhar no escuro?
+jessikinha: Quase! Só não pode usar de abajur.
+L Eu sei abrir a boca do tamanho de um hipopótamo.
+jessikinha: Hipopótamo também é bem-vindo, se couber na porta.
+P Quem foi que inventou o fio dental?
+M Alguém que tinha comido milho.
+L Milho mora no meu dente às vezes.
+jessikinha: Então hoje a gente faz a mudança dele.
+M Eu adoro este lugar. Ela pede para vir!
+P Pede para vir ao dentista. Puxou a quem?
+L Puxei ao peixinho do aquário.
+jessikinha: Primeira visita é só para conhecer, sem pressa nenhuma.
+L Posso escolher dois adesivos?
+jessikinha: Um para você e um para a testa do papai.
+P Eu sabia que ia sobrar para mim.
+#es_alfenense
+P O muro verde! Quando eu vejo essa cor, já escuto a torcida.
+L Eu só escuto o passarinho.
+P Ele também é Alfenense. Repara no assobio.
+M Esse portão é maior que a nossa casa.
+L Toc toc! Time, você está aí?
+P Fundado em 1945. É muita história atrás desse portão.
+L Atrás do portão tem é grama, papai.
+M Daqui dá para ir a pé até o Bar do Zé Soldado.
+P Jogo e depois prosa. A cidade sabia das coisas.
+L Verdão! Verdão! Verde grandão!
+M Ela inventou o grito da torcida inteira.
+P Verde e branco: salada com arroz.
+L Agora eu fiquei com fome de estádio.
 #consultorio
 P Este é o consultório do papai. Aqui as pessoas vêm conversar.
 L Conversar o dia inteiro? Eu também sei!
@@ -970,7 +1037,7 @@ Object.entries({
   teatro: 'cultura teatro_pg teatro luz_teatro vg_capitolio vg_concha pa_teatro fr_teatro',
   estacao: 'luz_estacao vg_estacao fr_estacao ol_estacao',
   mercado: 'feira mercadao_pa mercado mercadao lib_feira vg_mercado',
-  estadio: 'campo futsal pedrocao jo_manduzao es_ronaldao es_melao es_lanchao es_morumbi es_terezabreda es_sabia es_sabiazinho',
+  estadio: 'es_alfenense campo futsal pedrocao jo_manduzao es_ronaldao es_melao es_lanchao es_morumbi es_terezabreda es_sabia es_sabiazinho',
   saudade: 'cemiterio cemiterio_fr'
 }).forEach(([tipo, ids]) => ids.split(' ').forEach(id => { TIPO_DO_LUGAR[id] = tipo; }));
 const tipoDoLugar = id => TIPO_DO_LUGAR[id] || TIPO_DAS_LOJAS[id.split('_')[0]] || null;

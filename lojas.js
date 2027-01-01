@@ -245,7 +245,7 @@ drawRoupa = function (c, roupa, l, h, t) {
 
 // ---------- o ponteiro do tanque no mapa: tocar nele leva ao posto da cidade ----------
 const botaoTanque = () => [3, -EX + 24, 58, 15];
-const postoDaqui = () => lugaresDaCidade().find(q => LOJAS[q.id] && LOJAS[q.id].tipo === 'pos');
+const postoDaqui = () => lugaresDaCidade().filter(q => LOJAS[q.id] && LOJAS[q.id].tipo === 'pos').sort((a, b) => Math.abs(a.x - viagem.car.x) - Math.abs(b.x - viagem.car.x))[0];
 function drawTanque(c) {
   const n = tanque(), [x, y, w, h] = botaoTanque(), baixo = n <= 25;
   R(c, x, y, w, h, '#24243a'); R(c, x + 1, y + 1, w - 2, h - 2, baixo && (T >> 4) % 2 ? '#ffe0a0' : '#fffaf0');

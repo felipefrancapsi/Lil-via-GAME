@@ -90,7 +90,8 @@ function chaoDaSerraEDaRoca(c) {
   });
 }
 function chaoDeSaoPaulo(c) {
-  TOWN.pedacos.filter(q => DE_SAMPA.includes(q[0])).forEach(([, x0, x1, r0, r1]) => {
+  TOWN.pedacos.filter(q => DE_SAMPA.includes(q[0])).forEach(([nome, x0, x1, r0, r1]) => {
+    if (nome !== 'SÃO PAULO') x0 -= ENTRE_BAIRROS;
     R(c, x0 * 16, r0 * 144, (x1 - x0) * 16, (r1 - r0 + 1) * 144, '#b4b0ac');
     for (let y = r0 * 144; y < (r1 + 1) * 144; y += 12) for (let x = x0 * 16 + ((y / 12) % 2) * 8; x < x1 * 16; x += 16) R(c, x, y, 1, 12, '#a6a29e');
     for (let y = r0 * 144; y < (r1 + 1) * 144; y += 12) R(c, x0 * 16, y, (x1 - x0) * 16, 1, '#a6a29e');
@@ -222,7 +223,8 @@ function transito() {
   lugares.forEach(l => {
     const cada = DE_SAMPA.includes(l.nome) ? 110 : l.nome === 'ALFENAS' ? 330 : 260;
     l.trechos.forEach(([r, a, z]) => {
-      const cruzos = l.ruas.filter(([, i, j]) => r >= i && r <= j).map(([t]) => [t * 16 + 16, t + r]);
+      const daCidade = lugares.filter(q => q.nome === l.nome || (l.nome !== 'ALFENAS' && q.nome !== 'ALFENAS' && cidadeDoPedaco(q.nome) === cidadeDoPedaco(l.nome))).flatMap(q => q.ruas);   // a avenida passa por todos os bairros: o carro vê todos os sinais dela
+      const cruzos = daCidade.filter(([, i, j]) => r >= i && r <= j).map(([t]) => [t * 16 + 16, t + r]);
       _trechos.push({ cidade: l.nome, r, de: a * 16, ate: z * 16, cruzos });
       faixa(l.nome, false, meioAv(r) - 6, a * 16, z * 16, -1, cada, cruzos); faixa(l.nome, false, meioAv(r) + 6, a * 16, z * 16, 1, cada, cruzos);
     });
