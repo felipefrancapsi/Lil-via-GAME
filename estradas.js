@@ -179,7 +179,6 @@ function andarPara(car, x, y) {
 // a cada quadro: as setas seguradas dirigem; sem elas, o carro segue o caminho escolhido com o toque
 function dirigir(dt) {
   const v = viagem, car = v.car;
-  v.quieto = andandoOCarro() ? 0 : (v.quieto || 0) + 1; v.encostado = v.quieto > 25;
   if (v.tela !== 'cidade' || v.parado || dlg || menuUI) return;
   const dx = held.right - held.left, dy = held.down - held.up, antes = [car.x, car.y];
   if (dx || dy) {

@@ -230,7 +230,7 @@ function transito() {
     });
     l.ruas.forEach(([t, a, b]) => {
       const x = t * 16 + 16, cruzos = []; for (let r = a; r <= b; r++) cruzos.push([meioAv(r), t + r]);
-      faixa(l.nome, true, x - 8, meioAv(a), meioAv(b), 1, cada + 60, cruzos); faixa(l.nome, true, x + 8, meioAv(a), meioAv(b), -1, cada + 60, cruzos);
+      faixa(l.nome, true, x - 6, meioAv(a), meioAv(b), 1, cada + 60, cruzos); faixa(l.nome, true, x + 6, meioAv(a), meioAv(b), -1, cada + 60, cruzos);
     });
   });
   // em cada cidade, uma viatura de ronda, uma ambulância e um caminhão dos bombeiros
@@ -243,9 +243,8 @@ function transito() {
 // ---------- o carro da família no trânsito: anda na faixa da direita e nunca passa por cima de ninguém ----------
 // onde ele é desenhado: na rua, encostado na mão direita; fora dela, onde está
 function posDoCarro(x, y, s) {
-  const enc = typeof viagem === 'object' && viagem && viagem.encostado;   // parado: encosta no meio-fio e deixa o trânsito passar
-  if (s === 'lado' || s === 'volta') { const m = avDe(y); if (Math.abs(y - m) <= 6) return { x, y: m + (s === 'lado' ? (enc ? 18 : 6) : (enc ? -15 : -6)) }; }
-  else { const r = TOWN.ruas.find(([t]) => Math.abs(x - (t * 16 + 16)) <= 8); if (r) return { x: r[0] * 16 + 16 + (s === 'baixo' ? -1 : 1) * (enc ? 17 : 8), y }; }
+  if (s === 'lado' || s === 'volta') { const m = avDe(y); if (Math.abs(y - m) <= 6) return { x, y: m + (s === 'lado' ? 6 : -6) }; }
+  else { const r = TOWN.ruas.find(([t]) => Math.abs(x - (t * 16 + 16)) <= 6); if (r) return { x: r[0] * 16 + 16 + (s === 'baixo' ? -6 : 6), y }; }
   return { x, y };
 }
 // caixas: [meio x, meio y, meia largura, meia altura]
