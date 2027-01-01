@@ -1,5 +1,16 @@
 'use strict';
 // ===== Onde cada ponto fica de verdade: dentro de cada bairro, quem está a oeste aparece à esquerda e quem está ao norte, em cima =====
+const NOMES_DE_RUA = [   // de cima para baixo em cada cidade
+  ['ALFENAS', ['AV. GOV. VALADARES', 'R. JOÃO PINHEIRO']],
+  ['PARAGUAÇU', ['R. GOV. VALADARES']],
+  ['POÇOS DE CALDAS', ['AV. FRANCISCO SALLES', 'R. ASSIS FIGUEIREDO']],
+  ['POUSO ALEGRE', ['AV. DR. LISBOA', 'R. COM. JOSÉ GARCIA', 'AV. VICENTE SIMÕES']],
+  ['FRANCA', ['AV. MAJOR NICÁCIO', 'R. DO COMÉRCIO', 'AV. CHAMPAGNAT']],
+  ['SÃO PAULO', ['AV. PAULISTA', 'R. AUGUSTA', 'AV. BRASIL']],
+  ['OLÍMPIA', ['AV. AURORA FORTI NEVES', 'R. SÃO JOÃO']],
+  ['UBERLÂNDIA', ['AV. FLORIANO PEIXOTO', 'AV. AFONSO PENA', 'AV. JOÃO NAVES']],
+  ['VARGINHA', ['AV. RIO BRANCO', 'R. PRES. ANTÔNIO CARLOS', 'R. DELFIM MOREIRA']],
+];
 const GEO = {
   tur_paraguacu: [-21.54806, -45.73724],
   aviao: [-21.56224, -45.72854],

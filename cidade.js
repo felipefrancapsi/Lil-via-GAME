@@ -15,11 +15,11 @@ const TOWN = {
   // chão que já tem desenho próprio (prédios altos, parque, laranjais): ali não entra casa
   ocupado: [[290, 34, 299, 40], [309, 34, 320, 40], [356, 34, 365, 40], [321, 7, 338, 14], [303, 1, 317, 5], [341, 19, 351, 23], [114, 25, 131, 32], [136, 34, 145, 40], [213, 0, 223, 4], [375, 55, 381, 58], [205, 10, 209, 13]],
   blds: [
-    { id: 'clube', x: 4, y: 2, label: 'Alfenas Tênis Clube' }, { id: 'piscina', x: 33, y: 2, label: 'Aula de natação' }, { id: 'cemiterio', x: 52, y: 2, label: 'Cemitério de Alfenas' }, { id: 'musica', x: 59, y: 2, label: 'Aula de música' }, { id: 'lago', x: 84, y: 2, label: 'Pesqueiro' }, { id: 'ingles', x: 108, y: 2, label: 'Aula de inglês' },
-    { id: 'voinha', x: 3, y: 11, label: 'Casa da Voinha' }, { id: 'bisavo', x: 7, y: 11, label: 'Casa da Bisa' }, { id: 'bar', x: 11, y: 11, label: 'Bar do Zé Soldado' }, { id: 'thamirez', x: 15, y: 11, label: 'Doce Sonho' },   // vizinhos, um colado no outro
+    { id: 'clube', x: 39, y: 2, label: 'Alfenas Tênis Clube' }, { id: 'piscina', x: 33, y: 2, label: 'Aula de natação' }, { id: 'cemiterio', x: 52, y: 2, label: 'Cemitério de Alfenas' }, { id: 'musica', x: 59, y: 2, label: 'Aula de música' }, { id: 'lago', x: 84, y: 2, label: 'Pesqueiro' }, { id: 'ingles', x: 108, y: 2, label: 'Aula de inglês' },
+    { id: 'voinha', x: 3, y: 11, label: 'Casa da Voinha' }, { id: 'bisavo', x: 7, y: 11, label: 'Casa da Bisa' }, { id: 'bar', x: 11, y: 11, label: 'Bar do Zé Soldado' }, { id: 'thamirez', x: 25, y: 11, label: 'Doce Sonho' },   // vizinhos, um colado no outro
     { id: 'estudio', x: 31, y: 11, label: 'Estúdio do Papaleco' }, { id: 'casa_henry', x: 63, y: 29, label: 'Casa do Henry' }, { id: 'casa_livia', x: 51, y: 29, label: 'Casa da Lívia' }, { id: 'consultorio', x: 49, y: 20, label: 'Consultório do Papaleco' }, { id: 'kadu', x: 85, y: 11, label: 'Casa da Dudinha' },
     { id: 'edilene', x: 8, y: 20, label: 'Coxinha da Rafa e Miguel' }, { id: 'academia', x: 108, y: 20, label: 'Academia do Tio Petrous' },
-    { id: 'tia_te', x: 6, y: 29, label: 'Casa da Tia Tê' }, { id: 'distrib', x: 28, y: 29, label: 'Distribuidora do Edson' }, { id: 'casa', x: 55, y: 29, label: 'Nossa Casa' }, { id: 'rayssa', x: 59, y: 29, label: 'Casa do Benício e da Tia Rayssa' },
+    { id: 'tia_te', x: 6, y: 29, label: 'Casa da Tia Tê' }, { id: 'distrib', x: 15, y: 11, label: 'Distribuidora do Edson' }, { id: 'casa', x: 55, y: 29, label: 'Nossa Casa' }, { id: 'rayssa', x: 59, y: 29, label: 'Casa do Benício e da Tia Rayssa' },
     { id: 'jhow', x: 11, y: 38, label: 'Casa dos Padrinhos' }, { id: 'casaedson', x: 33, y: 38, label: 'Casa do Tio Edson e da Tia Iraídes' }, { id: 'nany', x: 107, y: 38, label: 'Açaí Doce Sonho' }, { id: 'napoliana', x: 92, y: 29, label: 'Casa da Tia Napoliana' }, { id: 'casaamalia', x: 33, y: 29, label: 'Casa do Tio Matheus e da Tia Amália' },
     { id: 'decor', x: 9, y: 47, label: 'Iraídes Decor' }, { id: 'casapetrous', x: 32, y: 47, label: 'Casa do Tio Petrous e da Tia Estela' }, { id: 'pizzaria', x: 40, y: 38, label: 'Bacana Pizzaria' }, { id: 'museu', x: 63, y: 11, label: 'Museu da Memória' }, { id: 'cultura', x: 37, y: 20, label: 'Casa de Cultura' }, { id: 'feira', x: 79, y: 20, label: 'Feira Livre' }, { id: 'unifenas', x: 121, y: 29, label: 'Unifenas' }, { id: 'campo', x: 58, y: 47, label: 'Campo do América' }, { id: 'zoo', x: 88, y: 47, label: 'Parque e Zoológico' }, { id: 'furnas', x: 125, y: 38, label: 'Lago de Furnas' }, { id: 'saopedro', x: 75, y: 29, label: 'Igreja São Pedro' }, { id: 'hospital', x: 108, y: 47, label: 'Hospital' },
     { id: 'agnaldo', x: 145, y: 38, label: 'Loja do Tio Agnaldo (Paraguaçu)' },
@@ -35,7 +35,7 @@ const TOWN = {
   // as prefeituras, só de enfeite: [cidade, coluna, linha, largura em pixels] (o desenho está em prefeituras.js)
   prefeituras: [['alfenas', 53, 20, 80], ['paraguacu', 161, 38, 80], ['pocos', 204, 11, 80], ['pouso', 235, 47, 88], ['franca', 267, 11, 90], ['sp', 299, 38, 64], ['olimpia', 309, 11, 80], ['uber', 353, 56, 104], ['varginha', 428, 20, 96]],
   // casas de enfeite, sem placa: [coluna, linha, parede, telhado]
-  vizinhas: [[12, 2, '#e8f0e4', '#6a8a9a'], [40, 2, '#f8ecd4', '#7a8a5a'], [66, 2, '#fbe4e4', '#a86a6a'], [115, 2, '#fbeee0', '#5a7a9a'], [25, 11, '#fbeee0', '#a86a6a'], [40, 11, '#e4ecf6', '#5a7a9a'], [84, 20, '#f8ecd4', '#a8683c'], [78, 11, '#fbe4e4', '#6a8a9a'], [104, 11, '#f8ecd4', '#6a8a9a'], [112, 11, '#eef0f6', '#a86a6a'],
+  vizinhas: [[12, 2, '#e8f0e4', '#6a8a9a'], [4, 2, '#f8ecd4', '#7a8a5a'], [66, 2, '#fbe4e4', '#a86a6a'], [115, 2, '#fbeee0', '#5a7a9a'], [28, 29, '#fbeee0', '#a86a6a'], [40, 11, '#e4ecf6', '#5a7a9a'], [84, 20, '#f8ecd4', '#a8683c'], [78, 11, '#fbe4e4', '#6a8a9a'], [104, 11, '#f8ecd4', '#6a8a9a'], [112, 11, '#eef0f6', '#a86a6a'],
     [25, 20, '#eef0f6', '#7a8a5a'], [90, 20, '#e8f0e4', '#a8683c'], [13, 29, '#e4ecf6', '#7a6a9a'], [37, 29, '#fbeee0', '#6a8a9a'], [41, 29, '#f8ecd4', '#7a6a9a'], [52, 11, '#eef0f6', '#7a8a5a'], [101, 47, '#e4ecf6', '#a86a6a'], [104, 29, '#fbe4e4', '#7a8a5a'], 
     [3, 38, '#fbeee0', '#5a7a9a'], [25, 38, '#e8f0e4', '#a86a6a'], [52, 38, '#eef0f6', '#6a8a9a'], [64, 38, '#f8ecd4', '#7a6a9a'], [78, 38, '#fbeee0', '#7a8a5a'], [90, 38, '#e4ecf6', '#a86a6a'], [40, 47, '#fbe4e4', '#7a8a5a'], [78, 47, '#e8f0e4', '#5a7a9a'], ],
   doors: [], arvores: [],
@@ -314,6 +314,18 @@ function townBackground() {
   const cruza = x => TOWN.ruas.some(([t]) => x > t * 16 - 22 && x < t * 16 + 42);
   TOWN.avenidas.forEach(([a, b], r) => { for (let x = a * 16 + 6; x < b * 16; x += 22) if (!TOWN.ruas.some(([t, i, j]) => r >= i && r <= j && x > t * 16 - 22 && x < t * 16 + 42)) R(c, x, meioAv(r) - 1, 11, 2, '#f8d95e'); });
   TOWN.ruas.forEach(([t, a, b]) => { for (let y = meioAv(a) + 30; y < meioAv(b) - 34; y += 22) R(c, t * 16 + 15, y, 2, 11, '#f8d95e'); for (let r = a; r <= b && (a === 0 || a === 4); r++) [-26, 34].forEach(d => { for (let i = 0; i < 6; i++) R(c, t * 16 + d, meioAv(r) - 11 + i * 4, 8, 2, '#f4f4f0'); }); });
+  // placas com o nome das ruas e avenidas de cada cidade
+  (typeof NOMES_DE_RUA === 'undefined' ? [] : NOMES_DE_RUA).forEach(([cidade, nomes]) => {
+    const q = cidade === 'ALFENAS' ? [cidade, 0, 120, 1, 4] : TOWN.pedacos.find(p => p[0] === cidade); if (!q) return;
+    nomes.forEach((nome, k) => {
+      const r = q[3] + k; if (r > q[4] || !TOWN.avenidas[r]) return; const w = Font.width(nome) + 6;
+      [.22, .72].forEach(f => {
+        let x = Math.round((q[1] + (q[2] - q[1]) * f) * 16); const y = meioAv(r) + 13;
+        while (cruza(x) || cruza(x + w)) x += 16;
+        R(c, x + (w >> 1), y + 9, 2, 5, '#5a6270'); R(c, x - 1, y - 1, w + 2, 11, '#ffffff'); R(c, x, y, w, 9, '#1c4fa0'); Font.draw(c, nome, x + 3, y + 2, '#ffffff');
+      });
+    });
+  });
   TOWN.pracinhas.forEach(p => pracaDoCentro(c, p));
   // caminho da porta até a calçada, postes e lixeirinhas
   TOWN.blds.concat(TOWN.vizinhas.map(v => ({ x: v[0], y: v[1] }))).forEach(b => { if (b.id !== 'lago' && b.id !== 'clube') R(c, b.x * 16 + 17, b.y * 16 + 32, 14, b.x > TOWN.fim ? 20 : 10, '#ecdc9c'); });
