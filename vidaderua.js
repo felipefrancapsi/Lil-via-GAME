@@ -117,14 +117,14 @@ function fundoDeSaoPaulo(c) {
 
 // ---------- gente, placas e semáforos ----------
 const cruzamentos = () => TOWN.ruas.flatMap(([t, a, b]) => { const l = []; for (let r = a; r <= b; r++) l.push([t * 16 + 16, meioAv(r), t + r]); return l; });
-const SETAS = { 'VARGINHA': 'NAVE DO ET >', 'ALFENAS': 'CENTRO >', 'PARAGUAÇU': 'MATRIZ >', 'POÇOS DE CALDAS': 'THERMAS >', 'POUSO ALEGRE': 'CATEDRAL >', 'FRANCA': '< CENTRO', 'SÃO PAULO': 'PAULISTA >', 'OLÍMPIA': 'PARQUES >', 'UBERLÂNDIA': '< SABIÁ' };
+const SETAS = { 'VARGINHA': 'NAVE DO ET >', 'ALFENAS': 'CENTRO', 'PINHEIRINHO': 'PINHEIRINHO', 'PARAGUAÇU': 'MATRIZ >', 'POÇOS DE CALDAS': 'THERMAS >', 'POUSO ALEGRE': 'CATEDRAL >', 'FRANCA': '< CENTRO', 'SÃO PAULO': 'PAULISTA >', 'OLÍMPIA': 'PARQUES >', 'UBERLÂNDIA': '< SABIÁ' };
 function drawPlacasDeRua(c) {
   cruzamentos().forEach(([x, y, n]) => {
     R(c, x + 17, y - 30, 2, 16, '#4a5060'); R(c, x + 14, y - 44, 8, 16, '#24243a'); R(c, x + 15, y - 43, 6, 14, '#3a3a48');   // o poste do semáforo
     if (n % 2) { R(c, x - 19, y - 26, 2, 12, '#8a8a94'); disc(c, x - 18, y - 30, 6, 6, '#ffffff'); disc(c, x - 18, y - 30, 5, 5, '#d8303a'); R(c, x - 21, y - 31, 7, 2, '#ffffff'); }
     else { R(c, x - 19, y + 14, 2, 12, '#8a8a94'); disc(c, x - 18, y + 12, 6, 6, '#d8303a'); disc(c, x - 18, y + 12, 4, 4, '#ffffff'); Font.draw(c, '4', x - 21, y + 9, '#24243a'); R(c, x - 16, y + 10, 2, 5, '#24243a'); }
   });
-  [['ALFENAS', 20, 2], ...TOWN.areas.map(([n, , , r0, , s1]) => [n, s1, r0 + 1])].forEach(([nome, t, r]) => {
+  [['ALFENAS', 46, 1], ['PINHEIRINHO', -2, 4], ...TOWN.areas.map(([n, , , r0, , s1]) => [n, s1, r0 + 1])].forEach(([nome, t, r]) => {
     const s = SETAS[nome], w = Font.width(s) + 8, x = t * 16 + 44, y = meioAv(r) + 26;   // na grama, abaixo do passeio
     guardarPlaca(c, x - 1, y - 1, w + 2, 15); R(c, x + (w >> 1), y + 12, 2, 12, '#4a5060'); R(c, x - 1, y - 1, w + 2, 15, '#f4f4f8'); R(c, x, y, w, 13, '#1a6a3a'); Font.draw(c, s, x + 4, y + 3, '#ffffff');
   });
