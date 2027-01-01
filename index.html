@@ -21,11 +21,11 @@
   #screen { background:#101018; padding:8px; border-radius:10px 10px 28px 10px; }
   canvas { display:block; width:100%; aspect-ratio:3/2; image-rendering:pixelated; image-rendering:crisp-edges; background:#000; border-radius:2px; touch-action:none; }
   #pad { display:flex; justify-content:space-between; align-items:center; padding:14px 6px 0; gap:10px; }
-  .dpad { position:relative; width:112px; height:112px; flex:none; }
-  .dpad button { position:absolute; width:38px; height:38px; border:0; background:#34285c; border-radius:6px; box-shadow:0 3px 0 #1d1738; color:#fff; font-size:18px; }
+  .dpad { position:relative; width:144px; height:144px; flex:none; touch-action:none; }
+  .dpad button { position:absolute; width:48px; height:48px; border:0; background:#34285c; border-radius:6px; box-shadow:0 3px 0 #1d1738; color:#fff; font-size:18px; }
   .dpad button.on, .ab button.on { transform:translateY(2px); box-shadow:0 1px 0 #1d1738; filter:brightness(1.15); }
-  .dpad .u { left:37px; top:0 } .dpad .d { left:37px; top:74px } .dpad .l { left:0; top:37px } .dpad .r { left:74px; top:37px }
-  .dpad::after { content:""; position:absolute; left:37px; top:37px; width:38px; height:38px; background:#34285c; }
+  .dpad .u { left:48px; top:0 } .dpad .d { left:48px; top:96px } .dpad .l { left:0; top:48px } .dpad .r { left:96px; top:48px }
+  .dpad::after { content:""; position:absolute; left:48px; top:48px; width:48px; height:48px; background:#34285c; }
   .hint { display:none; flex:1; text-align:center; font-size:11px; line-height:1.5; color:#4a3208; opacity:.85 }
   .ab { position:relative; width:122px; height:92px; flex:none; }
   .ab button { position:absolute; width:54px; height:54px; border-radius:50%; border:0; background:var(--btn); color:#fff; font-weight:800; font-size:20px; box-shadow:0 4px 0 #24509a; }

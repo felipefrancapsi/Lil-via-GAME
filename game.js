@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v183';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v184';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -199,12 +199,30 @@ const pressWithin = ms => new Promise(res => { const w = () => { clearTimeout(t)
 const KMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', KeyZ: 'a', Enter: 'a', Space: 'a', KeyX: 'b', Escape: 'b', Backspace: 'b' };
 addEventListener('keydown', e => { const k = KMAP[e.code]; if (!k) return; e.preventDefault(); if (held[k] !== undefined) held[k] = 1; if (!e.repeat || held[k] !== undefined) press(k); });
 addEventListener('keyup', e => { const k = KMAP[e.code]; if (k && held[k] !== undefined) held[k] = 0; });
-document.querySelectorAll('[data-k]').forEach(b => {
+document.querySelectorAll('.ab [data-k]').forEach(b => {
   const k = b.dataset.k;
   b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); if (held[k] !== undefined) held[k] = 1; press(k); });
   const up = () => { b.classList.remove('on'); if (held[k] !== undefined) held[k] = 0; };
   b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
 });
+// o direcional é uma peça só: vale a direção do dedo em relação ao centro, uma de cada vez, e dá para deslizar
+(() => {
+  const dp = document.querySelector('.dpad'); let tecla = null, dedo = null;
+  const solta = () => { if (!tecla) return; held[tecla] = 0; dp.querySelector('[data-k=' + tecla + ']').classList.remove('on'); tecla = null; };
+  const aponta = e => {
+    const r = dp.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+    if (Math.hypot(x, y) < r.width * .08) return;
+    // quem já vai para um lado só muda de eixo se o dedo for bem para o outro
+    const deitada = tecla === 'left' || tecla === 'right', peso = tecla ? 1.6 : 1;
+    const h = !tecla ? Math.abs(x) >= Math.abs(y) : deitada ? Math.abs(y) < Math.abs(x) * peso : Math.abs(x) > Math.abs(y) * peso;
+    const k = h ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up');
+    if (k === tecla) return;
+    solta(); tecla = k; held[k] = 1; dp.querySelector('[data-k=' + k + ']').classList.add('on'); press(k);
+  };
+  dp.addEventListener('pointerdown', e => { e.preventDefault(); dedo = e.pointerId; try { dp.setPointerCapture(dedo); } catch (x) { } aponta(e); });
+  dp.addEventListener('pointermove', e => { if (e.pointerId === dedo) aponta(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => dp.addEventListener(n, e => { if (e.pointerId === dedo) { dedo = null; solta(); } }));
+})();
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); initAudio();
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * (H + EX) / r.height - EX;

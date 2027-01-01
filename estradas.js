@@ -208,8 +208,9 @@ function dirigir(dt) {
     if (mx && !bloqueado(car.x + mx, car.y, car) && !(barrou = noCaminho(car.x + mx, car.y, car))) car.x = clamp(car.x + mx, x0, x1);
     if (my && !bloqueado(car.x, car.y + my, car)) { const q = noCaminho(car.x, car.y + my, car); if (q) barrou = q; else car.y = clamp(car.y + my, y0, y1); }
     if (barrou) esperarPassar(v, barrou); else v.travado = 0;
-    // andando de lado pela avenida, o volante puxa devagar para a faixa: nada de calçada, e nada de pulo com o carro parado
-    if (mx && !my && !barrou && Math.abs(car.y - avDe(car.y)) <= 24) { const d = avDe(car.y) + (mx > 0 ? 6 : -6) - car.y, ny = car.y + Math.sign(d) * Math.min(Math.abs(d), dt * .07); if (d && !bloqueado(car.x, ny, car) && !noCaminho(car.x, ny, car)) car.y = ny; }
+    // andando de lado o carro vai reto; só quando está na calçada o volante o traz de volta para o asfalto
+    const fora = car.y - avDe(car.y);
+    if (mx && !my && !barrou && Math.abs(fora) > 10 && Math.abs(fora) <= 24) { const d = avDe(car.y) + Math.sign(fora) * 10 - car.y, ny = car.y + Math.sign(d) * Math.min(Math.abs(d), dt * .07); if (!bloqueado(car.x, ny, car) && !noCaminho(car.x, ny, car)) car.y = ny; }
     const perto = lugaresDaCidade().map(l => [Math.hypot(car.x - l.x, car.y - portaDe(l)[1]), l]).filter(q => q[0] < 30).sort((a, b) => a[0] - b[0])[0];
     v.perto = perto ? perto[1] : null;
     const alvo = lugaresDaCidade().find(l => l.id === v.convite) || v.perto; if (alvo) v.marcar(alvo);   // a seta continua no destino da missão ou do convite, mesmo passando por outras casas
