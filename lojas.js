@@ -41,6 +41,39 @@ async function cenaAbastecendo(quem) {
     await wait(700);
   });
 }
+// calibrar é um joguinho: o pneu chega murcho (ou cheio demais) e é preciso deixar o ponteiro no verde
+const calibrando = quem => async () => {
+  let psi = pick([20, 22, 24, 40, 42]), msg = '', pronto = false, largou = false; const O = '#24243a';
+  await rodada(c => {
+    R(c, 0, 0, 240, 112, isNight() ? '#2a2c5a' : '#bfe4f8'); R(c, 0, 90, 240, 22, '#8a8e9a'); R(c, 0, 90, 240, 2, '#c8ccd4');
+    Font.draw(c, 'CALIBRAR O PNEU', 8, 6, isNight() ? '#fffaf0' : '#a04a6a');
+    // o pneu: murcho ele senta no chão e estufa dos lados; cheio demais fica redondo e durinho
+    const falta = Math.max(0, 30 - psi), rx = 30 + Math.round(falta / 2), ry = 30 - Math.round(falta * .7), cx = 58, cy = 90 - ry;
+    disc(c, cx, cy, rx, ry, O); disc(c, cx, cy, rx - 3, ry - 3, '#3a3a48'); disc(c, cx, cy - (falta >> 2), 15, Math.min(15, ry - 7), '#c8ccd8'); disc(c, cx, cy - (falta >> 2), 5, 4, '#8a90a0');
+    [[-9, 0], [9, 0], [0, -8], [0, 8]].forEach(([a, b]) => R(c, cx + a - 1, cy - (falta >> 2) + b - 1, 3, 3, '#5a6070'));
+    // a mangueira do ar, presa no bico
+    for (let i = 0; i <= 30; i++) { const u = i / 30; R(c, cx + 8 + u * 110, cy + 10 + Math.sin(u * 3.14) * 22 - u * (cy - 44), 3, 3, '#2a6ab8'); }
+    // o marcador
+    const verde = psi >= 30 && psi <= 34, px = n => 106 + Math.round((n - 16) * 4);
+    R(c, 100, 22, 132, 58, O); R(c, 101, 23, 130, 56, '#fffaf0');
+    const num = psi + ' LIBRAS'; Font.draw(c, num, 166 - (Font.width(num) >> 1), 28, verde ? '#1a7a3a' : '#c83040');
+    R(c, px(16), 42, px(44) - px(16), 8, '#e8a0a0'); R(c, px(30), 42, px(34) - px(30) + 1, 8, '#3aa85a');
+    R(c, px(psi) - 1, 39, 3, 14, O); R(c, px(psi) - 3, 53, 7, 3, O);
+    for (let i = 0; i < 4; i++) { R(c, 109 - i, 61 + i, 1 + i * 2, 1, '#5a3a6a'); R(c, 171 - i, 64 - i, 1 + i * 2, 1, '#5a3a6a'); } Font.draw(c, 'enche', 116, 60, '#5a3a6a'); Font.draw(c, 'esvazia', 178, 60, '#5a3a6a'); Font.draw(c, 'A: pronto', 106, 70, '#5a3a6a');
+    if (msg) { const w = Font.width(msg) + 8; R(c, 120 - (w >> 1), 96, w, 13, O); Font.draw(c, msg, 124 - (w >> 1), 99, '#fffaf0'); }
+  }, async () => {
+    while (!pronto) {
+      const k = await nextPress();
+      if (k === 'up' || k === 'right') { psi = Math.min(44, psi + 2); msg = 'Tchiiiii!'; tone(300 + psi * 8, .15, 'sawtooth', .03); }
+      else if (k === 'down' || k === 'left') { psi = Math.max(16, psi - 2); msg = 'Pssss...'; tone(900 - psi * 8, .15, 'sawtooth', .03); }
+      else if (k === 'b') { largou = true; break; }
+      else if (k === 'a') { if (psi >= 30 && psi <= 34) pronto = true; else msg = psi < 30 ? 'Ainda está murcho!' : 'Está cheio demais!'; }
+    }
+    if (pronto) { msg = 'Calibrado!'; sfx('good'); burst('star', 5, 58, 40); await wait(900); }
+  });
+  if (largou) return;
+  add({ diversao: 10, carinho: 6 }); save(); await say('Pneu no ponto! Ela imitou o barulho do ar: tchiiii!', { who: quem });
+};
 const escala = (base, passos, cada = .16) => passos.map((p, i) => [base * Math.pow(2, p / 12), i * cada]);
 
 // ---------- as lojas ----------
@@ -242,7 +275,7 @@ function registrarLoja(id, l) {
   PLACES[id] = async function () {
     place.lx = 196; place.actors = [actor('papaleco', 26), actor('mamaleca', 68), actor(idDono, 128)];
     await say(l.fala, { who: quem });
-    const acoes = l.tipo === 'pos' ? [['Abastecer', abastecendo(quem, l.enche)]].concat(l.acoes) : l.acoes;
+    const acoes = l.tipo === 'pos' ? [['Abastecer', abastecendo(quem, l.enche)], ['Calibrar os pneus', calibrando(quem)]].concat(l.acoes.filter(a => a[0] !== 'Calibrar os pneus')) : l.acoes;
     await noPonto({ curto: l.nome, nome: l.nome, acoes });
     place.lx = 190;
   };
