@@ -6,7 +6,10 @@ const ctx = cv.getContext('2d');
 let EX = 0;   // faixa extra no topo (celular em pé): a cena fica igual, só ganha mais céu/parede
 function fitCanvas() {
   const tall = matchMedia('(orientation:portrait) and (pointer:coarse)').matches;
-  const ex = tall ? 140 : 0;
+  // em tela baixa a faixa extra encolhe, para o jogo e os botões caberem sem rolar
+  const pad = document.getElementById('pad'), tela = document.getElementById('screen');
+  const sobra = tall ? innerHeight - pad.offsetHeight - 34 - (tela.offsetHeight - cv.offsetHeight) - 24 : 0;
+  const ex = tall ? Math.max(0, Math.min(140, Math.floor(sobra * W / Math.max(1, cv.clientWidth)) - H)) : 0;
   if (ex === EX && cv.height === H + ex) return;
   EX = ex; cv.height = H + ex; cv.style.aspectRatio = W + '/' + (H + ex);
   ctx.imageSmoothingEnabled = false;
@@ -17,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v98';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v99';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -511,7 +514,7 @@ const PEOPLE = {
   binho: { skin: '#e8b694', hair: '#7a6e66', style: 'bald', olhos: '#4a9ae8', glasses: '#8a90a0', beard: 'cavanhaque', top: '#26262e', ml: true, bottom: '#5a86c0', nm: 'TIO BINHO', wave: true, sz: 1.12, broad: true },
   carla: { skin: '#d8a078', hair: '#2e1c18', style: 'long', top: '#f4f2ec', ml: true, bottom: '#1c1c22', shoe: '#1c1c22', scarf: '#ead9c0', nm: 'TIA CARLA', wave: true },
   tia_te: { skin: '#dcaa84', hair: '#1c1418', style: 'long', top: '#25253a', hp: true, wave: false, bottom: '#2a2a30', prop: 'book', nm: 'TIA TÊ', wide: true },
-  fabio: { skin: '#f0cdb0', hair: '#4a3a34', style: 'short', top: '#fafafa', spfc: true, bottom: '#2a2a3a', beard: 'rala', nm: 'TIO FÁBIO', wave: true },
+  fabio: { skin: '#f0cdb0', hair: '#8c8784', style: 'short', olhos: '#4a9ae8', top: '#fafafa', spfc: true, bottom: '#2a2a3a', beard: 'rala', nm: 'TIO FÁBIO', wave: true, sz: 1.12, wide: true },
   debora: { skin: '#e0b090', hair: '#2a1a14', style: 'bun', top: '#e84a4a', gola: 'v', semManga: true, bottom: '#28406a', wave: true, nm: 'PROFESSORA DÉBORA' },
   grazy: { skin: '#dba988', hair: '#24161a', style: 'ondas', top: '#c8307a', ml: true, gola: 'alta', bottom: '#2a2a3a', wave: true, nm: 'PROFESSORA GRAZY' },
   luh: { skin: '#c98e68', hair: '#4a2e20', mecha: '#c08a4c', style: 'curly', top: '#2f7a5a', gola: 'ombro', semManga: true, bottom: '#4a4a78', wave: true, nm: 'TEACHER LUH' },
@@ -564,6 +567,7 @@ function withLook(pal, fn) {
 }
 const actor = (id, x) => Object.assign({ x, id }, PEOPLE[id]);
 const _fundo = document.createElement('canvas'); _fundo.width = 240; _fundo.height = 1;
+const CEU_ALTO = {};   // o que algum cenário desenha na faixa de céu do celular em pé
 // ninguém na frente de ninguém: separa quem está encavalado e, se a sala lotar, encolhe um pouco todos
 function larguraDe(a) {
   if (a.custom) return 34;
@@ -587,9 +591,9 @@ function espacar(lista) {
 }
 function drawPlace(c) {
   if (place.actors.length && !place.actors._ok) espacar(place.actors);
-  drawInterior(c, place.bg, T); tempoNoLugar(c, place.bg); if (place.decor) drawDecor(c, place.decor);
+  drawInterior(c, place.bg, T); _fundo.getContext('2d').drawImage(cv, 0, EX, W, 1, 0, 0, W, 1);   // o céu de cima é copiado antes da chuva, senão cada gota vira um risco
+  tempoNoLugar(c, place.bg); if (place.decor) drawDecor(c, place.decor);
   if (place.moto && (place.bg === 'quintal' || place.bg === 'casa')) drawMoto(c, place.moto.x, 108);
-  _fundo.getContext('2d').drawImage(cv, 0, EX, W, 1, 0, 0, W, 1);
   if (place.bg === 'bar') drawFregueses(c);
   place.actors.forEach((a, ai) => {
     const an = typeof animAtor === 'function' ? animAtor(a, ai) : null;
@@ -1458,7 +1462,7 @@ async function homeVolta() {
   for (; ;) {
     if (S.crianca) { await turnoDaCrianca(); continue; }
     if (S.min >= 23 * 60) await dormirNoite(true);
-    await checkGrowth(); await acordar(); await diaNovo(); await avisoDaFeira(); await convidarFesta(); await jeitoNovo(); await convidarBicho(); await lembrarBackup(); await flushAch(); save();
+    await checkGrowth(); await acordar(); await diaNovo(); await avisoDaFeira(); await avisoDoJogo(); await convidarFesta(); await jeitoNovo(); await convidarBicho(); await lembrarBackup(); await flushAch(); save();
     const st = curStage();
     const items = ['COMER', 'BRINCAR', 'CUIDAR', 'DORMIR', 'PASSEAR', 'MAIS'];
     naCasa = true;
@@ -1606,7 +1610,7 @@ function render() {
   if (overlay) overlay(c);
   drawFx(c);
   if (mode !== 'title' && mode !== 'nasceu' && !(overlay && overlay.cheia)) { const h = horaAgora(), a = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) { const rua = mode === 'mapa' || mode === 'town'; R(c, 0, rua ? -EX : 0, W, rua ? EX + (mode === 'town' ? 160 : 112) : 112, 'rgba(24,20,70,' + a + ')'); } }
-  if (EX && !(overlay && overlay.cheia)) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') { /* a cidade também */ } else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
+  if (EX && !(overlay && overlay.cheia)) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') { /* a cidade também */ } else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') { c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); if (CEU_ALTO[place.bg]) CEU_ALTO[place.bg](c, T); if (aoArLivre(place.bg)) drawTempoRua(c, 0, -EX, W, EX); } else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
   if (mode === 'home' && !A.nopanel && EX >= 70) { c.save(); c.translate(0, -68); drawPanel(c); c.restore(); }
   if (!semRelogio && mode === 'home') drawConvite(c);
   if (!semRelogio && S && ((mode === 'home' && !A.nopanel) || (mode === 'place' && EX >= 70))) drawRelogio(c, EX >= 70 ? -65 : 3);

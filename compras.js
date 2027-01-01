@@ -25,6 +25,12 @@ CIDADE_LOJA.forEach((k, i) => {
   VENDE['pos_' + k.s] = [['Água geladinha', 1, 'Gole, gole... aaah! Ela imitou o barulho depois.', 'F'], ['Picolé', 2, 'Gelado! Ela fez careta e pediu mais.', 'F']];
   VENDE['rou_' + k.s] = ROUPAS[i];
   VENDE['mus_' + k.s] = SONS[i];
+  VENDE['sor_' + k.s] = [['Picolé de fruta', 1, 'Gelado na língua! Fez careta e quis mais.', 'F'], ['Casquinha', 2, 'Lambeu de um lado, pingou do outro.', 'F'], ['Copinho de creme', 2, 'Colherzinha na boca, olhos fechados.', 'F']];
+  VENDE['gel_' + k.s] = [['Gelato de morango', 2, 'Ficou de bigode cor-de-rosa.', 'F'], ['Gelato de chocolate', 2, 'Chocolate até na orelha. Não se sabe como.', 'F'], ['Gelato de pistache', 3, 'Verde! Ela olhou desconfiada, provou e aprovou.', 'F']];
+  VENDE['nut_' + k.s] = [['Vitamina de banana', 2, 'Bebeu tudo e fez bigode branco.', 'F'], ['Água de coco', 1, 'Puxou o canudinho até fazer barulho.', 'F'], ['Barrinha de fruta', 1, 'Mastigou uma ponta e guardou a outra na mão.', 'F']];
+  VENDE['fit_' + k.s] = ROUPAS[(i + 4) % ROUPAS.length];
+  VENDE['ham_' + k.s] = [['Mini hambúrguer', 3, 'Deu uma mordida gigante para uma boca tão pequena.', 'F'], ['Batata assada', 2, 'Assoprou e comeu uma por uma.', 'F'], ['Suco de laranja', 1, 'Azedinho! Piscou os dois olhos.', 'F']];
+  VENDE['cin_' + k.s] = [['Pipoquinha', 2, 'Metade comeu, metade plantou no chão.', 'F'], ['Suco de caixinha', 1, 'Apertou a caixinha e molhou o papai.', 'F']];
 });
 VENDE.baraviao = [['Mandioca cozida', 2, 'Macia e quentinha, olhando o avião pela janela.', 'F']];
 
@@ -114,7 +120,7 @@ MISSOES.unshift(
       await F('TIO BRUNO', 'Eu cuido da raspa da panela. Alguém tem que fazer o serviço pesado.'); } }] },
   { id: 'pizza', nome: 'Noite da pizza', de: 'PAPALECO', oi: 'Tive uma ideia: hoje o jantar é pizza feita por nós três! Só falta ir às compras. Topam?', passos: [
     { em: 'sup_alf', dica: 'Comprem os ingredientes no Supermercado Central.', faz: noSuper(['massa', 'tomate', 'queijo', 'manjericao'], 'Noite de pizza! O manjericão está fresquinho ali na frente.') },
-    { em: 'pad_alf', dica: 'Passem na Padaria do Largo para a sobremesa.', faz: async () => {
+    { em: 'pad_alf', dica: 'Passem na Padaria Pão Quentinho para a sobremesa.', faz: async () => {
       emCenaCom(['PAPALECO', 'MAMALECA', 'DONA ZÉLIA']); await F('DONA ZÉLIA', 'Sobremesa para noite de pizza? Separei três sonhos fresquinhos. Um deles é pequenininho.'); await say('A Lilívia segurou o saquinho com cuidado. Quase sem apertar.'); } },
     { em: 'casa', dica: 'Voltem para casa e montem a pizza.', faz: async () => {
       emCenaCom(['PAPALECO', 'MAMALECA']); await F('MAMALECA', 'Molho, queijo e folhinha. A chef decide onde vai cada um.'); await cozinhar('NOITE DA PIZZA', ['flour', 'apple', 'milk', 'drop'], 'Melhor pizza da cidade, e olha que eu já comi muita!', 'O queijo foi todo para um lado. É a pizza de um lado só, especialidade da casa.', 'PAPALECO');

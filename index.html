@@ -39,13 +39,14 @@
     .ab { width:100px; height:70px } .ab button { width:42px; height:42px; font-size:16px } .ab .b { top:26px }
   }
   @media (orientation:portrait) and (pointer:coarse) {
+    html,body { overflow:hidden }
     body { align-items:stretch; padding:0 }
-    #shell { width:100vw; min-height:100dvh; border-radius:0; padding:max(env(safe-area-inset-top),4px) 0 max(env(safe-area-inset-bottom),10px); display:flex; flex-direction:column; justify-content:flex-start; gap:6px; box-shadow:none }
+    #shell { position:fixed; inset:0; overflow:hidden; width:100vw; border-radius:0; padding:max(env(safe-area-inset-top),4px) 0 max(env(safe-area-inset-bottom),10px); display:flex; flex-direction:column; justify-content:flex-start; gap:6px; box-shadow:none }
     #screen { border-radius:0 0 28px 28px; padding:4px 0 6px; margin:0 }
     canvas { border-radius:0 }
     #pad { flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 12px; min-height:100px; margin-top:34px }
     .dpad { transform:scale(1); transform-origin:left center } .ab { transform:scale(1); transform-origin:right center }
-    .brand { display:none !important } .grill { display:flex !important; margin:auto 0 0; padding-top:6px; transform:rotate(-20deg) scale(.7) }
+    .brand { display:none !important } .grill { display:flex !important; align-self:center; margin:auto 0 0; padding-top:6px; transform:rotate(-20deg) scale(.7) }
   }
   .brand { display:none; text-align:center; font-weight:800; font-style:italic; letter-spacing:2px; color:#e6dcff; font-size:20px; margin-top:6px; text-shadow:0 2px 0 #2c2054 }
   .brand small { display:block; font-size:10px; letter-spacing:3px; font-style:normal; opacity:.7; margin-top:2px }
@@ -91,11 +92,13 @@
 <script src="tempo.js"></script>
 <script src="loja.js"></script>
 <script src="datas.js"></script>
-<script src="vida.js"></script><script src="colecoes.js"></script><script src="ruas.js"></script><script src="bicho.js"></script><script src="decor.js"></script><script src="familia.js"></script><script src="igreja.js"></script><script src="pizzaria.js"></script><script src="turismo.js"></script><script src="cidades.js"></script><script src="prefeituras.js"></script><script src="lojas.js"></script><script src="compras.js"></script>
+<script src="vida.js"></script><script src="colecoes.js"></script><script src="ruas.js"></script><script src="bicho.js"></script><script src="decor.js"></script><script src="familia.js"></script><script src="igreja.js"></script><script src="pizzaria.js"></script><script src="turismo.js"></script><script src="cidades.js"></script><script src="prefeituras.js"></script><script src="lojas.js"></script>
+<script src="comercio.js"></script>
+<script src="compras.js"></script>
 <script src="varginha.js"></script>
 <script src="servicos.js"></script><script src="thermas.js"></script><script src="mapa.js"></script>
 <script src="estradas.js"></script><script src="convite.js"></script><script src="basquete.js"></script><script src="banda.js"></script><script src="marcas.js"></script>
-<script src="feira.js"></script><script src="saudade.js"></script><script src="bisa.js"></script><script src="unifenas.js"></script><script src="acesso.js"></script><script src="cofre.js"></script>
+<script src="feira.js"></script><script src="saudade.js"></script><script src="bisa.js"></script><script src="unifenas.js"></script><script src="domingo.js"></script><script src="acesso.js"></script><script src="cofre.js"></script>
 <script>
   ['gesturestart','gesturechange','dblclick'].forEach(function (e) { document.addEventListener(e, function (ev) { ev.preventDefault(); }, { passive: false }); });
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(function () {});

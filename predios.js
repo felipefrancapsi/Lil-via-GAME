@@ -3,9 +3,11 @@
 // (x, y) = canto do lote (48x32); a porta fica no meio, embaixo
 // o nome fica embaixo da casa, sem esconder o desenho
 const TOWN_LEGENDA = y => Math.round((y - 32) / 144) * 144 + 32 + 34;
+const PLACAS_NO_MAPA = []; let fundoDoMapa = null;   // onde há nome escrito no mapa: ninguém passa por cima
+const guardarPlaca = (c, x, y, w, h) => { if (c === fundoDoMapa) PLACAS_NO_MAPA.push([x, y, w, h]); };
 function placa(c, x, y, texto) {   // '\n' faz a placa de duas linhas
   const ls = texto.split('\n'), w = Math.max(...ls.map(l => Font.width(l))) + 4, px = x + 24 - (w >> 1), y0 = TOWN_LEGENDA(y), h = ls.length * 10 - 1;
-  R(c, px - 1, y0 - 1, w + 2, h + 2, '#24243a'); R(c, px, y0, w, h, '#fffaf0');
+  guardarPlaca(c, px - 1, y0 - 1, w + 2, h + 2); R(c, px - 1, y0 - 1, w + 2, h + 2, '#24243a'); R(c, px, y0, w, h, '#fffaf0');
   ls.forEach((l, i) => Font.draw(c, l, x + 24 - (Font.width(l) >> 1), y0 + 1 + i * 10, '#303040'));
 }
 function porta(c, x, y, cor = '#8a5a38') { R(c, x + 17, y + 18, 14, 14, '#24243a'); R(c, x + 18, y + 19, 12, 13, cor); R(c, x + 20, y + 21, 8, 11, '#c89060'); R(c, x + 27, y + 26, 1, 2, '#f2c94c'); }

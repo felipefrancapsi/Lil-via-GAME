@@ -23,7 +23,7 @@ const escala = (base, passos, cada = .16) => passos.map((p, i) => [base * Math.p
 const gente = (nm, o) => Object.assign({ skin: '#e2b08c', hair: '#2a1a16', style: 'short', top: '#8a98a8', bottom: '#3a3a4a', wave: true, nm }, o);
 const CIDADE_LOJA = [
   { s: 'alf', nome: 'Alfenas', parede: '#f6e2b8', telha: '#a8543c', teto: 'colonial',
-    pad: { nome: 'Padaria do Largo', placa: 'PADARIA\nDO LARGO', itens: ['#e8c060', '#d89848', '#f4e0a0'], dono: gente('DONA ZÉLIA', { hair: '#8a8682', style: 'bob', top: '#c85a4a', apron: '#fff8e8' }),
+    pad: { nome: 'Padaria Pão Quentinho', placa: 'PADARIA PÃO\nQUENTINHO', itens: ['#e8c060', '#d89848', '#f4e0a0'], dono: gente('DONA ZÉLIA', { hair: '#8a8682', style: 'bob', top: '#c85a4a', apron: '#fff8e8' }),
       fala: 'Bom dia! O pão de queijo saiu agorinha e o café é do sul de Minas, uai.', acoes: [['Pão de queijo', 'Assoprou, assoprou... e o queijo esticou até o nariz.', 'F', 'f'], ['Biscoito de polvilho', 'Crec, crec! Fez mais farelo que a padaria inteira.', 'F', 'f'], ['Cheirar o café', 'Fez cara de quem entende de café. Não entende, mas fez.', 'S']] },
     pos: { nome: 'Posto Trevo', placa: 'POSTO\nTREVO', dono: gente('SEU OTÁVIO', { hair: '#5a5a60', top: '#2a8a5a', hat: '#2a8a5a', beard: 'rala' }),
       fala: 'Vai completar? Enquanto enche, tem cafezinho coado ali.', enche: 'Prontinho, tanque cheio! Vai com Deus e devagar na curva.', acoes: [['Calibrar os pneus', 'Tchiiiii! Ela imitou o barulho do ar e soprou de volta.', 'S'], ['Prosa com o frentista', 'Seu Otávio mostrou o retrovisor. Ela deu um beijo na outra bebê.', 'C']] },
@@ -208,13 +208,13 @@ const interiorSemLoja = drawInterior;
 drawInterior = function (c, kind, t) { if (LOJAS[kind]) return cenaLoja(c, kind, t); return interiorSemLoja(c, kind, t); };
 
 // ---------- o passeio até a loja ----------
-Object.entries(LOJAS).forEach(([id, l]) => {
+function registrarLoja(id, l) {
   const k = l.cidade, quem = l.dono.nm, idDono = 'dono_' + id, falas = l.tipo === 'bar' ? ['Olha o bar do lado do avião!', 'Uma paradinha com vista para o avião.'] : TIPOS_LOJA[l.tipo][1];
   PEOPLE[idDono] = l.dono; ID_DE[quem] = idDono;
   PLACE_NAMES[id] = l.nome + ' (' + k.nome + ')';
   VIAGEM[id] = l.ci < 0 ? 10 : TOWN.areas[l.ci][8];
   CAR_CHEGADA[id] = 'Chegamos! ' + l.nome + '.'; CAR_DEST[id] = [['PAPALECO', falas[0]], ['MAMALECA', falas[1]]]; CAR_VOLTA[id] = [['PAPALECO', 'Tudo no carro? Então vamos.'], ['MAMALECA', 'Volto sempre aqui.']];
-  if (l.tipo === 'pos') LA_FORA.push(id); else COBERTOS.push(id);
+  if (l.tipo === 'pos' || l.tipo === 'ham') LA_FORA.push(id); else COBERTOS.push(id);
   PLACES[id] = async function () {
     place.lx = 196; place.actors = [actor('papaleco', 26), actor('mamaleca', 68), actor(idDono, 128)];
     await say(l.fala, { who: quem });
@@ -222,7 +222,8 @@ Object.entries(LOJAS).forEach(([id, l]) => {
     await noPonto({ curto: l.nome, nome: l.nome, acoes });
     place.lx = 190;
   };
-});
+}
+Object.entries(LOJAS).forEach(([id, l]) => registrarLoja(id, l));
 
 // ---------- as roupas que dá para provar nas lojas ----------
 CENA_REGRAS.unshift([/anteninhas/, { roupa: 'antenas' }], [/chapéu de palha/, { roupa: 'palha' }], [/chapéu de peão/, { roupa: 'peao' }], [/provar gorro/, { roupa: 'gorro' }], [/provar cachecol/, { roupa: 'cachecol' }], [/provar botinha/, { roupa: 'botinha' }], [/provar tiara/, { roupa: 'tiara' }], [/provar viseira/, { roupa: 'viseira' }], [/provar os óculos/, { roupa: 'oculos' }]);

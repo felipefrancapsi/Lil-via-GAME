@@ -20,11 +20,24 @@ function naveNaCaixa(c, x, y, k, t = 0) {
 }
 const discoDePonto = (c, x, y) => { R(c, x - 1, y - 20, 3, 20, '#8a92a4'); disc(c, x, y - 21, 15, 5, '#24243a'); disc(c, x, y - 21, 14, 4, '#c8d0dc'); disc(c, x, y - 24, 6, 4, '#8ac8e8'); R(c, x - 9, y - 6, 18, 3, '#8a5a30'); };
 
+// a nave vista de perto: o disco toma a tela toda. No celular em pé ela fica lá no alto, no céu
+function colunaDaNave(c, y0, y1) { R(c, 103, y0, 34, y1 - y0, '#24243a'); R(c, 104, y0, 32, y1 - y0, '#c8ccd8'); R(c, 104, y0, 9, y1 - y0, '#e8ecf4'); R(c, 127, y0, 9, y1 - y0, '#a8aebc'); }
+function discoDaNave(c, t, y) {   // y = meio do disco
+  disc(c, 120, y - 18, 48, 27, '#24243a'); disc(c, 120, y - 18, 47, 26, '#8ac8e8'); disc(c, 100, y - 30, 12, 7, '#d8f0ff');
+  disc(c, 120, y, 117, 22, '#24243a'); disc(c, 120, y, 116, 21, '#c8d0dc'); disc(c, 120, y - 5, 100, 13, '#e8ecf4'); disc(c, 120, y + 11, 76, 9, '#a8aebc');
+  for (let i = -6; i <= 6; i++) { const x = 120 + i * 17; R(c, x - 4, y + 1, 9, 7, '#24243a'); R(c, x - 3, y + 2, 7, 5, ((t >> 3) + i + 12) % 2 ? '#f8e060' : '#8ae8a0'); }
+}
+CEU_ALTO.nave_et = (c, t) => { colunaDaNave(c, -18, 0); discoDaNave(c, t, -20); };
+function naveGigante(c, t) {
+  if (EX >= 70) { colunaDaNave(c, 0, 96); return; }
+  colunaDaNave(c, 55, 96); discoDaNave(c, t, 52);
+}
+
 // ---------- as cenas ----------
 CENAS.nave_et = (c, t) => {
   fundo(c, '#7ac860'); copa(c, 14, 54, 18); copa(c, 228, 50, 20); R(c, 60, 96, 140, 16, '#d8d0c0');
   if (isNight()) for (let i = 0; i < 30; i++) R(c, (i * 71) % 240, 22 + (i * 37) % 46, 2, 2, (t + i * 9) % 60 < 6 ? '#8a9ae8' : '#fff6c0');
-  naveNaCaixa(c, 128, 94, 1.15, t); etzinho(c, 166, 96, 1);
+  naveGigante(c, t); etzinho(c, 190, 96, 1.1);
 };
 CENAS.praca_et = (c, t) => {
   fundo(c, '#7ac860'); copa(c, 16, 50, 20); copa(c, 224, 52, 18); R(c, 0, 92, 240, 20, '#d8d0c0');
@@ -68,7 +81,7 @@ MINIATURA.shopping = (c, x, y) => {   // o shopping: fachada larga de vidro e a 
   R(c, x + 8, y - 6, 32, 39, '#24243a'); R(c, x + 9, y - 5, 30, 38, '#8ac8e8'); disc(c, x + 24, y - 5, 16, 8, '#24243a'); disc(c, x + 24, y - 4, 15, 7, '#8ac8e8');
   [17, 24, 31].forEach(a => R(c, x + a, y - 8, 1, 30, '#ffffff')); R(c, x + 18, y + 20, 12, 13, '#3a4a6a'); R(c, x + 24, y + 20, 1, 13, '#ffffff');
 };
-PREDIOS.tur_varginha = (c, x, y) => { R(c, x - 2, y + 24, 52, 9, '#d8d0c0'); naveNaCaixa(c, x + 24, y + 32, .8); placa(c, x, y + 7, 'NAVE\nDO ET'); };
+PREDIOS.tur_varginha = (c, x, y) => { R(c, x - 2, y + 24, 52, 9, '#d8d0c0'); naveNaCaixa(c, x + 24, y + 32, 1.25); placa(c, x, y + 7, 'NAVE\nDO ET'); };
 PREFEITURA.varginha = (c, x, y) => {   // o Paço: bloco de quatro andares com beiral curvo e o anexo amarelo de telha
   R(c, x + 2, y - 46, 52, 46, '#24243a'); R(c, x + 3, y - 45, 50, 45, '#f4f0e8'); R(c, x + 3, y - 12, 50, 12, '#d8905a');
   for (let i = 0; i < 6; i++) R(c, x - 1 + i, y - 52 + i, 60 - i * 2, 1, '#4a4450');
@@ -117,6 +130,8 @@ PLACES.shopping = async function () {
   await say('Ela reconheceu a porta de vidro e já foi puxando a mão do papai.');
   await noPonto({ curto: 'Shopping', nome: 'Via Café Shopping', acoes: [
     ['Ir ao cinema', irAoCinema], ['Comprar', () => comprarNaLoja('shopping')],
+    ['Corredor das lojas', async () => {   // sorveteria, gelateria, suplementos e moda fitness do shopping
+      const gente_ = place.actors; await fadeTo(1); await fadeTo(0); await PLACES.gal_vg(); await fadeTo(1); place.bg = 'shopping'; lugarLimpo(); place.lx = 196; place.actors = gente_; await fadeTo(0); }],
     ['Praça de alimentação', 'Batata, suco e a Lilívia roubando a batata dos dois.', 'F', 'f'],
     ['Brinquedoteca', brinca('Pulou na piscina de bolinhas e sumiu. Achamos pela risada.', 'star')],
     ['Escada rolante', brinca('Subiu no colo, olhando os degraus sumirem. Quis ir de novo.')],

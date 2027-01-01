@@ -91,7 +91,7 @@ function drawPlacasDeRua(c) {
   });
   [['ALFENAS', 20, 2], ...TOWN.areas.map(([n, , , r0, , s1]) => [n, s1, r0 + 1])].forEach(([nome, t, r]) => {
     const s = SETAS[nome], w = Font.width(s) + 8, x = t * 16 + 44, y = meioAv(r) + 18;
-    R(c, x + (w >> 1), y + 12, 2, 12, '#4a5060'); R(c, x - 1, y - 1, w + 2, 15, '#f4f4f8'); R(c, x, y, w, 13, '#1a6a3a'); Font.draw(c, s, x + 4, y + 3, '#ffffff');
+    guardarPlaca(c, x - 1, y - 1, w + 2, 15); R(c, x + (w >> 1), y + 12, 2, 12, '#4a5060'); R(c, x - 1, y - 1, w + 2, 15, '#f4f4f8'); R(c, x, y, w, 13, '#1a6a3a'); Font.draw(c, s, x + 4, y + 3, '#ffffff');
   });
 }
 function semaforo(c, x, y, n) {
@@ -136,7 +136,7 @@ function cabecaDaPessoa(c, g, x, y, d) {   // y = alto da cabeça
   if (g.oculos) { R(c, x + (d > 0 ? 0 : -2), y + 3, 3, 1, '#24243a'); R(c, x + (d > 0 ? 0 : -2), y + 4, 1, 1, '#24243a'); }
 }
 function pessoinha(c, g, x, y) {
-  const d = g.v > 0 ? 1 : -1, passo = (Math.floor(T / (g.jeito === 'idoso' ? 14 : 8) + g.x0) % 2), O = '#24243a';
+  const d = ladoDaPessoa(g), passo = (Math.floor(T / (g.jeito === 'idoso' ? 14 : 8) + g.x0) % 2), O = '#24243a';
   disc(c, x, y, g.meia + 1, 2, 'rgba(0,0,0,.18)');
   if (g.jeito === 'cadeirante') {
     R(c, x - d * 5, y - 14, 2, 10, O); R(c, x - 4, y - 6, 8, 2, O); R(c, x + d * 3, y - 6, 2, 5, g.calca); R(c, x - 3, y - 13, 7, 8, O); R(c, x - 2, y - 12, 5, 6, g.cam);
@@ -154,7 +154,7 @@ function pessoinha(c, g, x, y) {
   R(c, x + (d > 0 ? 2 : -3), y - 8 - h, 1, 3, g.pele);
   cabecaDaPessoa(c, g, x + curva, y - 17 - h, d);
   if (g.jeito === 'idoso') { R(c, x + d * 5, y - 7, 1, 7, '#7a4a28'); R(c, x + d * 4, y - 8, 2, 1, '#7a4a28'); }
-  if (g.jeito === 'jovem') R(c, x + (d > 0 ? -5 : 3), y - 9 - h, 3, 5, ['#d8403a', '#3a6ad0', '#3aa86a'][Math.abs(g.x0 | 0) % 3]);   // mochila
+  if (g.jeito === 'jovem') R(c, x + (d > 0 ? -5 : 3), y - 9 - h, 3, 5, ['#d8403a', '#3a6ad0', '#3aa86a'][Math.abs(Math.round(g.a + g.y)) % 3]);   // mochila
   if (g.jeito === 'cachorro') { const cx = x + d * 9; R(c, x + d * 3, y - 6, 1, 1, O); R(c, x + d * 4, y - 5, 4, 1, O); R(c, cx - 3, y - 4, 6, 3, '#a8743a'); R(c, cx + d * 3 - 1, y - 6, 3, 3, '#a8743a'); R(c, cx - 2 + passo, y - 1, 1, 1, O); R(c, cx + 2 - passo, y - 1, 1, 1, O); }
   if (g.cidade === 'POÇOS DE CALDAS') R(c, x - 3, y - 10 - h, 6, 2, '#c8486a');
   if (g.cidade === 'UBERLÂNDIA') { R(c, x - 5, y - 16 - h, 11, 2, '#8a5a30'); R(c, x - 2, y - 19 - h, 5, 3, '#8a5a30'); }
@@ -165,7 +165,7 @@ function drawRuaViva(c, left, top, frente = false) {
   if (!frente) { andarGente(); andarTransito(); }
   const vis = (x, y) => x > left - 30 && x < left + 270 && y > top - 50 && y < top + EX + 160;
   const car = viagem.car, corte = posDoCarro(car.x, car.y, car.s).y + 3;
-  const andando = atras => genteDaRua().forEach(g => { if (g.atras !== atras || (g.y > corte) !== frente) return; const x = Math.round(xDaPessoa(g)); if (vis(x, g.y)) pessoinha(c, g, x, g.y); });
+  const andando = atras => genteDaRua().forEach(g => { const y = Math.round(yDaPessoa(g)); if (g.atras !== atras || (y > corte) !== frente) return; const x = Math.round(xDaPessoa(g)); if (vis(x, y)) pessoinha(c, g, x, y); });
   andando(true); drawTransito(c, left, top, frente, corte); andando(false);
   if (!frente) cruzamentos().forEach(([x, y, n]) => { if (vis(x, y)) semaforo(c, x, y, n); });
 }
@@ -213,8 +213,11 @@ function posDoCarro(x, y, s) {
 function caixaDoCarro(x, y, s) { const p = posDoCarro(x, y, s); return s === 'lado' || s === 'volta' ? [p.x, p.y - 2, 14, 5] : [p.x, p.y - 3, 5, 13]; }
 const bate = (a, b) => Math.abs(a[0] - b[0]) < a[2] + b[2] && Math.abs(a[1] - b[1]) < a[3] + b[3];
 const caixaDoVeiculo = q => q.vert ? [q.fixo, q.p, 6, q.len / 2] : [q.p, q.fixo, q.len / 2, 5];
-const xDaPessoa = g => g.a + ((g.x0 % g.larg) + g.larg) % g.larg;
-const caixaDaPessoa = (g, x = xDaPessoa(g)) => [x, g.y - 2, g.meia, 3];
+const indoNoTrecho = (g, x0 = g.x0) => ((x0 % (2 * g.larg)) + 2 * g.larg) % (2 * g.larg);   // a pessoa vai até o fim do trecho e volta
+const xDaPessoa = (g, x0 = g.x0) => { const m = indoNoTrecho(g, x0); return g.a + (m < g.larg ? m : 2 * g.larg - m) + (g.ox || 0); };
+const yDaPessoa = g => g.y + (g.oy || 0);
+const ladoDaPessoa = g => (g.v > 0) === (indoNoTrecho(g) < g.larg) ? 1 : -1;
+const caixaDaPessoa = (g, x = xDaPessoa(g)) => [x, yDaPessoa(g) - 2, g.meia, 3];
 function picapesParadas() {
   const sab = ehSabado();
   return [['voinha', -46, -41, 44], ['thamirez', 46, -77, 44]].map(([id, dx, feira, dy]) => { const b = TOWN.blds.find(q => q.id === (sab ? 'feira' : id)); return [b.x * 16 + 24 + (sab ? feira : dx), b.y * 16 + dy - 6, 17, 6]; });
@@ -233,12 +236,15 @@ function noCaminho(x, y, car) {
   const g = genteDaRua().find(g => chega(caixaDaPessoa(g))); if (g) return { pessoa: g };
   return picapesParadas().some(chega) ? { parada: true } : null;
 }
-// esperando: buzina baixinha, a pessoa sai da frente e, se demorar demais, o caminho abre
+// esperando: buzina baixinha; a pessoa dá um passo para o lado e o veículo atravessado dá ré devagar. Ninguém some.
 function esperarPassar(v, quem) {
   v.travado = (v.travado || 0) + 1;
   if (v.travado === 1) { tone(392, .09, 'square', .025); tone(392, .12, 'square', .025, .12); }
-  const g = quem.pessoa; if (g) { g.pressa = 40; g.dir = Math.sign(xDaPessoa(g) - v.car.x) || 1; }
-  if (v.travado > 240) { if (quem.veiculo) quem.veiculo.p += quem.veiculo.sentido * (quem.veiculo.len + 40); if (g) g.x0 += g.dir * 30; v.travado = 0; }
+  if (quem.pessoa) quem.pessoa.desvio = 14;
+  const q = quem.veiculo, car = v.car; if (!q || v.travado < 150) return;
+  const atravessado = q.vert !== (car.s === 'cima' || car.s === 'baixo'), familiaNaFrente = ((q.vert ? car.y : car.x) - q.p) * q.sentido > 0;
+  // quem está logo à frente da família só espera o sinal abrir; os outros se afastam devagar, para o lado que desimpede
+  if (atravessado || familiaNaFrente) { q.re = 50; q.reD = Math.sign(q.p - (q.vert ? car.y : car.x)) || -q.sentido; }
 }
 const andandoOCarro = () => !!(viagem && !viagem.parado && (viagem.rota || held.up || held.down || held.left || held.right));
 function andarTransito() {
@@ -246,15 +252,21 @@ function andarTransito() {
   L.forEach(q => { const id = (q.vert ? 'v' : 'h') + q.fixo + ':' + q.de; (filas.get(id) || filas.set(id, []).get(id)).push(q); });
   const eu = typeof viagem === 'object' && viagem && viagem.car && viagem.tela === 'cidade' ? caixaDoCarro(viagem.car.x, viagem.car.y, viagem.car.s) : null;
   filas.forEach(fila => fila.forEach(q => {
+    if (q.alvo !== undefined) { q.fixo += Math.sign(q.alvo - q.fixo); if (q.fixo === q.alvo) delete q.alvo; }   // fazendo a volta
+    if (q.re > 0) {   // dando espaço: se há outro encostado, ele vai junto
+      const colado = fila.find(o => o !== q && (o.p - q.p) * q.reD > 0 && (o.p - q.p) * q.reD < (o.len + q.len) / 2 + 3);
+      if (colado) { colado.re = Math.max(colado.re || 0, q.re); colado.reD = q.reD; } else { q.re--; q.p += q.reD * .7; }
+      return;
+    }
+    // encostou no carro da família (numa esquina, por exemplo): afasta-se devagar, na hora
+    if (eu && bate(caixaDoVeiculo(q), eu)) { q.re = 8; q.reD = Math.sign(q.p - eu[q.vert ? 1 : 0]) || -q.sentido; return; }
     const frente = q.p + q.sentido * q.len / 2;
     let vel = q.v;
     // o carro da família na mesma faixa: quem vem atrás espera sem encostar; quem está por baixo dele sai
     if (eu && Math.abs((q.vert ? eu[0] : eu[1]) - q.fixo) < (q.vert ? 11 : 10)) {
       const d = ((q.vert ? eu[1] : eu[0]) - q.p) * q.sentido, junto = q.len / 2 + (q.vert ? eu[3] : eu[2]) + 1;
-      if (d > 0 && d < junto - 1) { q.p = (q.vert ? eu[1] : eu[0]) - q.sentido * junto; return; }
-      if (d > 0 && d < junto + 2) return;
-      if (d <= 0 && d > -junto + 1) { q.p += q.sentido * 4; return; }
-      if (d <= 0 && d > -220 && andandoOCarro()) vel = 3.6;
+      if (d > 0 && d < junto + 2) return;   // vem atrás: espera onde está
+      if (d <= 0 && d > -junto - 40 && andandoOCarro()) vel = Math.max(vel, 1.4);   // logo à frente: aperta um pouco o passo, sem sumir
     }
     // sinal: a avenida para no vermelho (fase 0); a rua só anda nessa hora
     const parado = q.cruzos.some(([c, n]) => { const d = (c - frente) * q.sentido, fase = Math.floor(T / 150 + n) % 3; return d >= 22 && d < 24 + vel && (q.vert ? fase !== 0 : fase === 0); });
@@ -262,16 +274,26 @@ function andarTransito() {
     if (parado || naFrente) return;
     if (eu) { const n = q.vert ? [q.fixo, q.p + vel * q.sentido, 6, q.len / 2] : [q.p + vel * q.sentido, q.fixo, q.len / 2, 5]; if (bate(n, eu) && Math.hypot(n[0] - eu[0], n[1] - eu[1]) < Math.hypot((q.vert ? q.fixo : q.p) - eu[0], (q.vert ? q.p : q.fixo) - eu[1])) return; }
     q.p += vel * q.sentido;
-    if (q.sentido > 0 && q.p > q.ate + q.len / 2) q.p = q.de - q.len / 2;
-    if (q.sentido < 0 && q.p < q.de - q.len / 2) q.p = q.ate + q.len / 2;
+    // fim da rua: em vez de sumir e reaparecer no começo, faz a volta para a outra mão
+    if (q.alvo === undefined && ((q.sentido > 0 && q.p >= q.ate - q.len / 2) || (q.sentido < 0 && q.p <= q.de + q.len / 2))) {
+      q.alvo = q.fixo + (q.vert ? 12 : -12) * q.sentido; q.sentido = -q.sentido;
+    }
   }));
 }
-// as pessoas andam, e param antes de esbarrar no carro
+// as pessoas andam, param antes de esbarrar no carro e, se ele insiste, dão um passo para o lado
 function andarGente() {
   const car = typeof viagem === 'object' && viagem && viagem.car && viagem.tela === 'cidade' ? viagem.car : null, eu = car && caixaDoCarro(car.x, car.y, car.s);
   genteDaRua().forEach(g => {
-    if (g.pressa > 0) { g.pressa--; g.x0 += g.dir * 1.2; return; }
-    const prox = caixaDaPessoa(g, g.a + (((g.x0 + g.v) % g.larg) + g.larg) % g.larg);
+    if (g.desvio > 0 && eu) {
+      g.desvio--;
+      if (car.s === 'lado' || car.s === 'volta') g.oy = clamp((g.oy || 0) + .7 * (Math.sign(yDaPessoa(g) - 2 - eu[1]) || 1), -22, 22);
+      else g.ox = clamp((g.ox || 0) + .7 * (Math.sign(xDaPessoa(g) - eu[0]) || 1), -24, 24);
+      return;
+    }
+    if ((g.ox || g.oy) && (!eu || Math.hypot(xDaPessoa(g) - eu[0], yDaPessoa(g) - eu[1]) > 40)) {   // o carro foi embora: volta devagar
+      g.ox = Math.abs(g.ox || 0) < .3 ? 0 : g.ox - Math.sign(g.ox) * .3; g.oy = Math.abs(g.oy || 0) < .3 ? 0 : g.oy - Math.sign(g.oy) * .3;
+    }
+    const prox = caixaDaPessoa(g, xDaPessoa(g, g.x0 + g.v));
     if (eu && bate(eu, prox) && Math.abs(prox[0] - eu[0]) < Math.abs(xDaPessoa(g) - eu[0])) return;
     g.x0 += g.v;
   });

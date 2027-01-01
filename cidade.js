@@ -92,6 +92,15 @@ TOWN.pracinhas = [];
     const praca = (x, y) => y === (r0 + 1) * 9 + 2 && x + 6 > s1 + 3 && x < s2 - 1;   // o quarteirão do meio é da praça
     for (const r of [r0 + 1, r1, r0]) for (let x = x0 + 1; x + 6 <= x1; x++) if (!TOWN.servicos.some(q => q[0] === nome && q[1] === tipo) && !praca(x, r * 9 + 2) && cabe(x, r * 9 + 2, 6)) reserva(nome, tipo, x, r * 9 + 2);
   }));
+  // galeria, cinema e quiosque de hambúrguer (em Varginha o cinema é o do shopping)
+  TOWN.comercio = [];
+  const ponto = (cidade, tipo, x, y, w) => { TOWN.comercio.push([cidade, tipo, x, y]); TOWN.ocupado.push([x, y - 1, x + w, y + 2]); TOWN.livres.push([x - 1, y - 3, x + w + 1, y + 3]); };
+  ponto('ALFENAS', 'gal', 55, 11, 6); ponto('ALFENAS', 'cin', 12, 20, 5); ponto('ALFENAS', 'ham', 28, 20, 4);
+  TOWN.areas.forEach(([nome, x0, x1, r0, r1, s1, s2]) => [['gal', 6], ['cin', 5], ['ham', 4]].forEach(([tipo, w]) => {
+    if (nome === 'VARGINHA' && tipo !== 'ham') return;   // o shopping já tem cinema e corredor de lojas
+    const praca = (x, y) => y === (r0 + 1) * 9 + 2 && x + w > s1 + 3 && x < s2 - 1;
+    for (const r of [r0, r1, r0 + 1]) for (let x = x0 + 1; x + w <= x1; x++) if (!TOWN.comercio.some(q => q[0] === nome && q[1] === tipo) && !praca(x, r * 9 + 2) && cabe(x, r * 9 + 2, w)) ponto(nome, tipo, x, r * 9 + 2, w);
+  }));
   TOWN.areas.forEach(([nome, x0, x1, r0, r1, s1, s2], n) => {
     const meio = { x: s1 + 8, y: (r0 + 1) * 9 + 2 }; TOWN.pracinhas.push(meio); TOWN.livres.push([meio.x - 4, meio.y - 2, meio.x + 7, meio.y + 3]);
     const e = ESTILO[nome], sp = nome === 'SÃO PAULO', passo = sp ? 3 : 4;
@@ -147,7 +156,7 @@ let _townCv = null, _townDe = '';
 const esquecerCidade = () => { _townCv = null; };
 function placaEstrada(c, x, y, t) {
   const w = Font.width(t) + 8;
-  R(c, x + 8, y + 10, 3, 18, '#8a8a98'); R(c, x + w - 11, y + 10, 3, 18, '#8a8a98'); R(c, x - 1, y - 1, w + 2, 15, '#24243a'); R(c, x, y, w, 13, '#2a7a4a'); Font.draw(c, t, x + 4, y + 3, '#ffffff');
+  guardarPlaca(c, x - 1, y - 1, w + 2, 15); R(c, x + 8, y + 10, 3, 18, '#8a8a98'); R(c, x + w - 11, y + 10, 3, 18, '#8a8a98'); R(c, x - 1, y - 1, w + 2, 15, '#24243a'); R(c, x, y, w, 13, '#2a7a4a'); Font.draw(c, t, x + 4, y + 3, '#ffffff');
 }
 // campinho de futebol do bairro
 function drawCampo(c) {
@@ -209,6 +218,7 @@ function townBackground() {
   if (_townCv && _townDe === de) return _townCv;
   const WW = TOWN.w * 16, HH = TOWN.h * 16, cv = document.createElement('canvas'); cv.width = WW; cv.height = HH;
   const c = cv.getContext('2d', { willReadFrequently: true }), inv = de.startsWith('inverno'), out = de.startsWith('outono');
+  PLACAS_NO_MAPA.length = 0; fundoDoMapa = c;
   R(c, 0, 0, WW, HH, inv ? '#a8c890' : out ? '#a4cc8c' : '#7ecf9c');
   for (let y = 0; y < HH; y += 8) for (let x = 0; x < WW; x += 8) { const h = (x * 7 + y * 13 + (x * y >> 5)) % 23; if (h < 3) R(c, x + h, y + 3, 2, 1, inv ? '#bcd6a0' : out ? '#c8d890' : '#96dcae'); }
   const tufo = (x, y) => { [[0, 2, 4], [3, 0, 6], [6, 2, 4]].forEach(([dx, dy, h]) => { R(c, x + dx, y + dy, 2, h, '#3f9c6c'); R(c, x + dx, y + dy, 1, 2, '#66bc88'); }); };
