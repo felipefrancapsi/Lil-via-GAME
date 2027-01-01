@@ -213,6 +213,8 @@ function dirigir(dt) {
     }
     if (!v.rota.length) { v.rota = null; v.parado = true; press('chegou'); }
   }
+  // solto o volante na beira da avenida: o carro se alinha à pista em vez de ficar atravessado na calçada
+  if (!dx && !dy && !v.rota && (car.s === 'cima' || car.s === 'baixo') && Math.abs(car.y - avDe(car.y)) <= 24 && !TOWN.ruas.some(([t]) => Math.abs(car.x - (t * 16 + 16)) <= 14)) car.s = 'lado';
   const bairro = bairroDoCarro(); if (bairro !== v.pedaco) { v.pedaco = bairro; v.troca = T; }   // entrou no bairro vizinho: o nome aparece
   if (car.x !== antes[0] || car.y !== antes[1]) { v.livre = false; if (T % 9 === 0) tone(150 + (T % 18), 0.1, 'triangle', 0.02); }
 }

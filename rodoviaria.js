@@ -7,13 +7,19 @@ const EMPRESAS = { alf: ['ALFETUR', '#009241', '#ffffff'], sc: ['SANTA CRUZ', '#
 TAM.onibus = 60;   // o tamanho que ele é desenhado
 const MUNICIPAL = { 'ALFENAS': ['alf'], 'POÇOS DE CALDAS': ['floramar'], 'POUSO ALEGRE': ['planalto'], 'VARGINHA': ['real'], 'FRANCA': ['mov'], 'UBERLÂNDIA': ['sorriso', 'autotrans'], 'SÃO PAULO': ['sptrans'], 'PARAGUAÇU': ['circular'], 'OLÍMPIA': ['circular'] };
 
+// letrinhas miúdas (3 x 5) para o nome caber na lateral do ônibus sem tomar conta dele
+const MIUDAS = { A: '25755', B: '65656', C: '34443', D: '65556', E: '74647', F: '74644', G: '34553', I: '72227', L: '44447', M: '57555', N: '65555', O: '25552', P: '65644', R: '65655', S: '34216', T: '72222', U: '55557', V: '55552', Z: '71247', 'Ê': '74647', 'Á': '25755' };
+const larguraMiuda = s => s.length * 4 - 1;
+function miuda(c, s, x, y, cor) {
+  [...s].forEach((l, i) => { const g = MIUDAS[l]; if (!g) return; for (let j = 0; j < 5; j++) for (let k = 0; k < 3; k++) if (+g[j] & (4 >> k)) R(c, x + i * 4 + k, y + j, 1, 1, cor); if (l === 'Ê') R(c, x + i * 4 + 1, y - 2, 1, 1, cor); });
+}
 // ---------- o ônibus com o nome da empresa (indo para a direita quando s > 0) ----------
 function onibusDeLado(c, x, y, s, emp) {   // (x, y) = meio, no chão
   const [nome, cor, faixa] = EMPRESAS[emp], J = '#bfe4f8', O = '#24243a';
   disc(c, x, y + 1, 30, 2, 'rgba(0,0,0,.2)'); R(c, x - 29, y - 23, 58, 21, O); R(c, x - 28, y - 22, 56, 19, cor);
   for (let a = -25; a < 18; a += 8) R(c, x + (s > 0 ? a : -a - 6), y - 20, 6, 6, J);
   R(c, s > 0 ? x + 22 : x - 27, y - 20, 5, 11, J); R(c, x - 28, y - 13, 56, 9, faixa === '#ffffff' ? cor : faixa); if (emp === 'alf') R(c, x - 28, y - 5, 56, 2, '#ffffff');
-  Font.draw(c, nome, x - (Font.width(nome) >> 1), y - 12, faixa === '#ffffff' ? faixa : cor);
+  miuda(c, nome, x - (larguraMiuda(nome) >> 1), y - 11, faixa === '#ffffff' ? faixa : cor);
   [-19, 18].forEach(a => { R(c, x + a - 4, y - 5, 9, 7, O); R(c, x + a - 1, y - 3, 3, 3, '#c8c8d4'); });
   R(c, s > 0 ? x + 27 : x - 29, y - 8, 2, 3, '#fff6a0'); R(c, s > 0 ? x - 29 : x + 27, y - 8, 2, 3, '#e83838');
 }
@@ -21,11 +27,11 @@ const _veiculoAntesDoOnibus = veiculo;
 veiculo = function (c, q) {
   if (q.tipo === 'lixo') return caminhaoDeLixo(c, q);
   if (q.tipo !== 'onibus' || !q.emp) return _veiculoAntesDoOnibus(c, q);
-  if (!q.vert) return onibusDeLado(c, Math.round(q.p), q.fixo + 6, q.sentido, q.emp);
+  if (!q.vert) return onibusDeLado(c, Math.round(q.p), q.fixo + 4, q.sentido, q.emp);
   _veiculoAntesDoOnibus(c, Object.assign({}, q, { cor: EMPRESAS[q.emp][1] })); R(c, q.fixo - 2, Math.round(q.p) - 12, 5, 24, EMPRESAS[q.emp][2]);
 };
 function caminhaoDeLixo(c, q) {
-  const O = '#24243a', J = '#bfe4f8', s = q.sentido, len = q.len, x = Math.round(q.p), y = q.fixo + 6;
+  const O = '#24243a', J = '#bfe4f8', s = q.sentido, len = q.len, x = Math.round(q.p), y = q.fixo + 4;
   if (q.vert) { _veiculoAntesDoOnibus(c, Object.assign({}, q, { tipo: 'caminhao', cor: '#e8862a' })); return; }
   c.save(); c.translate(x, y); if (s < 0) c.scale(-1, 1); const e = -(len >> 1);
   disc(c, 0, 1, len >> 1, 2, 'rgba(0,0,0,.2)'); R(c, e, -21, 26, 18, O); R(c, e + 1, -20, 24, 16, '#3a9a58'); for (let i = 4; i < 24; i += 6) R(c, e + i, -20, 2, 16, '#2a7a44'); R(c, e - 2, -14, 4, 11, '#5a6270');
@@ -65,7 +71,7 @@ function mobiliario() {
   });
   // sem fila: em cada faixa, os veículos começam bem afastados
   const vez = q => q.emp ? 0 : ['lixo', 'viatura', 'ambulancia', 'bombeiro'].includes(q.tipo) ? 1 : 2, fica = [];
-  L.slice().sort((a, b) => vez(a) - vez(b)).forEach(q => { if (!fica.some(o => o.vert === q.vert && o.fixo === q.fixo && Math.abs(o.p - q.p) < (o.len + q.len) / 2 + 330)) fica.push(q); });
+  L.slice().sort((a, b) => vez(a) - vez(b)).forEach(q => { if (!fica.some(o => o.vert === q.vert && o.fixo === q.fixo && Math.abs(o.p - q.p) < (o.len + q.len) / 2 + (vez(q) === 1 ? 40 : 330))) fica.push(q); });   // polícia, ambulância, bombeiro e lixo quase sempre ficam
   for (let i = L.length - 1; i >= 0; i--) if (!fica.includes(L[i])) L.splice(i, 1);
   return _mob = { pontos, lixeiras, bichos };
 }

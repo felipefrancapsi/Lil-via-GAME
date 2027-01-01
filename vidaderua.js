@@ -235,7 +235,9 @@ function transito() {
   });
   // em cada cidade, uma viatura de ronda, uma ambulância e um caminhão dos bombeiros
   lugares.forEach(l => [['carro', 'viatura'], ['carro', 'ambulancia'], ['caminhao', 'bombeiro']].forEach(([de, para]) => {
-    const q = _transito.find(v => v.pedaco === l.nome && v.tipo === de && !v.vert) || _transito.find(v => v.pedaco === l.nome && v.tipo === de);
+    // cada um num canto da cidade, senão os três andam em comboio
+    const todos = _transito.filter(v => v.pedaco === l.nome && v.tipo === de && !v.vert).sort((a, b) => a.fixo - b.fixo || a.p - b.p);
+    const q = todos[Math.floor((todos.length - 1) * { viatura: .08, ambulancia: .5, bombeiro: .92 }[para])] || _transito.find(v => v.pedaco === l.nome && v.tipo === de);
     if (q) Object.assign(q, { tipo: para, len: TAM[para], entrega: null });
   }));
   return _transito;
@@ -243,7 +245,7 @@ function transito() {
 // ---------- o carro da família no trânsito: anda na faixa da direita e nunca passa por cima de ninguém ----------
 // onde ele é desenhado: na rua, encostado na mão direita; fora dela, onde está
 function posDoCarro(x, y, s) {
-  if (s === 'lado' || s === 'volta') { const m = avDe(y); if (Math.abs(y - m) <= 6) return { x, y: m + (s === 'lado' ? 6 : -6) }; }
+  if (s === 'lado' || s === 'volta') { const m = avDe(y); if (Math.abs(y - m) <= 24) return { x, y: m + (s === 'lado' ? 6 : -6) }; }
   else { const r = TOWN.ruas.find(([t]) => Math.abs(x - (t * 16 + 16)) <= 6); if (r) return { x: r[0] * 16 + 16 + (s === 'baixo' ? -6 : 6), y }; }
   return { x, y };
 }
@@ -363,7 +365,7 @@ function veiculoDeServico(c, q) {
     if (q.tipo === 'bombeiro') for (let j = topo + 5; j < topo + len - 12; j += 4) R(c, x - 3, j, 7, 2, '#c8ccd8');
     return;
   }
-  const y = q.fixo + 6, x = Math.round(q.p), e = -(len >> 1), roda = a => { R(c, a - 3, -4, 7, 6, O); R(c, a - 1, -2, 3, 2, '#c8c8d4'); };
+  const y = q.fixo + 4, x = Math.round(q.p), e = -(len >> 1), roda = a => { R(c, a - 3, -4, 7, 6, O); R(c, a - 1, -2, 3, 2, '#c8c8d4'); };
   c.save(); c.translate(x, y); if (s < 0) c.scale(-1, 1);
   disc(c, 0, 1, len >> 1, 2, 'rgba(0,0,0,.2)');
   if (q.tipo === 'viatura') { R(c, e, -10, len, 8, O); R(c, e + 1, -9, len - 2, 6, cor); R(c, e + 1, -7, len - 2, 2, faixa); R(c, e + 5, -16, 13, 7, O); R(c, e + 6, -15, 11, 6, cor); R(c, e + 7, -14, 4, 4, J); R(c, e + 12, -14, 4, 4, J); luzes(c, e + 8, -19, 8); }
@@ -388,7 +390,7 @@ function veiculo(c, q) {
     R(c, x - 5, s > 0 ? topo + len - 2 : topo + 1, 3, 1, '#fff6a0'); R(c, x + 3, s > 0 ? topo + len - 2 : topo + 1, 3, 1, '#fff6a0');
     return;
   }
-  const y = q.fixo + 6, x = Math.round(q.p);
+  const y = q.fixo + 4, x = Math.round(q.p);
   c.save(); c.translate(x, y); if (s < 0) c.scale(-1, 1);   // desenhado indo para a direita
   const e = -(len >> 1);
   disc(c, 0, 1, len >> 1, 2, 'rgba(0,0,0,.2)');
