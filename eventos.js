@@ -93,3 +93,26 @@ Object.keys(ANFITRIOES).forEach(id => {
   }
   return v;
 }; }
+
+// ===== Quando começa a chover, alguém grita a frase do Biso =====
+let _choviaAntes = false, _chuvaNova = false, _gritoChuva = null;
+const noCarroAgora = () => !!viagem || (mode === 'place' && place.bg === 'carro');
+setInterval(() => {
+  if (!S || mode === 'title' || mode === 'nasceu' || sleeping) return;
+  const chove = chovendo(); if (chove && !_choviaAntes) _chuvaNova = true; _choviaAntes = chove; if (!chove) _chuvaNova = false;
+  if (!_chuvaNova || dlg || menuUI || fadeA > 0) return;
+  _chuvaNova = false;
+  const gente = mode === 'place' ? place.actors.filter(a => a.nm && !['laika', 'lessi', 'luna'].includes(a.custom) && !PEER_MODEL[a.id]) : [];
+  _gritoChuva = { t0: T, quem: noCarroAgora() ? 'LEMBREI DO BISO' : gente.length ? pick(gente).nm : pick(['PAPALECO', 'MAMALECA']) };
+  sfx('splash');
+}, 500);
+function drawGritoChuva(c, y) {
+  const g = _gritoChuva; if (!g || dlg || T - g.t0 > 260) return;
+  const t = 'A chuuuuva!', w = Math.max(Font.width(t), Font.width(g.quem)) + 14, x = (W - w) >> 1, O = '#24243a';
+  R(c, x - 1, y - 1, w + 2, 30, O); R(c, x, y, w, 12, '#e8407a'); Font.draw(c, g.quem, x + ((w - Font.width(g.quem)) >> 1), y + 3, '#ffffff');
+  R(c, x, y + 12, w, 16, '#fffaf0'); Font.draw(c, t, x + ((w - Font.width(t)) >> 1), y + 17, '#2a5a9a');
+  for (let i = 0; i < 4; i++) R(c, x + (w >> 1) - 4 + i, y + 29 + i, 8 - i * 2, 1, '#fffaf0');
+}
+// em casa e nas visitas o balão vem por cima da cena; na rua e no carro, por cima da chuva
+{ const _falinhaSemChuva = drawFalinha; drawFalinha = function (c) { _falinhaSemChuva(c); if ((mode === 'home' || mode === 'place') && !viagem) drawGritoChuva(c, 20); }; }
+{ const _tempoSemGrito = drawTempoRua; drawTempoRua = function (c, x, y, w, h) { _tempoSemGrito.apply(this, arguments); if (viagem || mode === 'town') drawGritoChuva(c, Math.max(y + 44, -EX + 44)); }; }
