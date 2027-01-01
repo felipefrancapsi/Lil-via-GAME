@@ -156,17 +156,30 @@ function onibusDeCima(c, x, y, d, emp) {   // (x, y) = meio; d: 1 descendo, -1 s
   R(c, x - 9, d > 0 ? y + 18 : y - 26, 19, 8, J); for (let j = -14; j < 14; j += 8) { R(c, x - 10, y + j, 2, 5, J); R(c, x + 9, y + j, 2, 5, J); }
   [-8, 5].forEach(a => { R(c, x + a, d > 0 ? y + 27 : y - 28, 4, 2, '#fff6a0'); R(c, x + a, d > 0 ? y - 28 : y + 27, 4, 2, '#e83838'); });
 }
-const onibusNaEstrada = v => [0].map(i => {   // um de vez em quando
-  const volta = 2600, passo = v.d + T * 1.4, n = Math.floor(passo / volta), off = 260 - (passo - n * volta), w = v.d + off;
-  return { w, y: yDoCarro(v) + (v.sobe ? -off : off) - 20, x: xDaRua(w) + (v.sobe ? -15 : 15), d: v.sobe ? 1 : -1, emp: ['sc', 'gar', 'com'][Math.abs(n + i) % 3] };
-}).filter(b => b.y > -EX + 55 && b.y < 84 && !v.coisas.some(q => q.tipo === 'caminhao' && Math.abs(q.w - b.w) < 90));
+// em cada viagem vem, no máximo, um ônibus e um carro na outra pista, cada um uma vez só; tem viagem em que não vem nada
+function sortearTrafego(v) {
+  const onibus = Math.random() < .4, carro = Math.random() < .45, de = 90 + Math.round(Math.random() * Math.max(120, v.total * .5));
+  v.trafego = [].concat(onibus ? [{ tipo: 'onibus', de, emp: pick(['sc', 'gar', 'com']) }] : [], carro ? [{ tipo: 'carro', de: de + (onibus ? 260 : 0), cor: pick(['#d8403a', '#3a6ad0', '#f2c230', '#3aa86a', '#f4f4f8']) }] : []);
+}
+const onibusNaEstrada = v => {
+  if (!v.trafego) sortearTrafego(v);
+  if (v.t0Estrada === undefined) v.t0Estrada = T;
+  const andou = v.d + (T - v.t0Estrada) * 1.4;
+  return v.trafego.map(q => { const off = 260 + q.de - andou, w = v.d + off; return Object.assign({}, q, { w, y: yDoCarro(v) + (v.sobe ? -off : off) - 20, x: xDaRua(w) + (v.sobe ? -15 : 15), d: v.sobe ? 1 : -1 }); })
+    .filter(b => b.y > -EX + 55 && b.y < 84 && !v.coisas.some(q => q.tipo === 'caminhao' && Math.abs(q.w - b.w) < 90));
+};
+function carroDeCima(c, x, y, d, cor) {
+  const O = '#24243a', J = '#bfe4f8';
+  [-9, 6].forEach(a => { R(c, x - 8, y + a, 2, 6, O); R(c, x + 7, y + a, 2, 6, O); }); R(c, x - 6, y - 13, 13, 27, O); R(c, x - 5, y - 12, 11, 25, cor); R(c, x - 4, y + (d > 0 ? 2 : -7), 9, 5, J); R(c, x - 4, y + (d > 0 ? -8 : 5), 9, 3, J);
+  [-4, 3].forEach(a => { R(c, x + a, d > 0 ? y + 12 : y - 13, 3, 2, '#fff6a0'); R(c, x + a, d > 0 ? y - 13 : y + 12, 3, 2, '#e83838'); });
+}
 const _estradaAntesDoFarol = drawEstrada;
 drawEstrada = function (c) {
   _estradaAntesDoFarol(c);
-  const v = viagem, passando = onibusNaEstrada(v); passando.forEach(b => onibusDeCima(c, b.x, Math.round(b.y), b.d, b.emp));
+  const v = viagem, passando = onibusNaEstrada(v); passando.forEach(b => b.tipo === 'carro' ? carroDeCima(c, b.x, Math.round(b.y), b.d, b.cor) : onibusDeCima(c, b.x, Math.round(b.y), b.d, b.emp));
   if (!isNight()) return;
   const base = yDoCarro(v), cx = xDaRua(v.d) + (v.sobe ? 15 : -15), d = v.sobe ? -1 : 1;
-  c.save(); c.beginPath(); c.rect(0, -EX + 30, W, EX + 82); c.clip(); passando.forEach(b => [-6, 6].forEach(a => feixe(c, b.x + a, b.y + b.d * 28, 0, b.d))); [-7, 7].forEach(a => { feixe(c, cx + a, base - 16 + d * 16, 0, d); disc(c, cx + a, base - 16 - d * 16, 2, 2, '#ff4040'); }); c.restore();
+  c.save(); c.beginPath(); c.rect(0, -EX + 30, W, EX + 82); c.clip(); passando.forEach(b => [-6, 6].forEach(a => feixe(c, b.x + a, b.y + b.d * (b.tipo === 'carro' ? 13 : 28), 0, b.d))); [-7, 7].forEach(a => { feixe(c, cx + a, base - 16 + d * 16, 0, d); disc(c, cx + a, base - 16 - d * 16, 2, 2, '#ff4040'); }); c.restore();
 };
 
 // ---------- as rodoviárias, o terminal dos ônibus da cidade e o aterro ----------

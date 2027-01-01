@@ -457,6 +457,9 @@ function montarViagem(id, volta, trecho) {
     if (v.ponte && w > v.ponte - 30 && w < v.ponte + 160) continue;
     v.coisas.push({ w: w + Math.round(acaso(n + Math.floor(Math.random() * 999)) * 30), tipo: tipos[Math.floor(Math.random() * tipos.length)], lado: n % 2 ? 1 : -1, achado: 0 });
   }
+  // caminhão: no máximo um por viagem, e nem em toda viagem
+  const semCaminhao = tipos.filter(t => t !== 'caminhao'); let temCaminhao = Math.random() >= .4;
+  v.coisas.forEach(q => { if (q.tipo !== 'caminhao') return; if (temCaminhao) temCaminhao = false; else q.tipo = semCaminhao[Math.floor(Math.random() * semCaminhao.length)]; });
   return v;
 }
 function acharNaEstrada(x, y) {
