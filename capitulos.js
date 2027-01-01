@@ -1,16 +1,19 @@
 'use strict';
-// ===== Horta da Voinha, capítulos da vida, corações nos eventos e surpresas no caminho =====
+// ===== Horta da Vovó Sil, cozinha da Voinha, capítulos da vida, corações nos eventos e surpresas no caminho =====
 
-// ---------- a horta: planta, rega um dia de cada vez e colhe; nada murcha ----------
+// ---------- a horta é só da Vovó Sil: planta, ela rega enquanto a Lilívia está longe, e depois é colher ----------
 const PLANTAS = [['Tomate', '#e8404a'], ['Cenoura', '#f08830'], ['Morango', '#e83870'], ['Milho', '#f8d048']];
 const horta = () => S.horta || (S.horta = [null, null, null]);
 const cesta = () => S.cesta || (S.cesta = [0, 0, 0, 0]);
 const naCesta = () => cesta().reduce((a, b) => a + b, 0);
-async function hortaDaVoinha() {
-  let sel = 0, muda = 0, msg = 'Setas escolhem. A: mexer. B: voltar', fim = false; const O = '#24243a';
+async function hortaDaVovo() {
+  // Uberlândia é longe: a cada dia que passou, a vovó regou por ela
+  let regou = false;
+  horta().forEach(p => { if (p && p.dia >= 0 && S.dia > p.dia && p.est < 3) { p.est = Math.min(3, p.est + S.dia - p.dia); p.dia = S.dia; regou = true; } });
+  let sel = 0, muda = 0, msg = regou ? 'A Vovó Sil regou por você!' : 'Setas escolhem. A: mexer. B: voltar', fim = false; const O = '#24243a';
   await rodada(c => {
     R(c, 0, 0, 240, 112, isNight() ? '#2a3a5a' : '#bfe4f8'); R(c, 0, 40, 240, 72, '#6ab86a'); for (let x = 4; x < 240; x += 14) R(c, x, 30, 4, 18, '#f4ecd8'); R(c, 0, 35, 240, 3, '#f4ecd8');
-    Font.draw(c, 'HORTA DA VOINHA', 8, 6, isNight() ? '#fffaf0' : '#2a6a3a'); const q = 'Na cesta: ' + naCesta(); Font.draw(c, q, 232 - Font.width(q), 6, isNight() ? '#fffaf0' : '#8a4a2a');
+    Font.draw(c, 'HORTA DA VOVÓ SIL', 8, 6, isNight() ? '#fffaf0' : '#2a6a3a'); const q = 'Na cesta: ' + naCesta(); Font.draw(c, q, 232 - Font.width(q), 6, isNight() ? '#fffaf0' : '#8a4a2a');
     horta().forEach((p, i) => {
       const x = 14 + i * 74; if (i === sel) R(c, x - 3, 51, 70, 40, '#f8d048'); R(c, x, 54, 64, 34, '#8a5a34'); for (let y = 60; y < 86; y += 8) R(c, x + 3, y, 58, 2, '#6a4024');
       if (p) for (let k = 0; k < 4; k++) { const px = x + 10 + k * 15, h = 3 + p.est * 5; R(c, px, 76 - h, 2, h, '#2a7a38'); disc(c, px + 1, 76 - h, 2 + p.est, 2 + (p.est > 1), '#48a050'); if (p.est >= 3) disc(c, px + 1, 76 - h + 2, 3, 3, PLANTAS[p.t][1]); }
@@ -35,6 +38,14 @@ async function hortaDaVoinha() {
     }
   });
 }
+// a cozinha é só da Voinha: o que veio da horta vira prato
+const PRATOS_HORTA = [['Molho de tomate', 'apple'], ['Bolo de cenoura', 'sweet'], ['Vitamina de morango', 'grapes'], ['Curau de milho', 'cookie']];
+async function cozinharDaHorta() {
+  const receitas = PRATOS_HORTA.map((p, i) => ({ n: p[0], ic: p[1], i: [['apple', 'drop', 'drop'], ['apple', 'flour', 'egg'], ['apple', 'milk', 'drop'], ['apple', 'milk', 'sweet']][i], t: i })).filter(r => cesta()[r.t]);
+  const feito = await cookMenu(receitas, 'VOINHA EDNA', 'cozinhar', 'bolo', 'voinha');
+  const r = receitas.find(x => x.n === feito); if (!r) return;
+  cesta()[r.t]--; save(); await say('Com ' + PLANTAS[r.t][0].toLowerCase() + ' da horta da Vovó Sil! Vou ligar para contar para ela.', { who: 'VOINHA EDNA' });
+}
 async function darDaHorta() {
   const casa = place.bg, tem = PLANTAS.map((p, i) => [p[0] + ' (' + cesta()[i] + ')', i]).filter(x => cesta()[x[1]]);
   const r = await choose(tem.map(x => x[0]).concat('Voltar'), { cols: 1, rows: 4, prompt: 'Levar de presente' });
@@ -47,7 +58,8 @@ async function darDaHorta() {
 { const _socorroSemHorta = socorro; socorro = function () {
   const L = _socorroSemHorta();
   const extra = (t, f) => { const a = [t, f]; a.extra = true; L.push(a); };
-  if (place.bg === 'voinha') extra('Horta', hortaDaVoinha);
+  if (place.bg === 'vovosil') extra('Horta', hortaDaVovo);
+  if (place.bg === 'voinha' && naCesta()) extra('Cozinhar da horta', cozinharDaHorta);
   if (ANFITRIOES[place.bg] && naCesta() && (S.presenteou || {})[place.bg] !== S.dia) extra('Dar da horta', darDaHorta);
   return L;
 }; }

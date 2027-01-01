@@ -451,7 +451,6 @@ const GENTE_DA_VOINHA = () => [
       ['Festa do buffet', festaBuffet],
       ['Colo da Voinha', 'A Voinha deu um abraço bem apertado e um beijo estalado!|No colo da Voinha tem cheirinho de bolo e muito cafuné.|"Minha netinha linda! Quer um beijo de açúcar?"', 'C'],
       ['Cantiga', 'A Voinha cantou uma musiquinha antiga e a Lilívia balançou no ritmo.', 'R', 'm'],
-      ['Regar plantas', 'Com o regador pequeno, a Lilívia molhou as plantas da Voinha... e os próprios pés.', 'B'],
       ['Enfeitar o bolo', async () => { if (await enfeitarBolo('VOINHA EDNA')) await entrega('bolo', 'bruno', 'VOINHA EDNA'); }],
       ['Provar o bolo', 'A Voinha separou um pedacinho fofinho, soprou bem e deu na boquinha.', 'F', 'f'],
       ['Ver fotos', 'A Voinha abriu o álbum e contou quem é quem na família. A Lilívia apontou uma por uma.', 'S']] },
@@ -1094,7 +1093,7 @@ PLACES.vovosil = async function () {
       ['Plantar flor', plantarFlor],
       ['Arrumar a casa', 'A vovó varreu, a Lilívia ajudou com a pazinha e espalhou tudo de novo. As duas riram muito.', 'B'],
       ['Dobrar roupa', 'A Lilívia "dobrou" uma meia e colocou na cabeça. Serviço concluído!', 'B'],
-      ['Lanchinho', 'A Vovó Sil preparou um lanchinho caprichado. A Lilívia raspou o prato.', 'F', 'f'],
+      ['Cheirar as flores', 'A Vovó Sil mostrou flor por flor. A Lilívia cheirou todas e espirrou na última.', 'S'],
       ['Colo da vovó', 'Colo, cafuné e cheirinho no pescoço. A vovó estava morrendo de saudade.', 'C']] },
     { t: 'Vovô Ivo', who: 'VOVÔ IVO', a: [
       ['Mengoooo!', gritoMengo],
