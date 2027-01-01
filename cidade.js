@@ -36,11 +36,11 @@ const TOWN = {
   prefeituras: [['alfenas', 53, 20, 80], ['paraguacu', 161, 38, 80], ['pocos', 204, 11, 80], ['pouso', 235, 47, 88], ['franca', 267, 11, 90], ['sp', 299, 38, 64], ['olimpia', 309, 11, 80], ['uber', 353, 56, 104], ['varginha', 428, 20, 96]],
   // casas de enfeite, sem placa: [coluna, linha, parede, telhado]
   vizinhas: [[4, 2, '#f8ecd4', '#7a8a5a'], [66, 2, '#fbe4e4', '#a86a6a'], [115, 2, '#fbeee0', '#5a7a9a'], [28, 29, '#fbeee0', '#a86a6a'], [40, 11, '#e4ecf6', '#5a7a9a'],  [78, 11, '#fbe4e4', '#6a8a9a'], [104, 11, '#f8ecd4', '#6a8a9a'], [112, 11, '#eef0f6', '#a86a6a'],
-    [92, 20, '#e8f0e4', '#a8683c'], [13, 29, '#e4ecf6', '#7a6a9a'], [37, 29, '#fbeee0', '#6a8a9a'], [41, 29, '#f8ecd4', '#7a6a9a'], [52, 11, '#eef0f6', '#7a8a5a'], [101, 47, '#e4ecf6', '#a86a6a'], [104, 29, '#fbe4e4', '#7a8a5a'], 
+    [77, 20, '#e8f0e4', '#a8683c'], [13, 29, '#e4ecf6', '#7a6a9a'], [37, 29, '#fbeee0', '#6a8a9a'], [41, 29, '#f8ecd4', '#7a6a9a'], [52, 11, '#eef0f6', '#7a8a5a'], [101, 47, '#e4ecf6', '#a86a6a'], [104, 29, '#fbe4e4', '#7a8a5a'], 
     [3, 38, '#fbeee0', '#5a7a9a'], [25, 38, '#e8f0e4', '#a86a6a'], [52, 38, '#eef0f6', '#6a8a9a'], [64, 38, '#f8ecd4', '#7a6a9a'], [78, 38, '#fbeee0', '#7a8a5a'], [90, 38, '#e4ecf6', '#a86a6a'], [40, 47, '#fbe4e4', '#7a8a5a'], [78, 47, '#e8f0e4', '#5a7a9a'], ],
   doors: [], arvores: [],
   park: { x: 80, y: 29, w: 9, h: 2, door: { x: 84, y: 30 } },
-  praca: { x: 75, y: 19, w: 13, h: 3 },
+  praca: { x: 83, y: 19, w: 13, h: 3 },
   campo: { x: 52, y: 45, w: 14, h: 4 },
   // os outros pontos turísticos das cidades: [lugar, coluna, linha]
   marcos: [['aviao', 185, 38], ['teatro_pg', 145, 56], ['relogio', 177, 20], ['fonte_pa', 209, 56], ['mercadao_pa', 249, 56], ['relogiosol', 241, 2], ['sapato', 241, 20], ['ibira', 273, 38], ['tubal', 337, 38], ['mercado', 337, 56], ['teatro', 377, 38],
