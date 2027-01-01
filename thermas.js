@@ -32,7 +32,7 @@ function drawThermas(c, t) {
   R(c, 0, 86, 240, 26, '#f0dcae'); for (let i = 0; i < 240; i += 16) R(c, i, 86, 1, 26, '#dcc690');
   R(c, 222, 10, 4, 76, '#8a96a8'); R(c, 234, 10, 4, 76, '#8a96a8'); for (let y = 18; y < 84; y += 8) R(c, 224, y, 12, 2, '#8a96a8'); R(c, 212, 8, 28, 5, '#8a5ac8');
   for (let i = 0; i < 72; i++) { const x = 216 - i, y = 12 + i * 0.75; R(c, x, y, 3, 9, '#2ab8a8'); R(c, x, y, 3, 2, '#8a5ac8'); R(c, x, y + 8, 3, 2, '#8a5ac8'); }
-  const n = 'THERMAS DOS LARANJAIS', w = Font.width(n) + 8; R(c, 2, 1, w, 12, '#d87818'); Font.draw(c, n, 6, 3, '#ffffff');
+  const n = 'THERMAS DOS LARANJAIS', w = Font.width(n) + 8; placaNoAlto(c, 13, () => { R(c, 2, 1, w, 12, '#d87818'); Font.draw(c, n, 6, 3, '#ffffff'); });
 }
 
 // ---------- o passeio ----------

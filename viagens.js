@@ -71,7 +71,7 @@ async function ganharLembranca(k) {
   try { await say('Álbum completo de ' + NOME_CIDADE_TODAS(k) + '! A lembrança ' + nome + ' já está no quarto da Lilívia. Dá para mudar de lugar em Decorar o quarto.'); } finally { overlay = o; }
   if (ORDEM_ALBUM.every(cidadeCompleta)) grant('mundo');
 }
-const placaFesta = (c, s) => { const w = Font.width(s) + 12, x = (W - w) >> 1; R(c, x - 1, 7, w + 2, 15, '#24243a'); R(c, x, 8, w, 13, '#e8407a'); Font.draw(c, s, x + 6, 11, '#ffffff'); };
+const placaFesta = (c, s) => { const w = Font.width(s) + 12, x = (W - w) >> 1; placaNoAlto(c, 22, () => { R(c, x - 1, 7, w + 2, 15, '#24243a'); R(c, x, 8, w, 13, '#e8407a'); Font.draw(c, s, x + 6, 11, '#ffffff'); }); };
 async function carimboDeViagem(id) {
   if (!S.album) abrirAlbumAntigo(); const k = cidadeDoCarimbo(id); if (k === undefined || (S.album[id] && S.album[id] !== 1)) return;
   S.album[id] = Math.max(2, S.dia || 2); const l = paginasDoAlbum()[k].find(q => q.id === id), t0 = T, o = overlay; sfx('good');

@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v179';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v180';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -622,8 +622,8 @@ function espacar(lista) {
 }
 function drawPlace(c) {
   if (place.actors.length && !place.actors._ok) espacar(place.actors);
-  drawInterior(c, place.bg, T); _fundo.getContext('2d').drawImage(cv, 0, EX, W, 1, 0, 0, W, 1);   // o céu de cima é copiado antes da chuva, senão cada gota vira um risco
-  tempoNoLugar(c, place.bg); if (place.decor) drawDecor(c, place.decor);
+  _placas = []; _subir = EX >= 34 ? c : null; drawInterior(c, place.bg, T); _fundo.getContext('2d').drawImage(cv, 0, EX, W, 1, 0, 0, W, 1);   // o céu de cima é copiado antes da chuva, senão cada gota vira um risco
+  tempoNoLugar(c, place.bg); if (place.decor) drawDecor(c, place.decor); _subir = null;
   const naPorta = place.naPorta === place.bg && !menuUI; c.save(); if (naPorta) { c.translate(120, 106); c.scale(.5, .5); c.translate(-120, -108); }   // na calçada do estádio, a família aparece pequena
   if (place.moto && (place.bg === 'quintal' || place.bg === 'casa')) drawMoto(c, place.moto.x, 108);
   if (place.bg === 'bar') drawFregueses(c);
@@ -1780,6 +1780,7 @@ function render() {
   drawFx(c);
   if (mode !== 'title' && mode !== 'nasceu' && !(overlay && overlay.cheia)) { const h = horaAgora(), a = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) { const rua = mode === 'mapa' || mode === 'town'; R(c, 0, rua ? -EX : 0, W, rua ? EX + (mode === 'town' ? 160 : 112) : 112, 'rgba(24,20,70,' + a + ')'); } }
   if (EX && !(overlay && overlay.cheia)) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') { /* a cidade também */ } else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') { c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); if (CEU_ALTO[place.bg]) CEU_ALTO[place.bg](c, T); if (aoArLivre(place.bg)) drawTempoRua(c, 0, -EX, W, EX); } else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
+  if (mode === 'place') desenhaPlacas(c);
   if (mode === 'home' && !A.nopanel && EX >= 70) { c.save(); c.translate(0, -68); drawPanel(c); c.restore(); }
   if (!semRelogio && mode === 'home') drawConvite(c);
   if (!semRelogio && S && ((mode === 'home' && !A.nopanel) || (mode === 'place' && EX >= 70))) drawRelogio(c, EX >= 70 ? -65 : 3);

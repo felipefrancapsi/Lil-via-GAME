@@ -184,7 +184,7 @@ drawEstrada = function (c) {
 
 // ---------- as rodoviárias, o terminal dos ônibus da cidade e o aterro ----------
 const ceuDaqui = c => R(c, 0, 0, 240, 60, isNight() ? '#2a2c5a' : '#bfe6fa');
-const letreiroRodo = (c, s, y, cor) => { const w = Font.width(s) + 10; R(c, 119 - (w >> 1), y, w + 2, 13, '#24243a'); R(c, 120 - (w >> 1), y + 1, w, 11, cor); Font.draw(c, s, 120 - (Font.width(s) >> 1), y + 3, '#ffffff'); };
+const letreiroRodo = (c, s, y, cor) => { const w = Font.width(s) + 10; placaNoAlto(c, y + 13, () => { R(c, 119 - (w >> 1), y, w + 2, 13, '#24243a'); R(c, 120 - (w >> 1), y + 1, w, 11, cor); Font.draw(c, s, 120 - (Font.width(s) >> 1), y + 3, '#ffffff'); }); };
 const plataforma = (c, emps, t) => {
   R(c, 0, 60, 240, 52, '#6a6e7a'); for (let x = 10; x < 240; x += 40) R(c, x, 74, 22, 2, '#f8d95e');
   emps.forEach((e, i) => { c.save(); c.translate(i ? 178 : 62, 80); c.scale(1.7, 1.7); onibusDeLado(c, 0, 0, i ? -1 : 1, e); c.restore(); });

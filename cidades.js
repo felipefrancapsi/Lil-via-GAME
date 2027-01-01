@@ -1,7 +1,7 @@
 'use strict';
 // ===== Passeios nas cidades: Paraguaçu, Poços de Caldas, Pouso Alegre, São Paulo, Franca e Uberlândia =====
 
-const faixaNome = (c, s, cor) => { const w = Font.width(s) + 14; R(c, 119 - (w >> 1), 4, w + 2, 17, '#24243a'); R(c, 120 - (w >> 1), 5, w, 15, cor); Font.draw(c, s, 120 - (Font.width(s) >> 1), 9, '#fff8e8'); };
+const faixaNome = (c, s, cor) => { const w = Font.width(s) + 14; placaNoAlto(c, 21, () => { R(c, 119 - (w >> 1), 4, w + 2, 17, '#24243a'); R(c, 120 - (w >> 1), 5, w, 15, cor); Font.draw(c, s, 120 - (Font.width(s) >> 1), 9, '#fff8e8'); }); };
 const ceuDaCena = () => isNight() ? '#2a2c5a' : { chuva: '#94a6ba', nublado: '#b8c8d4', frio: '#cfe0ea' }[tempoAgora()] || '#a8d8f8';
 const fundo = (c, chao) => { R(c, 0, 0, 240, 112, ceuDaCena()); arcoNoCeu(c); R(c, 0, 80, 240, 32, chao); };
 const copa = (c, x, y, r) => { R(c, x - 2, y, 5, 90 - y, '#8a6040'); disc(c, x, y, r, r * .8, '#3f8a48'); disc(c, x - 5, y - 5, r * .6, r * .5, '#55a858'); };

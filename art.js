@@ -12,6 +12,10 @@ const BOWS = {
 };
 const NAILS = { rosa: '#f26aa6', vermelho: '#d6283a', azul: '#3a86e0', roxo: '#8a52d8', verde: '#3aa860', dourado: '#f2c230' };
 
+// as placas ficam acima das cabeças: na tela alta do celular, são desenhadas depois, na faixa de cima
+let _placas = [], _subir = null;
+const placaNoAlto = (c, base, desenhar) => { if (c === _subir) _placas.push([base, desenhar]); else desenhar(); };
+const desenhaPlacas = c => { _placas.forEach(([base, desenhar]) => { c.save(); c.translate(0, -base - 2); desenhar(); c.restore(); }); _placas = []; };
 const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 const disc = (c, cx, cy, rx, ry, col) => {
   c.fillStyle = col;

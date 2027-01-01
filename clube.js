@@ -40,7 +40,7 @@ Object.assign(CENAS, {
   clube(c, t) {   // a entrada: a alameda, a sede, e cada espaço lá no fundo
     ceuDoClube(c, '#86cf62');
     coqueiroATC(c, 30, 60, 34); coqueiroATC(c, 214, 58, 40); R(c, 52, 24, 136, 34, '#24243a'); R(c, 53, 25, 134, 32, '#e8d4bc'); R(c, 50, 20, 140, 7, '#b8a890'); for (let x = 49; x < 191; x += 4) { const h = 6 + (x * 7) % 6; R(c, x, 19, 4, h, '#2f7040'); R(c, x, 18 + h, 2, 2, '#3f8a4c'); R(c, x + 1, 18, 2, 1, '#6ab868'); }
-    { const n = 'ALFENAS TÊNIS CLUBE', w = Font.width(n); R(c, 119 - (w >> 1) - 5, 1, w + 12, 14, '#24243a'); R(c, 120 - (w >> 1) - 5, 2, w + 10, 12, '#1f5a8a'); Font.draw(c, n, 120 - (w >> 1), 5, '#ffffff'); }
+    { const n = 'ALFENAS TÊNIS CLUBE', w = Font.width(n); placaNoAlto(c, 15, () => { R(c, 119 - (w >> 1) - 5, 1, w + 12, 14, '#24243a'); R(c, 120 - (w >> 1) - 5, 2, w + 10, 12, '#1f5a8a'); Font.draw(c, n, 120 - (w >> 1), 5, '#ffffff'); }); }
     [60, 84, 148, 172].forEach(x => { sinal(c, x, 40, 12, 12, isNight() ? '#f8e08a' : '#8ac8e8'); R(c, x + 1, 41, 3, 4, '#ffffff'); }); sinal(c, 108, 38, 24, 20, '#8a5a38'); R(c, 119, 38, 2, 20, '#24243a');
     sinal(c, 4, 46, 40, 16, '#c8683a'); R(c, 6, 48, 36, 1, '#ffffff'); R(c, 6, 59, 36, 1, '#ffffff'); R(c, 23, 46, 1, 16, '#ffffff');
     sinal(c, 197, 48, 40, 14, '#40b0e0'); for (let i = 0; i < 4; i++) R(c, 200 + i * 9 + Math.round(Math.sin(t / 20 + i)), 52 + (i % 2) * 4, 5, 1, '#d8f4ff'); for (let i = 0; i < 16; i++) R(c, 234 - i, 30 + i, 3, 4, '#f8d030');

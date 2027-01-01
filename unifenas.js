@@ -28,7 +28,7 @@ function fundoUnifenas(c, t) {
   piramide(c, 130, 92, 52); R(c, 123, 76, 15, 16, '#2a3a5a'); R(c, 130, 76, 1, 16, '#7aa8c8');
 }
 const chaoDaSala = (c, parede, friso, chao) => { R(c, 0, 0, 240, 112, parede); R(c, 0, 58, 240, 54, chao); R(c, 0, 56, 240, 3, friso); };
-const placaDaSala = (c, nome, cor) => { const w = Font.width(nome) + 14; R(c, 119 - (w >> 1), 3, w + 2, 15, '#24243a'); R(c, 120 - (w >> 1), 4, w, 13, cor); Font.draw(c, nome, 120 - (Font.width(nome) >> 1), 7, '#ffffff'); };
+const placaDaSala = (c, nome, cor) => { const w = Font.width(nome) + 14; placaNoAlto(c, 18, () => { R(c, 119 - (w >> 1), 3, w + 2, 15, '#24243a'); R(c, 120 - (w >> 1), 4, w, 13, cor); Font.draw(c, nome, 120 - (Font.width(nome) >> 1), 7, '#ffffff'); }); };
 const SALAS = {
   uni_med(c) {
     chaoDaSala(c, '#e4f0ea', '#8ab8a8', '#c8d8d4'); placaDaSala(c, 'MEDICINA', '#c8303a');
@@ -132,7 +132,7 @@ PREDIOS.campo = function (c, x, y) {   // o gramado já está no mapa: aqui entr
 function campoDoAmerica(c, t) {
   const noite = isNight(); R(c, 0, 0, 240, 112, noite ? '#2a2c5a' : '#bfe4f8');
   R(c, 0, 30, 240, 28, '#8a92a4'); for (let y = 34; y < 56; y += 8) { R(c, 0, y + 4, 240, 2, '#6a7284'); for (let x = 5 + (y % 16); x < 240; x += 11) disc(c, x, y + ((x + (t >> 4)) % 3 === 0 ? -1 : 0), 3, 3, ['#c8303a', '#2a7a4a', '#f2c230', '#e9b894'][(x + y) % 4]); }
-  R(c, 60, 8, 120, 16, '#24243a'); R(c, 61, 9, 118, 14, '#2a7a4a'); Font.draw(c, 'CAMPO DO AMÉRICA', 120 - (Font.width('CAMPO DO AMÉRICA') >> 1), 12, '#ffffff');
+  placaNoAlto(c, 24, () => { R(c, 60, 8, 120, 16, '#24243a'); R(c, 61, 9, 118, 14, '#2a7a4a'); Font.draw(c, 'CAMPO DO AMÉRICA', 120 - (Font.width('CAMPO DO AMÉRICA') >> 1), 12, '#ffffff'); });
   R(c, 0, 58, 240, 54, '#5ab05a'); for (let x = 0; x < 240; x += 40) R(c, x, 58, 20, 54, '#52a652'); R(c, 0, 58, 240, 2, '#ffffff'); R(c, 119, 58, 2, 54, '#ffffff');
   for (let i = 0; i < 64; i++) { const a = i / 64 * 6.283; R(c, 120 + Math.cos(a) * 34, 84 + Math.sin(a) * 15, 2, 1, '#ffffff'); }
 }

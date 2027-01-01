@@ -118,7 +118,7 @@ function drawInterior2(c, kind, t) {
     // guarda-sol e coqueiro
     R(c, 30, 30, 2, 26, '#8a5a34'); for (let i = 0; i < 9; i++) R(c, 31 - 4 - i * 2, 22 + i, 8 + i * 4, 1, i % 2 ? '#fff' : '#e8504a');
     R(c, 120, 18, 5, 36, '#8a5a34'); [[-14, 2], [14, 2], [-9, -8], [9, -8], [0, -11]].forEach(([dx, dy]) => disc(c, 122 + dx, 18 + dy, 11, 4, '#3a9a48')); disc(c, 119, 20, 3, 3, '#8a5830'); disc(c, 126, 21, 3, 3, '#8a5830');
-    { const n = 'ALFENAS TÊNIS CLUBE', w = Font.width(n) + 8; R(c, 2, 1, w, 12, '#1f5a8a'); Font.draw(c, n, 6, 3, '#ffffff'); }
+    { const n = 'ALFENAS TÊNIS CLUBE', w = Font.width(n) + 8; placaNoAlto(c, 13, () => { R(c, 2, 1, w, 12, '#1f5a8a'); Font.draw(c, n, 6, 3, '#ffffff'); }); }
     return;
   }
   if (kind === 'quintal') {
@@ -175,7 +175,7 @@ function drawInterior2(c, kind, t) {
   }
   if (kind === 'nany') {
     R(c, 0, 0, 240, 112, '#eadcf6'); R(c, 0, 56, 240, 56, '#d8c0a0'); R(c, 0, 56, 240, 3, '#a88860');
-    R(c, 8, 2, 62, 28, '#fff'); R(c, 10, 4, 58, 24, '#7a4aa8'); Font.draw(c, 'AÇAÍ', 28, 8, '#fff'); Font.draw(c, 'DA NANY', 14, 18, '#f8e060');
+    placaNoAlto(c, 30, () => { R(c, 8, 2, 62, 28, '#fff'); R(c, 10, 4, 58, 24, '#7a4aa8'); Font.draw(c, 'AÇAÍ', 28, 8, '#fff'); Font.draw(c, 'DA NANY', 14, 18, '#f8e060'); });
     for (let i = 0; i < 4; i++) { disc(c, 100 + i * 22, 44, 8, 6, '#6a2a8a'); R(c, 92 + i * 22, 44, 16, 8, '#f4f4f4'); R(c, 96 + i * 22, 36, 8, 3, i % 2 ? '#e84a6a' : '#f6d44a'); }
     R(c, 150, 18, 70, 28, '#cfe8f6'); R(c, 152, 20, 66, 24, '#9acaf0'); R(c, 184, 20, 2, 24, '#fff');
     R(c, 120, 70, 110, 8, '#b88858'); R(c, 124, 78, 6, 28, '#8a6038'); R(c, 220, 78, 6, 28, '#8a6038');
@@ -263,7 +263,7 @@ function drawInterior2(c, kind, t) {
     return;
   }
   if (kind === 'decor') {
-    drawSalaDecor(c, salaDaLoja()); R(c, 0, 0, 240, 5, '#f4ece0'); const t1 = 'IRAÍDES DECOR', w = Font.width(t1); R(c, 154, 6, w + 10, 13, '#b8863a'); R(c, 155, 7, w + 8, 11, '#fffaf0'); Font.draw(c, t1, 159, 9, '#2a7040');
+    drawSalaDecor(c, salaDaLoja()); R(c, 0, 0, 240, 5, '#f4ece0'); const t1 = 'IRAÍDES DECOR', w = Font.width(t1); placaNoAlto(c, 19, () => { R(c, 154, 6, w + 10, 13, '#b8863a'); R(c, 155, 7, w + 8, 11, '#fffaf0'); Font.draw(c, t1, 159, 9, '#2a7040'); });
     return;
   }
   if (kind === 'casaedson') {   // sala grande, com o bom gosto da Tia Iraídes: cortina de folhas, espelho, fotos e a estante de bichos da Isabella
@@ -292,7 +292,7 @@ function drawInterior2(c, kind, t) {
     R(c, 0, 0, 240, 112, '#dfe4ea'); R(c, 0, 2, 240, 3, '#3a4a78'); R(c, 0, 5, 240, 1, '#f8c030'); R(c, 0, 64, 240, 48, '#5a6070'); R(c, 0, 64, 240, 3, '#3e4454'); for (let i = 0; i < 90; i++) R(c, (i * 67) % 240, 69 + (i * 29) % 42, 1, 1, i % 3 ? '#6c7284' : '#828898');
     R(c, 8, 12, 78, 46, '#9aa4b4'); R(c, 10, 14, 74, 42, '#cfe6f2'); [[18, 0], [24, 0], [58, 1]].forEach(([x]) => { for (let i = 0; i < 26; i++) R(c, x + 14 - (i >> 1), 18 + i, 2, 1, '#e8f6fc'); }); R(c, 46, 14, 2, 42, '#9aa4b4');
     R(c, 96, 26, 44, 3, '#4a5060'); R(c, 96, 42, 44, 3, '#4a5060'); R(c, 98, 22, 3, 42, '#2e3240'); R(c, 135, 22, 3, 42, '#2e3240'); [['#e84a50', 103], ['#f8c030', 114], ['#4a86d0', 125]].forEach(([k, x], i) => { [22, 38].forEach(y => { R(c, x, y - (i % 2), 3, 6, k); R(c, x + 6, y - (i % 2), 3, 6, k); R(c, x + 3, y + 2, 3, 2, '#c8ccd8'); }); });
-    { const w = 'FORÇA!', l = Font.width(w); R(c, 118 - (l >> 1) - 4, 9, l + 8, 11, '#3a4a78'); Font.draw(c, w, 118 - (l >> 1), 11, '#f8d95e'); }
+    { const w = 'FORÇA!', l = Font.width(w); placaNoAlto(c, 20, () => { R(c, 118 - (l >> 1) - 4, 9, l + 8, 11, '#3a4a78'); Font.draw(c, w, 118 - (l >> 1), 11, '#f8d95e'); }); }
     const g = Math.round(Math.sin(t / 26) * 3); R(c, 150, 7, 22, 3, '#3e4454'); for (let i = 0; i < 12; i++) R(c, 160 + Math.round(g * i / 12), 10 + i, 1, 1, '#4a5060'); R(c, 153 + g, 22, 16, 36, '#a01c28'); R(c, 154 + g, 21, 14, 38, '#c8303a'); R(c, 156 + g, 24, 2, 30, '#e05a60'); R(c, 153 + g, 30, 16, 2, '#f4f4f8'); R(c, 153 + g, 48, 16, 2, '#f4f4f8');
     R(c, 184, 36, 48, 3, '#c8ccd8'); [[186, 9], [192, 6], [220, 6], [226, 9]].forEach(([x, h]) => { R(c, x, 37 - h, 4, h * 2 + 1, '#24242e'); R(c, x, 37 - h, 1, h * 2 + 1, '#4a4a58'); }); R(c, 196, 38, 3, 27, '#3e4454'); R(c, 218, 38, 3, 27, '#3e4454'); R(c, 194, 58, 30, 5, '#2a3658'); R(c, 194, 57, 30, 2, '#4a86d0');
     ['#e86a8a', '#f8c030', '#5ac07a', '#4a9ad8'].forEach((k, i) => { R(c, 20 + i * 50, 92, 50, 20, tom(k, .92)); R(c, 20 + i * 50, 92, 50, 2, tom(k, 1.15)); R(c, 20 + i * 50, 92, 1, 20, tom(k, .75)); });
@@ -354,7 +354,7 @@ function drawInterior2(c, kind, t) {
     R(c, 70, 20, 100, 3, '#6a4a2a'); R(c, 70, 38, 100, 3, '#6a4a2a');
     ['#e8a43a', '#e84a4a', '#4aa8e8', '#5aa86a', '#f6d44a', '#c07ad8', '#e8a43a', '#4aa8e8', '#e84a4a', '#5aa86a'].forEach((cl, i) => { R(c, 74 + i * 10, 9, 5, 11, cl); R(c, 75 + i * 10, 6, 3, 3, cl); R(c, 74 + i * 10, 27 + 0, 5, 11, cl); R(c, 75 + i * 10, 24, 3, 3, cl); });
     // placa
-    R(c, 3, 2, 66, 24, '#2a2a40'); R(c, 5, 4, 62, 20, '#e84a4a'); Font.draw(c, 'BAR DO', 20, 6, '#fff8e0'); Font.draw(c, 'ZE SOLDADO', 7, 15, '#f8e060');
+    placaNoAlto(c, 26, () => { R(c, 3, 2, 66, 24, '#2a2a40'); R(c, 5, 4, 62, 20, '#e84a4a'); Font.draw(c, 'BAR DO', 20, 6, '#fff8e0'); Font.draw(c, 'ZE SOLDADO', 7, 15, '#f8e060'); });
     // balcão e banquinhos
     R(c, 150, 62, 90, 14, '#7a4a2a'); R(c, 150, 62, 90, 3, '#a8703c'); R(c, 150, 76, 90, 30, '#5a3a22');
     [160, 190, 220].forEach(x => { R(c, x, 92, 12, 3, '#c04a3a'); R(c, x + 5, 95, 2, 14, '#6a6a78'); });
@@ -366,7 +366,7 @@ function drawInterior2(c, kind, t) {
   } else if (kind === 'distrib') {
     R(c, 0, 0, 240, 112, '#dfe4ea'); for (let x = 0; x < 240; x += 24) R(c, x, 0, 1, 70, '#c4cdd8');
     R(c, 0, 70, 240, 42, '#aab4c0'); R(c, 0, 70, 240, 3, '#8a96a6'); for (let x = 0; x < 240; x += 30) R(c, x, 73, 1, 39, '#98a4b2');
-    R(c, 20, 8, 200, 14, '#2a4a6a'); Font.draw(c, 'DISTRIBUIDORA TIO EDSON', 38, 12, '#ffffff');
+    placaNoAlto(c, 22, () => { R(c, 20, 8, 200, 14, '#2a4a6a'); Font.draw(c, 'DISTRIBUIDORA TIO EDSON', 38, 12, '#ffffff'); });
     const crate = (x, y, col) => { R(c, x, y, 24, 18, col); R(c, x, y, 24, 2, 'rgba(255,255,255,.4)'); R(c, x, y + 8, 24, 1, 'rgba(0,0,0,.25)'); R(c, x + 11, y, 2, 18, 'rgba(0,0,0,.18)'); };
     crate(8, 52, '#e8a43a'); crate(8, 34, '#4aa8e8'); crate(32, 52, '#5aa86a'); crate(190, 52, '#e84a4a'); crate(214, 52, '#e8a43a'); crate(202, 34, '#c07ad8'); crate(166, 52, '#4aa8e8');
     R(c, 70, 98, 100, 8, '#c89050'); R(c, 70, 106, 100, 3, '#8a6038');

@@ -49,7 +49,7 @@ PREDIOS.pizzaria = function (c, x, y) {
 };
 function drawPizzaria(c, t) {
   R(c, 0, 0, 240, 112, '#f4dcae'); R(c, 0, 66, 240, 46, '#a86a44'); for (let y = 74; y < 112; y += 10) R(c, 0, y, 240, 1, '#8a5234'); R(c, 0, 64, 240, 3, '#6a3a20');
-  R(c, 54, 6, 132, 22, '#24243a'); R(c, 56, 8, 128, 18, '#d8302c'); R(c, 56, 8, 128, 3, '#2a7a3a'); R(c, 56, 23, 128, 3, '#2a7a3a'); Font.draw(c, 'BACANA PIZZARIA', 120 - (Font.width('BACANA PIZZARIA') >> 1), 14, '#fff8e8');
+  placaNoAlto(c, 28, () => { R(c, 54, 6, 132, 22, '#24243a'); R(c, 56, 8, 128, 18, '#d8302c'); R(c, 56, 8, 128, 3, '#2a7a3a'); R(c, 56, 23, 128, 3, '#2a7a3a'); Font.draw(c, 'BACANA PIZZARIA', 120 - (Font.width('BACANA PIZZARIA') >> 1), 14, '#fff8e8'); });
   // forno a lenha
   disc(c, 208, 48, 30, 24, '#b8603c'); R(c, 178, 46, 60, 22, '#b8603c'); for (let y = 30; y < 66; y += 6) for (let x = 182 + (y % 12); x < 234; x += 12) R(c, x, y, 9, 1, '#8a4428');
   disc(c, 208, 56, 15, 11, '#2a1a14'); R(c, 193, 56, 31, 8, '#2a1a14'); for (let i = 0; i < 9; i++) { const h = 3 + ((t >> 2) + i * 3) % 7; R(c, 196 + i * 3, 63 - h, 2, h, i & 1 ? '#f89020' : '#f8d030'); } R(c, 190, 64, 36, 3, '#6a5a52'); R(c, 204, 8, 8, 18, '#8a4428');

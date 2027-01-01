@@ -49,7 +49,7 @@ TOWN.livres.push([120, 30, 135, 40]);
 function drawTurismo(c, kind, t) {
   const noite = isNight(), ceu = noite ? '#2a2c5a' : '#a8d8f8';
   const arvore = (x, y, r) => { R(c, x - 2, y, 5, 92 - y, '#8a6040'); disc(c, x, y, r, r * .8, '#3f8a48'); disc(c, x - 6, y - 6, r * .6, r * .5, '#55a858'); };
-  const titulo = (s, cor) => { const w = Font.width(s) + 14; R(c, 119 - (w >> 1), 4, w + 2, 17, '#24243a'); R(c, 120 - (w >> 1), 5, w, 15, cor); Font.draw(c, s, 120 - (Font.width(s) >> 1), 9, '#fff8e8'); };
+  const titulo = (s, cor) => { const w = Font.width(s) + 14; placaNoAlto(c, 21, () => { R(c, 119 - (w >> 1), 4, w + 2, 17, '#24243a'); R(c, 120 - (w >> 1), 5, w, 15, cor); Font.draw(c, s, 120 - (Font.width(s) >> 1), 9, '#fff8e8'); }); };
   if (kind === 'furnas') {
     R(c, 0, 0, 240, 112, ceu); arcoNoCeu(c); disc(c, 196, 34, 9, 9, noite ? '#e8e8f8' : '#f8d840'); disc(c, 60, 56, 90, 20, '#4a8a58'); disc(c, 190, 58, 100, 16, '#3f7a50');
     R(c, 0, 62, 240, 34, noite ? '#2a5a8a' : '#4aa8d8'); for (let i = 0; i < 14; i++) R(c, (i * 37 + (t >> 2)) % 250 - 10, 66 + (i * 7) % 26, 9, 1, '#d8f4ff');

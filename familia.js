@@ -402,7 +402,7 @@ function drawInteriorFamilia(c, kind, t) {
     drawMotoTrilha(c, 134, 92);
   } else if (kind === 'casaro') {   // a sala de Franca: tabela na parede, faixa do time, troféus e o bolo de nozes
     R(c, 0, 0, 240, 112, '#eef0f8'); R(c, 0, 66, 240, 46, '#c89a68'); for (let y = 74; y < 112; y += 9) R(c, 0, y, 240, 1, '#aa7e50'); R(c, 0, 64, 240, 3, '#8a5a38');
-    R(c, 118, 1, 98, 13, '#1c3a8a'); R(c, 119, 2, 96, 11, '#ffffff'); R(c, 119, 2, 96, 1, '#c8202c'); R(c, 119, 12, 96, 1, '#c8202c'); Font.draw(c, 'FRANCA BASQUETE', 167 - (Font.width('FRANCA BASQUETE') >> 1), 4, '#1c3a8a');
+    placaNoAlto(c, 14, () => { R(c, 118, 1, 98, 13, '#1c3a8a'); R(c, 119, 2, 96, 11, '#ffffff'); R(c, 119, 2, 96, 1, '#c8202c'); R(c, 119, 12, 96, 1, '#c8202c'); Font.draw(c, 'FRANCA BASQUETE', 167 - (Font.width('FRANCA BASQUETE') >> 1), 4, '#1c3a8a'); });
     R(c, 190, 14, 34, 24, '#24243a'); R(c, 192, 16, 30, 20, '#ffffff'); R(c, 201, 22, 12, 10, '#c8202c'); R(c, 203, 24, 8, 6, '#ffffff'); R(c, 196, 36, 18, 3, '#f86020'); for (let i = 0; i < 5; i++) R(c, 198 + i * 4, 39, 1, 10, '#b8b8c8');
     R(c, 8, 34, 42, 3, '#8a5a38'); [14, 26, 38].forEach((x, i) => { R(c, x, 24, 8, 7, '#f2c230'); R(c, x + 3, 31, 2, 3, '#f2c230'); R(c, x - 2, 25, 2, 3, i ? '#c8a020' : '#f2c230'); });
     R(c, 14, 42, 34, 22, '#8a5a38'); R(c, 17, 45, 28, 16, '#bfe4f8'); R(c, 30, 45, 2, 16, '#ffffff');
@@ -414,13 +414,13 @@ function drawInteriorFamilia(c, kind, t) {
     R(c, 0, 0, 240, 112, '#e8e4f6'); R(c, 0, 66, 240, 46, '#c8966a'); for (let y = 74; y < 112; y += 9) R(c, 0, y, 240, 1, '#aa7a50'); R(c, 0, 64, 240, 3, '#8a5a38');
     R(c, 14, 12, 44, 34, '#8a5a38'); R(c, 16, 14, 40, 30, '#bfe4f8'); R(c, 35, 14, 2, 30, '#ffffff'); R(c, 16, 28, 40, 2, '#ffffff'); [12, 52].forEach(x => R(c, x, 10, 9, 38, '#a878c0'));
     [[84, 12], [106, 8], [128, 14]].forEach(([x, y], i) => { R(c, x, y, 18, 20, '#6a4a2a'); R(c, x + 2, y + 2, 14, 16, '#f6ecd8'); disc(c, x + 9, y + 9, 4, 4, ['#d9a27e', '#f0c6ac', '#eec3a6'][i]); R(c, x + 5, y + 13, 8, 4, ['#9fb5a6', '#c49a66', '#2a1b18'][i]); });
-    R(c, 160, 10, 66, 22, '#ffffff'); R(c, 162, 12, 62, 18, '#f8f0fa'); Font.draw(c, 'LAR DA LUNA', 166, 17, '#6a4a8a');
+    placaNoAlto(c, 32, () => { R(c, 160, 10, 66, 22, '#ffffff'); R(c, 162, 12, 62, 18, '#f8f0fa'); Font.draw(c, 'LAR DA LUNA', 166, 17, '#6a4a8a'); });
     R(c, 66, 50, 110, 22, '#5a78b8'); R(c, 60, 56, 10, 22, '#4a6498'); R(c, 172, 56, 10, 22, '#4a6498'); R(c, 70, 66, 102, 10, '#6e8cca');
     disc(c, 120, 100, 80, 9, '#f2d8e4'); disc(c, 120, 100, 62, 6, '#f8e8f0');
     R(c, 200, 60, 24, 6, '#cf9c68'); R(c, 204, 56, 16, 5, '#f4c4d0'); R(c, 16, 98, 14, 4, '#e8506a'); disc(c, 23, 97, 4, 2, '#8a5a38');   // caminha e potinho da Luna
   } else {
     R(c, 0, 0, 240, 112, '#f6ead6'); R(c, 0, 70, 240, 42, '#b8845a'); for (let y = 78; y < 112; y += 9) R(c, 0, y, 240, 1, '#9a6a44'); R(c, 0, 68, 240, 3, '#7a4a30');
-    R(c, 70, 4, 100, 13, '#8a3a24'); R(c, 72, 6, 96, 9, '#c8502c'); Font.draw(c, 'LOJA DO AGNALDO', 120 - (Font.width('LOJA DO AGNALDO') >> 1), 7, '#fff4d8');
+    placaNoAlto(c, 17, () => { R(c, 70, 4, 100, 13, '#8a3a24'); R(c, 72, 6, 96, 9, '#c8502c'); Font.draw(c, 'LOJA DO AGNALDO', 120 - (Font.width('LOJA DO AGNALDO') >> 1), 7, '#fff4d8'); });
     R(c, 6, 24, 66, 3, '#7a7a88'); ['#4a86d0', '#e8607a', '#f2c230', '#5aa86a', '#c07ad8', '#e84a4a'].forEach((cor, i) => { const x = 8 + i * 11; R(c, x + 3, 27, 2, 3, '#7a7a88'); R(c, x, 30, 9, 22, cor); R(c, x - 1, 30, 11, 6, cor); R(c, x + 3, 30, 3, 3, 'rgba(255,255,255,.6)'); });
     R(c, 176, 24, 58, 46, '#c89a6a'); [32, 46, 60].forEach(y => { R(c, 176, y, 58, 2, '#9a6a44'); }); [[180, 25], [198, 25], [216, 25], [180, 39], [198, 39], [216, 39], [180, 53], [198, 53], [216, 53]].forEach(([x, y], i) => R(c, x, y, 14, 7, ['#eef4fb', '#3a5a98', '#8a3a3a', '#4a6a4a'][i % 4]));
     [[92, '#c8a060'], [118, '#7a4a30'], [144, '#20202a']].forEach(([x, cor]) => { R(c, x, 32, 18, 3, cor); R(c, x + 4, 25, 10, 7, cor); R(c, x + 4, 30, 10, 2, '#8a2a2a'); });   // chapéus
