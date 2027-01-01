@@ -2,7 +2,6 @@
 // ===== Onde cada ponto fica de verdade: dentro de cada bairro, quem está a oeste aparece à esquerda e quem está ao norte, em cima =====
 // rua do endereço real de cada ponto público (conferido no mapa); onde não se sabe, não vai placa
 const RUA_DE = {
-  alf_matriz: 'AV. SÃO JOSÉ', consultorio: 'R. DR. MARCIAL JÚNIOR', clube: 'AV. MANOEL ALVES TAVEIRA', teatro_alf: 'PÇA. DR. FAUSTO MONTEIRO', cultura: 'AV. LINCOLN W. DA SILVEIRA', hospital: 'R. MARTINS ALFENAS',
   tur_paraguacu: 'PÇA. OSWALDO COSTA', pg_museu: 'R. DA FÁBRICA',
   tur_pocos: 'R. JUNQUEIRAS', vital_mall: 'R. ARGENTINA', pc_macacos: 'PÇA. DOM PEDRO II', es_ronaldao: 'R. HÉLIO DOMINGUETE',
   tur_pouso: 'PÇA. SEN. JOSÉ BENTO', mercadao_pa: 'AV. DUQUE DE CAXIAS', pa_santuario: 'R. BUENO BRANDÃO',
