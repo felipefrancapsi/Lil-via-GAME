@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v209';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v210';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1399,7 +1399,7 @@ const CAR_DEST = {
   nana: [['PAPALECO', 'Hoje a viagem é para Poços de Caldas, ver a Madrinha Naná e o Tio Silas!'], ['MAMALECA', 'Olha a serra pela janela, filha. Tomara que as primas estejam lá!']],
   vovosil: [['PAPALECO', 'Pé na estrada: hoje é viagem longa, até Uberlândia, ver a Vovó Sil e o Vovô Ivo!'], ['PAPALECO', 'Vacas na estrada! "Olha o pé de churrasco!", como diz o Vovô Ivo.'], ['MAMALECA', 'Levei lanche e paninho. A viagem é longa!']],
   casaedson: [['PAPALECO', 'Hoje a família do Tio Edson está toda em casa: Tia Iraídes, Edinho, Nathalia, Guilherme e Isabella!'], ['MAMALECA', 'A Isabella estuda para ser veterinária. Aposto que vai ter bicho na conversa!'], ['PAPALECO', 'Preparem-se: o Tio Edson decorou charadas novas.']],
-  decor: [['MAMALECA', 'Vamos na Iraídes Decor, a loja da Tia Iraídes! Prometo olhar só uma coisinha.'], ['PAPALECO', 'Da última vez, só uma coisinha era um sofá.'], ['MAMALECA', 'Lilívia, você me ajuda a escolher uma almofada?']],
+  decor: [['MAMALECA', 'Vamos na Iraídes Decor, o showroom de festas da Tia Iraídes! Quero ver as novidades.'], ['PAPALECO', 'Da última vez você quis alugar até o lustre para o jantar de terça.'], ['MAMALECA', 'Lilívia, você me ajuda a escolher a mesa da sua festa?']],
   casapetrous: [['PAPALECO', 'Hoje a visita é na casa do Tio Petrous e da Tia Estela. Sem halter, só sofá!'], ['MAMALECA', 'A Tia Estela disse que tem vitamina geladinha esperando a gente.']],
   kadu: [['PAPALECO', 'Vamos na casa do Tio KaDu e da Tia Carol! A Dudinha já está na janela.'], ['MAMALECA', 'A Dudinha é um pouquinho mais velha. Vai querer ensinar tudo para você!'], ['PAPALECO', 'Será que hoje a torre de blocos chega no teto?']],
   academia: [['PAPALECO', 'Hoje tem treino na academia do Tio Petrous! Quem vai levantar mais peso?'], ['MAMALECA', 'Toalhinha, garrafinha e muita disposição. O Tio Petrous já está esperando!'], ['PAPALECO', 'O Tio Petrous é baixinho, mas levanta até geladeira. Cheia!']],

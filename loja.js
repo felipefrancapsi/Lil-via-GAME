@@ -139,7 +139,7 @@ async function lojaCategoria(cat, soMeus) {
     if (festa && festa[0] === '#') { await say(nome + ' é prêmio da coleção ' + festa.slice(1) + '. Veja quantas faltam em MAIS > Coleções.'); continue; }
     if (festa && festa[0] === '&') { await say(nome + ' é a lembrança de ' + festa.slice(1) + '! Complete a página da cidade no Álbum de viagem.'); continue; }
     if (festa === '%') { const k = CIDADE_LOJA.find(q => [ROUPINHAS, SAPATINHOS, LACINHOS].some(o => o[q.s][0] === id)); await say(nome + ' vende nas lojinhas de criança de ' + k.nome + '! Vá de carro, pelo mapa.'); continue; }
-    if (festa === '@') { await say(nome + ' só vende na Iraídes Decor! Vá de carro ou a pé, pelo mapa.'); continue; }
+    if (festa === '@') { await say(nome + ' só tem na Iraídes Decor! Vá de carro ou a pé, pelo mapa.'); continue; }
     if (festa) { await say(nome + ' é presente de festa! Aparece na data: ' + festa + '. Veja em MAIS > Datas especiais.'); continue; }
     if (S.stars < preco) { sfx('miss'); await say('Faltam ' + (preco - S.stars) + ' ★. Para ganhar mais: desejo do dia, agenda completa, histórias, amizades e festas.'); continue; }
     _prova = null; const r = await choose(['Comprar', 'Agora não'], { cols: 1, boxW: 120, prompt: nome + ' por ' + preco + ' ★?' }); if (r !== 0) continue;

@@ -46,7 +46,7 @@ const SEGREDOS = {
   'PROFESSORA GRAZY': 'Fiz uma musiquinha com o seu nome. Ela começa com "Li" e termina num abraço.',
   'TEACHER LUH': 'My secret: a palavra mais bonita em inglês é "family".',
   'TIO EDSON': 'Eu só conto piada ruim porque a risada de vocês é muito boa.',
-  'TIA IRAÍDES': 'Já decorei muita casa bonita. Mas o que deixa uma casa linda mesmo é visita como você.',
+  'TIA IRAÍDES': 'Já montei muita festa bonita. Mas o que deixa uma festa linda mesmo é gente querida como você.',
   'ISABELLA': 'Quando eu me formar, a primeira paciente da minha clínica vai ser a sua boneca.',
   'EDINHO': 'Eu tenho uma lista de primas favoritas. Você está em primeiro!',
   'GUILHERME': 'Eu nunca perdi uma luta. Só perco a pose quando você sorri para mim. Não conta para ninguém!',
@@ -699,7 +699,7 @@ O Guilherme gasta mais tempo no espelho do que eu. Juro!
 Trouxe pão de queijo. Se você correr, ainda pega quentinho.
 Que perfume é esse? Cheirinho de neném feliz!
 Aqui a gente ri tanto que a barriga até dói.
-A Tia Iraídes mudou o sofá de lugar outra vez. Quase sentei no chão!
+A Tia Iraídes mudou as mesas de lugar outra vez. Quase sentei no chão!
 Hoje eu quero sossego, conversa boa e um abraço seu. Nessa ordem ou em outra.
 Vamos fazer uma lista de coisas fofas? Primeiro item: você.
 Aprendi uma música nova. Só falta aprender a letra!
@@ -1187,7 +1187,7 @@ const CAR_VOLTA = {
   nana: [['MAMALECA', 'Tchau, Poços! Tchau, Dinda! A serra vai ficando para trás...'], ['PAPALECO', 'O Silas bateu a cabeça no lustre quando deu tchau. Coitado do lustre!'], ['MAMALECA', 'Uma hora e meia de estrada: dá tempo de um cochilo gostoso.']],
   vovosil: [['PAPALECO', 'A minha mãe chorou um pouquinho no portão. Eu também, mas não conta.'], ['MAMALECA', 'A Lessi correu atrás do carro até a esquina!'], ['PAPALECO', 'Sete horas até Alfenas. Quem conta as vacas do lado direito?']],
   casaedson: [['PAPALECO', 'Ainda estou pensando na charada do Tio Edson. Não me conta a resposta!'], ['MAMALECA', 'A Isabella leva tanto jeito com bicho. Vai ser uma veterinária maravilhosa.'], ['PAPALECO', 'Casa cheia é bom demais. Fiquei até rouco de tanto rir.']],
-  decor: [['MAMALECA', 'Eu disse que ia olhar só uma coisinha. Foram duas. Quase três.'], ['PAPALECO', 'Alguém viu onde eu guardei a carteira? Esquece, melhor assim.'], ['MAMALECA', 'A Tia Iraídes tem um bom gosto! Já mudei a sala inteira na minha cabeça.']],
+  decor: [['MAMALECA', 'Eu disse que ia olhar só uma coisinha. Foram duas. Quase três.'], ['PAPALECO', 'Alguém viu onde eu guardei a carteira? Esquece, melhor assim.'], ['MAMALECA', 'A Tia Iraídes tem um bom gosto! Já montei três festas na minha cabeça.']],
   casapetrous: [['PAPALECO', 'O Petrous me desafiou na queda de braço. Vamos mudar de assunto.'], ['MAMALECA', 'A Tia Estela me passou a receita da vitamina. Falta só o liquidificador!'], ['PAPALECO', 'Casa gostosa, né? A gente entra visita e sai família.']],
   kadu: [['MAMALECA', 'A Dudinha deu tchau com as duas mãos. Que menina mais querida!'], ['PAPALECO', 'O KaDu e eu montamos uma torre. Quer dizer, tentamos.'], ['MAMALECA', 'Tem um laço branco na minha bolsa. Deve ser da Dudinha!'], ['PAPALECO', 'Visita boa é assim: a gente já sai com saudade.']],
   academia: [['PAPALECO', 'Amanhã eu não levanto nem o braço. O Tio Petrous não tem dó!'], ['MAMALECA', 'A Tia Estela me ensinou um alongamento. Preciso dormir bem hoje.'], ['PAPALECO', 'A Tia Estela disse que você nasceu para a bola gigante!'], ['MAMALECA', 'Quem treinou mais foi a sua bochecha, de tanto rir.']],

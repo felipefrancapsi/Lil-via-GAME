@@ -1,40 +1,41 @@
 'use strict';
 // ===== Iraídes Decor (a loja) e a casa do Tio Edson, com a família inteira =====
-// ---------- a sala do showroom: cinco peças, quatro opções cada ----------
+// ---------- o showroom de festas: cinco peças, quatro opções cada (ela aluga mesas, cadeiras, sousplats, lustres) ----------
 const PECAS = [
-  ['cortina', 'Cortina', ['branca', 'verde', 'amarela', 'rosa'], [8, 8, 58, 62]],
-  ['quadro', 'Quadro', ['do mar', 'de flores', 'de coração', 'colorido'], [100, 6, 48, 30]],
-  ['sofa', 'Sofá', ['azul', 'verde', 'amarelo', 'rosa'], [78, 38, 92, 42]],
-  ['canto', 'Cantinho', ['com abajur', 'com planta', 'com estante', 'com cabaninha'], [184, 18, 48, 64]],
-  ['tapete', 'Tapete', ['listrado', 'de folhas', 'de bolinhas', 'arco-íris'], [66, 82, 116, 26]]
+  ['painel', 'Painel', ['branco', 'verde', 'amarelo', 'rosa'], [8, 10, 58, 70]],
+  ['lustre', 'Lustre', ['de cristal', 'dourado', 'de flores', 'de luzinhas'], [98, 2, 52, 30]],
+  ['toalha', 'Toalha', ['azul', 'verde', 'amarela', 'rosa'], [78, 62, 92, 28]],
+  ['canto', 'Cantinho', ['com balões', 'com arranjo', 'com louças', 'com bolo'], [184, 22, 48, 60]],
+  ['supla', 'Sousplat', ['dourado', 'prateado', 'de palha', 'colorido'], [78, 44, 92, 17]]
 ];
-const COR_SOFA = [['#4a86d0', '#7ab0ea', '#2f62a8'], ['#3f9a5c', '#74c48a', '#2a7040'], ['#f0bc34', '#fbdc7c', '#c08e18'], ['#ec7ca4', '#fbb0c8', '#c0527c']];
-const COR_CORTINA = [['#ffffff', '#dcd8e4'], ['#5aae6c', '#3c8850'], ['#f8d460', '#d8a830'], ['#f8a8c4', '#d87a9c']];
-const SALA0 = [0, 1, 2, 1, 1];
+const COR_TOALHA = [['#4a86d0', '#7ab0ea', '#2f62a8'], ['#3f9a5c', '#74c48a', '#2a7040'], ['#f0bc34', '#fbdc7c', '#c08e18'], ['#ec7ca4', '#fbb0c8', '#c0527c']];
+const COR_PAINEL = [['#ffffff', '#dcd8e4'], ['#8ac89a', '#5aae6c'], ['#fbe08a', '#e8b838'], ['#f8b8cc', '#e088a8']];
+const SALA0 = [1, 0, 3, 0, 0];
 const salaDaLoja = () => S && Array.isArray(S.showroom) && S.showroom.length === 5 ? S.showroom : SALA0;
 function drawSalaDecor(c, s, sel = -1) {
   R(c, 0, 0, 240, 80, '#f4ece0'); for (let x = 12; x < 240; x += 24) R(c, x, 4, 1, 72, '#e8dcca'); R(c, 0, 76, 240, 4, '#ffffff'); R(c, 0, 80, 240, 32, '#c89868'); R(c, 0, 80, 240, 1, '#8a6038'); for (let x = 0; x < 240; x += 32) R(c, x + 8, 81, 1, 31, '#b88658');
-  // janela e cortina
-  const [k1, k2] = COR_CORTINA[s[0]]; R(c, 20, 14, 36, 44, '#8a6038'); R(c, 22, 16, 32, 40, '#a8dcf8'); disc(c, 46, 24, 4, 4, '#fff0a0'); R(c, 22, 46, 32, 10, '#8acc84'); R(c, 37, 16, 2, 40, '#8a6038'); R(c, 10, 10, 56, 3, '#b8863a'); [9, 65].forEach(x => disc(c, x, 11, 2, 2, '#d8a850'));
-  [12, 48].forEach(x => { R(c, x, 13, 16, 54, k1); for (let i = 3; i < 16; i += 5) R(c, x + i, 13, 2, 54, k2); R(c, x, 40, 16, 2, '#d8a850'); });
-  // quadro
-  R(c, 102, 8, 44, 27, '#b8863a'); R(c, 104, 10, 40, 23, '#ffffff');
-  if (s[1] === 0) { R(c, 105, 11, 38, 11, '#a8dcf8'); disc(c, 134, 16, 3, 3, '#ffd850'); R(c, 105, 21, 38, 11, '#3a94c8'); for (let i = 0; i < 5; i++) R(c, 107 + i * 7, 24 + (i % 2) * 4, 5, 1, '#c8ecff'); R(c, 114, 20, 10, 3, '#a8603a'); R(c, 118, 13, 1, 7, '#6a4028'); R(c, 119, 14, 4, 5, '#ffffff'); }
-  if (s[1] === 1) { R(c, 105, 11, 38, 21, '#fdf0d8'); [[113, 19, '#f0709a'], [124, 17, '#f8c030'], [135, 20, '#8a7ae0']].forEach(([x, y, k]) => { R(c, x, y, 1, 12, '#4a9a5a'); [[-2, 0], [2, 0], [0, -2], [0, 2]].forEach(([a, b]) => R(c, x + a - 1, y + b - 1, 3, 3, k)); R(c, x, y, 1, 1, '#ffffff'); }); }
-  if (s[1] === 2) { R(c, 105, 11, 38, 21, '#fbe0ea'); drawSized(c, 124, 32, 2, cc => cc.drawImage(ICON.heart, -4, -9)); }
-  if (s[1] === 3) { [['#e8505a', 105, 11, 13, 10], ['#f8c030', 118, 11, 12, 14], ['#4a86d0', 130, 11, 13, 8], ['#3ab070', 105, 21, 13, 11], ['#f8f0e0', 118, 25, 12, 7], ['#a05ad8', 130, 19, 13, 13]].forEach(([k, x, y, w, h]) => R(c, x, y, w, h, k)); }
-  // tapete
-  if (s[4] === 0) { disc(c, 124, 96, 56, 11, '#2f62a8'); for (let i = -5; i <= 5; i++) { const h = Math.round(Math.sqrt(1 - (i * 10 / 56) ** 2) * 10); if (i & 1) R(c, 124 + i * 10 - 5, 96 - h, 10, h * 2, '#ffffff'); } }
-  if (s[4] === 1) { disc(c, 124, 96, 56, 11, '#24302a'); disc(c, 124, 96, 53, 9, '#34483a'); [[88, 96], [104, 91], [122, 97], [142, 91], [158, 97], [110, 101], [136, 101]].forEach(([x, y]) => { R(c, x - 5, y, 11, 1, '#8ad05a'); [-4, -1, 2].forEach(i => { R(c, x + i, y - 2, 1, 2, '#6ab848'); R(c, x + i + 1, y + 1, 1, 2, '#6ab848'); }); }); }
-  if (s[4] === 2) { disc(c, 124, 96, 56, 11, '#f08aac'); disc(c, 124, 96, 54, 10, '#ffd0de'); [[84, 96], [100, 91], [116, 97], [132, 91], [148, 97], [164, 95], [104, 102], [138, 102]].forEach(([x, y], i) => disc(c, x, y, 3, 2, ['#ffffff', '#f8c030', '#5ab0f0'][i % 3])); }
-  if (s[4] === 3) ['#f0707a', '#f8a85a', '#f8e06a', '#78cc78', '#6ab0ec', '#b48ae4'].forEach((k, i) => disc(c, 124, 96, 56 - i * 8, 11 - Math.round(i * 1.7), k));
-  // sofá
-  const [a, b, d] = COR_SOFA[s[2]]; R(c, 84, 40, 80, 30, a); R(c, 84, 40, 80, 2, b); R(c, 123, 43, 1, 16, d); R(c, 78, 50, 10, 28, a); R(c, 160, 50, 10, 28, a); R(c, 78, 50, 10, 2, b); R(c, 160, 50, 10, 2, b); R(c, 88, 60, 72, 11, b); R(c, 123, 60, 1, 11, a); R(c, 88, 71, 72, 7, d); [82, 162].forEach(x => R(c, x, 78, 4, 4, '#6a4028')); R(c, 92, 48, 12, 12, '#fff8e8'); R(c, 95, 51, 6, 6, '#e8a850'); R(c, 146, 48, 12, 12, '#fff8e8'); R(c, 149, 51, 6, 6, '#e8a850');
+  const disco = (x, y, rx, ry, k) => disc(c, x, y, rx, ry, k);
+  // painel de tecido com arco de balões
+  const [k1, k2] = COR_PAINEL[s[0]]; R(c, 14, 20, 46, 60, k1); for (let x = 19; x < 60; x += 9) R(c, x, 20, 3, 60, k2); R(c, 12, 18, 50, 3, '#b8863a');
+  for (let i = 0; i <= 10; i++) { const a = Math.PI + i * Math.PI / 10, x = Math.round(37 + Math.cos(a) * 26), y = Math.round(38 + Math.sin(a) * 24); disco(x, y, 6, 6, [k2, '#ffffff', '#e8c060'][i % 3]); R(c, x - 2, y - 3, 2, 2, '#ffffff'); }
+  // lustre pendurado
+  const L = 124; R(c, L - 1, 2, 2, 8, '#b8863a');
+  if (s[1] === 0) { R(c, L - 20, 10, 40, 2, '#d8a850'); for (let i = -2; i <= 2; i++) { R(c, L + i * 9 - 1, 7, 3, 3, '#fff6c0'); R(c, L + i * 9, 12, 1, 6 + (2 - Math.abs(i)) * 4, '#a8d8ec'); R(c, L + i * 9 - 1, 18 + (2 - Math.abs(i)) * 4, 3, 3, '#e8f8ff'); } }
+  if (s[1] === 1) { disco(L, 18, 20, 9, '#c8921c'); disco(L, 17, 17, 7, '#f8d860'); disco(L, 16, 9, 4, '#fff6c0'); for (let i = -2; i <= 2; i++) R(c, L + i * 8, 26, 1, 4, '#d8a850'); }
+  if (s[1] === 2) { R(c, L - 20, 10, 40, 2, '#4a9a5a'); for (let i = 0; i < 11; i++) { const x = L - 20 + i * 4, y = 13 + (i % 3) * 4; R(c, x, 11, 1, y - 11, '#4a9a5a'); disco(x, y, 3, 3, ['#f0709a', '#ffffff', '#f8c030', '#b48ae4'][i % 4]); R(c, x, y, 1, 1, '#fff6c0'); } }
+  if (s[1] === 3) { for (let j = 0; j < 3; j++) for (let i = 0; i <= 8; i++) { const x = L - 24 + i * 6, y = 9 + j * 7 + Math.round(Math.sin(i / 8 * Math.PI) * 5); R(c, x, y - 1, 1, 1, '#6a6a4a'); disco(x, y + 1, 1, 1, (i + j + (T >> 4)) % 3 ? '#ffe07a' : '#fff6c0'); } }
+  // cadeiras douradas, atrás da mesa
+  [88, 120, 152].forEach(x => { R(c, x - 8, 36, 16, 2, '#f8d860'); [-8, -3, 2, 6].forEach(d => R(c, x + d, 38, 2, 26, '#c8921c')); R(c, x - 9, 34, 3, 3, '#f8d860'); R(c, x + 6, 34, 3, 3, '#f8d860'); });
+  // mesa posta: toalha, sousplats, taças e arranjo
+  const [a, b, d] = COR_TOALHA[s[2]]; R(c, 76, 56, 96, 7, b); R(c, 78, 63, 92, 27, a); for (let x = 84; x < 168; x += 12) R(c, x, 63, 3, 27, d); for (let x = 78; x < 170; x += 8) disco(x + 4, 90, 4, 2, a); R(c, 82, 91, 3, 8, '#6a4028'); R(c, 163, 91, 3, 8, '#6a4028');
+  const sp = [['#f8d860', '#c8921c'], ['#e4e8f0', '#9aa4b8'], ['#d8b070', '#a87c40'], ['#f0709a', '#4a86d0']][s[4]];
+  [90, 124, 158].forEach(x => { disco(x, 58, 11, 4, sp[1]); disco(x, 57, 10, 3, sp[0]); disco(x, 57, 7, 2, '#ffffff'); R(c, x + 9, 47, 5, 5, '#d8f0fc'); R(c, x + 11, 52, 1, 5, '#a8c8d8'); });
+  R(c, 104, 47, 7, 9, '#ffffff'); disco(104, 44, 4, 4, '#f0709a'); disco(111, 45, 4, 4, '#f8c030'); disco(108, 40, 4, 4, '#ffffff');
   // cantinho
-  if (s[3] === 0) { disc(c, 208, 34, 24, 16, 'rgba(255,236,150,.35)'); for (let i = 0; i < 14; i++) R(c, 202 - i * .5, 22 + i, 12 + i, 1, i % 4 === 3 ? '#e8b850' : '#fbdc84'); R(c, 207, 36, 2, 42, '#8a6038'); R(c, 200, 78, 16, 3, '#6a4028'); }
-  if (s[3] === 1) { R(c, 200, 64, 17, 17, '#d8784a'); R(c, 198, 62, 21, 4, '#eca070'); [[-13, 46], [13, 44], [0, 32], [-8, 34], [9, 33], [-5, 52], [7, 53]].forEach(([x, y]) => { R(c, 208 + x * .5, y, 1, 62 - y, '#2f7040'); disc(c, 208 + x, y, 7, 6, '#3f9a5c'); R(c, 208 + x, y - 4, 1, 9, '#8ad08a'); R(c, 208 + x + 4, y - 1, 3, 1, '#f4ece0'); }); }
-  if (s[3] === 2) { R(c, 188, 22, 42, 60, '#a8703c'); [25, 44, 63].forEach((y, j) => { R(c, 191, y, 36, 16, '#6a4028'); ['#e8505a', '#f8c030', '#4a86d0', '#3ab070', '#ffffff'].forEach((k, i) => { if ((i + j) % 4 !== 2) R(c, 193 + i * 7, y + 3 + (i % 2) * 2, 5, 13 - (i % 2) * 2, k); }); }); }
-  if (s[3] === 3) { for (let i = 0; i < 56; i++) { const w = 3 + i * .72; R(c, 208 - w / 2, 26 + i, w, 1, (i >> 3) & 1 ? '#ffffff' : '#f8a8c4'); } for (let i = 0; i < 34; i++) R(c, 208 - i * .25, 48 + i, 1 + i * .5, 1, '#6a3a5a'); R(c, 207, 20, 2, 7, '#8a6038'); R(c, 209, 20, 7, 4, '#f8c030'); }
+  if (s[3] === 0) { [[196, 34, '#f0709a'], [212, 26, '#f8c030'], [224, 40, '#6ab0ec'], [206, 46, '#78cc78']].forEach(([x, y, k]) => { R(c, x, y + 7, 1, 74 - y, '#9a8a8a'); disco(x, y, 8, 9, k); R(c, x - 3, y - 4, 2, 3, '#ffffff'); }); R(c, 198, 80, 22, 4, '#b8863a'); }
+  if (s[3] === 1) { R(c, 200, 62, 17, 18, '#f4f0e8'); R(c, 198, 60, 21, 3, '#d8a850'); [[-12, 44], [12, 42], [0, 30], [-7, 34], [8, 32], [-4, 50], [6, 52]].forEach(([x, y], i) => { R(c, 208 + x * .5, y, 1, 60 - y, '#2f7040'); disco(208 + x, y, 6, 5, ['#f0709a', '#ffffff', '#f8a8c4', '#b48ae4'][i % 4]); R(c, 208 + x, y, 1, 1, '#f8c030'); }); }
+  if (s[3] === 2) { R(c, 188, 24, 42, 58, '#a8703c'); [28, 46, 64].forEach(y => { R(c, 191, y, 36, 14, '#6a4028'); for (let i = 0; i < 3; i++) { disco(198 + i * 11, y + 7, 5, 5, '#ffffff'); disco(198 + i * 11, y + 7, 3, 3, ['#d8e8f8', '#fbe8c0', '#fbd8e4'][i]); } }); }
+  if (s[3] === 3) { R(c, 190, 66, 38, 4, '#ffffff'); R(c, 207, 70, 4, 12, '#b8863a'); R(c, 200, 82, 18, 3, '#b8863a'); [[194, 52, 30, 14], [199, 40, 20, 12], [204, 30, 10, 10]].forEach(([x, y, w, h]) => { R(c, x, y, w, h, '#fbd8e4'); R(c, x, y, w, 3, '#ffffff'); for (let i = 2; i < w; i += 5) R(c, x + i, y + 3, 2, 2, '#ffffff'); }); R(c, 208, 24, 2, 6, '#f8c030'); }
   if (sel >= 0) { const [x, y, w, h] = PECAS[sel][3], k = (T >> 4) & 1 ? '#e8407a' : '#ffffff'; R(c, x, y, w, 1, k); R(c, x, y + h, w, 1, k); R(c, x, y, 1, h, k); R(c, x + w, y, 1, h, k); }
 }
 const pecaEm = (x, y) => PECAS.findIndex(p => { const [a, b, w, h] = p[3]; return x >= a && x <= a + w && y >= b && y <= b + h; });
@@ -58,7 +59,7 @@ async function jogoClientes() {
     if (ped.every(([i, q]) => s[i] === q)) { n++; nova = true; feliz = T; sfx('good'); burst('heart', 5, 40, 60); }
   });
   passar(20); add({ diversao: 12 + n * 3, carinho: 6 }); if (n >= META) grant('decoradora');
-  await say(n >= META ? 'Quatro clientes felizes! Lilívia, você leva jeito. Quer ser minha sócia?' : n ? (n === 1 ? 'Um cliente' : n + ' clientes') + ' de casa nova e sorriso no rosto. Obrigada pela ajuda!' : 'Decorar pede calma mesmo. Vamos tentar outra vez?', { who: 'TIA IRAÍDES' });
+  await say(n >= META ? 'Quatro festas montadas! Lilívia, você leva jeito. Quer ser minha sócia?' : n ? (n === 1 ? 'Um cliente' : n + ' clientes') + ' com a festa do jeitinho certo. Obrigada pela ajuda!' : 'Montar festa pede calma mesmo. Vamos tentar outra vez?', { who: 'TIA IRAÍDES' });
   await rewardStars('decor', n);
 }
 // a vitrine da loja: monta do jeito que quiser, e fica assim para a próxima visita
@@ -70,7 +71,7 @@ async function montarVitrine() {
     s[sel] = (s[sel] + 1) % 4; mexeu++; tone(360 + s[sel] * 60, .07, 'triangle', .06);
   });
   S.showroom = s; save(); if (!mexeu) return; passar(15); add({ diversao: 16, carinho: 8 }); grant('vitrine'); sfx('good'); burst('star', 6, 130, 50);
-  await say(sortear('vitrine', ['Ficou lindo! Vou deixar a loja assim, do jeitinho da Lilívia.', 'Olha essa combinação! Quem passar na rua vai querer entrar.', 'Que bom gosto! Essa sala tem a sua cara.']), { who: 'TIA IRAÍDES' });
+  await say(sortear('vitrine', ['Ficou lindo! Vou deixar o showroom assim, do jeitinho da Lilívia.', 'Olha essa mesa! Quem passar na rua vai querer alugar a festa inteira.', 'Que bom gosto! Essa festa tem a sua cara.']), { who: 'TIA IRAÍDES' });
 }
 // ---------- enfeites que só a Iraídes Decor vende ----------
 const DA_DECOR = [['costela', 'Vaso de folhagem', 10], ['quadromar', 'Quadro do mar', 10], ['espelho', 'Espelho dourado', 14], ['poltrona', 'Poltrona fofa', 16], ['lustre', 'Lustre de cristal', 20]];
@@ -101,14 +102,14 @@ async function comprarNaDecor() {
 }
 PLACES.decor = async function () {
   place.actors = [actor('iraides', 60)];
-  await say(sortear('decor1', ['Oi, mulher! Bem-vinda à Iraídes Decor! Pode sentar, pular e apertar as almofadas.', 'Oi, mulher! Chegou a minha consultora de cores, a Lilívia!', 'Oi, mulher! Entra, que hoje a loja está cheirando a novidade.']), { who: 'TIA IRAÍDES' });
+  await say(sortear('decor1', ['Oi, mulher! Bem-vinda à Iraídes Decor! Aqui a festa já está montada para você escolher.', 'Oi, mulher! Chegou a minha consultora de festas, a Lilívia!', 'Oi, mulher! Entra, que chegaram lustres e sousplats novos para alugar.']), { who: 'TIA IRAÍDES' });
   await comQuem([{ t: 'Tia Iraídes', who: 'TIA IRAÍDES', ach: 'iraides', a: [
-    ['Ajudar clientes', jogoClientes], ['Montar a vitrine', montarVitrine], ['Comprar enfeites', comprarNaDecor],
-    ['Testar o sofá', 'Fofo demais! A Lilívia afundou e só ficaram os dois pezinhos de fora.', 'B'],
-    ['Almofadas', 'Uma, duas, dez almofadas! A torre caiu em câmera lenta e virou um ninho.', 'B'],
-    ['Escolher a cor', 'A Tia Iraídes abriu a cartela de cores. A Lilívia apontou para todas.', 'S'],
+    ['Montar festas', jogoClientes], ['Arrumar a mesa', montarVitrine], ['Enfeites do quarto', comprarNaDecor],
+    ['Ver os lustres', 'Os lustres acenderam um por um. A Lilívia abriu a boca e não piscou.', 'S'],
+    ['Os sousplats', 'Ela contou os sousplats: um, dois, prato! E quis um de cada cor.', 'S'],
+    ['A cadeirinha', 'Sentou na cadeira dourada da festa, bem comportada, por quase três segundos.', 'B'],
     ['Colo', 'No colo da Tia Iraídes, ela viu a loja inteira de cima e aprovou.', 'C'],
-    ['Descansar', 'A cama do mostruário era só para olhar. A Lilívia achou melhor testar.', 'R']] }]);
+    ['Descansar', 'Atrás do painel tem uma almofada grande. A Lilívia encostou e suspirou.', 'R']] }]);
 };
 
 // ---------- a casa do Tio Edson e da Tia Iraídes ----------
