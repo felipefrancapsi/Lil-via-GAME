@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v219';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v221';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -627,6 +627,24 @@ const nasceu = id => !PEER_MODEL[id] || ageM() >= PEER_MODEL[id].from;
 } }); }
 const _fundo = document.createElement('canvas'); _fundo.width = 240; _fundo.height = 1;
 const CEU_ALTO = {};   // o que algum cenário desenha na faixa de céu do celular em pé
+// o céu de cima, nos lugares abertos: sol ou lua, nuvens de vários tamanhos passando, passarinhos e um balão
+function nuvemAlta(c, x, y, k, cor, sombra) {
+  const B = (dx, dy, rx, ry, f) => disc(c, Math.round(x + dx * k), Math.round(y + dy * k), Math.round(rx * k), Math.max(1, Math.round(ry * k)), f);
+  B(0, 2, 16, 4, sombra); B(0, 0, 15, 5, cor); B(-6, -4, 7, 5, cor); B(3, -6, 8, 6, cor); B(11, -2, 6, 4, cor);
+}
+function ceuCheio(c, t) {
+  if (EX < 30) return;
+  const noite = isNight(), fechado = /chuva|nublado|frio/.test(tempoAgora()), Y = f => Math.round(-EX + EX * f), vai = (x0, v) => ((x0 + t * v) % (W + 80) + W + 80) % (W + 80) - 40;
+  if (!fechado) { const sx = 36, sy = Y(.24);
+    if (noite) { disc(c, sx, sy, 10, 10, '#f4f0d0'); disc(c, sx + 4, sy - 3, 8, 8, 'rgba(40,40,90,.9)'); }
+    else { disc(c, sx, sy, 15, 15, 'rgba(255,240,150,.4)'); disc(c, sx, sy, 10, 10, '#ffd84a'); disc(c, sx - 2, sy - 2, 5, 5, '#ffee90'); } }
+  const cor = noite ? 'rgba(190,196,230,.55)' : fechado ? '#d8dce4' : '#ffffff', sombra = noite ? 'rgba(130,140,190,.45)' : fechado ? '#b8bcc8' : '#d4ecfc';
+  [[20, .12, .9, .020], [110, .30, 1.3, .012], [190, .08, .7, .028], [250, .52, 1.1, .016], [70, .68, .8, .024], [160, .82, 1, .010], [300, .44, .6, .032]].forEach(([x0, f, k, v]) => nuvemAlta(c, vai(x0, v), Y(f), k, cor, sombra));
+  if (noite || fechado) return;
+  [[0, .40, .11], [150, .74, .07]].forEach(([x0, f, v], i) => { for (let j = 0; j < 3; j++) { const x = Math.round(vai(x0 + j * 11, v)), y = Y(f) + (j & 1) * 5, a = ((t >> 4) + j + i) & 1; R(c, x - 3, y - a, 3, 1, '#3a5a80'); R(c, x + 1, y - a, 3, 1, '#3a5a80'); R(c, x, y, 1, 1, '#3a5a80'); } });
+  const bx = Math.round(vai(200, .006)), by = Y(.5) + Math.round(Math.sin(t / 60) * 3);
+  disc(c, bx, by, 9, 10, '#e8506a'); R(c, bx - 2, by - 10, 4, 20, '#ffd84a'); R(c, bx - 4, by + 10, 1, 5, '#8a6238'); R(c, bx + 3, by + 10, 1, 5, '#8a6238'); R(c, bx - 4, by + 15, 8, 5, '#a8744a');
+}
 // ninguém na frente de ninguém: separa quem está encavalado e, se a sala lotar, encolhe um pouco todos
 function larguraDe(a) {
   if (a.custom) return 34;
@@ -1798,6 +1816,18 @@ function drawDialog(c) {
   drawSom(c);
   if (dlg.n >= dlg.total && ((T >> 4) & 1)) { R(c, 226, 148, 7, 1, '#303040'); R(c, 227, 149, 5, 1, '#303040'); R(c, 228, 150, 3, 1, '#303040'); R(c, 229, 151, 1, 1, '#303040'); }
 }
+// quando um minijogo ou cartão cobre o alto da cena, o pedaço de cima do celular usa a mesma cor dele (sem emenda)
+const _linha = document.createElement('canvas'); _linha.width = 240; _linha.height = 1;
+const _lc = _linha.getContext('2d', { willReadFrequently: true }), _cobre = new WeakMap();
+function desenharPorCima(c) {
+  let v = _cobre.get(overlay);
+  if (v && v.n++ < 20) { overlay(c); return v.sim; }
+  _lc.drawImage(c.canvas, 0, EX, W, 1, 0, 0, W, 1); const antes = _lc.getImageData(0, 0, W, 1).data;
+  overlay(c);
+  _lc.drawImage(c.canvas, 0, EX, W, 1, 0, 0, W, 1); const dep = _lc.getImageData(0, 0, W, 1).data;
+  let mudou = 0; for (let i = 0; i < W * 4; i += 4) if (Math.abs(antes[i] - dep[i]) + Math.abs(antes[i + 1] - dep[i + 1]) + Math.abs(antes[i + 2] - dep[i + 2]) > 6) mudou++;
+  v = { n: 0, sim: mudou > W * .6 }; if (overlay) _cobre.set(overlay, v); return v.sim;
+}
 function render() {
   const c = ctx;
   c.setTransform(1, 0, 0, 1, 0, 0);
@@ -1809,13 +1839,15 @@ function render() {
   else if (mode === 'nasceu') drawNascimento(c);
   else if (mode === 'mapa') drawViagem(c);
   else if (mode === 'place') drawPlace(c);
-  if (overlay) overlay(c);
+  let porCima = false;
+  if (overlay) { if (EX && !overlay.cheia && mode !== 'mapa' && mode !== 'town') porCima = desenharPorCima(c); else overlay(c); }
   if (mode === 'home' && !overlay) { drawVisita(c); drawMao(c); }
   if (!overlay) drawFalinha(c);
   drawFx(c);
   let veu = 0;   // o escurecer do fim do dia: vale para a cena e para o céu de cima, senão aparece uma emenda
   if (mode !== 'title' && mode !== 'nasceu' && !(overlay && overlay.cheia)) { const h = horaAgora(), a = veu = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) { const rua = mode === 'mapa' || mode === 'town'; R(c, 0, rua ? -EX : 0, W, rua ? EX + (mode === 'town' ? 160 : 112) : 112, 'rgba(24,20,70,' + a + ')'); } }
-  if (EX && !(overlay && overlay.cheia)) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') { /* a cidade também */ } else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') { c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); if (CEU_ALTO[place.bg]) CEU_ALTO[place.bg](c, T); if (aoArLivre(place.bg)) drawTempoRua(c, 0, -EX, W, EX); if (veu) R(c, 0, -EX, W, EX, 'rgba(24,20,70,' + veu + ')'); } else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
+  if (porCima) c.drawImage(c.canvas, 0, EX, W, 1, 0, -EX, W, EX);
+  else if (EX && !(overlay && overlay.cheia)) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') { /* a cidade também */ } else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') { c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); if (aoArLivre(place.bg) && place.bg !== 'carro') ceuCheio(c, T); if (CEU_ALTO[place.bg]) CEU_ALTO[place.bg](c, T); if (aoArLivre(place.bg)) drawTempoRua(c, 0, -EX, W, EX); if (veu) R(c, 0, -EX, W, EX, 'rgba(24,20,70,' + veu + ')'); } else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
   if (mode === 'place' && !overlay) desenhaPlacas(c);
   if (mode === 'home' && !A.nopanel && EX >= 70) { c.save(); c.translate(0, -68); drawPanel(c); c.restore(); }
   if (!semRelogio && mode === 'home') drawConvite(c);

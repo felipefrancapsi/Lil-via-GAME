@@ -204,10 +204,29 @@ function cocozinho(c, x, y, tchau) {   // o cocô de desenho animado, de carinha
   R(c, x - 3, y - 3, 2, 2, '#fff'); R(c, x + 2, y - 3, 2, 2, '#fff'); R(c, x - 2, y - 2, 1, 1, '#222'); R(c, x + 2, y - 2, 1, 1, '#222'); R(c, x - 2, y + 1, 5, 1, O);
   if (tchau) { const a = (T >> 3) & 1; R(c, x + 8, y - 6 - a * 3, 2, 5, O); disc(c, x + 9, y - 8 - a * 3, 2, 2, M); }
 }
-function desenhaTroca(c, k, coco) {   // k vai de 0 a 1
+// onde a troca acontece: em casa, no trocador dela; na casa da família, num trocador em cima da cama; na rua, no fraldário
+const lugarDaTroca = () => mode !== 'place' || place.bg === 'casa' ? 'casa' : ANFITRIOES[place.bg] || /^casa(_|petrous|edson)/.test(place.bg) ? 'cama' : 'fraldario';
+function fundoDaTroca(c, onde) {
   const O = '#24243a';
-  R(c, 0, -EX, W, EX + 112, '#fdeee2'); for (let x = 8; x < W; x += 24) R(c, x, -EX, 8, EX + 92, '#fbe4d4');
-  R(c, 0, 92, W, 20, '#d8a878'); R(c, 22, 78, 156, 10, O); R(c, 23, 79, 154, 8, '#b88a58'); [30, 164].forEach(x => R(c, x, 88, 7, 24, '#8a6238'));   // o trocador
+  if (onde === 'fraldario') {   // azulejo, placa, pia e papel-toalha
+    R(c, 0, -EX, W, EX + 112, '#e4f2f4'); for (let x = 0; x < W; x += 16) R(c, x, -EX, 1, EX + 92, '#c4dce4'); for (let y = 4; y < 92; y += 16) R(c, 0, y, W, 1, '#c4dce4');
+    R(c, 0, 92, W, 20, '#a8bcc8'); for (let x = 0; x < W; x += 20) R(c, x, 92, 1, 20, '#90a4b4');
+    const t = 'FRALDÁRIO', w = Font.width(t) + 14; R(c, 90 - (w >> 1) - 1, 5, w + 2, 18, O); R(c, 90 - (w >> 1), 6, w, 16, '#3a78b8'); Font.draw(c, t, 90 - (w >> 1) + 7, 10, '#ffffff');
+    R(c, 188, 24, 34, 26, O); R(c, 189, 25, 32, 24, '#a8dcec'); R(c, 192, 28, 4, 14, '#ffffff'); R(c, 202, 52, 6, 6, '#90a4b4'); R(c, 186, 58, 38, 7, O); R(c, 187, 59, 36, 5, '#ffffff');
+    R(c, 14, 30, 18, 22, O); R(c, 15, 31, 16, 20, '#f0f0f4'); R(c, 18, 46, 10, 10, '#ffffff'); return;
+  }
+  if (onde === 'cama') {   // quarto da casa de quem ela está visitando
+    R(c, 0, -EX, W, EX + 112, '#e8e0f4'); for (let y = 14; y < 66; y += 18) for (let x = 12 + (y % 36 ? 12 : 0); x < W; x += 24) disc(c, x, y, 2, 2, '#d4c8ec');
+    R(c, 10, 40, 14, 62, O); R(c, 11, 41, 12, 60, '#a8744a'); R(c, 88, 14, 40, 26, O); R(c, 89, 15, 38, 24, '#fff4e0'); disc(c, 101, 27, 6, 6, '#f2a8c0'); disc(c, 115, 27, 6, 6, '#92bce4');
+    R(c, 0, 100, W, 12, '#c89868'); return;
+  }
+  R(c, 0, -EX, W, EX + 112, '#fdeee2'); for (let x = 8; x < W; x += 24) R(c, x, -EX, 8, EX + 92, '#fbe4d4'); R(c, 0, 92, W, 20, '#d8a878');
+}
+function desenhaTroca(c, k, coco, onde) {   // k vai de 0 a 1
+  const O = '#24243a';
+  fundoDaTroca(c, onde);
+  if (onde === 'cama') { R(c, 20, 78, 164, 26, O); R(c, 21, 79, 162, 24, '#f2a8c0'); R(c, 21, 79, 162, 5, '#ffffff'); for (let x = 30; x < 178; x += 14) R(c, x, 90, 4, 4, '#f8c8d8'); R(c, 24, 104, 6, 8, '#8a6238'); R(c, 174, 104, 6, 8, '#8a6238'); }
+  else { R(c, 22, 78, 156, 10, O); R(c, 23, 79, 154, 8, '#b88a58'); [30, 164].forEach(x => R(c, x, 88, 7, 24, '#8a6238')); }   // o trocador
   R(c, 26, 68, 148, 11, O); R(c, 27, 69, 146, 9, '#bfe4f8'); for (let x = 36; x < 170; x += 16) disc(c, x, 73, 2, 2, '#ffffff');
   // a Lilívia deitada, rindo e balançando os pezinhos
   const p = Math.round(Math.sin(T / 6) * 3);
@@ -231,7 +250,13 @@ function desenhaTroca(c, k, coco) {   // k vai de 0 a 1
   box(c, 0, 112, W, 48); Font.draw(c, k < .5 ? 'Tirando a fralda...' : k < .84 ? 'Lencinho, pomadinha...' : 'Fralda nova! Cheirosinha.', 10, 128, '#303040');
 }
 async function cenaDaTroca(coco) {
-  const t0 = performance.now(), cena = c => desenhaTroca(c, Math.min(1, (performance.now() - t0) / 5200), coco);
-  cena.cheia = true; overlay = cena; sfx('splash');
+  const onde = lugarDaTroca();
+  if (onde === 'fraldario') await say('Fralda suja por aqui não! Vamos procurar um fraldário.', { who: 'MAMALECA' });
+  if (onde === 'cama') await say('Vou abrir o trocador da bolsa em cima da cama. Um instantinho!', { who: 'MAMALECA' });
+  if (onde !== 'casa') await fadeTo(1);
+  let t0 = performance.now(); const cena = c => desenhaTroca(c, Math.max(0, Math.min(1, (performance.now() - t0) / 5200)), coco, onde);
+  cena.cheia = true; overlay = cena;
+  if (onde !== 'casa') { await fadeTo(0); t0 = performance.now(); }
+  sfx('splash');
   try { await wait(1100); tone(520, .12, 'triangle', .06); tone(660, .12, 'triangle', .06, .14); await wait(3000); sfx('good'); await wait(1700); } finally { overlay = null; }
 }
