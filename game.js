@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v257';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v258';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -96,7 +96,7 @@ function decay(min, floor) {
   for (const k in RATE) {
     let r = RATE[k]; if (k === 'sono' && isNight()) r *= 1.6; if (k === 'higiene' && S.poop) r *= 2.5;
     // comeu há menos de 3 horas: a fome não chega a pedir de novo
-    const cheia = k === 'fome' && S.comeu && (S.dia || 1) * 1440 + S.min - S.comeu < 180 && S.needs[k] >= 36;
+    const cheia = k === 'fome' && S.mamou && (S.dia || 1) * 1440 + S.min - S.mamou < 180 && S.needs[k] >= 36;
     S.needs[k] = Math.max(cheia ? 36 : floor, S.needs[k] - r * min);
   }
 }
@@ -106,7 +106,7 @@ function maybePoop(min) {
   if (Math.random() < Math.min(0.5, min / 240)) { S.poop = true; S.cocoDia = S.dia; sfx('miss'); if (menuUI && menuUI.prompt !== undefined && mode === 'home') menuUI.prompt = promptText(); }
 }
 let beliscando = false;
-const add = d => { if (!beliscando && typeof marcarRefeicao === 'function') marcarRefeicao(d); if (d.fome > 0 && S) S.comeu = (S.dia || 1) * 1440 + S.min; for (const k in d) S.needs[k] = clamp(S.needs[k] + d[k], 0, 100); };
+const add = d => { if (!beliscando && typeof marcarRefeicao === 'function') marcarRefeicao(d); if (d.fome > 0 && S) S.mamou = (S.dia || 1) * 1440 + S.min; for (const k in d) S.needs[k] = clamp(S.needs[k] + d[k], 0, 100); };
 let sleeping = false;
 function mood() {
   if (sleeping) return 'sleepy';

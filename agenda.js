@@ -200,7 +200,7 @@ async function dormirNoite(apagou) {
   const m = mesAtual(), deitou_ = S.min, lista = tarefas();
   const cedo = deitou_ <= 1230;
   const refeicoes = m >= 6 ? ['cafe', 'almoco', 'jantar'].filter(k => !(S.comeu && S.comeu.dia === diaDe() && S.comeu[k])).length : 0;
-  const fomeDeNoite = S.needs.fome < 35 || refeicoes >= 2 || (m < 6 && feito('mamada') < 3);
+  const fomeDeNoite = S.needs.fome < 35 || refeicoes >= 2 || (m < 6 && feito('mamada') < 3 && S.needs.fome < 60);
   const contam = lista.filter(x => x.nome !== 'Dormir cedo'), ok = contam.filter(x => x.ok).length + (cedo ? 1 : 0), total = contam.length + 1;
   const estrelas = ok === total ? 3 : ok >= total * 0.7 ? 1 : 0;
   if (apagou) await say('Já é muito tarde... Lilívia apagou de cansaço no colo.', { who: 'MAMALECA' });
