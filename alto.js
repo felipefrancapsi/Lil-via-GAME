@@ -70,7 +70,8 @@ function janelaAlta(c, x, y, w, h, forma, cortina, semCruz) {
   function vista() {
     const base = y + h, verde = noite ? ['#1e3a34', '#26483c'] : ['#3f8a4a', '#5aa86a'];
     if (noite) { for (let i = 0; i < 9; i++) if ((T + i * 31) % 100 < 80) R(c, x + 4 + (i * 13) % (w - 8), y + 3 + (i * 11) % (h - 6), 1, 1, '#fff8c0'); disc(c, x + w * .7, y + h * .25, 5, 5, '#fff2b0'); disc(c, x + w * .7 + 3, y + h * .25 - 2, 4, 4, '#1d2450'); }
-    else { if (t === 'sol') disc(c, x + w * .75, y + h * .2, 5, 5, '#ffe060'); const nx = x + 6 + ((T >> 4) % Math.max(1, w - 14)); disc(c, nx, y + h * .3, 7, 4, '#ffffff'); disc(c, nx + 7, y + h * .33, 6, 3, '#ffffff'); }
+    else { if (t === 'sol') disc(c, x + w * .75, y + h * .2, 5, 5, '#ffe060'); const nx = x + 6 + ((T >> 4) % Math.max(1, w - 14)); const nuvem = t === 'chuva' || t === 'nublado' ? '#e0e4ec' : '#ffffff'; disc(c, nx, y + h * .3, 7, 4, nuvem); disc(c, nx + 7, y + h * .33, 6, 3, nuvem); if (t === 'chuva' || t === 'nublado') { disc(c, x + w * .25, y + h * .14, w * .28, 5, '#c4cad8'); disc(c, x + w * .75, y + h * .18, w * .3, 6, '#c4cad8'); }
+      if (t === 'arcoiris') { c.globalAlpha = .85 * estiada(); drawArcoIris(c, x + w / 2, y + h, Math.min(w / 2, h) - 2, 1); c.globalAlpha = 1; } }
     if (_vista === 'ceu') { if (!noite) { const nx = x + ((T >> 3) + 20) % w; disc(c, nx, y + h * .65, 9, 4, '#ffffff'); disc(c, nx - 8, y + h * .68, 6, 3, '#ffffff'); for (let i = 0; i < 3; i++) { const px = x + ((T >> 2) + i * 9) % w, py = y + h * .5 + i * 3; R(c, px - 2, py - ((T >> 4) + i & 1), 2, 1, '#3a4a6a'); R(c, px, py, 1, 1, '#3a4a6a'); R(c, px + 1, py - ((T >> 4) + i & 1), 2, 1, '#3a4a6a'); } } }
     else if (_vista === 'mata') for (let i = 0; i < 10; i++) { const px = x + i * w / 9, r = 7 + (i * 5) % 6; R(c, px - 1, base - r - 2, 2, r + 2, '#6a4a30'); disc(c, px, base - r - 4 - (i % 3) * 3, r, r + 2, verde[i % 2]); }
     else if (_vista === 'serra') { [[.2, .55, noite ? '#28345a' : '#7a9ac0'], [.75, .7, noite ? '#2a3a60' : '#6a8ab0'], [.45, .42, verde[0]]].forEach(([fx, fa, cor]) => { for (let i = 0; i < h * fa; i++) R(c, x + w * fx - i * 1.2, base - h * fa + i, i * 2.4 + 2, 1, cor); }); R(c, x, base - 4, w, 4, verde[1]); }
@@ -78,7 +79,9 @@ function janelaAlta(c, x, y, w, h, forma, cortina, semCruz) {
     else if (_vista === 'lago') { R(c, x, base - h * .34, w, h * .34, noite ? '#1a3060' : '#3a98d0'); disc(c, x + w * .2, base - h * .34, w * .3, h * .14, verde[0]); for (let i = 0; i < 6; i++) R(c, x + (i * 17 + (T >> 4)) % w, base - h * .28 + (i % 3) * 5, 6, 1, '#bfe8fa'); const bx = x + ((T >> 4) % (w + 12)) - 6; R(c, bx - 5, base - h * .24, 11, 3, '#c84a3a'); for (let i = 0; i < 7; i++) R(c, bx, base - h * .24 - 9 + i, 1 + i * .8, 1, '#ffffff'); }
     else if (_vista === 'ruazinha') for (let i = 0; i < 3; i++) { const px = x + 2 + i * w / 3, lw = w / 3 - 5, al = h * .28; R(c, px, base - al, lw, al, noite ? '#3a3a58' : ['#f2c878', '#e89aa8', '#a8c8e8'][i]); for (let k = 0; k < lw / 2 + 2; k++) R(c, px + lw / 2 - k, base - al - lw / 2 + k - 2, k * 2, 1, noite ? '#4a2c3c' : '#b85a40'); R(c, px + lw / 2 - 2, base - 7, 4, 7, '#5a3a28'); }
     else { R(c, x, base - 5, w, 5, verde[1]); for (let i = 0; i < 9; i++) { const px = x + 3 + i * w / 9; R(c, px, base - 9 - (i % 2) * 3, 1, 6, verde[0]); disc(c, px, base - 10 - (i % 2) * 3, 2, 2, CORES[i % 6]); } }
+    if (t === 'frio') R(c, x, y, w, h, 'rgba(232,241,250,.4)');
     if (t === 'chuva') drawChuva(c, x, y, w, h, 24);
+    else if (t === 'arcoiris' && estiada() < 1) drawChuva(c, x, y, w, h, Math.round(24 * (1 - estiada())));
   }
 }
 // ----- a peculiaridade de cada lugar: um desenho e a placa com o nome dele -----

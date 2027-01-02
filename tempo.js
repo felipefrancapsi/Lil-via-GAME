@@ -86,14 +86,18 @@ const COBERTOS = ['mercadao', 'pedrocao', 'sapato', 'nilson', 'casa_livia', 'cas
 const LA_FORA = ['parque', 'clube', 'lago', 'laranjais', 'serra', 'quintal', 'dede', 'saopedro', 'praca', 'furnas', 'zoo', 'cultura', 'unifenas', 'feira', 'campo'];
 const aoArLivre = bg => LA_FORA.includes(bg) || !!(CIDADES[bg] || (CENAS[bg] && !COBERTOS.includes(bg)));
 function arcoNoCeu(c, x = 72, y = 82, r = 60) { if (tempoAgora() !== 'arcoiris' || isNight()) return; _temArco = T; c.save(); c.globalAlpha = .8 * estiada(); drawArcoIris(c, x, y, r, 3); c.restore(); }
+// as outras janelas desenhadas nas cenas: o céu delas também é o céu do jogo
+const VIDROS_DE_TIPO = [[/^pad_/, [118, 25, 48, 24]], [/^rou_/, [156, 28, 36, 28]], [/^mus_pc$/, [98, 30, 48, 30]], [/^mus_/, [62, 30, 34, 30]], [/^baraviao$/, [16, 30, 118, 44]], [/^(nut|fit|sor|gel)_/, [168, 22, 48, 22]], [/^(beb|cal)_/, [186, 22, 46, 22]], [/^fd_cafe$/, [52, 24, 60, 34]], [/^bt_truta$/, [132, 18, 72, 40]], [/^casa_(livia|henry)$/, [24, 14, 48, 34]], [/^nilson$/, [92, 12, 56, 40]]];
+const vidroDe = bg => VIDROS[bg] || (VIDROS_DE_TIPO.find(k => k[0].test(bg)) || [])[1];
 function tempoNoLugar(c, bg) {
-  const t = tempoAgora(); if (t === 'sol') return;
+  const t = tempoAgora(), noite = isNight(); if (t === 'sol' && !noite) return;
   if (aoArLivre(bg)) {
     if (t === 'arcoiris' && estiada() >= 1) return;   // já vem no céu do cenário, atrás de tudo
     drawTempoRua(c, 0, 0, W, 112); return;
   }
-  const j = VIDROS[bg]; if (!j) return; const [x, y, w, h] = j;
-  if (t === 'arcoiris') { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); drawArcoIris(c, x + (w >> 1), y + h, Math.min(w >> 1, h) - 2, 1); c.restore(); return; }
+  const j = vidroDe(bg); if (!j) return; const [x, y, w, h] = j;
+  if (noite) { R(c, x, y, w, h, 'rgba(22,28,66,.9)'); for (let i = 0; i < w * h / 90; i++) if ((T + i * 31) % 100 < 80 && t !== 'chuva' && t !== 'nublado') R(c, x + 2 + (i * 13) % (w - 4), y + 2 + (i * 11) % (h - 4), 1, 1, '#fff8c0'); if (t !== 'chuva' && t !== 'nublado') { disc(c, x + w - 9, y + 8, 4, 4, '#fff2b0'); disc(c, x + w - 7, y + 7, 3, 3, '#161c42'); } R(c, x + (w >> 1), y, 1, h, 'rgba(255,255,255,.35)'); if (t === 'chuva') drawChuva(c, x, y, w, h, Math.round(w * h / 48)); return; }
+  if (t === 'arcoiris') { const p = estiada(); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); if (p < 1) { R(c, x, y, w, h, 'rgba(84,98,120,' + (.62 * (1 - p)).toFixed(3) + ')'); drawChuva(c, x, y, w, h, Math.round(w * h / 48 * (1 - p))); } c.globalAlpha = p; drawArcoIris(c, x + (w >> 1), y + h, Math.min(w >> 1, h) - 2, 1); c.restore(); return; }
   R(c, x, y, w, h, t === 'chuva' ? 'rgba(84,98,120,.62)' : t === 'nublado' ? 'rgba(150,164,178,.5)' : 'rgba(232,241,250,.5)');
   if (t === 'chuva') drawChuva(c, x, y, w, h, Math.round(w * h / 48));
 }
