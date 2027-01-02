@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v217';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v218';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -256,10 +256,11 @@ let dlg = null, menuUI = null, overlay = null, mode = 'title', fadeA = 0;
 // o que se fala na chegada espera o lugar pôr as pessoas na cena: sai junto com a primeira fala ou menu de lá
 function depoisDasPessoas(fala) { const antes = place.falaChegada; place.falaChegada = async () => { if (antes) await antes(); await fala(); }; }
 async function contarChegada() { const f = place.falaChegada; if (f) { place.falaChegada = null; await f(); } }
+const SEGUIR = {};   // saiu direto para a próxima parada da missão
 async function chegada(id, dirigiu) {
-  const p = passoAtual(), missao = !!(p && p.em === id && !p.espera);
   const falas = async () => { if (dirigiu) await say(CAR_CHEGADA[id] || 'Chegamos!', { who: 'MAMALECA' }); await chegouComChuva(id); };
-  if (missao) { await falas(); await chegadaVida(id); } else place.falaChegada = async () => { await falas(); await chegadaVida(id); };
+  // sempre depois que o lugar põe as pessoas na cena, também na missão
+  place.falaChegada = async () => { await falas(); await chegadaVida(id); };
 }
 // antes dos 2 anos ela não diz nada: o balão dela tem só os sons que faz
 const SONS_DELA = ['Agu!', 'Gugu!', 'Ba-ba-bá!', 'Da-da!', 'Guiii!', 'Hihihi!', 'Ááá!', 'Bu-bu!', 'Brrrr!', 'Aaaguu!', 'Eeeh!', 'Hummm...'];
@@ -1495,17 +1496,20 @@ async function carPasseio(alvo, dirigiu, seguindo) {
   await fadeTo(0);
   const passo0 = chaveDoPasso();
   await chegada(id, dirigiu);
-  // terminou uma parte da missão: dá para ir direto para a próxima parada
-  if (passo0 && S.missao && chaveDoPasso() !== passo0) {
-    const em = passoAtual().em;
-    if (em !== id && em !== 'casa' && !passoAtual().espera) {
-      if (!daParaSeguir(id, em)) await say('Já está ficando tarde. A missão continua amanhã!', { who: 'MAMALECA' });
-      else if (await choose(['Ir agora!', 'Ficar mais um pouco'], { cols: 1, rows: 2, prompt: 'Próxima parada: ' + PLACE_NAMES[em] }) === 0) { await seguirPara(id, em); return; }
+  place.irPara = null;
+  depoisDasPessoas(async () => {
+    // terminou uma parte da missão: dá para ir direto para a próxima parada
+    if (passo0 && S.missao && chaveDoPasso() !== passo0) {
+      const em = passoAtual().em;
+      if (em !== id && em !== 'casa' && !passoAtual().espera) {
+        if (!daParaSeguir(id, em)) await say('Já está ficando tarde. A missão continua amanhã!', { who: 'MAMALECA' });
+        else if (await choose(['Ir agora!', 'Ficar mais um pouco'], { cols: 1, rows: 2, prompt: 'Próxima parada: ' + PLACE_NAMES[em] }) === 0) { place.irPara = em; throw SEGUIR; }
+      }
     }
-  }
-  if (place.falaChegada) { const antes = place.falaChegada; place.falaChegada = async () => { await antes(); await achadosDoPasseio(id); }; } else await achadosDoPasseio(id);
-  place.irPara = null; place.deCarro = true;
-  try { await PLACES[id](); await contarChegada(); } catch (e) { limparTela(e); }
+    await achadosDoPasseio(id);
+  });
+  place.deCarro = true;
+  try { await PLACES[id](); await contarChegada(); } catch (e) { if (e !== SEGUIR) limparTela(e); }
   place.deCarro = false; await flushAch(); save();
   if (place.irPara) { const alvo = place.irPara; place.irPara = null; await seguirPara(id, alvo); return; }
   if (await eAgora(id)) return;
