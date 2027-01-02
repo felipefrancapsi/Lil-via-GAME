@@ -134,6 +134,16 @@ function drawObjeto(c, o, x, t, l, h) {
   }
 }
 // roupas e fantasias sobre a Lilívia (l = posição dela, h = altura)
+// capacete e quepe na cabeça dela, com os olhos de fora
+function drawChapeu(c, tipo, l, alt) {
+  const st = curStage(), d = DIMS[st], k = PSC[st] * (place.actors._k || 1), h = (st < 2 ? [37, 32][st] : d.leg + d.torso + d.hh - 1) * k;
+  const x = Math.round(l.x), y = Math.round(l.y - h), w = Math.max(8, Math.round((st < 2 ? 11 : d.hw / 2 + 1) * k));
+  if (tipo === 'quepe') { R(c, x - w + 1, y - 3, w * 2 - 2, 6, '#1c2c6a'); R(c, x - w - 1, y - 5, w * 2 + 2, 3, '#26388a'); R(c, x - w, y + 3, w * 2, 2, '#10163a'); disc(c, x, y, 2, 2, '#f2c230'); return; }
+  const cor = tipo === 'bombeiro' ? ['#d42a30', '#f05a4a', '#9a1c24'] : ['#2a78c8', '#5aa4e8', '#1a4a88'];
+  disc(c, x, y + 2, w, 8, cor[0]); R(c, x - w, y + 2, w * 2, 4, cor[0]); R(c, x - w - 2, y + 5, w * 2 + 4, 2, cor[2]);
+  R(c, x - 1, y - 7, 3, 12, cor[1]); disc(c, x - w / 2, y - 2, 2, 1, cor[1]);
+  if (tipo === 'bombeiro') { R(c, x - 4, y - 1, 8, 6, '#f8d030'); R(c, x - 2, y + 1, 4, 2, cor[2]); }
+}
 function drawRoupa(c, roupa, l, h, t) {
   const st = curStage(), d = DIMS[st], k = PSC[st] * (place.actors._k || 1); h = (st < 2 ? [37, 32][st] : d.leg + d.torso + d.hh - 1) * k;
   const olhos = Math.round(l.y - h + (st < 2 ? [12, 11][st] : (d.eyeY || 9) + 1) * k);

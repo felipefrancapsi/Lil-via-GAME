@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v248';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v249';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -741,6 +741,7 @@ function drawPlace(c) {
       const w = avisoDoCorpo();
       if (w && (T % 90) < 64) { const ic = iconeDoAviso(w), bx = Math.round(Math.min(220, place.lx + 10)), by = Math.round(108 - alturaLili(st) * (place.actors._k || 1) - 16); box(c, bx, by, 16, 15, { inner: '#c8d4f0' }); if (ICON[ic]) c.drawImage(ICON[ic], bx + 4, by + 3); }
     }
+    if (place.chapeu && place.bg !== 'carro') drawChapeu(c, place.chapeu, al || { x: place.lx, y: 108 });
     const v = place.vestida;
     if (v && v.bg === place.bg && v.dia === S.dia && S.min <= v.ate && !(place.cena && place.cena.roupa)) drawRoupa(c, 'vagalume', al || { x: place.lx, y: 108 }, alturaLili(st), T);
     if (place.cena && !overlay && place.bg !== 'carro') {   // o objeto e a roupa da ação
@@ -790,7 +791,7 @@ async function casaDoce(d) {
   town.busy = false; town.ty = d.y + 2; town.py = town.ty * 16;
 }
 // ninguém nem nada do lugar anterior aparece na chegada
-function lugarLimpo() { place._ult = null; place.naPorta = FRENTE[place.bg] ? place.bg : null; place.falaChegada = null; place.actors = []; place.mood = null; place.anim = null; place.curativo = false; place.urso = false; }
+function lugarLimpo() { place._ult = null; place.naPorta = FRENTE[place.bg] ? place.bg : null; place.falaChegada = null; place.actors = []; place.mood = null; place.anim = null; place.curativo = false; place.urso = false; place.chapeu = null; }
 async function visitInside(id) {
   const keep = { bg: place.bg, actors: place.actors, lx: place.lx };
   S.visited = S.visited || {}; S.visited[id] = 1; marcar('v_' + id);

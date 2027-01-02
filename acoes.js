@@ -343,6 +343,7 @@ const CENA_PROPRIA = /jogar tênis|ver a moto|toboágua|de boia|regar plantas|pl
 async function fazerAcao(p, acao) {
   place.brinde = PRESENTE_DE[acao[0]] || null;   // o brinquedo aparece na cena
   const rot = acao[0], casa = place.bg;
+  if (/capacete|quepe/i.test(rot)) { place.chapeu = /quepe/i.test(rot) ? 'quepe' : /^bomb_/.test(casa) ? 'bombeiro' : 'capacete'; sfx('ok'); }   // fica na cabeça até sair do lugar
   if (rot === 'Pés na água') {   // cena própria: sentada na borda, com os pezinhos na piscina
     place.borda = true; sfx('splash');
     try { await fazer(acao, p.who); } finally { place.borda = false; }
