@@ -70,11 +70,67 @@ async function verPecas() {
     PECAS_CROCHE.forEach((p, i) => { const x = 40 + (i % 3) * 80, y = 44 + (i / 3 | 0) * 44, ok = tem.includes(p.id); disc(c, x, y, 17, 15, '#e8c4a0'); c.save(); c.translate(x, y); c.scale(2, 2); pecinha(c, p.id, 0, 0, ok ? p.cor : '#dcc8b0'); c.restore(); if (!ok) Font.draw(c, '?', x - 2, y + 16, '#8a6a4a'); }); };
   await say(tem.length ? 'Já são ' + tem.length + ' de ' + PECAS_CROCHE.length + ' peças feitas com a Bisa.' : 'Ainda está vazia. Faça a primeira peça com a Bisa!'); overlay = null;
 }
-// vender na banca: ouvir o pedido e entregar na ordem certa
+// ---------- vender na banca: a freguesa chega, pede, recebe e vai embora ----------
+let venda = null;   // { tipo, quem, chegou, saiu, prontos, voando, pedido }
+const COR_DO_ITEM = ['#7a4a2a', '#f08a2a', '#f4f0e0', '#f0c030', '#e8d060', '#5a2a1a', '#e87898'];
+function itemDaBanca(c, tipo, i, x, y) {
+  const cor = COR_DO_ITEM[i % COR_DO_ITEM.length];
+  if (tipo === 'bolo') { R(c, x - 9, y + 5, 19, 2, '#ffffff'); R(c, x - 7, y - 3, 15, 8, '#e8b060'); R(c, x - 7, y, 15, 1, '#fff4dc'); R(c, x - 8, y - 6, 17, 4, cor); [-5, 0, 5].forEach(a => R(c, x + a, y - 3, 2, 3, cor)); disc(c, x, y - 8, 2, 2, '#e8303a'); }
+  else if (tipo === 'doce') { R(c, x - 5, y + 1, 11, 5, '#f8d8e0'); disc(c, x, y - 1, 5, 4, cor); R(c, x - 2, y - 3, 2, 1, '#ffffff'); }
+  else pecinha(c, PECAS_CROCHE[i % PECAS_CROCHE.length].id, x, y, PECAS_CROCHE[i % PECAS_CROCHE.length].cor);
+}
+CENAS.venda = c => {
+  const v = venda; if (!v) return;
+  R(c, 0, 0, 240, 112, '#a4d8fc'); R(c, 0, 70, 240, 42, '#c8c0b0'); for (let x = 0; x < 240; x += 24) R(c, x, 74, 1, 38, '#aca494');
+  for (let a = 60; a < 180; a += 10) { const m = (a / 10) & 1 ? (v.tipo === 'croche' ? '#f0a0c0' : '#f8c868') : '#fffaf0'; R(c, a, 6, 10, 10, m); disc(c, a + 5, 16, 5, 3, m); }
+  R(c, 62, 16, 2, 60, '#6a4428'); R(c, 176, 16, 2, 60, '#6a4428');
+  const nome = v.tipo === 'bolo' ? 'BOLO DA VOINHA' : v.tipo === 'doce' ? 'DOCINHOS' : 'CROCHÊ DA BISA', w = Font.width(nome) + 10;
+  R(c, 120 - (w >> 1), 22, w, 14, '#8a4a1a'); R(c, 121 - (w >> 1), 23, w - 2, 12, '#fff8fa'); Font.draw(c, nome, 125 - (w >> 1), 26, '#8a4a1a');
+  R(c, 96, 72, 84, 5, '#a87a4a'); R(c, 100, 77, 76, 20, '#c89a62'); R(c, 100, 84, 76, 1, '#a87a4a');
+  for (let i = 0; i < v.prontos; i++) itemDaBanca(c, v.tipo, i, 108 + (i % 4) * 21, i < 4 ? 64 : 49);
+  if (v.quem) {   // a freguesa: entra andando e sai andando, com a sacola
+    const entra = Math.min(1, (T - v.chegou) / 60), sai = v.saiu ? Math.min(1, (T - v.saiu) / 70) : 0, x = Math.round(270 - 62 * entra + 72 * sai), pula = entra < 1 || sai ? Math.abs(Math.round(Math.sin(T / 5) * 2)) : 0;
+    retrato(c, v.quem, x, 104 - pula, 1.2, v.feliz ? { arms: 'up' } : {});
+    R(c, x - 20, 84 - pula, 11, 12, '#d8a060'); R(c, x - 18, 80 - pula, 7, 4, '#a87040');
+    if (v.pedido && !v.saiu) { R(c, x - 17, 14, 34, 22, '#24243a'); R(c, x - 16, 15, 32, 20, '#ffffff'); R(c, x - 2, 36, 5, 3, '#ffffff'); if (v.feliz) { disc(c, x - 4, 23, 5, 5, '#e8407a'); disc(c, x + 4, 23, 5, 5, '#e8407a'); for (let k = 0; k < 7; k++) R(c, x - 7 + k, 25 + k, 15 - k * 2, 1, '#e8407a'); } else Font.draw(c, '...?', x - (Font.width('...?') >> 1), 22, '#303040'); }
+  }
+  if (v.voando) {   // o pedido vai da banca para a sacola
+    const q = Math.min(1, (T - v.voando.t0) / 36), x0 = 108 + (v.voando.i % 4) * 21, x = Math.round(x0 + (192 - x0) * q), y = Math.round(64 + 22 * q - Math.sin(q * Math.PI) * 34);
+    itemDaBanca(c, v.tipo, v.voando.i, x, y);
+  }
+  if (v.moedas) for (let i = 0; i < v.moedas; i++) { const y = 66 - i * 4; disc(c, 88, y, 5, 3, '#24243a'); disc(c, 88, y, 4, 2, '#f8d040'); }
+};
+const freguesaDaVez = who => { const l = ['rayssa', 'estela', 'marina', 'carla', 'grazy', 'nany', 'luh'].filter(id => PEOPLE[id]); return sortear('freguesa', l); };
+async function naBanca(tipo, fn) {
+  const antes = { bg: place.bg, actors: place.actors, lx: place.lx };
+  const quem = tipo === 'bolo' ? 'voinha' : tipo === 'doce' ? 'thamirez' : 'bisavo';
+  await fadeTo(1); venda = { tipo, prontos: 0, moedas: 0, chegou: T }; Object.assign(place, { bg: 'venda', actors: [actor(quem, 30)], lx: 74, cena: null, anim: null }); await fadeTo(0);
+  try { await fn(venda); } finally { await fadeTo(1); venda = null; Object.assign(place, antes); await fadeTo(0); }
+}
 const vender = (who, coisas, bom, ruim) => async () => {
-  const r = await lembrarPedido(who, coisas, 'O que a freguesa pediu?');
-  add({ diversao: 16, carinho: 8 }); marcar('brinquedo'); sfx('good');
-  await say(r.certos === r.n ? bom : ruim, { who }); await rewardStars('banca', 1 + r.certos);
+  const tipo = /VOINHA/.test(who) ? 'bolo' : /THAMIREZ/.test(who) ? 'doce' : 'croche'; let r;
+  await naBanca(tipo, async v => {
+    v.prontos = 6; v.quem = freguesaDaVez(who); v.chegou = T; await wait(1000); v.pedido = true; sfx('ok');
+    const nome = PEOPLE[v.quem].nm.toUpperCase();
+    await say(pick(['Bom dia! Vim buscar uma coisa gostosa nessa banca.', 'Que banca mais linda! E essa vendedora? Quero comprar!', 'Passei na feira só por causa de vocês.']), { who: nome });
+    r = await lembrarPedido(who, coisas, 'O que a freguesa pediu?');
+    for (let i = 0; i < r.n; i++) { v.voando = { i, t0: T }; tone(440 + i * 80, .1, 'triangle', .06); await wait(650); v.voando = null; v.prontos = Math.max(0, v.prontos - 1); }
+    v.feliz = true; sfx('good'); burst('heart', 5, 206, 40); burst('star', 3, place.lx, 60);
+    for (let i = 0; i < 1 + r.certos; i++) { v.moedas++; tone(880 + i * 60, .06, 'square', .04); await wait(220); }
+    await say(r.certos === r.n ? bom : ruim, { who });
+    await say('Obrigada, Lilívia! Semana que vem eu volto.', { who: nome }); v.saiu = T; await wait(1200);
+  });
+  add({ diversao: 16, carinho: 8 }); marcar('brinquedo'); sfx('good'); await rewardStars('banca', 1 + r.certos);
+};
+const arrumarABanca = (who, tipo, fala) => async () => {
+  await naBanca(tipo, async v => {
+    await say('Vamos arrumar a banca antes dos fregueses chegarem?', { who });
+    for (let i = 0; i < 8; i++) { v.prontos++; tone(330 + i * 45, .1, 'triangle', .06); burst('star', 1, 108 + (i % 4) * 21, i < 4 ? 60 : 45); await wait(420); }
+    sfx('good'); await say(fala);
+    v.quem = freguesaDaVez(who); v.chegou = T; await wait(1100); v.pedido = true; v.feliz = true; burst('heart', 4, 206, 40);
+    await say('Nossa, que banca arrumada! Deu até vontade de levar tudo.', { who: PEOPLE[v.quem].nm.toUpperCase() }); v.saiu = T; await wait(1200);
+  });
+  add({ diversao: 12, carinho: 10 });
 };
 
 // ---------- a feira no sábado (nos outros dias, a banca não abre) ----------
@@ -95,7 +151,7 @@ PLACES.feira = async function () {
     { t: 'Voinha', who: 'VOINHA EDNA', semExtras: true, a: [
       ['Vender bolo', vender('VOINHA EDNA', ['Fubá', 'Cenoura', 'Coco', 'Laranja', 'Milho', 'Chocolate'], 'Tudo certo! O bolo saiu da banca ainda quentinho.', 'Trocou o bolo, mas a freguesa provou e levou dois!')],
       ['Provar o bolo', 'A Voinha cortou uma fatia "só para experimentar". Foi a terceira.', 'F', 'f'],
-      ['Arrumar a banca', 'A Lilívia arrumou os bolos por ordem de fofura. Ninguém teve coragem de mudar.', 'S'],
+      ['Arrumar a banca', arrumarABanca('VOINHA EDNA', 'bolo', 'A Lilívia arrumou os bolos por ordem de fofura. Ninguém teve coragem de mudar.')],
       ['Colo da Voinha', 'A Voinha mostrou a neta para a feira toda. Esqueceu até de dar o troco!', 'C']] },
     { t: 'Titia Thamirez', who: 'TITIA THAMIREZ', semExtras: true, a: [
       ['Vender docinhos', vender('TITIA THAMIREZ', ['Brigadeiro', 'Beijinho', 'Cajuzinho', 'Bem-casado', 'Olho de sogra', 'Bicho de pé'], 'Caixinha perfeita! A freguesa já pediu outra para a festa da filha.', 'Foi um docinho no lugar do outro. Ninguém reclamou: todos são uma delícia!')],
