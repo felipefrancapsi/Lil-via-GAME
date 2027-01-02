@@ -739,7 +739,7 @@ A Lessi está na porta desde cedo. Ela sente quando você vem!
 Vó de longe abraça em dobro, para render até a próxima.
 Uberlândia é longe, mas o meu pensamento chega em Alfenas num segundo.
 Seu pai era arteiro igualzinho. Quer que eu conte? Não conto... conto sim!
-O Ivo gritou Mengo às seis da manhã. As galinhas do vizinho responderam!
+O Vovô Ivo é Flamengo doente. Hoje cedinho ele gritou "Mengooo!" e acordou até as galinhas do vizinho!
 Conversar com planta faz bem. Elas são ótimas ouvintes.
 Fiz um lanchinho. Aliás, fiz três, porque não sabia qual você queria.
 A minha irmã Simone tem a minha cara. Se ligar para ela, é quase eu!

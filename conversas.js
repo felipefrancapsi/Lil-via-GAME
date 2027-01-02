@@ -165,6 +165,7 @@ async function videochamada(who, ligaramPraCa) {
     drawSized(c, 174, st < 2 ? 46 : 62, 1, cc => { if (st === 0) drawBaby(cc, 0, 0, o); else if (st === 1) drawCrawler(cc, 0, 0, o); else drawGirl(cc, 0, 0, o); }); c.restore();
     disc(c, 54, 14, 3, 3, (T >> 5) & 1 ? '#e84a4a' : '#8a2a2a');
   };
+  overlay.cheia = true;   // a ligação ocupa a tela: sem as barrinhas por cima
   try {
     for (let k = 0; k < 2; k++) { tone(660, .15, 'triangle', .05); tone(880, .2, 'triangle', .05, .16); await wait(800); }
     toca = false; sfx('ok');
