@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v207';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v208';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -289,12 +289,13 @@ async function choose(items, o = {}) {
   if (boxW >= W && lista.some(i => Font.width(i.t) > (boxW - 22) / cols - 10)) cols = 1;
   const rows = o.rows || 3, top = 160 - (rows * 12 + 12);
   const m = { items: lista, cols, rows, top, boxW, sel: Math.min(o.start || 0, items.length - 1), prompt: o.prompt, live: o.live, scroll: 0 };
-  if (S && S.letra) menuGrande(m);
+  if (o.roda && !(S && S.lista)) m.roda = o.roda; else if (S && S.letra) menuGrande(m);
   m.scroll = Math.max(0, ((m.sel / m.cols) | 0) - m.rows + 1);
   menuUI = m;
   if (o.prompt && (!o.live || o.prompt !== choose.dito)) { falar(o.prompt); if (o.live) choose.dito = o.prompt; }
   const lh = m.lh || 12, alto = m.grande ? 5 : 8, cw = (m.boxW - 22) / m.cols, bx = W - m.boxW;
   const hit = (x, y) => {
+    if (m.roda) return tocouNaRoda(m, x, y);
     for (let i = 0; i < m.items.length; i++) {
       const col = i % m.cols, row = ((i / m.cols) | 0) - m.scroll, ix = bx + 8 + col * cw, iy = m.top + alto + row * lh;
       if (row < 0 || row >= m.rows) continue;
@@ -314,10 +315,11 @@ async function choose(items, o = {}) {
     if (k === 'salvar') { sfx('ok'); res = -5; break; }
     let s = m.sel;
     const C = m.cols;
-    if (k === 'up') s = s - C >= 0 ? s - C : s;
-    if (k === 'down') s = s + C < n ? s + C : s;
-    if (k === 'left' && s % C > 0) s--;
-    if (k === 'right' && s % C < C - 1 && s + 1 < n) s++;
+    if (m.roda) { if (k === 'left' || k === 'up') s = (s + n - 1) % n; if (k === 'right' || k === 'down') s = (s + 1) % n; }
+    else if (k === 'up') s = s - C >= 0 ? s - C : s;
+    else if (k === 'down') s = s + C < n ? s + C : s;
+    else if (k === 'left' && s % C > 0) s--;
+    else if (k === 'right' && s % C < C - 1 && s + 1 < n) s++;
     if (s !== m.sel) { m.sel = s; sfx('ok'); falar(m.items[s].t); const rr = (s / C) | 0; if (rr < m.scroll) m.scroll = rr; if (rr > m.scroll + m.rows - 1) m.scroll = rr - m.rows + 1; }
   }
   menuUI = null; tapHandler = null;
@@ -436,7 +438,7 @@ function drawHome(c) {
   // painel de status
   if (!A.nopanel && EX < 70) drawPanel(c);
   box(c, 0, 112, W, 48);
-  if (menuUI && menuUI.prompt && !menuUI.grande) Font.wrap(menuUI.live ? promptText() : menuUI.prompt, 240 - menuUI.boxW - 24).forEach((l, i) => Font.draw(c, l, 10, 124 + i * 12, '#303040'));
+  if (menuUI && menuUI.prompt && !menuUI.grande && !menuUI.roda) Font.wrap(menuUI.live ? promptText() : menuUI.prompt, 240 - menuUI.boxW - 24).forEach((l, i) => Font.draw(c, l, 10, 124 + i * 12, '#303040'));
 }
 function drawPanel(c) {
   box(c, 3, 3, 116, 58);
@@ -654,13 +656,15 @@ function drawPlace(c) {
   const naPorta = place.naPorta === place.bg && !menuUI; c.save(); if (naPorta) { c.translate(120, 106); c.scale(.5, .5); c.translate(-120, -108); }   // na calçada do estádio, a família aparece pequena
   if (place.moto && (place.bg === 'quintal' || place.bg === 'casa')) drawMoto(c, place.moto.x, 108);
   if (place.bg === 'bar') drawFregueses(c);
+  if (!SEM_CHAO.includes(place.bg)) chaoDaFrente(c);
   place.actors.forEach((a, ai) => {
     const an = typeof animAtor === 'function' ? animAtor(a, ai) : null;
     if (an && an.horse) { drawSized(c, an.x, 108 + an.y, 2 * (a.sz || 1), cc => drawCavalo(cc, a, an.horse)); return; }
     if (an) a = Object.assign({}, a, an.look, { x: an.x });
     else if (a.id === 'edson' && T % 150 < 80) a = Object.assign({}, a, { arms: 'esfrega' });
     const pm = a.peer ? PEER_MODEL[a.id] : null, pst = pm ? stageOf(ageM() + pm.dage) : 0, SCP = pm ? PSP[pst] * (a.k || 1) : 2 * (a.sz || 1);
-    const ay = 108 + (an ? an.y : Math.sin(T / 14 + a.x) > 0.75 ? -1 : 0);
+    if (!SEM_CHAO.includes(place.bg) && !(an && an.y < -6)) sombra(c, a.x, 108, a.custom ? 9 : 6 * SCP);
+    const ay = 108 + (an ? an.y : puloDaChegada(ai) || (Math.sin(T / 14 + a.x) > 0.75 ? -1 : 0));
     drawSized(c, a.x, ay, SCP, (cc) => {
       if (a.custom === 'magal') drawMagal(cc, 0, 0, T);
       else if (a.custom === 'lessi') drawLessi(cc, 0, 0, T);
@@ -685,7 +689,7 @@ function drawPlace(c) {
     if (fant !== undefined && fant !== null) po.suit = TEMAS_MES[fant][1][0];
     const pintar = (cc) => { const r = st === 0 || (st === 1 && carregada) ? drawBaby(cc, 0, 0, po) : st === 1 ? drawCrawler(cc, 0, 0, po) : drawGirl(cc, 0, 0, po); if (po.suit && r) drawFantasia(cc, 0, r.top + 2, r.top + r.h * .52, 6, fant, 8); };
     if (al && al.rot) { const meio = alturaLili(st) / 2; c.save(); c.translate(lx, ly - meio); c.rotate(al.rot); drawSized(c, 0, meio, PSC[st], pintar); c.restore(); }
-    else drawSized(c, lx, ly, PSC[st] * (place.actors._k || 1), pintar);
+    else { if (!SEM_CHAO.includes(place.bg) && ly > 100) sombra(c, lx, 108, 7 * PSC[st]); drawSized(c, lx, ly, PSC[st] * (place.actors._k || 1), pintar); }
     if (al) drawAnimFx(c, st);
     else {   // fora de casa também aparece por que ela está chorando
       const w = avisoDoCorpo();
@@ -737,7 +741,7 @@ async function casaDoce(d) {
   town.busy = false; town.ty = d.y + 2; town.py = town.ty * 16;
 }
 // ninguém nem nada do lugar anterior aparece na chegada
-function lugarLimpo() { place.naPorta = FRENTE[place.bg] ? place.bg : null; place.falaChegada = null; place.actors = []; place.mood = null; place.anim = null; place.curativo = false; }
+function lugarLimpo() { place._ult = null; place.naPorta = FRENTE[place.bg] ? place.bg : null; place.falaChegada = null; place.actors = []; place.mood = null; place.anim = null; place.curativo = false; }
 async function visitInside(id) {
   const keep = { bg: place.bg, actors: place.actors, lx: place.lx };
   S.visited = S.visited || {}; S.visited[id] = 1; marcar('v_' + id);
@@ -1658,7 +1662,7 @@ async function homeVolta() {
     const items = ['COMER', 'BRINCAR', 'CUIDAR', 'DORMIR', 'PASSEAR', 'MAIS'];
     naCasa = true;
     const c = await choose(items, {
-      cols: 2, boxW: 120, cancel: false, prompt: promptText(), live: true,
+      cols: 2, boxW: 120, cancel: false, prompt: promptText(), live: true, roda: RODA_CASA,
       tap: (x, y) => { if (tocouNoSalvar(x, y)) { press('salvar'); return true; } if (tocouNaAjuda(x, y)) { press('ajuda'); return true; } if (tocouNoConvite(x, y)) { press('convite'); return true; } const q = relogioCaixa; if (x >= q.x - 4 && x <= q.x + q.w + 4 && y >= q.y - 4 && y <= q.y + q.h + 4) { press('agenda'); return true; } if (tocarVisita(x, y)) return true; if (tocarBicho(x, y)) return true; if (naCaixa(liliRect, x, y)) { tocarLili(x, y); return true; } return false; }
     });
     naCasa = false; mode = 'home';
@@ -1767,6 +1771,7 @@ function drawFx(c) {
   });
 }
 function drawMenu(c) {
+  if (menuUI.roda) { drawRoda(c); return; }
   if (menuUI.grande) { drawMenuGrande(c); return; }
   const m = menuUI, bx = W - m.boxW;
   const top = m.top;

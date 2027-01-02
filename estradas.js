@@ -282,7 +282,6 @@ function drawCidadeTela(c) {
   c.save(); c.translate(-left, -top - EX); c.drawImage(townBackground(), 0, 0);
   drawRuaViva(c, left, top);
   lugaresDaCidade().forEach(l => {
-    if (S && S.visited && S.visited[l.id]) estrelinha(c, l.x + 27, l.y + 4);
     if (v.convite === l.id) aviso(c, l.x - 31, l.y + 4 - Math.round(Math.abs(Math.sin(T / 14)) * 4));
   });
   drawEstrelasDaRua(c);
