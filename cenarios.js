@@ -58,9 +58,6 @@ function enfeitarDentro(g, livre, s, chao) {
   // luminárias penduradas
   let n = 0;
   for (const x of [62, 178, 120, 40, 200]) { if (n >= 2) break; if (!livre(x - 9, 1, 18, 17)) continue; n++; R(g, x, 3, 1, 5, '#4a3a3a'); R(g, x - 4, 8, 9, 2, cor(1)); R(g, x - 6, 10, 13, 3, cor(1)); R(g, x - 2, 13, 5, 2, '#fff6b0'); disc(g, x, 15, 9, 5, 'rgba(255,240,160,.25)'); }
-  // quadros com paisagem
-  n = 0;
-  for (const x of [20, 96, 150, 206, 58, 128]) { if (n >= 2) break; const y = 26; if (chao < y + 26 || !livre(x - 13, y - 3, 26, 22)) continue; n++; R(g, x - 11, y, 22, 16, '#8a5a34'); R(g, x - 9, y + 2, 18, 12, '#bfe4f8'); R(g, x - 9, y + 10, 18, 4, '#5aa86a'); disc(g, x - 3 + n * 3, y + 10, 5, 4, '#3a8a4a'); disc(g, x + 5, y + 5, 2, 2, '#f8d048'); R(g, x - 11, y, 22, 1, '#b88a58'); }
   // vasos com planta nos cantos
   for (const x of [10, 230]) { const y = chao + 10; if (y > 104 || !livre(x - 8, y - 24, 16, 28)) continue;
     disc(g, x, y + 5, 9, 2, 'rgba(20,10,40,.25)'); R(g, x - 5, y - 4, 10, 9, '#c8704a'); R(g, x - 6, y - 5, 12, 2, '#e08a60');
@@ -76,10 +73,16 @@ function enfeitarFora(g, livre, s, chao) {
   for (const x of [9, 231, 46, 196]) { const y = 106; if (!livre(x - 9, y - 12, 18, 15)) continue; disc(g, x, y + 2, 11, 2, 'rgba(20,10,40,.22)'); disc(g, x - 4, y - 3, 6, 5, '#3a8a4a'); disc(g, x + 4, y - 3, 6, 5, '#3a8a4a'); disc(g, x, y - 6, 6, 5, '#5ab060'); [[-5, -5], [2, -8], [5, -2]].forEach(([a, b], i) => R(g, x + a, y + b, 2, 2, ['#ff7aa8', '#ffe060', '#ffffff'][(s + i) % 3])); }
 }
 
+// anota a cor de base da parede (a última pintura cheia e opaca do alto), para o céu da tela continuar a mesma parede
+function anotandoParede(g, desenhar) {
+  const pintar = g.fillRect;
+  g.fillRect = function (x, y, w, h) { if (x <= 0 && y <= 0 && w >= W && h >= 40 && /^#[0-9a-f]{6}$/i.test(this.fillStyle)) _paredeBase = this.fillStyle; return pintar.call(this, x, y, w, h); };
+  try { return desenhar(); } finally { delete g.fillRect; }
+}
 { const _semAcabamento = drawInterior; drawInterior = function (c, bg, t) {
-  if (c !== ctx || bg === 'carro' || bg === 'amb_fora' || bg === 'amb_dentro' || (bg === 'canto_fora' && typeof canto !== 'undefined' && canto && canto.tipo === 'estrelas')) return _semAcabamento(c, bg, t);
+  if (c !== ctx || bg === 'carro' || bg === 'amb_fora' || bg === 'amb_dentro' || (bg === 'canto_fora' && typeof canto !== 'undefined' && canto && canto.tipo === 'estrelas')) return anotandoParede(c, () => _semAcabamento(c, bg, t));
   const subir = _subir; if (subir === c) _subir = _cg;
-  _cg.clearRect(0, 0, W, 112); _semAcabamento(_cg, bg, t); _subir = subir;
+  _cg.clearRect(0, 0, W, 112); anotandoParede(_cg, () => _semAcabamento(_cg, bg, t)); _subir = subir;
   try { acabamento(_cg, bg); } catch (e) { console.error(e); }
   c.drawImage(_cen, 0, 0);
 }; }

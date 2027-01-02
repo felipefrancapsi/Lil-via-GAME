@@ -7,7 +7,7 @@ const _bpmDe = p => p === 'lili' ? (ageM() < 12 ? 128 : ageM() < 36 ? 112 : 98) 
 const _lili = (c, x, y, k) => { const st = curStage(); drawSized(c, x, y, k, cc => (st === 0 ? drawBaby : st === 1 ? drawCrawler : drawGirl)(cc, 0, 0, { stage: st, mood: 'happy', bow: S.bow, hair: S.hair, t: T })); };
 const _urso = (c, x, y) => { const m = '#c8884a'; disc(c, x, y - 20, 22, 22, m); disc(c, x, y - 54, 18, 16, m); [-14, 14].forEach(d => { disc(c, x + d, y - 68, 7, 7, m); disc(c, x + d * 1.7, y - 30, 7, 12, m); disc(c, x + d, y - 2, 10, 7, m); }); disc(c, x, y - 49, 8, 6, '#f0d0a0'); R(c, x - 8, y - 59, 3, 4, '#241c24'); R(c, x + 5, y - 59, 3, 4, '#241c24'); R(c, x - 2, y - 52, 4, 3, '#241c24'); };
 function desenharEsteto(c, e) {
-  R(c, 0, 0, W, 112, '#e4f4f8'); if (EX) paredeAlta(c, [228, 244, 248], [120, 170, 190]); R(c, 0, 92, 240, 20, '#c89a6a'); R(c, 0, 92, 240, 2, '#9a7048');
+  R(c, 0, 0, W, 112, '#e4f4f8'); if (EX) R(c, 0, -EX, W, EX, '#e4f4f8'); R(c, 0, 92, 240, 20, '#c89a6a'); R(c, 0, 92, 240, 2, '#9a7048');
   const outro = e.p !== 'lili', px = outro ? 116 : 84, py = 106;
   if (e.p === 'urso') _urso(c, px, py); else if (e.p === 'lili') _lili(c, px, py, 2.7); else retrato(c, e.p === 'laika' ? ID_DE.LAIKA : e.p, px, py, e.p === 'laika' ? 2.6 : 2.4, { wave: false, prop: null });
   // quem escuta: a Lilívia, ou um adulto quando é o coração dela
