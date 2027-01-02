@@ -40,7 +40,7 @@ const alturaLili = st => [30, 32, 38, 40, 42, 44, 44, 44][st] * PSC[st];
 function animAtor(a, i) {
   const an = place.anim;
   if (an && an.tipo === 'ferramenta') return { x: a.x + (((T >> 2) & 1) && T - an.t0 < 60 ? 1 : -1), y: T - an.t0 < 40 ? -Math.abs(Math.sin(T / 4)) * 4 : 0, look: { arms: 'up', face: 'uau' } };   // todo mundo se assusta
-  if (!an || an.i !== i) return null;
+  if (!an || (an.i !== i && !(an.tipo === 'danca' && !a.peer))) return null;   // na dança, todo mundo dança junto
   const t = T - an.t0, s = Math.sin(t / 14), o = { x: a.x, y: 0, look: {} };
   if (an.tipo === 'alto') { const noAlto = Math.abs(s) > 0.45; o.look = { arms: noAlto ? 'up' : 'hold', face: noAlto ? 'uau' : 'feliz' }; o.y = noAlto ? 0 : 2; }
   if (an.tipo === 'cavalinho') { o.x = 120 + Math.sin(t / 55) * 58; o.horse = Math.cos(t / 55) >= 0 ? 1 : -1; o.y = -Math.abs(Math.sin(t / 7)) * 5; }
@@ -67,6 +67,7 @@ function animLili(st) {
   const a = place.actors[an.i]; if (!a) return null;
   const t = T - an.t0, s = Math.sin(t / 14), d = lado(a.x), h = alturaLili(st), p = animAtor(a, an.i);
   const o = { x: Math.max(18, Math.min(222, a.x + d * 30)), y: 108, rot: 0, mood: 'happy', pose: undefined };
+  if ((an.tipo === 'danca' || an.tipo === 'musica') && bebeDeColo()) return Object.assign(o, { x: place.lx });   // bebê não dança: fica no lugar, só olhando
   if (an.tipo === 'alto') { const k = Math.abs(s); o.x = a.x + d * 4; o.y = 74 - k * Math.max(8, 74 - h - 4); o.pose = k > 0.45 ? 'up' : undefined; }
   if (an.tipo === 'cavalinho') { o.x = p.x - p.horse * 2; o.y = 80 + p.y; o.pose = 'up'; }
   if (an.tipo === 'aviao') { o.x = p.x; o.y = 68 + h / 2 + Math.sin(t / 9) * 4;   // na altura do peito, para não tapar o rosto de quem segura

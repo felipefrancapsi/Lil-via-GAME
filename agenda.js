@@ -37,7 +37,7 @@ const agoraAbs = () => (S.dia || 1) * 1440 + S.min;
 const molhada = () => !!S.xixi && ageM() < 36;
 const comSede = () => ageM() >= 6 && agoraAbs() - (S.bebeu || 0) >= 180;
 const bebeuAgora = () => { S.bebeu = agoraAbs(); if (ageM() < 36) S.xixiEm = agoraAbs() + 30; };
-function conferirXixi() { if (S.xixiEm && agoraAbs() >= S.xixiEm) { S.xixiEm = 0; if (ageM() < 36) { S.xixi = true; if (mode === 'home' && menuUI && menuUI.prompt !== undefined) menuUI.prompt = promptText(); } } }
+function conferirXixi() { if (S.xixiEm && agoraAbs() >= S.xixiEm) { S.xixiEm = 0; if (ageM() < 36 && agoraAbs() - (S.trocou || 0) >= 360) { /* trocou há menos de 6 horas: a fralda segura */ S.xixi = true; if (mode === 'home' && menuUI && menuUI.prompt !== undefined) menuUI.prompt = promptText(); } } }
 const avisoDoCorpo = () => (S.poop && ageM() < 36) ? 'poop' : molhada() ? 'xixi' : comSede() ? 'sede' : worst();
 const iconeDoAviso = w => w === 'poop' || w === 'xixi' ? w : w === 'sede' ? 'drop' : NEEDS.find(n => n.k === w).ic;
 
@@ -211,7 +211,7 @@ async function dormirNoite(apagou) {
   let acorda = 420 + Math.max(0, Math.min(240, deitou_ - 1230));
   if (fomeDeNoite) acorda += 60;
   S.stars += estrelas;
-  S.dia++; semanaPassou(); S.min = acorda; S.feito = {}; S.ultMamada = null; S.beliscou = null; S.poop = ageM() < 36 && Math.random() < 0.5; S.xixi = ageM() < 36; S.xixiEm = 0;
+  S.dia++; semanaPassou(); S.min = acorda; S.feito = {}; S.ultMamada = null; S.beliscou = null; S.poop = ageM() < 36 && Math.random() < 0.3; if (S.poop) S.cocoDia = S.dia; S.xixi = ageM() < 36; S.xixiEm = 0;
   S.needs.sono = Math.max(30, 100 - Math.max(0, deitou_ - 1230) / 3 - (fomeDeNoite ? 30 : 0));
   S.needs.fome = fomeDeNoite ? 15 : 45; S.needs.higiene = Math.max(45, S.needs.higiene - 10); S.needs.carinho = Math.max(55, S.needs.carinho); S.needs.diversao = Math.max(55, S.needs.diversao);
   save(); guardarCopia(); await fadeTo(0); sfx('good');

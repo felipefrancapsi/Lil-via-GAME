@@ -14,3 +14,15 @@ fazer = (antes => async function (a, who) {
     else { passar(10); add(FX[a[2]] || FX.B); burst('star', 3, place.lx, 70); sfx('good'); await say(t); }
   } finally { place.anim = null; }
 })(fazer);
+
+// dança e correria são dos grandes: enquanto é bebê de colo, as pessoas fazem e ela assiste
+fazer = (antes => async function (a, who) {
+  const t = typeof a[1] === 'string' ? a[1] : '', danca = /dan[çc]|passinho/i.test(a[0] + ' ' + t), corre = /corr(eu|eram|endo)|pega-pega/i.test(a[0] + ' ' + t);
+  if (!bebeDeColo() || !t || !(danca || corre) || !place.actors.length) return antes(a, who);
+  const i = atorDe(who), q = place.actors[i], nm = q && q.nm ? q.nm.split(' ').map(p => p[0] + p.slice(1).toLowerCase()).join(' ') : 'A família';
+  place.cena = null; place.anim = danca ? { tipo: 'danca', i, t0: T } : { tipo: 'mamafaz', i, t0: T };
+  try {
+    passar(10); add(FX[a[2]] || FX.B); sfx('good'); burst(danca ? 'note' : 'heart', 5, 110, 60);
+    await say(danca ? nm + ' dançou para ela, e quem estava por perto entrou junto. A Lilívia ainda é bebê: só acompanhou com os olhinhos, encantada.' : nm + ' fez a maior festa correndo pela sala. A Lilívia ainda é bebê: só assistiu, toda animada.');
+  } finally { place.anim = null; }
+})(fazer);

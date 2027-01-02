@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v251';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v252';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -95,16 +95,18 @@ const RATE = { fome: 0.2, sono: 0.07, higiene: 0.07, diversao: 0.11, carinho: 0.
 function decay(min, floor) {
   for (const k in RATE) {
     let r = RATE[k]; if (k === 'sono' && isNight()) r *= 1.6; if (k === 'higiene' && S.poop) r *= 2.5;
-    S.needs[k] = Math.max(floor, S.needs[k] - r * min);
+    // comeu há menos de 3 horas: a fome não chega a pedir de novo
+    const cheia = k === 'fome' && S.comeu && (S.dia || 1) * 1440 + S.min - S.comeu < 180 && S.needs[k] >= 36;
+    S.needs[k] = Math.max(cheia ? 36 : floor, S.needs[k] - r * min);
   }
 }
 function maybePoop(min) {
-  if (!S || S.poop || sleeping || ageM() >= 36) return;
+  if (!S || S.poop || sleeping || ageM() >= 36 || S.cocoDia === S.dia) return;   // cocô: no máximo um por dia
   if ((S.dia || 1) * 1440 + S.min - (S.trocou || 0) < 480) return;   // trocou há pouco: 8 horas de folga
-  if (Math.random() < Math.min(0.9, min / 45)) { S.poop = true; sfx('miss'); if (menuUI && menuUI.prompt !== undefined && mode === 'home') menuUI.prompt = promptText(); }
+  if (Math.random() < Math.min(0.5, min / 240)) { S.poop = true; S.cocoDia = S.dia; sfx('miss'); if (menuUI && menuUI.prompt !== undefined && mode === 'home') menuUI.prompt = promptText(); }
 }
 let beliscando = false;
-const add = d => { if (!beliscando && typeof marcarRefeicao === 'function') marcarRefeicao(d); for (const k in d) S.needs[k] = clamp(S.needs[k] + d[k], 0, 100); };
+const add = d => { if (!beliscando && typeof marcarRefeicao === 'function') marcarRefeicao(d); if (d.fome > 0 && S) S.comeu = (S.dia || 1) * 1440 + S.min; for (const k in d) S.needs[k] = clamp(S.needs[k] + d[k], 0, 100); };
 let sleeping = false;
 function mood() {
   if (sleeping) return 'sleepy';
