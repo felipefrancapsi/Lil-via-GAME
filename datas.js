@@ -38,7 +38,7 @@ function enfeiteDaCidade(d = hojeDela()) {
   if ((m === 12 && dia >= 27) || (m === 1 && dia <= 3)) return 'anonovo';
   if (m === 12) return 'natal';
   if (ehCarnaval(d)) return 'carnaval';
-  if (ateP >= 0 && ateP <= 6) return 'pascoa';
+  if (ateP >= 0 && ateP <= 13) return 'pascoa';   // de antes de Ramos até o domingo de Páscoa
   if (m === 6) return 'junina';
   if (m === 9 && dia <= 7) return 'patria';
   if (m === 10 && dia >= 6 && dia <= 12) return 'criancas';
@@ -73,7 +73,7 @@ function drawDecor(c, id) {
     for (let i = 0; i < 22; i++) { const b = (i * 37 + T * .5) % 100; R(c, (i * 61) % 238, b, 2, 2, ['#f8d048', '#ffffff', '#c8d0e0'][i % 3]); }
   }
   if (id === 'natal') {
-    for (let i = 0; i < 30; i++) { const x = i * 8, y = 2 + Math.round(Math.sin(i / 29 * Math.PI * 4) ** 2 * 6); disc(c, x + 4, y, 5, 2, '#2f8a4a'); if (i % 3 === 1) disc(c, x + 4, y + 3, 2, 2, ['#e83a4a', '#f8d048', '#e8f0f8'][(i / 3 | 0) % 3]); }
+    for (let i = 0; i < 30; i++) { const x = i * 8, y = 2 + Math.round(Math.sin(i / 29 * Math.PI * 4) ** 2 * 6); disc(c, x + 4, y, 5, 2, '#2f8a4a'); if (i % 3 === 1) disc(c, x + 4, y + 3, 2, 2, ['#e83a4a', '#f8d048', '#e8f0f8', '#4ad8ff'][((i / 3 | 0) + (T >> 4)) % 4]);   /* o pisca-pisca de casa */ }
     const px = mode === 'place' ? 164 : 92, k = mode === 'place' ? 1.5 : 1; drawPinheiro(c, px, 92, k); presenteBox(c, px - 20, 98, '#e84a5a', '#ffe04a'); presenteBox(c, px + 8, 99, '#4a8ae0', '#ffffff', 9);
   }
   if (id === 'junina') { bandeirinhas(c, 3); [[88, 30], [178, 18]].forEach(([x, y], i) => { const yy = y + Math.round(Math.sin(T / 24 + i) * 2); for (let j = 0; j < 7; j++) R(c, x - j, yy + j, j * 2 + 1, 1, '#f8c830'); for (let j = 0; j < 7; j++) R(c, x - 6 + j, yy + 7 + j, 13 - j * 2, 1, '#e84a5a'); R(c, x - 1, yy + 13, 3, 3, '#ffb040'); }); R(c, 74, 90, 18, 9, '#d8a058'); R(c, 74, 90, 18, 2, '#f0c888'); for (let i = 0; i < 6; i++) disc(c, 76 + i * 3, 89, 2, 2, '#fffaf0'); }
@@ -178,9 +178,9 @@ async function diaNovo() {
 const faltam = n => n === 1 ? 'falta 1 noite de sono' : 'faltam ' + n + ' noites de sono';
 async function datasMenu() {
   for (let s = 0; ;) {
-    const l = calHoje(), op = l.map(x => (x.hoje ? '★ ' : MESES[x.quando.getMonth()].slice(0, 3) + ': ') + x.nome.replace('Aniversário: ', 'Aniv. ') + (x.hoje && S.festas[x.chave] ? ' (feita)' : ''));
-    s = await choose(['Cadastrar aniversário'].concat(op, 'Voltar'), { cols: 1, rows: 5, start: s, prompt: 'Hoje: ' + hojeCurto() }); if (s < 0 || s > l.length) return;
-    if (s === 0) { await cadastrarNiver(); continue; } const x = l[s - 1];
+    const l = calHoje(), pr = programasDeAgora(), op = pr.map(p => (programaFeito(p) ? '(feito) ' : '> ') + p.nome).concat(l.map(x => (x.hoje ? '★ ' : MESES[x.quando.getMonth()].slice(0, 3) + ': ') + x.nome.replace('Aniversário: ', 'Aniv. ') + (x.hoje && S.festas[x.chave] ? ' (feita)' : '')));
+    s = await choose(['Cadastrar aniversário'].concat(op, 'Voltar'), { cols: 1, rows: 5, start: s, prompt: 'Hoje: ' + hojeCurto() }); if (s < 0 || s > pr.length + l.length) return;
+    if (s === 0) { await cadastrarNiver(); continue; } if (s <= pr.length) { await fazerPrograma(pr[s - 1]); return; } const x = l[s - 1 - pr.length];
     if (x.hoje) { await fazerFesta(x, true); return; }
     if (/^niver/.test(x.id)) { const r = await choose(['Mudar ou apagar', 'Voltar'], { cols: 1, prompt: faltam(x.falta).replace(/^f/, 'F') }); if (r === 0) await cadastrarNiver(x.id.slice(6)); continue; }
     if (Object.keys(S.festas).some(k => k.startsWith(x.id))) { const r = await choose(['Reviver a festa', 'Voltar'], { cols: 1, prompt: faltam(x.falta).replace(/^f/, 'F') }); if (r === 0) { await fazerFesta(x, false); return; } }

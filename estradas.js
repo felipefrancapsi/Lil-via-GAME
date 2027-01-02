@@ -289,6 +289,7 @@ function drawCidadeTela(c) {
   drawCarrinho(c, Math.round(v.car.x + v.ox), Math.round(v.car.y + v.oy), v.car.s);
   drawRuaViva(c, left, top, true);
   placasPorCima(c, left, top, v);
+  drawLuzes(c, left, top);
   setaDestino(c, v.sel.x, topoDaPlaca(v.sel) - (festaNo(v.sel.id) ? 18 : 2) - Math.round(Math.abs(Math.sin(T / 12)) * 6));
   c.restore();
   drawTempoRua(c, 0, -EX, W, EX + 112);
