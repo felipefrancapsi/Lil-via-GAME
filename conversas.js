@@ -149,7 +149,8 @@ async function familiaScreen() {
 
 // ---------- videochamada ----------
 const LIGAR = ['VOINHA EDNA', 'VOINHO WANDINHO', 'BISA', 'VOVÓ SIL', 'VOVÔ IVO', 'MADRINHA NANÁ', 'TIO SILAS', 'PADRINHO JHOW', 'MADRINHA MARINA', 'TIA RAYSSA', 'TIO PHELIPE', 'TIO KADU', 'TIA CAROL', 'TIO PETROUS', 'TIA ESTELA', 'TITIA THAMIREZ', 'TIO BRUNO', 'TIA NANY', 'TIO MACIEL', 'TIA TÊ', 'TIO FÁBIO', 'TIA SIMONE', 'MAÍRA', 'MAIARA', 'TIO BINHO', 'TIA CARLA', 'TIO EDSON', 'TIA IRAÍDES', 'ISABELLA', 'EDINHO', 'NATHALIA', 'GUILHERME', 'TIA EDILENE', 'MIGUEL', 'RAFA', 'LELÊ'];
-async function videochamada(who) {
+async function videochamada(who, ligaramPraCa) {
+  const vovo = () => who === 'VOVÓ SIL';   // ela aparece de pertinho na tela
   if (typeof who !== 'string') {
     const i = await choose(['Surpresa!'].concat(LIGAR.map(w => QUEM[w][1]), ['Voltar']), { cols: 2, rows: 5, prompt: 'Ligar para quem?' });
     if (i < 0 || i > LIGAR.length) return;
@@ -158,8 +159,8 @@ async function videochamada(who) {
   let toca = true; const cor = pick(['#cfe6f6', '#f6dce6', '#dcf0d4', '#f8ecc8', '#e4dcf6']);
   overlay = c => {
     R(c, 0, -EX, W, EX + 112, '#241c4e'); R(c, 42, 2, 156, 108, '#101018'); R(c, 46, 6, 148, 100, toca ? '#2a3a5a' : cor);
-    if (toca) { centro(c, 'Chamando ' + QUEM[who][1] + '...', 20, '#ffffff'); for (let i = 0; i < 3; i++) disc(c, 104 + i * 16, 62, 4, 4, ((T >> 4) % 3) === i ? '#5ad07a' : '#4a5a7a'); return; }
-    R(c, 46, 92, 148, 14, 'rgba(0,0,0,.10)'); c.save(); c.beginPath(); c.rect(46, 6, 148, 100); c.clip(); retrato(c, ID_DE[who], 106, 118, 2.1); c.restore();
+    if (toca) { centro(c, ligaramPraCa ? QUEM[who][1] + ' está ligando...' : 'Chamando ' + QUEM[who][1] + '...', 12, '#ffffff'); c.save(); c.beginPath(); c.rect(46, 34, 148, 72); c.clip(); retrato(c, ID_DE[who], 120, vovo() ? 176 : 118, vovo() ? 3.4 : 1.8); c.restore(); for (let i = 0; i < 3; i++) disc(c, 104 + i * 16, 28, 4, 4, ((T >> 4) % 3) === i ? '#5ad07a' : '#4a5a7a'); return; }
+    R(c, 46, 92, 148, 14, 'rgba(0,0,0,.10)'); c.save(); c.beginPath(); c.rect(46, 6, 148, 100); c.clip(); retrato(c, ID_DE[who], 106, vovo() ? 178 : 118, vovo() ? 4 : 2.1); c.restore();
     R(c, 158, 10, 32, 36, '#ffffff'); R(c, 159, 11, 30, 34, '#f8dce8'); c.save(); c.beginPath(); c.rect(159, 11, 30, 34); c.clip(); const st = curStage(), o = { stage: st, t: T, mood: 'happy', bow: S.bow, hair: S.hair };
     drawSized(c, 174, st < 2 ? 46 : 62, 1, cc => { if (st === 0) drawBaby(cc, 0, 0, o); else if (st === 1) drawCrawler(cc, 0, 0, o); else drawGirl(cc, 0, 0, o); }); c.restore();
     disc(c, 54, 14, 3, 3, (T >> 5) & 1 ? '#e84a4a' : '#8a2a2a');
@@ -167,8 +168,9 @@ async function videochamada(who) {
   try {
     for (let k = 0; k < 2; k++) { tone(660, .15, 'triangle', .05); tone(880, .2, 'triangle', .05, .16); await wait(800); }
     toca = false; sfx('ok');
-    await say(comNome(sortear('alo', ['Atendeu! {O} apareceu bem pertinho da câmera.', '{O} atendeu de cabeça para baixo e já virou o celular.', '"Alô, alô! Estão me vendo?" {O} acenou.', 'A tela acendeu, e {o} já estava sorrindo.', '{O} atendeu no primeiro toque!', 'Travou um pouquinho... pronto! Olha {o} aí!']), who));
-    if (BORDAO[who]) await say(BORDAO[who], { who });
+    if (!ligaramPraCa) await say(comNome(sortear('alo', ['Atendeu! {O} apareceu bem pertinho da câmera.', '{O} atendeu de cabeça para baixo e já virou o celular.', '"Alô, alô! Estão me vendo?" {O} acenou.', 'A tela acendeu, e {o} já estava sorrindo.', '{O} atendeu no primeiro toque!', 'Travou um pouquinho... pronto! Olha {o} aí!']), who));
+    if (who === 'VOVÓ SIL') await falasDeVideoDaVovo();
+    else if (BORDAO[who]) await say(BORDAO[who], { who });
     await conversar({ who });
     marcar('video'); grant('video');
     await say(comNome(sortear('fimalo', ['Beijo na tela, tchauzinho e... desligou. A saudade ficou menor.', '"Desliga você!" "Não, desliga você!" Foi assim por um tempinho.', '{O} mandou beijo até a imagem sumir.', 'A Lilívia tentou pegar {o} atrás do celular.', 'Antes de desligar, {o} pediu: "Vem me visitar!"']), who));
