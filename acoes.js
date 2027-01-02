@@ -973,7 +973,15 @@ PLACES.piscina = async function () {
       await rewardStars('natacao', 1 + hits);
     }],
     ['Fazer bolhas', 'Blub, blub... A Lilívia soprou bolhinhas e se assustou com a própria bolha.', 'B'],
-    ['Boiar', 'Com a professora segurando, a Lilívia boiou olhando o teto.', 'R'],
+    ['Boiar', async () => {   // a professora vem para o lado dela e segura por baixo
+      const prof = place.actors[0], x = prof.x;
+      place.anim = null; prof.x = 88; prof._x = undefined; place.segura = true; sfx('splash');
+      try {
+        await say('Com a professora segurando, a Lilívia boiou olhando o teto.', { who: 'PROFESSORA DÉBORA' });
+        await say('Estou com as mãos aqui embaixo. Pode relaxar, que eu não solto.', { who: 'PROFESSORA DÉBORA' });
+      } finally { place.segura = false; prof.x = x; }
+      add({ diversao: 14, carinho: 10, higiene: 8, sono: -4 }); passar(10);
+    }],
     ['Pato de borracha', 'O patinho fugiu e a Lilívia nadou atrás dele.', 'B'],
     ['Chafariz', 'A professora fez um chafariz com as mãos. Banho de risada!', 'B']] });
 };

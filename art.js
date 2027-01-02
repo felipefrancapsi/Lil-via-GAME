@@ -688,7 +688,7 @@ function drawInterior(c, kind, t) {
     R(c, 0, 44, 240, 4, '#f2f2f2'); R(c, 0, 108, 240, 4, '#2a88b8');
     for (let x = 6; x < 240; x += 10) R(c, x, 66, 6, 3, x % 20 ? '#f2f2f2' : '#e84a4a');
     c.drawImage(ICON.float, 20, 78 + wave, 16, 16);
-    R(c, 200, 4, 30, 8, '#e84a4a'); R(c, 202, 6, 26, 4, '#fff');
+    R(c, 178, 3, 56, 13, '#e84a4a'); R(c, 180, 5, 52, 9, '#fff'); Font.draw(c, 'NATAÇÃO', 185, 6, '#2a6a9a');
   } else if (kind === 'parque') {
     R(c, 0, 0, 240, 56, '#a8dcf6'); arcoNoCeu(c, 120, 76); R(c, 0, 50, 240, 62, '#7ac85a');
     disc(c, 40, 16, 14, 5, '#fff'); disc(c, 170, 22, 18, 6, '#fff'); disc(c, 205, 12, 10, 4, '#fff');

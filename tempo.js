@@ -43,6 +43,10 @@ function tempoAgora() {
 const chovendo = () => tempoAgora() === 'chuva', fazFrio = () => tempoAgora() === 'frio' && !(mode === 'place' && ['clube_piscina', 'piscina', 'laranjais'].includes(place.bg));
 const NOME_TEMPO = { sol: 'Sol', nublado: 'Nublado', chuva: 'Chuva', frio: 'Friozinho', arcoiris: 'Arco-íris' };
 
+// quando a chuva para, ela vai afinando: 0 = acabou de começar a parar, 1 = já parou
+let _estiou = -1e9, _temArco = -1;
+const ESTIA = 420, estiada = () => Math.max(0, Math.min(1, (T - _estiou) / ESTIA));
+
 // ---------- desenho ----------
 function drawArcoIris(c, x, y, r, g = 2) { ['#f0606a', '#f8a04a', '#f8e05a', '#6ac86a', '#5aa8e8', '#a87ae0'].forEach((k, i) => { const q = r - i * g; for (let a = 0; a <= 180; a += 90 / q) R(c, Math.round(x + Math.cos(a * Math.PI / 180) * q), Math.round(y - Math.sin(a * Math.PI / 180) * q), g, g, k); }); }
 function drawChuva(c, x, y, w, h, n = 70, forca = 1) {
@@ -57,10 +61,12 @@ function janelaTempo(c, night) {
   if (t === 'chuva') drawChuva(c, 197, 20, 32, 24, 16);
 }
 // por cima da cidade e do mapa
-function drawTempoRua(c, x, y, w, h) {
+function drawTempoRua(c, x, y, w, h, semTinta) {
   const t = tempoAgora();
-  if (t === 'chuva') { R(c, x, y, w, h, 'rgba(40,60,100,.26)'); drawChuva(c, x, y, w, h, Math.round(w * h / 420)); }
-  else if (t === 'nublado') R(c, x, y, w, h, 'rgba(70,84,110,.15)');
+  const p = estiada();
+  if (t === 'chuva') { if (!semTinta) R(c, x, y, w, h, 'rgba(40,60,100,.26)'); drawChuva(c, x, y, w, h, Math.round(w * h / 420)); }
+  else if (t === 'arcoiris' && p < 1) { if (!semTinta) R(c, x, y, w, h, 'rgba(40,60,100,' + (.26 * (1 - p)).toFixed(3) + ')'); drawChuva(c, x, y, w, h, Math.round(w * h / 420 * (1 - p) * (1 - p * .5))); }
+  else if (t === 'nublado' && !semTinta) R(c, x, y, w, h, 'rgba(70,84,110,.15)');
   else if (t === 'frio') { R(c, x, y, w, h, 'rgba(226,238,250,.2)'); for (let i = 0; i < 4; i++) { const px = ((i * 97 + T * .25) % (w + 120)) - 60; disc(c, x + px, y + (i * 71) % h, 46, 5, 'rgba(255,255,255,.2)'); } }
 }
 // no carro: a chuva, as gotas escorrendo e o limpador no para-brisa
@@ -79,11 +85,11 @@ const VIDROS = { consultorio: [124, 8, 34, 26], edilene: [102, 14, 56, 36], jhow
 const COBERTOS = ['mercadao', 'pedrocao', 'sapato', 'nilson', 'casa_livia', 'casa_henry', 'iluminar', 'es_sabiazinho', 'es_vtc', 'futsal', 'dentrodoonibus'];   // lugares que são dentro de casa ou de um prédio
 const LA_FORA = ['parque', 'clube', 'lago', 'laranjais', 'serra', 'quintal', 'dede', 'saopedro', 'praca', 'furnas', 'zoo', 'cultura', 'unifenas', 'feira', 'campo'];
 const aoArLivre = bg => LA_FORA.includes(bg) || !!(CIDADES[bg] || (CENAS[bg] && !COBERTOS.includes(bg)));
-function arcoNoCeu(c, x = 72, y = 82, r = 60) { if (tempoAgora() !== 'arcoiris' || isNight()) return; c.save(); c.globalAlpha = .8; drawArcoIris(c, x, y, r, 3); c.restore(); }
+function arcoNoCeu(c, x = 72, y = 82, r = 60) { if (tempoAgora() !== 'arcoiris' || isNight()) return; _temArco = T; c.save(); c.globalAlpha = .8 * estiada(); drawArcoIris(c, x, y, r, 3); c.restore(); }
 function tempoNoLugar(c, bg) {
   const t = tempoAgora(); if (t === 'sol') return;
   if (aoArLivre(bg)) {
-    if (t === 'arcoiris') return;   // já vem no céu do cenário, atrás de tudo
+    if (t === 'arcoiris' && estiada() >= 1) return;   // já vem no céu do cenário, atrás de tudo
     drawTempoRua(c, 0, 0, W, 112); return;
   }
   const j = VIDROS[bg]; if (!j) return; const [x, y, w, h] = j;
@@ -97,11 +103,12 @@ const pocas = (c, x, y, n) => { for (let i = 0; i < n; i++) disc(c, x + i * 34, 
 // ---------- som de chuva, bem baixinho ----------
 let _chuvaSom = null;
 setInterval(() => {
-  const quer = AC && S && S.sfx && !document.hidden && mode !== 'title' && mode !== 'nasceu' && !sleeping && chovendo();
+  const quer = AC && S && S.sfx && !document.hidden && mode !== 'title' && mode !== 'nasceu' && !sleeping && (chovendo() || estiada() < 1);
   if (quer && !_chuvaSom) try {
     const b = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = b.getChannelData(0); let u = 0; for (let i = 0; i < d.length; i++) { u = u * .86 + (Math.random() * 2 - 1) * .14; d[i] = u; }
-    const f = AC.createBufferSource(), g = AC.createGain(); f.buffer = b; f.loop = true; g.gain.value = .018; f.connect(g); g.connect(AC.destination); f.start(); _chuvaSom = f;
-  } catch (e) { } else if (!quer && _chuvaSom) { try { _chuvaSom.stop(); } catch (e) { } _chuvaSom = null; }
+    const f = AC.createBufferSource(), g = AC.createGain(); f.buffer = b; f.loop = true; g.gain.value = .018; f.connect(g); g.connect(AC.destination); f.start(); f.vol = g; _chuvaSom = f;
+  } catch (e) { } else if (quer && _chuvaSom && _chuvaSom.vol) _chuvaSom.vol.gain.value = .018 * (chovendo() ? 1 : 1 - estiada());
+  else if (!quer && _chuvaSom) { try { _chuvaSom.stop(); } catch (e) { } _chuvaSom = null; }
 }, 700);
 
 // ---------- frases do tempo ----------
@@ -123,7 +130,7 @@ function falaDoCarro() { const t = tempoAgora(), dia = !isNight(); return t === 
 // lugares ao ar livre: a chuva para na hora certa
 async function chegouComChuva(id) {
   if (!chovendo()) return;
-  if (aoArLivre(id)) { S.secou = S.dia * 3 + parteDoDia(); if (_tempoFixo) _tempoFixo = 'arcoiris'; return void await say('A chuva parou bem na hora! E ainda deixou um arco-íris de presente.', { who: 'PAPALECO' }); }
+  if (aoArLivre(id)) { S.secou = S.dia * 3 + parteDoDia(); _estiou = T; if (_tempoFixo) _tempoFixo = 'arcoiris'; return void await say('A chuva parou bem na hora! E ainda deixou um arco-íris de presente.', { who: 'PAPALECO' }); }
   if (id === 'bar') { sfx('splash'); await say('"A CHUVA!", gritou o Magal da porta, de braços abertos. O bar inteiro riu: era a frase do Biso!', { who: 'MAGAL' }); grant('achuva'); }
 }
 

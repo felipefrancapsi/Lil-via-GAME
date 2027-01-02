@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v242';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v243';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -642,8 +642,19 @@ function ceuCheio(c, t) {
   [[20, .12, .9, .020], [110, .30, 1.3, .012], [190, .08, .7, .028], [250, .52, 1.1, .016], [70, .68, .8, .024], [160, .82, 1, .010], [300, .44, .6, .032]].forEach(([x0, f, k, v]) => nuvemAlta(c, vai(x0, v), Y(f), k, cor, sombra));
   if (noite || fechado) return;
   [[0, .40, .11], [150, .74, .07]].forEach(([x0, f, v], i) => { for (let j = 0; j < 3; j++) { const x = Math.round(vai(x0 + j * 11, v)), y = Y(f) + (j & 1) * 5, a = ((t >> 4) + j + i) & 1; R(c, x - 3, y - a, 3, 1, '#3a5a80'); R(c, x + 1, y - a, 3, 1, '#3a5a80'); R(c, x, y, 1, 1, '#3a5a80'); } });
+  // o clube fica em frente ao aeroporto: ali passa avião, e nada de balão
+  if (mode === 'place' && /^clube/.test(place.bg)) return aviaoPassando(c, t, Y(.34));
   const bx = Math.round(vai(200, .006)), by = Y(.5) + Math.round(Math.sin(t / 60) * 3);
   disc(c, bx, by, 9, 10, '#e8506a'); R(c, bx - 2, by - 10, 4, 20, '#ffd84a'); R(c, bx - 4, by + 10, 1, 5, '#8a6238'); R(c, bx + 3, by + 10, 1, 5, '#8a6238'); R(c, bx - 4, by + 15, 8, 5, '#a8744a');
+}
+// entra por um lado, cruza o céu e some no outro; um tempinho depois vem outro, voltando
+function aviaoPassando(c, t, y) {
+  const VOO = 620, CICLO = 900, n = Math.floor(t / CICLO), f = (t % CICLO) / VOO; if (f > 1) return;
+  const d = n % 2 ? -1 : 1, x = Math.round(d > 0 ? -40 + f * (W + 80) : W + 40 - f * (W + 80)), yy = Math.round(y - f * 10 + (n % 3) * 7);
+  const b = (dx, dy, w, h, cor) => R(c, d > 0 ? x + dx : x - dx - w, yy + dy, w, h, cor);
+  for (let i = 0; i < 12; i++) b(-24 - i * 6, 1, 4, 2, 'rgba(255,255,255,' + (.75 * (1 - i / 12)).toFixed(2) + ')');
+  b(-18, -2, 36, 7, '#f4f6fa'); b(18, -1, 4, 5, '#f4f6fa'); b(22, 1, 2, 2, '#c8ccd8'); b(-18, 3, 36, 2, '#c8ccd8'); b(-18, -10, 5, 9, '#e0404a'); b(-13, -7, 3, 6, '#e0404a'); b(-22, -1, 8, 2, '#a8b0c0');
+  b(-4, 4, 11, 3, '#8a96b0'); b(-8, 7, 9, 2, '#8a96b0'); for (let i = 0; i < 6; i++) b(-9 + i * 4, 0, 2, 2, '#5aa8e8'); b(14, -1, 4, 2, '#3a5a8a'); b(-18, 1, 36, 1, '#e0404a');
 }
 // ninguém na frente de ninguém: separa quem está encavalado e, se a sala lotar, encolhe um pouco todos
 function larguraDe(a) {
@@ -665,6 +676,12 @@ function espacar(lista) {
   ordem.forEach((a, i) => { a.x = Math.max(a.x, borda + larg[i] / 2); borda = a.x + larg[i] / 2 + folga; });
   borda = max;
   for (let i = ordem.length - 1; i >= 0; i--) { const a = ordem[i]; a.x = Math.round(Math.min(a.x, borda - larg[i] / 2)); borda = a.x - larg[i] / 2 - folga; }
+}
+// a boia: a metade de trás antes dela, a da frente depois, com a água mexendo em volta
+function naBoia(c, x, y, frente) {
+  for (let a = 0; a < 6.283; a += .09) { const s = Math.sin(a); if (frente !== s >= -.05) continue; disc(c, Math.round(x + Math.cos(a) * 18), Math.round(y + s * 6), 4, s < -.35 ? 3 : 4, Math.floor((a + .4) / .785) % 2 ? '#f8f8f8' : '#f0506a'); }
+  if (!frente) return;
+  const o = (T >> 4) % 4; [-1, 1].forEach(s => { R(c, x + s * (24 + o) - 3, y + 7, 7, 1, '#bfe8fa'); R(c, x + s * (10 - o) - 4, y + 12, 9, 1, '#8ad0f4'); });
 }
 function drawPlace(c) {
   if (place.actors.length && !place.actors._ok) espacar(place.actors);
@@ -705,7 +722,15 @@ function drawPlace(c) {
     const fant = place.festa && place.festa.tema;
     if (fant !== undefined && fant !== null) po.suit = TEMAS_MES[fant][1][0];
     const pintar = (cc) => { const r = st === 0 || (st === 1 && carregada) ? drawBaby(cc, 0, 0, po) : st === 1 ? drawCrawler(cc, 0, 0, po) : drawGirl(cc, 0, 0, po); if (po.suit && r) drawFantasia(cc, 0, r.top + 2, r.top + r.h * .52, 6, fant, 8); };
-    if (al && al.rot) { const meio = alturaLili(st) / 2; c.save(); c.translate(lx, ly - meio); c.rotate(al.rot); drawSized(c, 0, meio, PSC[st], pintar); c.restore(); }
+    if (place.segura) { const meio = alturaLili(st) / 2; c.save(); c.translate(136, 90 + Math.sin(T / 22)); c.rotate(-1.45); drawSized(c, 0, meio, PSC[st], pintar); c.restore(); }
+    // na boia ela fica dentro da água: só aparece da cintura para cima, com o aro por trás e pela frente
+    else if (place.bg === 'piscina' || (place.boia && ['clube_piscina', 'laranjais'].includes(place.bg) && esc === null)) {
+      const dm = DIMS[st] || { leg: 4, torso: 8 }, bx = al ? al.x : place.lx, by = (place.bg === 'piscina' ? 83 : 72) + ((T >> 4) & 1), pe = by + 2 * (dm.leg + 2 + Math.floor(dm.torso * 0.4)) - 2;
+      naBoia(c, bx, by, false);
+      c.save(); c.beginPath(); c.rect(0, -EX, W, EX + by + 3); c.clip(); drawSized(c, bx, pe, PSC[st] * (place.actors._k || 1), pintar); c.restore();
+      naBoia(c, bx, by, true);
+    }
+    else if (al && al.rot) { const meio = alturaLili(st) / 2; c.save(); c.translate(lx, ly - meio); c.rotate(al.rot); drawSized(c, 0, meio, PSC[st], pintar); c.restore(); }
     else { if (!SEM_CHAO.includes(place.bg) && ly > 100) sombra(c, lx, 108, 7 * PSC[st]); drawSized(c, lx, ly, PSC[st] * (place.actors._k || 1), pintar); }
     if (al) drawAnimFx(c, st);
     else {   // fora de casa também aparece por que ela está chorando
@@ -721,14 +746,17 @@ function drawPlace(c) {
     }
     if (place.brinde && place.bg !== 'carro') { const pulo = Math.abs(Math.sin(T / 9)) * 14, bx = al ? al.x : place.lx, by = al ? al.y : 108; drawPresente(c, place.brinde, bx + (bx > 200 ? -16 : 16), by - (place.brinde === 'sapinho' ? 6 + pulo : 4)); }
     if (place.bg === 'carro' && place.novos) place.novos.slice(0, 6).forEach((id, i) => drawPresente(c, id, i % 2 ? 160 + (i >> 1) * 16 : 80 - (i >> 1) * 16, 106));
-    if (['clube_piscina', 'laranjais'].includes(place.bg) && place.boia && !place.borda) { const dm = DIMS[st] || { leg: 4, torso: 8 }; big(c, 'float', lx - 16, ly - 2 * (dm.leg + 2 + Math.floor(dm.torso * 0.4)) - 12, 4); }
     if (place.curativo && place.bg === 'hospital') { R(c, place.lx + 6, 108 - PSC[st] * 9, 7, 3, '#f2c090'); R(c, place.lx + 8, 108 - PSC[st] * 9, 3, 3, '#fff'); }
     if (place.pans) { c.drawImage(ICON.pan, place.lx - 30, 94 + ((T >> 3) & 1) * 2, 16, 16); c.drawImage(ICON.pan, place.lx + 16, 94 + ((T >> 3) & 1 ? 0 : 2), 16, 16); }
   }
   if (typeof drawFesta === 'function') drawFesta(c);
   if (place.bg === 'piscina') {   // a água na cintura, e a boia boiando em cima dela
     R(c, 0, 90, 240, 22, 'rgba(58,168,216,.55)'); for (let x = (T >> 3) % 16; x < 240; x += 16) R(c, x, 90, 8, 1, '#c8f0fc');
-    if (!place.hideLili && !place.borda) { const x = Math.round(place.lx), y = 90 + ((T >> 4) & 1); for (let i = 0; i < 56; i++) { const a = i / 56 * 6.283, s = Math.sin(a); R(c, Math.round(x + Math.cos(a) * 19) - 2, Math.round(y + s * 5) - 2, 5, s < -.35 ? 2 : 5, ((i / 7) | 0) % 2 ? '#ffffff' : '#f0506a'); } }
+    if (place.segura) {   // os dois braços da professora por baixo das costas e das pernas
+      const y = 96 + Math.round(Math.sin(T / 22));
+      [[100, 126], [96, 152]].forEach(([de, ate]) => { for (let i = 0; i <= 20; i++) { const u = i / 20; R(c, Math.round(de + (ate - de) * u) - 2, Math.round(80 + (y - 80) * Math.min(1, u * 1.6)) - 2, 5, 5, '#d8a684'); } R(c, ate - 3, y - 3, 8, 5, '#e9b894'); });
+      for (let i = 0; i < 5; i++) R(c, 112 + i * 14 + ((T >> 4) % 3), y + 5 + (i % 2) * 3, 10, 1, '#c8f0fc');
+    }
   }
   if (place.borda) naBorda(c);
   c.restore();
@@ -1850,6 +1878,9 @@ function render() {
   else if (mode === 'nasceu') drawNascimento(c);
   else if (mode === 'mapa') drawViagem(c);
   else if (mode === 'place') drawPlace(c);
+  const alto = EX && (mode === 'place' || mode === 'home') && !(overlay && overlay.cheia) ? lerOAlto(c) : null;   // lido antes do escurecer
+  // lugar fechado tem parede; ao ar livre (e a casa, quando a cena é de céu) tem céu
+  const dentro = !!alto && (mode === 'place' ? !(aoArLivre(place.bg) || place.bg === 'carro' || /^ch_/.test(place.bg) || CEU_ALTO[place.bg]) : !alto.ceu);
   let porCima = false;
   if (overlay) { if (EX && !overlay.cheia && mode !== 'mapa' && mode !== 'town') porCima = desenharPorCima(c); else overlay(c); }
   if (mode === 'home' && !overlay) { drawVisita(c); drawMao(c); }
@@ -1857,8 +1888,11 @@ function render() {
   drawFx(c);
   let veu = 0;   // o escurecer do fim do dia: vale para a cena e para o céu de cima, senão aparece uma emenda
   if (mode !== 'title' && mode !== 'nasceu' && !(overlay && overlay.cheia)) { const h = horaAgora(), a = veu = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) { const rua = mode === 'mapa' || mode === 'town'; R(c, 0, rua ? -EX : 0, W, rua ? EX + (mode === 'town' ? 160 : 112) : 112, 'rgba(24,20,70,' + a + ')'); } }
-  if (porCima) c.drawImage(c.canvas, 0, EX, W, 1, 0, -EX, W, EX);
+  if (porCima) R(c, 0, -EX, W, EX, _rgb(_maiorCor(c.getImageData(0, EX, W, 1).data, 1)));
+  else if (dentro) { paredeAlta(c, alto.parede, alto.topo, alto.faixa); if (veu) R(c, 0, -EX, W, EX, 'rgba(24,20,70,' + veu + ')'); }
+  else if (mode === 'place' && alto && place.bg !== 'carro') { if (CEU_ALTO[place.bg]) { c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); ceuCheio(c, T); CEU_ALTO[place.bg](c, T); } else ceuDoLugar(c, alto); if (aoArLivre(place.bg)) drawTempoRua(c, 0, -EX, W, EX, !CEU_ALTO[place.bg]); if (veu) R(c, 0, -EX, W, EX, 'rgba(24,20,70,' + veu + ')'); }
   else if (EX && !(overlay && overlay.cheia)) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') { /* a cidade também */ } else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') { c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); if (aoArLivre(place.bg) && place.bg !== 'carro') ceuCheio(c, T); if (CEU_ALTO[place.bg]) CEU_ALTO[place.bg](c, T); if (aoArLivre(place.bg)) drawTempoRua(c, 0, -EX, W, EX); if (veu) R(c, 0, -EX, W, EX, 'rgba(24,20,70,' + veu + ')'); } else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
+  if (EX && mode !== 'mapa' && mode !== 'town' && mode !== 'title') semBlocoLiso(c);
   if (mode === 'title' && !overlay && EX) { estrelasDoAlto(c); nomeDoJogo(c, -Math.round(EX * .5)); }
   if (mode === 'place' && !overlay) desenhaPlacas(c);
   if (mode === 'home' && !A.nopanel && EX >= 70 && !(overlay && overlay.cheia)) { c.save(); c.translate(0, -68); drawPanel(c); c.restore(); }

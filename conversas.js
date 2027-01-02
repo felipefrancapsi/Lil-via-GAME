@@ -163,12 +163,13 @@ async function videochamada(who, ligaramPraCa) {
   }
   let toca = true; const cor = pick(['#cfe6f6', '#f6dce6', '#dcf0d4', '#f8ecc8', '#e4dcf6']);
   overlay = c => {
-    R(c, 0, -EX, W, EX + 112, '#241c4e'); R(c, 42, 2, 156, 108, '#101018'); R(c, 46, 6, 148, 100, toca ? '#2a3a5a' : cor);
-    if (toca) { centro(c, ligaramPraCa ? QUEM[who][1] + ' está ligando...' : 'Chamando ' + QUEM[who][1] + '...', 12, '#ffffff'); c.save(); c.beginPath(); c.rect(46, 34, 148, 72); c.clip(); retrato(c, ID_DE[who], 120, vovo() ? 176 : 118, vovo() ? 3.4 : 1.8); c.restore(); for (let i = 0; i < 3; i++) disc(c, 104 + i * 16, 28, 4, 4, ((T >> 4) % 3) === i ? '#5ad07a' : '#4a5a7a'); return; }
-    R(c, 46, 92, 148, 14, 'rgba(0,0,0,.10)'); c.save(); c.beginPath(); c.rect(46, 6, 148, 100); c.clip(); retrato(c, ID_DE[who], 106, vovo() ? 178 : 118, vovo() ? 4 : 2.1); c.restore();
-    R(c, 158, 10, 32, 36, '#ffffff'); R(c, 159, 11, 30, 34, '#f8dce8'); c.save(); c.beginPath(); c.rect(159, 11, 30, 34); c.clip(); const st = curStage(), o = { stage: st, t: T, mood: 'happy', bow: S.bow, hair: S.hair };
+    const A = -EX;   // o celular da ligação ocupa a tela inteira, até o alto
+    R(c, 0, A, W, EX + 112, '#241c4e'); R(c, 16, A + 2, 208, EX + 108, '#101018'); R(c, 20, A + 6, 200, EX + 100, toca ? '#2a3a5a' : cor);
+    if (toca) { centro(c, ligaramPraCa ? QUEM[who][1] + ' está ligando...' : 'Chamando ' + QUEM[who][1] + '...', A + 14, '#ffffff'); c.save(); c.beginPath(); c.rect(20, A + 36, 200, EX + 70); c.clip(); retrato(c, ID_DE[who], 120, vovo() ? 176 : 118, (vovo() ? 3.4 : 1.8) + EX / 90); c.restore(); for (let i = 0; i < 3; i++) disc(c, 104 + i * 16, A + 30, 4, 4, ((T >> 4) % 3) === i ? '#5ad07a' : '#4a5a7a'); return; }
+    R(c, 20, 92, 200, 14, 'rgba(0,0,0,.10)'); c.save(); c.beginPath(); c.rect(20, A + 6, 200, EX + 100); c.clip(); retrato(c, ID_DE[who], 106, vovo() ? 178 : 118, (vovo() ? 4 : 2.1) + EX / 70); c.restore();
+    c.save(); c.translate(26, A); R(c, 158, 10, 32, 36, '#ffffff'); R(c, 159, 11, 30, 34, '#f8dce8'); c.save(); c.beginPath(); c.rect(159, 11, 30, 34); c.clip(); const st = curStage(), o = { stage: st, t: T, mood: 'happy', bow: S.bow, hair: S.hair };
     drawSized(c, 174, st < 2 ? 46 : 62, 1, cc => { if (st === 0) drawBaby(cc, 0, 0, o); else if (st === 1) drawCrawler(cc, 0, 0, o); else drawGirl(cc, 0, 0, o); }); c.restore();
-    disc(c, 54, 14, 3, 3, (T >> 5) & 1 ? '#e84a4a' : '#8a2a2a');
+    c.restore(); disc(c, 30, A + 14, 3, 3, (T >> 5) & 1 ? '#e84a4a' : '#8a2a2a');
   };
   overlay.cheia = true;   // a ligação ocupa a tela: sem as barrinhas por cima
   try {
