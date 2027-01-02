@@ -332,3 +332,7 @@ Troquei a lâmpada, arrumei o portão e fiz o café. Agora eu mereço: bora, pes
 Perguntaram que horas são. Eu falei: hora de... bora, pescar?`);
 maisFalas('GUILHERME', `Hoje eu treinei no clube de manhã e no Petrous de tarde. O espelho de lá estava com saudade.
 Me perguntaram do que eu mais gosto em mim. Pedi duas horas para responder.`);
+
+// os jovens da família: rosto mais jovem
+['maciel', 'thamirez', 'bruno', 'edinho', 'guilherme', 'isabela', 'nany'].forEach(id => { if (PEOPLE[id]) PEOPLE[id].jovem = true; });
+if (PEOPLE.bruno) PEOPLE.bruno.beard = 'rala';

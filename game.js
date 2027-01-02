@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v230';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v231';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -551,7 +551,7 @@ const PEOPLE = {
   thamirez: { skin: '#f3d3ba', hair: '#141016', style: 'long', top: '#f0a0b8', skirt: true, bottom: '#2a5f86', apron: '#fff8e8', shades: true, prop: 'cake', nm: 'TITIA THAMIREZ', wide: true, sz: 0.98 },
   bruno: { skin: '#cd9a72', hair: '#1a1210', style: 'cacho', beard: 'cheia', colar: true, top: '#2a5f86', bottom: '#23252f', shoe: '#e8e8ec', sz: 1.12, wide: true, nm: 'TIO BRUNO', wave: true },
   nany: { skin: '#eac4a4', hair: '#1c1214', style: 'ondas', top: '#9a8f62', gola: 'v', bottom: '#4a4a68', apron: '#f2e2dc', prop: 'acai', nm: 'TIA NANY' },
-  maciel: { skin: '#dba684', hair: '#4a4444', style: 'topete', top: '#d2e8da', gola: 'camisa', bottom: '#4a4a78', nm: 'TIO MACIEL', wave: true, sz: 1.06 },
+  maciel: { skin: '#dba684', hair: '#241812', style: 'topete', top: '#1e1e26', gola: 'camisa', golaCor: '#5a5a6c', ml: true, bottom: '#5a6a9a', nm: 'TIO MACIEL', wave: true, sz: 1.06 },
   jhow: { skin: '#d8a07a', hair: '#1c1412', style: 'short', top: '#8c9a98', bottom: '#3a4a68', glasses: true, beard: 'rala', wave: true, nm: 'PADRINHO JHOW', sz: 1.1, broad: true },
   marina: { skin: '#f3d3ba', hair: '#2a1a16', style: 'bob', top: '#5a3a30', gola: 'v', bottom: '#4a4a68', glasses: '#b8a8a4', wave: true, nm: 'MADRINHA MARINA', sz: 0.92, cheinha: true },
   nana: { skin: '#e8bf9c', hair: '#1c1418', style: 'long', top: '#f6f6fa', ml: true, gola: 'camisa', cracha: true, bottom: '#2e3450', wave: true, nm: 'MADRINHA NANÁ', sz: 0.92 },

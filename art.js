@@ -437,7 +437,7 @@ function drawPerson(c, cx, fy, o) {
   if (!o.swim && !o.coat && !o.hp && !o.regata) {
     if (o.gola === 'polo') { R(c, cx - 4, torsoTop, 3, 2, toL); R(c, cx + 1, torsoTop, 3, 2, toL); R(c, cx - 1, torsoTop, 2, 2, skin); R(c, cx, torsoTop + 2, 1, 4, toS); R(c, cx, torsoTop + 4, 1, 1, '#ffffff'); }
     else if (o.gola === 'sueter') { /* a gola de outra cor vem depois do rosto */ }
-    else if (o.gola === 'camisa') { R(c, cx - 4, torsoTop, 3, 2, toL); R(c, cx + 1, torsoTop, 3, 2, toL); R(c, cx - 1, torsoTop, 2, 3, skin); R(c, cx, torsoTop + 3, 1, d.torso - 3, toS); [5, 8, 11].forEach(y => R(c, cx, torsoTop + y, 1, 1, tom(top, top[1] > 'a' ? .6 : 1.5))); }
+    else if (o.gola === 'camisa') { const g = o.golaCor || toL; R(c, cx - 4, torsoTop, 3, 2, g); R(c, cx + 1, torsoTop, 3, 2, g); R(c, cx - 1, torsoTop, 2, 3, skin); R(c, cx, torsoTop + 3, 1, d.torso - 3, toS); [5, 8, 11].forEach(y => R(c, cx, torsoTop + y, 1, 1, tom(top, top[1] > 'a' ? .6 : 1.5))); }
     else if (o.gola === 'v') { R(c, cx - 3, torsoTop, 6, 1, skin); R(c, cx - 2, torsoTop + 1, 4, 1, skin); R(c, cx - 1, torsoTop + 2, 2, 2, skin); }
     else if (o.gola === 'ombro') { for (let i = 0; i < 5; i++) R(c, cx + 1 - i, torsoTop + i, 6 + (i > 2 ? -2 : 0) - (i > 3 ? 2 : 0), 1, i < 4 ? skin : top); }
     else if (o.gola === 'alta') R(c, cx - 3, torsoTop - 2, 6, 3, toL);
@@ -503,7 +503,7 @@ function drawPerson(c, cx, fy, o) {
   if (kid && o.bow && hs !== 'pigtailsL') { R(c, hl + 9, hy - 1, 2, 3, o.bow); R(c, hl + 12, hy - 1, 2, 3, o.bow); R(c, hl + 11, hy, 1, 1, tom(o.bow, .75)); }
   // rosto
   const ey = hy + 7, sob = hs === 'bald' && !o.clown ? tom(hair, .8) : mistura(skin, hair, .85);
-  if (!kid && (!fem || hs === 'bun')) { const sy = o.sobAlta ? 4 : 3; R(c, cx - 5, ey - sy, 3, 1, sob); R(c, cx + 2, ey - sy, 3, 1, sob); }
+  if (!kid && !o.jovem && (!fem || hs === 'bun')) { const sy = o.sobAlta ? 4 : 3; R(c, cx - 5, ey - sy, 3, 1, sob); R(c, cx + 2, ey - sy, 3, 1, sob); }
   // todo mundo pisca, cada um na sua hora (em retrato parado, com t = 0, os olhos ficam abertos)
   if (t && (t + Math.round(o.ph || 0) * 13) % 190 < 11) [cx - 4, cx + 2].forEach(x => { R(c, x - (x < cx ? 1 : 0), ey, 3, 1, P.eye); });
   else {
@@ -512,7 +512,8 @@ function drawPerson(c, cx, fy, o) {
     if (o.olhos) [cx - 4, cx + 2].forEach(x => { R(c, x, ey, 2, 2, o.olhos); R(c, x + 1, ey, 1, 1, tom(o.olhos, .55)); R(c, x, ey - 1, 2, 1, tom(o.olhos, .4)); R(c, x, ey - 1, 1, 1, '#ffffff'); });
   }
   if (fem) { R(c, cx - 5, ey - 1, 1, 1, P.eye); R(c, cx + 4, ey - 1, 1, 1, P.eye); }
-  R(c, cx, ey + 2, 1, 1, skS); if (!kid) R(c, cx - 1, ey + 2, 1, 1, skS);
+  R(c, cx, ey + 2, 1, 1, skS); if (!kid && !o.jovem) R(c, cx - 1, ey + 2, 1, 1, skS);
+  if (o.jovem && !(t && (t + Math.round(o.ph || 0) * 13) % 190 < 11)) { R(c, cx - 4, ey, 1, 1, '#fff'); R(c, cx + 2, ey, 1, 1, '#fff'); const corado = mistura(skin, '#f0707a', .55); R(c, cx - 6, ey + 2, 2, 1, corado); R(c, cx + 4, ey + 2, 2, 1, corado); }   // cara de jovem: olho brilhante e bochecha corada
   const blush = mistura(skin, '#f0707a', o.beard ? .25 : .45); R(c, cx - 6, ey + 3, 2, 1, blush); R(c, cx + 4, ey + 3, 2, 1, blush);
   const boca = fem && !kid ? '#b8404c' : P.mouth;
   const sorriso = () => { if (o.triste) { R(c, cx - 2, ey + 3, 4, 1, boca); R(c, cx - 3, ey + 4, 1, 1, boca); R(c, cx + 2, ey + 4, 1, 1, boca); R(c, cx - 4, ey + 2, 1, 2, '#8ad0f4'); } else if (kid) { R(c, cx - 2, ey + 3, 1, 1, boca); R(c, cx + 1, ey + 3, 1, 1, boca); R(c, cx - 1, ey + 4, 2, 1, boca); } else { R(c, cx - 3, ey + 3, 1, 1, boca); R(c, cx + 2, ey + 3, 1, 1, boca); R(c, cx - 2, ey + 3, 4, 1, '#ffffff'); R(c, cx - 2, ey + 4, 4, 1, boca); } };
