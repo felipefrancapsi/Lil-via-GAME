@@ -16,6 +16,26 @@ const SAUDADES = {
   bionda: { nome: 'Bisavó Bionda', n: ['BISAVÓ', 'BIONDA'], a: { skin: '#eac4a6', hair: '#f6f4f2', style: 'curto', top: '#9a86c0', gola: 'v', brinco: '#fffaf0', bottom: '#5a4a6a' },
     diz: ['Esta é a sua bisavó Bionda, filha, de cabelinho branco.', 'Bisavó Bionda, a sua bisneta veio te visitar!'] }
 };
+// as histórias contadas pelo Papaleco, com o que ele mesmo contou de cada um
+const HISTORIAS_SAUDADE = {
+  maria: ['Filha, essa é a minha avó Maria, a sua bisavó. Ela me criou junto com a minha mãe.', 'Para mim ela foi como uma mãe. Cuidou de mim de pertinho.', 'Ela era divertida, Lilívia. E muito amorosa. Casa com ela nunca era sem graça.', 'Se ela te pegasse no colo, ia ser risada e carinho o dia inteiro.'],
+  wilson: ['Esse é o meu avô Wilson, o seu bisavô. Um homem muito trabalhador.', 'Ele se dedicava à família. Trabalhava para não faltar nada em casa.', 'Era bravo, viu? Mas comigo... comigo ele deixava fazer de tudo!', 'Me mimou que só. Aposto que você ia mandar nele direitinho.'],
+  ademir: ['Esse é o Ademir, o seu avô. O meu pai biológico, filha.', 'Ele era vendedor e cantor. Foi dele que eu puxei o dom de cantar.', 'Era engraçado demais e adorava contar piada.', 'Toda vez que eu canto para você dormir, tem um pouquinho dele na minha voz.'],
+  adenilson: ['Esse é o Adenilson, o seu avô. Meu querido e amado pai.', 'Ele me adotou, me criou como filho e me deu o sobrenome dele.', 'Era caminhoneiro, filha. Conhecia estrada como ninguém.', 'Engraçado e de alto astral! Perto dele não tinha tristeza que durasse.']
+};
+// um gesto que é a cara de cada um
+const GESTOS_SAUDADE = {
+  maria: ['Dar um abraço', 'heart', ['A Lilívia abraçou a pedra bem apertado, como quem abraça uma bisa.', 'Um abraço para quem foi como mãe do Papaleco. Ele ficou com os olhos cheios d\'água e sorriu.']],
+  wilson: ['Fazer uma manha', 'star', ['A Lilívia fez aquela carinha de manha. O bisavô Wilson ia deixar fazer tudo!', 'Ela fez charme e o Papaleco riu: "Com essa carinha, o vô não ia aguentar."']],
+  ademir: ['Cantar para ele', 'note', ['O Papaleco cantou baixinho e a Lilívia acompanhou: "aaa, ooo!"', 'O Papaleco soltou a voz, a voz que puxou do pai. A Lilívia bateu as mãozinhas.']],
+  adenilson: ['Buzinar de caminhão', 'note', ['"Fom, fooom!" O Papaleco buzinou como caminhão e a Lilívia caiu na risada.', 'Ela puxou a cordinha de faz de conta: "fooom!" O vô caminhoneiro ia adorar.']]
+};
+async function historiaDaSaudade(id) { for (const f of HISTORIAS_SAUDADE[id]) await pap(f); add({ carinho: 12 }); burst('heart', 4, 120, 34); }
+async function gestoDaSaudade(id) {
+  const [, icone, falas] = GESTOS_SAUDADE[id];
+  if (icone === 'note') [392, 440, 523, 440, 523].forEach((f, k) => tone(f, .4, 'triangle', .04, k * .28)); else sfx('heart');
+  burst(icone, 6, 120, 40); add({ carinho: 14, diversao: 6 }); await say(sortear('gesto:' + id, falas));
+}
 const CEMITERIOS = { cemiterio: ['maria', 'wilson', 'ademir', 'adenilson', 'biso'], cemiterio_fr: ['marcao', 'bionda'] };
 const FLORES = [['Brancas', '#ffffff', 'brancas'], ['Amarelas', '#f8d040', 'amarelas'], ['Cor-de-rosa', '#f48ab8', 'cor-de-rosa'], ['Vermelhas', '#e0404a', 'vermelhas']];
 const cuidado = id => { const g = S.saudade || (S.saudade = {}); return g[id] || (g[id] = {}); };   // flor e vela de cada um
@@ -102,11 +122,15 @@ async function visitarSaudade(id) {
   const q = SAUDADES[id], de = { bg: place.bg };
   await fadeTo(1); place.saudade = id; place.bg = 'tumulo'; place.anim = null; place.actors = [actor('papaleco', 32)]; place.lx = 206; await fadeTo(0);
   try {
-    await pap(sortear('sau:' + id, q.diz));
+    const g = cuidado(id);   // na primeira visita do dia o Papaleco conta a história inteira
+    if (HISTORIAS_SAUDADE[id] && g.contou !== S.dia) { g.contou = S.dia; await historiaDaSaudade(id); }
+    else await pap(HISTORIAS_SAUDADE[id] ? sortear('saumais:' + id, HISTORIAS_SAUDADE[id]) : sortear('sau:' + id, q.diz));
     for (let sel = 0; ;) {
-      const i = await choose(['Levar flores', velaAcesa(id) ? 'Ver a velinha' : 'Acender velinha', 'Fazer uma oração', 'Contar novidade', 'Mandar beijo', 'Voltar ao jardim'], { cols: 2, start: sel, prompt: q.nome });
-      if (i < 0 || i > 4) break;
-      sel = i; await [levarFlores, acenderVelinha, oracaoDaSaudade, contarNovidade, beijoDaSaudade][i](id);
+      const ops = [['Levar flores', levarFlores], [velaAcesa(id) ? 'Ver a velinha' : 'Acender velinha', acenderVelinha], ['Fazer uma oração', oracaoDaSaudade], ['Contar novidade', contarNovidade], ['Mandar beijo', beijoDaSaudade]]
+        .concat(HISTORIAS_SAUDADE[id] ? [['Ouvir a história', historiaDaSaudade]] : [], GESTOS_SAUDADE[id] ? [[GESTOS_SAUDADE[id][0], gestoDaSaudade]] : []);
+      const i = await choose(ops.map(x => x[0]).concat('Voltar ao jardim'), { cols: 2, start: sel, prompt: q.nome });
+      if (i < 0 || i >= ops.length) break;
+      sel = i; await ops[i][1](id);
       grant('saudade'); await flushAch(); save();
     }
   } finally { await fadeTo(1); place.bg = de.bg; place.anim = null; naEntrada(); await fadeTo(0); }
