@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v244';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v245';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -639,7 +639,7 @@ function ceuCheio(c, t) {
     if (noite) { disc(c, sx, sy, 10, 10, '#f4f0d0'); disc(c, sx + 4, sy - 3, 8, 8, 'rgba(40,40,90,.9)'); }
     else { disc(c, sx, sy, 15, 15, 'rgba(255,240,150,.4)'); disc(c, sx, sy, 10, 10, '#ffd84a'); disc(c, sx - 2, sy - 2, 5, 5, '#ffee90'); } }
   const cor = noite ? 'rgba(190,196,230,.55)' : fechado ? '#d8dce4' : '#ffffff', sombra = noite ? 'rgba(130,140,190,.45)' : fechado ? '#b8bcc8' : '#d4ecfc';
-  [[20, .12, .9, .020], [110, .30, 1.3, .012], [190, .08, .7, .028], [250, .52, 1.1, .016], [70, .68, .8, .024], [160, .82, 1, .010], [300, .44, .6, .032]].forEach(([x0, f, k, v]) => nuvemAlta(c, vai(x0, v), Y(f), k, cor, sombra));
+  [[140, .20, .9, .010], [40, .44, 1, .014], [215, .36, .7, .022], [20, .12, .9, .020], [110, .30, 1.3, .012], [190, .08, .7, .028], [250, .52, 1.1, .016], [70, .68, .8, .024], [160, .82, 1, .010], [300, .44, .6, .032]].forEach(([x0, f, k, v]) => nuvemAlta(c, vai(x0, v), Y(f), k, cor, sombra));
   if (noite || fechado) return;
   [[0, .40, .11], [150, .74, .07]].forEach(([x0, f, v], i) => { for (let j = 0; j < 3; j++) { const x = Math.round(vai(x0 + j * 11, v)), y = Y(f) + (j & 1) * 5, a = ((t >> 4) + j + i) & 1; R(c, x - 3, y - a, 3, 1, '#3a5a80'); R(c, x + 1, y - a, 3, 1, '#3a5a80'); R(c, x, y, 1, 1, '#3a5a80'); } });
   // o clube fica em frente ao aeroporto: ali passa avião, e nada de balão
