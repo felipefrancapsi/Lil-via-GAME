@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v211';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v212';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1152,7 +1152,7 @@ async function brincar(k) {
   if (k === 'meus') { await meusBrinquedos(); return; }
   if (k === 'tummy') { await tummyTime(); return; }
   if (k === 'contraste') { await contraste(); return; }
-  if (k === 'j') { const op = [['Cadê? Achou!', 'esconde'], ['Estourar bolhas', 'bolhas'], ['Cosquinha', 'cosquinha'], ['No ritmo', 'ritmo']].concat(ageM() >= 12 ? [['Pega-pega', 'pega']] : []), i = await choose(op.map(x => x[0]).concat(['Voltar']), { cols: 2, prompt: 'Jogar o quê?' }); if (i < 0 || i >= op.length) return; passar(20); const n = await jogarTipo(op[i][1]); burst('heart', 5, 150, 70); await say(sortear('fimjogo', ['Que farra! A Lilívia não parava de rir.', 'Mais uma? Ela topa todas!', 'Ufa! Hora de respirar... e brincar de novo.', 'A casa ficou cheia de risada.', 'Foi o melhor pedaço da tarde!', 'Ela pediu bis com o olhar.']) + (n ? '  (' + n + (n === 1 ? ' ponto)' : ' pontos)') : '')); return; }
+  if (k === 'j') { const op = [['Cadê? Achou!', 'esconde'], ['Estourar bolhas', 'bolhas'], ['Cosquinha', 'cosquinha'], ['No ritmo', 'ritmo']].concat(ageM() >= 18 ? [['Pega-pega', 'pega']] : []), i = await choose(op.map(x => x[0]).concat(['Voltar']), { cols: 2, prompt: 'Jogar o quê?' }); if (i < 0 || i >= op.length) return; passar(20); const n = await jogarTipo(op[i][1]); burst('heart', 5, 150, 70); await say(sortear('fimjogo', ['Que farra! A Lilívia não parava de rir.', 'Mais uma? Ela topa todas!', 'Ufa! Hora de respirar... e brincar de novo.', 'A casa ficou cheia de risada.', 'Foi o melhor pedaço da tarde!', 'Ela pediu bis com o olhar.']) + (n ? '  (' + n + (n === 1 ? ' ponto)' : ' pontos)') : '')); return; }
   passar(30); if (k === 'livro') { marcar('leitura'); marcar('historia'); }
   if (k === 'danca' || k === 'bola' || k === 'radio') marcar(k);
   if (k === 'livro') {

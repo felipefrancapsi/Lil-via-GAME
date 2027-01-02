@@ -154,7 +154,7 @@ Object.entries(CIDADES).forEach(([cid, k]) => {
 async function noPonto(l) {
   const p = { t: l.curto, who: '', semExtras: true, a: l.acoes }; let sel = 0; place.anim = null; place.aconteceu = false; await imprevisto(true);
   for (; ;) {
-    const ajuda = socorro(), lista = ajuda.concat(l.acoes), i = await choose(lista.map(x => x[0]).concat(['Tirar foto', 'Ir embora']), { cols: 2, start: ajuda.length ? 0 : sel, prompt: avisoSocorro(ajuda) || l.nome });
+    const ajuda = socorro(), lista = ajuda.concat(l.acoes.filter(a => naIdade(a))), i = await choose(lista.map(x => x[0]).concat(['Tirar foto', 'Ir embora']), { cols: 2, start: ajuda.length ? 0 : sel, prompt: avisoSocorro(ajuda) || l.nome });
     if (i < 0 || i > lista.length) return;
     if (i === lista.length) { await tirarFoto(); await flushAch(); await conferirDesejo(); continue; }
     if (i < ajuda.length) { await ajuda[i][1](); continue; }

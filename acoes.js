@@ -257,10 +257,20 @@ const MAIS_ACOES = {
     ['Desenhar o céu', 'Desenharam o céu inteiro, com uma lua sorrindo.', 'S', '', 2],
   ],
 };
+// brincadeira que pede andar, correr ou pular só aparece quando ela já tem idade (fica guardada até lá)
+const IDADE_DA_BRINCADEIRA = [[36, /^Pular corda/], [24, /triciclo|^Escalar/], [18, /^(Correr|Pega-pega|Pular|Chutar|Subir (?!na balança)|Escorregar)/], [12, /^(Caminhar|Andar de fininho)/]];
+const AMIGOS_DE_ESCONDER = ['PÉROLA', 'ANINHA', 'DUDINHA'];
+function naIdade(a, who = '') {
+  if (a[0] === 'Cadê? Achou!' && AMIGOS_DE_ESCONDER.includes(who) && ageM() < 12) return false;
+  if (a[0] === 'Dar a mão' && who === 'PÉROLA' && ageM() < 12) return false;
+  const r = IDADE_DA_BRINCADEIRA.find(x => x[1].test(a[0]));
+  return !r || ageM() >= r[0];
+}
 // opções da vez: a principal e os minijogos ficam; o resto se alterna a cada mês de vida
 function acoesDaVez(p) {
+  p = Object.assign({}, p, { a: p.a.filter(x => naIdade(x, p.who)) });
   const fixas = p.a.filter((x, k) => k === 0 || typeof x[1] === 'function');
-  const extras = (p.semExtras ? [] : MAIS_ACOES[p.who] || []).filter(x => curStage() >= (x[4] || 0) && !p.a.some(y => y[0] === x[0]));
+  const extras = (p.semExtras ? [] : MAIS_ACOES[p.who] || []).filter(x => curStage() >= (x[4] || 0) && naIdade(x, p.who) && !p.a.some(y => y[0] === x[0]));
   const roda = p.a.filter(x => !fixas.includes(x)).concat(extras);
   if (!roda.length) return fixas;
   const n = Math.min(roda.length, Math.max(2, 6 - fixas.length)), ini = (mesAtual() * n) % roda.length;
