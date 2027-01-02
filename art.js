@@ -504,9 +504,13 @@ function drawPerson(c, cx, fy, o) {
   // rosto
   const ey = hy + 7, sob = hs === 'bald' && !o.clown ? tom(hair, .8) : mistura(skin, hair, .85);
   if (!kid && (!fem || hs === 'bun')) { const sy = o.sobAlta ? 4 : 3; R(c, cx - 5, ey - sy, 3, 1, sob); R(c, cx + 2, ey - sy, 3, 1, sob); }
-  if (o.puxado) { const canto = mistura(skin, P.eye, .6); R(c, cx - 4, ey, 3, 2, P.eye); R(c, cx + 1, ey, 3, 2, P.eye); R(c, cx - 5, ey - 1, 1, 1, canto); R(c, cx + 4, ey - 1, 1, 1, canto); R(c, cx - 3, ey, 1, 1, '#fff'); R(c, cx + 2, ey, 1, 1, '#fff'); }
-  else { R(c, cx - 4, ey - 1, 2, 3, P.eye); R(c, cx + 2, ey - 1, 2, 3, P.eye); R(c, cx - 4, ey - 1, 1, 1, '#fff'); R(c, cx + 2, ey - 1, 1, 1, '#fff'); R(c, cx - 3, ey + 1, 1, 1, '#5a3420'); R(c, cx + 3, ey + 1, 1, 1, '#5a3420'); }
-  if (o.olhos) [cx - 4, cx + 2].forEach(x => { R(c, x, ey, 2, 2, o.olhos); R(c, x + 1, ey, 1, 1, tom(o.olhos, .55)); R(c, x, ey - 1, 2, 1, tom(o.olhos, .4)); R(c, x, ey - 1, 1, 1, '#ffffff'); });
+  // todo mundo pisca, cada um na sua hora (em retrato parado, com t = 0, os olhos ficam abertos)
+  if (t && (t + Math.round(o.ph || 0) * 13) % 190 < 11) [cx - 4, cx + 2].forEach(x => { R(c, x - (x < cx ? 1 : 0), ey, 3, 1, P.eye); });
+  else {
+    if (o.puxado) { const canto = mistura(skin, P.eye, .6); R(c, cx - 4, ey, 3, 2, P.eye); R(c, cx + 1, ey, 3, 2, P.eye); R(c, cx - 5, ey - 1, 1, 1, canto); R(c, cx + 4, ey - 1, 1, 1, canto); R(c, cx - 3, ey, 1, 1, '#fff'); R(c, cx + 2, ey, 1, 1, '#fff'); }
+    else { R(c, cx - 4, ey - 1, 2, 3, P.eye); R(c, cx + 2, ey - 1, 2, 3, P.eye); R(c, cx - 4, ey - 1, 1, 1, '#fff'); R(c, cx + 2, ey - 1, 1, 1, '#fff'); R(c, cx - 3, ey + 1, 1, 1, '#5a3420'); R(c, cx + 3, ey + 1, 1, 1, '#5a3420'); }
+    if (o.olhos) [cx - 4, cx + 2].forEach(x => { R(c, x, ey, 2, 2, o.olhos); R(c, x + 1, ey, 1, 1, tom(o.olhos, .55)); R(c, x, ey - 1, 2, 1, tom(o.olhos, .4)); R(c, x, ey - 1, 1, 1, '#ffffff'); });
+  }
   if (fem) { R(c, cx - 5, ey - 1, 1, 1, P.eye); R(c, cx + 4, ey - 1, 1, 1, P.eye); }
   R(c, cx, ey + 2, 1, 1, skS); if (!kid) R(c, cx - 1, ey + 2, 1, 1, skS);
   const blush = mistura(skin, '#f0707a', o.beard ? .25 : .45); R(c, cx - 6, ey + 3, 2, 1, blush); R(c, cx + 4, ey + 3, 2, 1, blush);

@@ -600,8 +600,8 @@ PLACES.agnaldo = async function () {
 PREDIOS.dede = function (c, x, y) {   // um morrinho de terra com a pista em volta, as rampas, o mato e a moto
   const X = x - 48, Y = y - 56, cx = X + 64, cy = Y + 40, O = '#24243a';
   // a terra: um terreno redondo, de beirada irregular
-  [[64, 40, 56, 34], [30, 44, 28, 26], [98, 36, 28, 27], [50, 22, 30, 20], [84, 56, 34, 20], [36, 60, 26, 16]].forEach(([a, b, rx, ry]) => disc(c, X + a, Y + b, rx + 2, ry + 2, '#c8a070'));
-  [[64, 40, 56, 34], [30, 44, 28, 26], [98, 36, 28, 27], [50, 22, 30, 20], [84, 56, 34, 20], [36, 60, 26, 16]].forEach(([a, b, rx, ry]) => disc(c, X + a, Y + b, rx, ry, '#c87a4a'));
+  [[62, 40, 54, 34], [32, 44, 26, 26], [92, 36, 26, 27], [50, 22, 30, 20], [80, 56, 34, 20], [36, 60, 26, 16]].forEach(([a, b, rx, ry]) => disc(c, X + a, Y + b, rx + 2, ry + 2, '#c8a070'));
+  [[62, 40, 54, 34], [32, 44, 26, 26], [92, 36, 26, 27], [50, 22, 30, 20], [80, 56, 34, 20], [36, 60, 26, 16]].forEach(([a, b, rx, ry]) => disc(c, X + a, Y + b, rx, ry, '#c87a4a'));
   for (let i = 0; i < 60; i++) R(c, X + 20 + (i * 37) % 88, Y + 16 + (i * 23) % 48, 2, 1, i % 3 ? '#a85a30' : '#e09a68');
   // a pista em curva, com as marcas de pneu
   const pista = i => { const a = i / 200 * 6.283; return [cx + Math.cos(a) * (44 + Math.sin(a * 2) * 6), cy + Math.sin(a) * (23 + Math.cos(a * 3) * 4)]; };
@@ -610,9 +610,9 @@ PREDIOS.dede = function (c, x, y) {   // um morrinho de terra com a pista em vol
   // as rampas: montinhos em cima da pista, com luz de um lado
   [[cx - 24, cy - 21], [cx + 30, cy + 17]].forEach(([a, b]) => { for (let i = 0; i < 9; i++) { R(c, Math.round(a - 13 + i * 1.4), Math.round(b + 4 - i), Math.round(26 - i * 2.8), 1, i > 6 ? '#f0b880' : '#d89060'); R(c, Math.round(a), Math.round(b + 4 - i), Math.max(0, Math.round(13 - i * 1.4)), 1, '#b06a3a'); } });
   // mato, pedras e uma árvore em volta
-  [[10, 24], [14, 66], [112, 62], [118, 22], [68, 74]].forEach(([a, b]) => { disc(c, X + a, Y + b, 7, 5, '#3f7c40'); disc(c, X + a - 2, Y + b - 2, 4, 3, '#5aa052'); });
-  [[26, 12], [104, 72], [6, 46]].forEach(([a, b]) => { disc(c, X + a, Y + b, 4, 3, '#8a8a94'); R(c, X + a - 2, Y + b - 2, 3, 1, '#c0c0c8'); });
-  R(c, X + 108, Y - 2, 4, 14, '#6a4428'); disc(c, X + 110, Y - 8, 11, 10, '#3f7c40'); disc(c, X + 106, Y - 12, 6, 5, '#5aa052');
+  [[13, 24], [16, 66], [108, 62], [110, 22], [68, 74]].forEach(([a, b]) => { disc(c, X + a, Y + b, 7, 5, '#3f7c40'); disc(c, X + a - 2, Y + b - 2, 4, 3, '#5aa052'); });
+  [[26, 12], [100, 72], [10, 46]].forEach(([a, b]) => { disc(c, X + a, Y + b, 4, 3, '#8a8a94'); R(c, X + a - 2, Y + b - 2, 3, 1, '#c0c0c8'); });
+  R(c, X + 102, Y - 2, 4, 14, '#6a4428'); disc(c, X + 104, Y - 8, 11, 10, '#3f7c40'); disc(c, X + 100, Y - 12, 6, 5, '#5aa052');
   // a bandeira quadriculada da largada
   R(c, X + 20, Y + 14, 1, 20, O); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) R(c, X + 21 + i * 3, Y + 14 + j * 3, 3, 3, (i + j) % 2 ? O : '#fffaf0');
   disc(c, cx, cy + 9, 16, 3, '#a85a30'); drawMotoTrilha(c, cx, cy + 10);   // a moto no meio, com a sombra

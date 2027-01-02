@@ -204,7 +204,10 @@ function proximoPasso() {
   if (n.sono < 35) return ['A Lilívia está com sono. Vamos fazer ela dormir?', () => dormir()];
   if (n.carinho < 45) return ['A Lilívia quer colo. Vamos?', () => cuidar('colo')];
   if (n.diversao < 45) return ['A Lilívia quer brincar. Vamos?', () => brincarMenu()];
-  if (vacinasPendentes().length || consultaPendente()) return ['Tem vacina ou consulta na agenda. Vamos ver?', async () => fazerCompromisso(await agendaScreen())];
+  if ((vacinasPendentes().length || consultaPendente()) && postoAberto()) {   // vai direto à médica, não à lista do dia
+    const oQue = vacinasPendentes().length ? (consultaPendente() ? 'vacina e consulta' : 'vacina') : 'consulta do mês';
+    return ['Tem ' + oQue + ' esperando. Vamos na Dra. Lelê?', () => carPasseio('hospital')];
+  }
   const v = conviteDeHoje();
   if (!v.feito && !desejoDeHoje().ok && S.min < 19 * 60) return ['Tem um convite hoje: ' + v.resumo.replace(/[.!]$/, '') + '. Vamos ver?', () => abrirConvite()];
   return ['Está tudo em ordem! Que tal um passeio?', () => passear()];
