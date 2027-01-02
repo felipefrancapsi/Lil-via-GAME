@@ -143,10 +143,11 @@ PLACES.praca = async function () {
   } else await say('A praça está cheia de sol e de pombo. Vamos ver a fonte, filha?', { who: 'MAMALECA' });
   await comQuem([
     { t: 'Fonte luminosa', who: '', semExtras: true, a: [
-      ['Ver a fonte', async () => { burst('note', 4, place.lx, 60); add({ diversao: 16, carinho: 6 }); await say(isNight() ? 'As luzes acenderam: água amarela, rosa, verde... Ela nem piscou.' : 'A água subiu bem alto e uns respingos caíram no nariz dela. Que festa!'); }],
-      ['Jogar moeda', 'Ela jogou a moedinha na água. Plim! Pediu um desejo que só ela sabe.', 'B'],
+      ['Ver a fonte', () => verFonte()],
+      ['Jogar moeda', () => moedaNaFonte()],
       ['Ver a Matriz', 'A Matriz de São José e Dores: duas torres e um relógio. Ela apontou e disse "ó!".', 'S'],
-      ['Pombinhos', 'Ela correu atrás dos pombos, que fingiram muita pressa.', 'B'],
+      ['Ver os pombos', () => verPombos()],
+      ['Correr atrás dos pombos', () => correrDosPombos()],
       ['Banco da praça', 'Sentadinha no banco, vendo a cidade passar.', 'R']] },
     { t: 'Tio Matheus', who: 'TIO MATHEUS', ach: 'matheus', semExtras: true, a: [
       ['No ombro', 'No ombro do tio dá para ver a fonte inteirinha, até o prato colorido lá em cima.', 'A', 'h'],

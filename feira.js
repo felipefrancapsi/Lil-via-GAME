@@ -87,10 +87,11 @@ CENAS.venda = c => {
   const nome = v.tipo === 'bolo' ? 'BOLO DA VOINHA' : v.tipo === 'doce' ? 'DOCINHOS' : 'CROCHÊ DA BISA', w = Font.width(nome) + 10;
   R(c, 120 - (w >> 1), 22, w, 14, '#8a4a1a'); R(c, 121 - (w >> 1), 23, w - 2, 12, '#fff8fa'); Font.draw(c, nome, 125 - (w >> 1), 26, '#8a4a1a');
   R(c, 96, 72, 84, 5, '#a87a4a'); R(c, 100, 77, 76, 20, '#c89a62'); R(c, 100, 84, 76, 1, '#a87a4a');
+  drawSized(c, 30, 108, 1.5, cc => drawPerson(cc, 0, 0, Object.assign({ t: T, ph: 30 }, PEOPLE[v.dona]))); lili(c, 74, 109, 1.1, {});
   for (let i = 0; i < v.prontos; i++) itemDaBanca(c, v.tipo, i, 108 + (i % 4) * 21, i < 4 ? 64 : 49);
   if (v.quem) {   // a freguesa: entra andando e sai andando, com a sacola
     const entra = Math.min(1, (T - v.chegou) / 60), sai = v.saiu ? Math.min(1, (T - v.saiu) / 70) : 0, x = Math.round(270 - 62 * entra + 72 * sai), pula = entra < 1 || sai ? Math.abs(Math.round(Math.sin(T / 5) * 2)) : 0;
-    retrato(c, v.quem, x, 104 - pula, 1.2, v.feliz ? { arms: 'up' } : {});
+    retrato(c, v.quem, x, 106 - pula, 1.5, v.feliz ? { arms: 'up' } : {});
     R(c, x - 20, 84 - pula, 11, 12, '#d8a060'); R(c, x - 18, 80 - pula, 7, 4, '#a87040');
     if (v.pedido && !v.saiu) { R(c, x - 17, 14, 34, 22, '#24243a'); R(c, x - 16, 15, 32, 20, '#ffffff'); R(c, x - 2, 36, 5, 3, '#ffffff'); if (v.feliz) { disc(c, x - 4, 23, 5, 5, '#e8407a'); disc(c, x + 4, 23, 5, 5, '#e8407a'); for (let k = 0; k < 7; k++) R(c, x - 7 + k, 25 + k, 15 - k * 2, 1, '#e8407a'); } else Font.draw(c, '...?', x - (Font.width('...?') >> 1), 22, '#303040'); }
   }
@@ -102,10 +103,10 @@ CENAS.venda = c => {
 };
 const freguesaDaVez = who => { const l = ['rayssa', 'estela', 'marina', 'carla', 'grazy', 'nany', 'luh'].filter(id => PEOPLE[id]); return sortear('freguesa', l); };
 async function naBanca(tipo, fn) {
-  const antes = { bg: place.bg, actors: place.actors, lx: place.lx };
+  const antes = { bg: place.bg, actors: place.actors, lx: place.lx }, escondia = place.hideLili;
   const quem = tipo === 'bolo' ? 'voinha' : tipo === 'doce' ? 'thamirez' : 'bisavo';
-  await fadeTo(1); venda = { tipo, prontos: 0, moedas: 0, chegou: T }; Object.assign(place, { bg: 'venda', actors: [actor(quem, 30)], lx: 74, cena: null, anim: null }); await fadeTo(0);
-  try { await fn(venda); } finally { await fadeTo(1); venda = null; Object.assign(place, antes); await fadeTo(0); }
+  await fadeTo(1); venda = { tipo, dona: quem, prontos: 0, moedas: 0, chegou: T }; Object.assign(place, { bg: 'venda', actors: [], lx: 74, hideLili: true, cena: null, anim: null }); await fadeTo(0);
+  try { await fn(venda); } finally { await fadeTo(1); venda = null; Object.assign(place, antes, { hideLili: escondia }); await fadeTo(0); }
 }
 const vender = (who, coisas, bom, ruim) => async () => {
   const tipo = /VOINHA/.test(who) ? 'bolo' : /THAMIREZ/.test(who) ? 'doce' : 'croche'; let r;

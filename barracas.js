@@ -36,7 +36,8 @@ function mercadoria(c, n, x, y) {
   else if (n === 'mel') { R(c, x - 5, y - 4, 10, 11, '#f0a820'); R(c, x - 6, y - 7, 12, 3, '#c8303a'); R(c, x - 3, y - 2, 2, 5, '#ffd860'); }
   else if (n === 'banana') mercadoria(c, 'Banana', x, y); else if (n === 'tomate') mercadoria(c, 'Tomate', x, y); else if (n === 'laranja') mercadoria(c, 'Laranja', x, y);
 }
-// a cena de uma barraca: a família de um lado, o balcão no meio e quem vende do outro
+// a cena de uma barraca: a família de um lado, o balcão no meio e quem vende do outro (todo mundo no mesmo tamanho)
+const naProporcao = (c, x, p, ph, k = 1.5) => drawSized(c, x, 108, k, cc => drawPerson(cc, 0, 0, Object.assign({ t: T, ph }, p)));
 let feirinha = null;   // { nome, cor, quem, itens, voando, moendo, fritando }
 CENAS.barraca = c => {
   const b = feirinha; if (!b) return;
@@ -44,22 +45,23 @@ CENAS.barraca = c => {
   for (let x = 108; x < 238; x += 10) { const m = (x / 10) & 1 ? b.cor : '#fffaf0'; R(c, x, 4, 10, 11, m); disc(c, x + 5, 15, 5, 3, m); }
   R(c, 110, 15, 2, 62, '#6a4428'); R(c, 236, 15, 2, 62, '#6a4428');
   const w = Font.width(b.nome) + 10; R(c, 158 - (w >> 1), 20, w, 14, b.cor); R(c, 159 - (w >> 1), 21, w - 2, 12, '#fff8fa'); Font.draw(c, b.nome, 163 - (w >> 1), 24, '#5a2a1a');
-  drawSized(c, 216, 100, 1.15, cc => drawPerson(cc, 0, 0, Object.assign({ t: T, ph: 216 }, b.quem)));
+  naProporcao(c, 218, b.quem, 216); naProporcao(c, 24, PEOPLE.mamaleca, 2); naProporcao(c, 60, PEOPLE.papaleco, 3);
   R(c, 114, 74, 84, 5, '#a87a4a'); R(c, 118, 79, 76, 20, '#c89a62'); R(c, 118, 87, 76, 1, '#a87a4a');
   b.itens.forEach((n, i) => mercadoria(c, n, 124 + (i % 5) * 16, i < 5 ? 66 : 49));
   if (b.fritando) { R(c, 128, 58, 58, 16, '#4a4a5a'); R(c, 131, 60, 52, 10, '#e8b838'); for (let i = 0; i < 12; i++) { const h = (T + i * 7) % 16; disc(c, 134 + i * 4, 68 - (h >> 1), 1 + (h & 1), 1 + (h & 1), '#fff0a0'); } mercadoria(c, 'Pastel', 158, 62 + Math.round(Math.sin(T / 6) * 2)); }
   if (b.moendo) { R(c, 130, 46, 34, 28, '#8a8a98'); const a = T / 5; [140, 154].forEach((x, i) => { disc(c, x, 58, 7, 7, '#5a5a68'); R(c, Math.round(x + Math.cos(a * (i ? -1 : 1)) * 5), Math.round(58 + Math.sin(a * (i ? -1 : 1)) * 5), 2, 2, '#f8f8f8'); }); R(c, 104 + ((T >> 1) % 24), 56, 30, 3, '#a8c850'); for (let y = 66; y < 74; y += 3) R(c, 170, y + ((T >> 2) % 3), 2, 2, '#c8d860'); mercadoria(c, 'Caldo', 171, 69); }
+  lili(c, 94, 109, 1.1, {});
   if (b.voando) { const v = b.voando, q = Math.min(1, (T - v.t0) / 40), x = Math.round(150 + (v.x - 150) * q), y = Math.round(62 + (v.y - 62) * q - Math.sin(q * Math.PI) * 38); mercadoria(c, v.n, x, y); }
 };
 async function naBarraca(nome, cor, quem, itens, fn) {
-  const antes = { bg: place.bg, actors: place.actors, lx: place.lx };
+  const antes = { bg: place.bg, actors: place.actors, lx: place.lx, hide: place.hideLili };
   const b = feirinha = { nome, cor, quem: FEIRANTES[quem], itens: itens.slice() };
-  await fadeTo(1); Object.assign(place, { bg: 'barraca', actors: [actor('mamaleca', 24), actor('papaleco', 56)], lx: 94, cena: null, anim: null }); await fadeTo(0);
-  try { await fn(b, b.quem.nm); } finally { await fadeTo(1); feirinha = null; Object.assign(place, antes); await fadeTo(0); }
+  await fadeTo(1); Object.assign(place, { bg: 'barraca', actors: [], lx: 94, hideLili: true, cena: null, anim: null }); await fadeTo(0);
+  try { await fn(b, b.quem.nm); } finally { await fadeTo(1); feirinha = null; Object.assign(place, { bg: antes.bg, actors: antes.actors, lx: antes.lx, hideLili: antes.hide }); await fadeTo(0); }
 }
 // a mercadoria sai do balcão: para a Lilívia, para a Mamaleca ou para o Papaleco
 async function entregar(b, n, para = 'lili') {
-  const [x, y] = { lili: [place.lx, 86], mae: [24, 66], pai: [56, 66] }[para];
+  const [x, y] = { lili: [place.lx, 88], mae: [24, 76], pai: [60, 76] }[para];
   b.voando = { n, x, y, t0: T }; tone(520, .1, 'triangle', .06); await wait(750); b.voando = null; sfx('good'); burst('heart', 4, x, y - 24);
 }
 const barracaDoPastel = async () => {
