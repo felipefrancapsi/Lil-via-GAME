@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v250';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v251';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -797,7 +797,7 @@ async function visitInside(id) {
   S.visited = S.visited || {}; S.visited[id] = 1; marcar('v_' + id);
   await fadeTo(1);
   place.bg = id; lugarLimpo(); place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false; mode = 'place';
-  await fadeTo(0);
+  fadeTo(0);
   try { await PLACES[id](); } catch (e) { limparTela(e); }
   await flushAch(); save();
   await fadeTo(1);
@@ -823,7 +823,7 @@ async function enterPlace(d) {
   await fadeTo(1);
   place.bg = d.id; lugarLimpo(); place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false;
   mode = 'place';
-  await fadeTo(0); await chegada(d.id, false);
+  await chegada(d.id, false); fadeTo(0);
   try { await PLACES[d.id](); await contarChegada(); } catch (e) { limparTela(e); }
   await flushAch();
   save();
@@ -1544,7 +1544,7 @@ async function carPasseio(alvo, dirigiu, seguindo) {
   add({ carinho: 10, diversao: 8, sono: 4 }); if (!vizinho) grant('carro'); S.visited = S.visited || {}; S.visited[id] = 1; marcar('v_' + id);
   await fadeTo(1);
   place.bg = id; lugarLimpo(); place.hideLili = false; place.pose = 'idle'; place.lx = 190; place.hop = false; place.pans = false; place.reading = false; place.working = false; mode = 'place';
-  await fadeTo(0);
+  fadeTo(0);
   const passo0 = chaveDoPasso();
   await chegada(id, dirigiu);
   place.irPara = null;

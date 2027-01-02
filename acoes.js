@@ -856,7 +856,7 @@ PLACES.nana = async function () {
   const gente = [
     { t: 'Madrinha Naná', who: 'MADRINHA NANÁ', ach: 'madrinha', a: [
       ['Colo da Dinda', async () => { add({ carinho: 34, diversao: 10 }); burst('heart', 6, place.lx, 70); await say('A Madrinha deu um abraço e fez cafuné nos cachinhos da Lilívia.', { who: 'MADRINHA NANÁ' }); await rewardStars('nana', 3); }],
-      ['Festa do chá', 'Chazinho de mentirinha, biscoitinhos de verdade e muitos "obrigada, minha querida!"', 'B'],
+      ['Festa do chá', festaDoCha, 'B'],
       ['Ouvir história', async () => { await contarHistoria(novaHistoria(), 'MADRINHA NANÁ'); }],
       ['Cantar', async () => { await cantar(meninas ? 'A Dinda cantou e as três primas fizeram o coro.' : 'A Dinda cantou e a Lilívia fez o coro sozinha.', 'MADRINHA NANÁ'); }],
       ['Ver casas', 'A Dinda é corretora na Vital: mostrou a planta de um apartamento e a Lilívia "escolheu" o quarto dela.', 'S'],

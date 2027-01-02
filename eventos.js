@@ -77,11 +77,11 @@ Object.keys(ANFITRIOES).forEach(id => {
   const visita = PLACES[id]; if (!visita) return;
   PLACES[id] = async function () {
     const tipo = eventoAgora(id);
-    if (tipo) {
+    if (tipo) depoisDasPessoas(async () => {
       const convidada = S.evento && S.evento.id === id && S.evento.dia === S.dia && !S.evento.feito;
       const r = convidada ? 0 : await choose([tipo === 'niver' ? 'Ir à festa' : 'Sentar à mesa', 'Só visitar'], { cols: 1, prompt: NOME_EVENTO[tipo] + '!' });
       if (r === 0) { S.mesaDia = S.dia; if (convidada) S.evento.feito = true; await viverEvento(id, tipo); }
-    }
+    });
     return visita.apply(this, arguments);
   };
 });
@@ -117,3 +117,47 @@ function drawGritoChuva(c, y) {
 // em casa e nas visitas o balão vem por cima da cena; na rua e no carro, por cima da chuva
 { const _falinhaSemChuva = drawFalinha; drawFalinha = function (c) { _falinhaSemChuva(c); if ((mode === 'home' || mode === 'place') && !viagem) drawGritoChuva(c, 20); }; }
 { const _tempoSemGrito = drawTempoRua; drawTempoRua = function (c, x, y, w, h) { _tempoSemGrito.apply(this, arguments); if (viagem || mode === 'town') drawGritoChuva(c, Math.max(y + 44, -EX + 44)); }; }
+
+// ---------- a festa do chá da Dinda: mesa posta, bule, xícaras, biscoito e brinde ----------
+async function festaDoCha() {
+  const meninas = place.actors.map(a => a.id).filter(i => i === 'aninha' || i === 'malu');
+  const e = { passo: 0, cor: '#c8702a', t0: 0, quem: meninas };
+  const antes = overlay;
+  overlay = telaCheia(c => {
+    R(c, 0, -EX, W, EX + 112, '#fbe4ec'); R(c, 0, 82, W, 30, '#c89868'); for (let x = 0; x < W; x += 30) R(c, x, 82, 1, 30, '#b08050');
+    const xs = { aninha: 34, malu: 206 };
+    retrato(c, 'nana', 72, 92, 2.3);
+    e.quem.forEach(id => retrato(c, id, xs[id], 92, 2));
+    const st = curStage(), d = DIMS[st], h = st < 2 ? [37, 32][st] : d.leg + d.torso + d.hh - 1; _lili(c, 160, 94, 58 / h);
+    // a mesa com toalha
+    R(c, 14, 76, 212, 9, '#24243a'); R(c, 15, 77, 210, 7, '#fffaf0'); R(c, 20, 84, 200, 18, '#f090b0'); for (let x = 24; x < 218; x += 16) R(c, x, 84, 8, 18, '#f8b8cc');
+    const lugares = [52, 104, 138, 184], cheias = e.passo < 3 ? 0 : e.passo > 3 ? 4 : Math.min(4, Math.floor((T - e.t0) / 30) + 1);
+    if (e.passo >= 1) lugares.forEach((x, i) => {
+      const sobe = e.passo === 6 ? -12 : 0;
+      disc(c, x, 78 + sobe, 10, 2, '#d8d8e8'); R(c, x - 6, 68 + sobe, 12, 9, '#24243a'); R(c, x - 5, 69 + sobe, 10, 7, '#ffffff'); R(c, x + 6, 70 + sobe, 3, 4, '#24243a'); R(c, x - 5, 73 + sobe, 10, 1, '#5ab0e8');
+      if (i < cheias) { R(c, x - 5, 69 + sobe, 10, 2, e.cor); if (e.passo >= 3 && e.passo < 6) for (let j = 0; j < 3; j++) { const q = (T / 40 + j / 3 + i / 4) % 1; disc(c, x + Math.sin(q * 7 + i) * (e.passo === 4 ? 7 : 3), 66 - q * 22, 2, 2, 'rgba(255,255,255,' + (.8 - q * .7) + ')'); } }
+    });
+    if (e.passo >= 1) {   // o prato de biscoitos e o bule (que anda de xícara em xícara na hora de servir)
+      disc(c, 121, 77, 15, 3, '#d8d8e8'); const n = e.passo >= 5 ? 2 : 4; for (let i = 0; i < n; i++) { disc(c, 112 + i * 6, 74 - (i & 1) * 2, 3, 3, '#d8a050'); R(c, 112 + i * 6, 74 - (i & 1) * 2, 1, 1, '#6a3a24'); }
+      const serve = e.passo === 3 && cheias <= 4 && T - e.t0 < 130, bx = serve ? lugares[cheias - 1] - 16 : 80, by = serve ? 46 : 68;
+      disc(c, bx, by + 2, 9, 8, '#5aa8d8'); R(c, bx - 4, by - 9, 8, 3, '#3a88b8'); disc(c, bx, by - 10, 2, 2, '#f8d048'); R(c, bx + 8, by - 2, 7, 3, '#5aa8d8'); R(c, bx - 13, by - 2, 4, 9, '#3a88b8');
+      if (serve) for (let y = by; y < 69; y += 3) R(c, bx + 15, y + ((T >> 1) % 3), 2, 2, e.cor);
+    }
+    if (e.passo >= 5) { disc(c, 150, 66, 4, 4, '#d8a050'); R(c, 149, 65, 1, 1, '#6a3a24'); }   // o biscoito na mãozinha
+  });
+  try {
+    await say('Festa do chá! Senta aqui, minha querida, que hoje a mesa é nossa.', { who: 'MADRINHA NANÁ' });
+    e.passo = 1; sfx('ui'); await say('Primeiro a toalha, as xícaras, o bule e os biscoitinhos.', { who: 'MADRINHA NANÁ' });
+    const k = await choose(['Chá de morango', 'Chá de camomila', 'Chá de nuvem'], { cols: 1, rows: 3, cancel: false, prompt: 'Qual chá hoje?' });
+    e.cor = ['#e8506a', '#e8b838', '#b8d8f8'][k] || e.cor; e.passo = 2; sfx('good');
+    await say(['De morango! Vermelhinho, do jeito que eu gosto.', 'De camomila, para ficar bem calminha.', 'De nuvem! Esse só existe na casa da Dinda.'][k] || 'Ótima escolha!', { who: 'MADRINHA NANÁ' });
+    e.passo = 3; e.t0 = T; sfx('splash'); await say('A Dinda serviu xícara por xícara, bem devagar. Glub, glub, glub...');
+    await choose(['Soprar: fuuu!'], { cols: 1, rows: 1, cancel: false, prompt: 'Cuidado, está quentinho!' });
+    e.passo = 4; tone(300, .5, 'sine', .04); await say(ageM() < 24 ? 'Ela fez biquinho e soprou tão forte que babou na xícara.' : 'Ela soprou bem forte, até o vapor sair dançando.');
+    if (e.quem.length) { await say('Eu quero o biscoito de coração!', { who: 'ANINHA' }); await say('Não tem de coração, boba. Eu já comi!', { who: 'MALU' }); }
+    e.passo = 5; sfx('eat'); await say(ageM() < 6 ? 'Ela só segurou o biscoito e cheirou, bem séria.' : 'Ela pegou um biscoitinho e ofereceu primeiro para a Dinda.');
+    await say('Para mim? Muito obrigada, minha querida!', { who: 'MADRINHA NANÁ' });
+    e.passo = 6; sfx('grow'); burst('heart', 8, 120, 50); burst('star', 6, 60, 40); await say('Tim-tim! Um brinde à melhor afilhada do mundo.', { who: 'MADRINHA NANÁ' });
+    add({ diversao: 22, carinho: 24, fome: ageM() >= 6 ? 8 : 0 }); await rewardStars('nana', 3);
+  } finally { overlay = antes; }
+}

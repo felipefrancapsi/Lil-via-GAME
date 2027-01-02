@@ -55,10 +55,13 @@ function cenaQuartel(c) {
   faixaNome(c, 'CORPO DE BOMBEIROS', '#a02820'); rua_de_frente(c);
 }
 // por dentro do caminhão: ela no banco do motorista, a rua no para-brisa com o tempo do jogo
-let _sirene = false;
+let _sirene = false, _cabine = 'bomb';
+const CABINES = { bomb: { cor: '#c8302a', painel: '#3a3a48', chapeu: 'bombeiro', luz: ['#e8303a', '#2a78e8'] }, pol: { cor: '#26388a', painel: '#2a2a3a', chapeu: 'quepe', luz: ['#e8303a', '#2a78e8'] }, amb: { cor: '#eef2f6', painel: '#8a98a8', chapeu: null, luz: ['#e8303a', '#e8303a'] } };
 function cabineDoCaminhao(c) {
   const topo = -EX, noite = isNight(), tp = tempoAgora(), cinza = tp === 'chuva' || tp === 'nublado', pisca = _sirene && ((T >> 3) & 1);
-  R(c, 0, topo, W, EX + 112, '#c8302a');
+  const K = CABINES[_cabine];
+  R(c, 0, topo, W, EX + 112, K.cor);
+  if (_cabine === 'amb') R(c, 0, topo + 13, W, 3, '#e8803a');
   // para-brisa: ocupa o alto todo
   const y0 = topo + 18, alt = 78 - y0;
   R(c, 8, y0 - 3, 224, alt + 3, '#24243a'); R(c, 11, y0, 218, alt, noite ? '#1d2450' : cinza ? '#a8b8cc' : '#9ed8fc');
@@ -71,13 +74,13 @@ function cabineDoCaminhao(c) {
   if (tp === 'chuva') drawChuva(c, 11, y0, 218, alt, Math.round(alt * 1.4));
   c.restore();
   // o giroflex no teto
-  [[70, '#e8303a', !pisca], [150, '#2a78e8', pisca]].forEach(([x, cor, aceso]) => { R(c, x, topo + 4, 20, 9, '#24243a'); R(c, x + 2, topo + 5, 16, 7, _sirene && aceso ? '#fff2a0' : cor); if (_sirene && aceso) disc(c, x + 10, topo + 9, 18, 9, 'rgba(255,240,140,.4)'); });
+  [[70, K.luz[0], !pisca], [150, K.luz[1], pisca]].forEach(([x, cor, aceso]) => { R(c, x, topo + 4, 20, 9, '#24243a'); R(c, x + 2, topo + 5, 16, 7, _sirene && aceso ? '#fff2a0' : cor); if (_sirene && aceso) disc(c, x + 10, topo + 9, 18, 9, 'rgba(255,240,140,.4)'); });
   // ela, de capacete
   const st = curStage(), d = DIMS[st], h0 = st < 2 ? [37, 32][st] : d.leg + d.torso + d.hh - 1, k = 82 / h0, x = 96, pe = 98 + ((T >> 4) & 1);
   R(c, x - 30, 26, 60, 60, '#24243a'); R(c, x - 27, 29, 54, 57, '#5a4a4a'); R(c, x - 27, 29, 54, 4, '#7a6666'); R(c, x - 14, 35, 2, 50, '#4a3a3a'); R(c, x + 12, 35, 2, 50, '#4a3a3a');   // o encosto do banco
-  _lili(c, x, pe, k); drawChapeu(c, 'bombeiro', { x, y: pe }, 0, k);
+  _lili(c, x, pe, k); if (K.chapeu) drawChapeu(c, K.chapeu, { x, y: pe }, 0, k);
   // painel, volante e o botão da sirene
-  R(c, 0, 78, W, 34, '#3a3a48'); R(c, 0, 78, W, 3, '#5a5a6a'); disc(c, 24, 95, 11, 11, '#24243a'); disc(c, 24, 95, 9, 9, '#f4f4f8'); R(c, 24, 89, 1, 7, '#e8303a'); disc(c, 48, 98, 7, 7, '#24243a'); disc(c, 48, 98, 5, 5, '#f4f4f8');
+  R(c, 0, 78, W, 34, K.painel); R(c, 0, 78, W, 3, '#5a5a6a'); disc(c, 24, 95, 11, 11, '#24243a'); disc(c, 24, 95, 9, 9, '#f4f4f8'); R(c, 24, 89, 1, 7, '#e8303a'); disc(c, 48, 98, 7, 7, '#24243a'); disc(c, 48, 98, 5, 5, '#f4f4f8');
   const giro = Math.round(Math.sin(T / 9) * 3);
   for (let i = 0; i < 70; i++) { const a = i / 70 * 6.283; R(c, Math.round(x + Math.cos(a) * 31) - 2, Math.round(94 + Math.sin(a) * 13) - 2, 4, 4, '#14101c'); }
   R(c, x - 29, 93 + giro, 58, 4, '#14101c'); disc(c, x, 94, 7, 5, '#2a2a3a');
@@ -88,8 +91,8 @@ function cabineDoCaminhao(c) {
   if (_sirene) { for (let i = 0; i <= 20; i++) disc(c, x + 18 + (174 - x - 18) * i / 20, 76 + (aperta ? 13 : 10) * i / 20 - Math.sin(i / 20 * 3.14) * 7, 4, 4, i < 7 ? '#b8d8a8' : pele); disc(c, 177, aperta ? 89 : 86, 5, 5, pele); }
   else disc(c, x + 25 + giro, 86 + giro, 5, 5, pele);
 }
-async function naCabine(sirenando, cena) {
-  _sirene = sirenando; const antes = overlay; overlay = telaCheia(cabineDoCaminhao);
+async function naCabine(sirenando, cena, qual) {
+  _sirene = sirenando; _cabine = qual || 'bomb'; const antes = overlay; overlay = telaCheia(cabineDoCaminhao);
   try { await cena(); } finally { overlay = antes; _sirene = false; }
 }
 function cenaDelegacia(c) {
@@ -245,6 +248,8 @@ async function verAmbulancia(quem) {
   await say('Aqui dentro é a maca. Tem cinto para ninguém escorregar.', { who: quem });
   await say('Nas gavetas ficam os curativos. No gancho, o estetoscópio.', { who: quem });
   await say('Ela pôs a mãozinha na maca e riu. Aprovada!');
+  await naCabine(false, async () => { await say('Agora o banco da frente! Ela segurou o volante da ambulância.'); }, 'amb');
+  await naCabine(true, async () => { sirene(); burst('note', 5, 190, 60); await say('Apertou o botão da sirene: uiii, uooo! Abre caminho!'); await say('Muito bem! Sirene é só para quem precisa de ajuda.', { who: quem }); }, 'amb');
   await fadeTo(1); Object.assign(place, antes); await fadeTo(0);
   add({ diversao: 20, carinho: 8 }); marcar('brinquedo'); burst('star', 5, 100, 50); sfx('good');
 }
@@ -299,7 +304,10 @@ TOWN.servicos.forEach(([cidade, tipo, x, y]) => {
     ['Aula de trânsito', () => aula(quem, AULAS_TRANSITO, 'transito', 'transito')],
     ['Brincar de sinal', () => brincarDeSinal(quem)],
     ['Usar o quepe', 'O quepe ficou torto na cabeça. "Documento, por favor", disse o papai. Ela entregou uma folha.', 'C'],
-    ['Ver a viatura', 'Ela apertou o botão e as luzes piscaram: azul, vermelho, azul!', 'B'],
+    ['Ver a viatura', async () => {
+      await naCabine(false, async () => { await say('Sentou no banco da viatura, de quepe, e segurou o volante com as duas mãos.'); await say('Tudo certo na rua, agente Lilívia?', { who: quem }); }, 'pol');
+      await naCabine(true, async () => { sirene(); burst('note', 5, 190, 60); await say('Apertou o botão: as luzes piscaram azul e vermelho, e UIII-UIII!'); add({ diversao: 14, carinho: 4 }); }, 'pol');
+    }],
     ['Cão policial', 'O cão farejador cheirou o pé dela e abanou o rabo. Amizade aprovada.', 'C']
   ] : AMBULANCIA_ACOES(quem);
   PLACES[id] = async function () {
