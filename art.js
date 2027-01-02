@@ -528,6 +528,7 @@ function drawPerson(c, cx, fy, o) {
   if (o.nose) R(c, cx - 1, ey + 2, 3, 3, o.nose);
   if (o.glasses) { const g = typeof o.glasses === 'string' ? o.glasses : '#383848'; [cx - 6, cx + 1].forEach(x => { R(c, x, ey - 2, 5, 1, g); R(c, x + 1, ey + 2, 3, 1, g); R(c, x, ey - 1, 1, 3, g); R(c, x + 4, ey - 1, 1, 3, g); }); R(c, cx - 1, ey - 1, 2, 1, g); }
   if (o.oculosEscuros) { [cx - 6, cx + 1].forEach(x => { R(c, x, ey - 2, 5, 1, '#15151c'); R(c, x, ey - 1, 5, 2, o.oculosEscuros); R(c, x + 1, ey + 1, 3, 1, o.oculosEscuros); R(c, x + 1, ey - 1, 2, 1, 'rgba(255,255,255,.35)'); }); R(c, cx - 1, ey - 2, 2, 1, '#15151c'); }
+  if (o.gestoF) gestoNaPessoa(c, cx, ey, torsoTop, o, skin, boca);
   if (o.chefhat) { R(c, hl - 1, hy - 1, d.hw + 2, 3, '#f0eefa'); R(c, hl, hy + 1, d.hw, 1, '#dcd8ea'); disc(c, hl + 3, hy - 5, 4, 4, '#ffffff'); disc(c, hl + 11, hy - 5, 4, 4, '#ffffff'); disc(c, cx, hy - 7, 5, 4, '#ffffff'); R(c, hl + 1, hy - 5, 12, 4, '#ffffff'); R(c, hl + 4, hy - 5, 1, 4, '#e2e0f0'); R(c, hl + 9, hy - 6, 1, 5, '#e2e0f0'); }
   if (o.shades) { R(c, hl + 1, hy + 1, 5, 2, '#303040'); R(c, hl + 8, hy + 1, 5, 2, '#303040'); R(c, hl + 6, hy + 1, 2, 1, '#303040'); R(c, hl + 2, hy + 1, 2, 1, '#6a6a86'); R(c, hl + 9, hy + 1, 2, 1, '#6a6a86'); }
   if (o.hat) { const ht = o.hat; R(c, hl + 3, hy - 2, 8, 1, ht); R(c, hl + 1, hy - 1, 12, 1, ht); R(c, hl, hy, 14, 3, ht); R(c, hl - 1, hy + 3, 16, 1, tom(ht, .7)); R(c, hl + 3, hy - 1, 4, 1, tom(ht, 1.25)); R(c, cx - 2, hy + 1, 4, 1, '#f2f2f6'); }
