@@ -31,9 +31,24 @@ function estacao(d = hojeDela()) { const k = (d.getMonth() + 1) * 100 + d.getDat
 const CHANCES = { verao: [['sol', 50], ['nublado', 14], ['chuva', 36]], outono: [['sol', 50], ['nublado', 20], ['chuva', 14], ['frio', 16]], inverno: [['sol', 42], ['nublado', 14], ['chuva', 4], ['frio', 40]], primavera: [['sol', 52], ['nublado', 18], ['chuva', 30]] };
 const parteDoDia = () => S.min < 720 ? 0 : S.min < 1080 ? 1 : 2;
 let _tempoFixo = null;   // usado nos testes
+// a chuva é sorteada por dia, como no Sul de Minas: no verão, 2 em cada 7 dias; na seca, 1 por mês. Nunca em dois dias seguidos.
+const CHUVA_POR_DIA = { verao: 2 / 7, primavera: 1.5 / 7, outono: 1 / 7, inverno: 1 / 30 };
+function sorteio(n) { let h = ((S.born || 1) % 99991) * 31 + n * 7919; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) % 10000 / 10000; }
+function diaDeChuva(d) {
+  const p = CHUVA_POR_DIA[estacao()], q = p / (1 - p), cai = i => sorteio(i * 3 + 100003) < q;
+  if (!cai(d)) return false;
+  let antes = 0; while (antes < 20 && cai(d - 1 - antes)) antes++;   // numa sequência, chove um dia sim e um não
+  return antes % 2 === 0;
+}
 function tempoDe(n) {
-  let h = ((S.born || 1) % 99991) * 31 + n * 7919; h = Math.imul(h ^ (h >>> 13), 1274126177); h = ((h ^ (h >>> 16)) >>> 0) % 100;
-  for (const [t, p] of CHANCES[estacao()]) { if (h < p) return t; h -= p; } return 'sol';
+  const d = Math.floor(n / 3), parte = n - d * 3;
+  if (diaDeChuva(d)) {   // o céu fecha antes e só chove num período: à tarde (na seca, em qualquer hora)
+    const hora = estacao() === 'inverno' ? Math.floor(sorteio(d + 200003) * 3) : 1;
+    if (parte === hora) return 'chuva';
+    return parte < hora ? 'nublado' : 'sol';
+  }
+  const secos = CHANCES[estacao()].filter(c => c[0] !== 'chuva'); let h = sorteio(n) * secos.reduce((s, c) => s + c[1], 0);
+  for (const [t, p] of secos) { if (h < p) return t; h -= p; } return 'sol';
 }
 function tempoAgora() {
   if (!S) return 'sol'; if (_tempoFixo) return _tempoFixo; const n = S.dia * 3 + parteDoDia(), t = tempoDe(n);
