@@ -135,3 +135,23 @@ async function passeioDeOnibus() {
 // na rodoviária: as opções antigas viram cenas, e entram os pombos
 ACOES_DA_RODOVIARIA.forEach((a, i) => { if (a[0] === 'Ver os ônibus') ACOES_DA_RODOVIARIA[i] = ['Ver os ônibus', verOsOnibus]; if (a[0] === 'Comprar passagem') ACOES_DA_RODOVIARIA[i] = ['Passeio de ônibus', passeioDeOnibus]; });
 ACOES_DA_RODOVIARIA.splice(2, 0, ['Ver os pombos', verPombos], ['Correr atrás dos pombos', correrDosPombos]);
+// ----- o carrinho de compras: ela vai sentada dentro, e o Papaleco empurra de um lado ao outro -----
+async function noCarrinhoDeCompras() {
+  const antes = { actors: place.actors, lx: place.lx, hide: place.hideLili }, t0 = T;
+  place.hideLili = true; place.actors = antes.actors.filter(a => a.id !== 'papaleco');
+  overlay = c => {
+    const k = (T - t0) % 360, vai = k < 180, x = Math.round(vai ? 84 + k * .75 : 219 - (k - 180) * .75), d = vai ? 1 : -1, y = 108, O = '#3a3a48', M = '#c8ccd8';
+    drawSized(c, x - d * 34, y, 1.8, cc => drawPerson(cc, 0, 0, Object.assign({ t: T, ph: 3 }, PEOPLE.papaleco, { wave: false })));
+    R(c, x - 24, y - 40, 48, 3, O);
+    lili(c, x, y - 14, 1.15, { arms: 'up', pose: 'up' });
+    // o cesto de arame, na frente das perninhas dela
+    R(c, x - 21, y - 31, 42, 3, '#d8403a'); for (let a = -20; a <= 20; a += 5) R(c, x + a, y - 28, 1, 17, M); [-24, -18].forEach(b => R(c, x - 20, y + b, 41, 1, M)); R(c, x - 21, y - 11, 42, 3, O);
+    R(c, x - d * 22 - 1, y - 40, 3, 12, O); R(c, x - 16, y - 8, 2, 5, O); R(c, x + 14, y - 8, 2, 5, O);
+    [-15, 15].forEach(a => { disc(c, x + a, y - 2, 4, 4, '#20202a'); disc(c, x + a, y - 2, 1, 1, M); });
+  };
+  try {
+    sfx('ok'); await wait(1600); burst('heart', 4, 160, 60);
+    await say('Vrum! Lá vai ela dentro do carrinho de compras, com os bracinhos para cima.', { who: 'MAMALECA' });
+  } finally { overlay = null; place.actors = antes.actors; place.lx = antes.lx; place.hideLili = antes.hide; }
+  add({ diversao: 16, carinho: 6 });
+}

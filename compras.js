@@ -99,7 +99,7 @@ TOWN.supers.forEach(([cidade, x, y], i) => {
   PLACES[id] = async function () {
     place.lx = 210; place.actors = [actor('papaleco', 26), actor('mamaleca', 68), actor(idDono, 112)];
     await say(fala, { who: quem });
-    await noPonto({ curto: nomes[0].replace('\n', ' '), nome: nomes[0].replace('\n', ' '), acoes: [['Comprar', () => comprarNaLoja(id)], ['Passear no carrinho', 'Vrum! O Papaleco empurrou o carrinho e ela levantou os bracinhos.', 'B'], ['Escolher frutas', 'Apertou a banana, cheirou a laranja e tentou morder o abacaxi.', 'B'], ['Ajudar no caixa', 'Bipe! Ela passou a própria mão no leitor. Não tem preço.', 'B']] });
+    await noPonto({ curto: nomes[0].replace('\n', ' '), nome: nomes[0].replace('\n', ' '), acoes: [['Comprar', () => comprarNaLoja(id)], ['Passear no carrinho', () => noCarrinhoDeCompras()], ['Escolher frutas', 'Apertou a banana, cheirou a laranja e tentou morder o abacaxi.', 'B'], ['Ajudar no caixa', 'Bipe! Ela passou a própria mão no leitor. Não tem preço.', 'B']] });
     place.lx = 190;
   };
 });
