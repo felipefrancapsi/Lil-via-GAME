@@ -139,7 +139,7 @@ const acaoDoMiguel = () => !miguelFezArte() ? [] : [[arteDeHoje().jeito, async (
 const coracaoNoBraco = (c, q) => { const x = q.cx - q.hw - q.aw + 1, y = q.torsoTop + 7; R(c, x, y, 1, 1, '#d8406a'); R(c, x + 2, y, 1, 1, '#d8406a'); R(c, x, y + 1, 3, 1, '#d8406a'); R(c, x + 1, y + 2, 1, 1, '#d8406a'); R(c, x, y + 4, 3, 1, '#5a4a6a'); };
 function lookDoDia(id) {
   if (!S) return null;
-  if (id === 'voinha' && diaDeJoelho()) return { triste: joelhoDoi(), arte: faixaNoJoelho };
+  if (id === 'voinha' && diaDeJoelho()) return { triste: false, arte: faixaNoJoelho };   // sorrindo: a dor ela só conta nas falas
   if (id === 'miguel' && miguelFezArte()) return Object.assign({ arte: arteDeHoje().arte }, arteDeHoje().o);
   if (id === 'amalia') return { arte: coracaoNoBraco };
   return null;
