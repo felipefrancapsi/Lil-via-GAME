@@ -32,13 +32,13 @@ async function pontosDeCabeca({ titulo, fundo, pontos, cor, aberto }) {
       const fim = Math.min(pontos.length, i + 3), inicio = i;
       msg = 'Olhe a ordem...'; await wait(700);
       for (let k = inicio; k < fim; k++) { aceso = k; tone(330 + k * 45, .2, 'triangle', .06); await wait(520); aceso = -1; await wait(160); }
-      msg = 'Sua vez! Toque na mesma ordem';
+      msg = 'Sua vez! Toque, ou setas e A';
       while (i < fim) {
         const e = await entrada(); if (e.k === 'b') return false;
         let k = -1;
         if (e.x !== undefined) { const perto = pontos.map(([x, y], n) => [Math.hypot(e.x - x, e.y - y), n]).sort((a, b) => a[0] - b[0])[0]; if (perto[0] < 14) k = perto[1]; setas = false; }
         else if (e.k === 'a') { if (setas) k = cursor; else setas = true; }
-        else if (e.k) { setas = true; cursor = (cursor + (e.k === 'left' || e.k === 'up' ? pontos.length - 1 : 1)) % pontos.length; }
+        else if (e.k) { setas = true; cursor = paraOLado(pontos, cursor, e.k); }
         if (k < 0) continue;
         if (k === i) { tone(330 + i * 45, .12, 'triangle', .06); burst('star', 1, pontos[k][0], pontos[k][1]); i++; }
         else { sfx('miss'); msg = 'Ops! Vamos ver de novo'; i = inicio; await wait(800); break; }

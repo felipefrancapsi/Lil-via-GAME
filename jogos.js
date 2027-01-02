@@ -11,6 +11,17 @@ function entrada(ms) {
   });
 }
 // deixa o minijogo com começo, meio e fim limpos, mesmo se der erro
+// as setas vão para onde apontam: o ponto mais próximo naquela direção; no fim do caminho, dá a volta
+function paraOLado(P, atual, k) {
+  const d = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[k]; if (!d) return atual;
+  let melhor = -1, nota = 1e9, volta = atual, longe = 0;
+  P.forEach(([x, y], i) => {
+    if (i === atual) return; const dx = x - P[atual][0], dy = y - P[atual][1], frente = dx * d[0] + dy * d[1], lado = Math.abs(dx * d[1] - dy * d[0]);
+    if (frente > 2 && frente + lado * 1.5 < nota) { nota = frente + lado * 1.5; melhor = i; }
+    if (-frente - lado * .5 > longe) { longe = -frente - lado * .5; volta = i; }
+  });
+  return melhor >= 0 ? melhor : volta;
+}
 async function rodada(desenho, fn) { overlay = desenho; try { return await fn(); } finally { overlay = null; tapHandler = null; } }
 
 // ---------- 1. Cadê? Achou!: quem se escondeu mexe o esconderijo de levinho ----------

@@ -38,6 +38,7 @@ function drawSalaDecor(c, s, sel = -1) {
   if (s[3] === 3) { R(c, 190, 66, 38, 4, '#ffffff'); R(c, 207, 70, 4, 12, '#b8863a'); R(c, 200, 82, 18, 3, '#b8863a'); [[194, 52, 30, 14], [199, 40, 20, 12], [204, 30, 10, 10]].forEach(([x, y, w, h]) => { R(c, x, y, w, h, '#fbd8e4'); R(c, x, y, w, 3, '#ffffff'); for (let i = 2; i < w; i += 5) R(c, x + i, y + 3, 2, 2, '#ffffff'); }); R(c, 208, 24, 2, 6, '#f8c030'); }
   if (sel >= 0) { const [x, y, w, h] = PECAS[sel][3], k = (T >> 4) & 1 ? '#e8407a' : '#ffffff'; R(c, x, y, w, 1, k); R(c, x, y + h, w, 1, k); R(c, x, y, 1, h, k); R(c, x + w, y, 1, h, k); }
 }
+const CENTROS_DAS_PECAS = PECAS.map(p => [p[3][0] + p[3][2] / 2, p[3][1] + p[3][3] / 2]);
 const pecaEm = (x, y) => PECAS.findIndex(p => { const [a, b, w, h] = p[3]; return x >= a && x <= a + w && y >= b && y <= b + h; });
 // cada cliente faz três pedidos; toque em cada peça para trocar até acertar
 const CLIENTES = ['rayssa', 'estela', 'marina', 'kadu', 'carla', 'fabio', 'grazy', 'silas', 'nany', 'maciel', 'luh', 'phelipe'];
@@ -53,7 +54,7 @@ async function jogoClientes() {
     const t = 'Cliente ' + Math.min(META, n + (nova ? 0 : 1)) + ' de ' + META; Font.draw(c, t, 230 - Font.width(t), 118, '#8a5a8a'); Font.draw(c, 'B: pular', 230 - Font.width('B: pular'), 148, '#8a8aa0'); barraTempo(c, r);
   }, e => {
     if (nova) return n >= META;
-    if (e.k && e.k !== 'a') { sel = (sel + (e.k === 'left' || e.k === 'up' ? 4 : 1)) % 5; sfx('ok'); return; }
+    if (e.k && e.k !== 'a') { sel = paraOLado(CENTROS_DAS_PECAS, sel, e.k); sfx('ok'); return; }
     if (e.x !== undefined) { const i = pecaEm(e.x, e.y); if (i < 0) return; sel = i; }
     s[sel] = (s[sel] + 1) % 4; tone(360 + s[sel] * 60, .07, 'triangle', .06);
     if (ped.every(([i, q]) => s[i] === q)) { n++; nova = true; feliz = T; sfx('good'); burst('heart', 5, 40, 60); }
@@ -66,7 +67,7 @@ async function jogoClientes() {
 async function montarVitrine() {
   const s = salaDaLoja().slice(); let sel = 2, mexeu = 0;
   await partida(90, c => { drawSalaDecor(c, s, sel); lili(c, 222, 110, .95); faixa(c, PECAS[sel][1] + ' ' + PECAS[sel][2][s[sel]], 'Toque para trocar   B: pronto'); }, e => {
-    if (e.k && e.k !== 'a') { sel = (sel + (e.k === 'left' || e.k === 'up' ? 4 : 1)) % 5; sfx('ok'); return; }
+    if (e.k && e.k !== 'a') { sel = paraOLado(CENTROS_DAS_PECAS, sel, e.k); sfx('ok'); return; }
     if (e.x !== undefined) { const i = pecaEm(e.x, e.y); if (i < 0) return; sel = i; }
     s[sel] = (s[sel] + 1) % 4; mexeu++; tone(360 + s[sel] * 60, .07, 'triangle', .06);
   });

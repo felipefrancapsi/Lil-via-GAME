@@ -84,7 +84,7 @@ async function xoBichinho() {
     bocaDela(c, L); if (T - desde > fica) novo(); bicho(c, L[alvo].x, L[alvo].y); if (setas) { const d = L[sel]; R(c, d.x - 9, d.y - 11, 18, 2, '#f8e040'); R(c, d.x - 9, d.y + 10, 18, 2, '#f8e040'); }
     if (T < ate) Font.draw(c, msg, 120 - (Font.width(msg) >> 1), 18, '#ffffff', '#24243a'); faixa(c, 'Xô, bichinho! ' + n + ' de ' + META); barraTempo(c, q);
   }, e => {
-    let k = -1; if (e.x !== undefined) { setas = false; if (Math.hypot(e.x - L[alvo].x, e.y - L[alvo].y) < 15) k = alvo; } else if (e.k === 'a') { setas = true; k = sel; } else { setas = true; sel = (sel + (e.k === 'left' || e.k === 'up' ? L.length - 1 : 1)) % L.length; return; }
+    let k = -1; if (e.x !== undefined) { setas = false; if (Math.hypot(e.x - L[alvo].x, e.y - L[alvo].y) < 15) k = alvo; } else if (e.k === 'a') { setas = true; k = sel; } else { setas = true; sel = paraOLado(L.map(d => [d.x, d.y]), sel, e.k); return; }
     if (k === alvo) { n++; sfx('heart'); burst('star', 2, L[alvo].x, L[alvo].y); msg = pick(['Xô!', 'Fora daqui!', 'Limpinho!']); fica = Math.max(26, fica - 2); if (n >= META) return true; novo(); } else { sfx('miss'); msg = 'Escapou!'; } ate = T + 26;
   });
   add({ higiene: 10 }); await fimDaFesta('bichinho', n, META, 'Dez bichinhos para fora! Aqui só mora sorriso.', n ? n + (n > 1 ? ' bichinhos expulsos' : ' bichinho expulso') + '. O resto a escova resolve hoje à noite!' : 'Eles se esconderam bem. A escova acha todos hoje à noite!');
