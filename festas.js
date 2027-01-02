@@ -97,7 +97,7 @@ const PROGRAMAS = [
 ];
 const anoDoPrograma = p => p.id === 'anonovo' ? anoDaArvore() : hojeDela().getFullYear();
 const programasDeAgora = () => PROGRAMAS.filter(p => p.quando(hojeDela()));
-const programaFeito = p => !!(S.progr && S.progr[p.id] === anoDoPrograma(p));
+const programaFeito = p => !!(S.progr && S.progr[p.proprio ? 'noel-1' : p.id] === anoDoPrograma(p));
 async function fazerPrograma(p) {
   const ano = anoDoPrograma(p), novo = !programaFeito(p);
   await p.f(); add({ diversao: 24, carinho: 20 });
@@ -119,7 +119,7 @@ function ampliado(c, x, y, k, desenho) { c.save(); c.translate(x, y); c.scale(k,
 { const antes = drawPlace;
   drawPlace = function (c) {
     antes(c); const p = place.progr; if (!p || place.bg === 'missa') return;
-    const bandeiras = cores => { for (let i = 0; i < 27; i++) { const x = i * 9, y = 6 + Math.round(Math.sin(i / 26 * Math.PI) * 8); R(c, x, y, 9, 1, '#8a7a6a'); R(c, x + 2, y + 1, 5, 4, cores[i % cores.length]); R(c, x + 3, y + 5, 3, 1, cores[i % cores.length]); } };
+    const bandeiras = cores => { for (let i = 0; i < 27; i++) { const x = i * 9, y = 6 + Math.round(Math.sin(i / 26 * Math.PI) * 8), k = i % 2 ? temaDoAno()[1][(i >> 1) % 3] : cores[(i >> 1) % cores.length]; R(c, x, y, 9, 1, '#8a7a6a'); forma(c, x + 4, y + 1, k); } };
     if (p === 'bloco') { bandeiras(CORES_FESTA.carnaval); for (let i = 0; i < 40; i++) R(c, (i * 47) % 238, (i * 31 + T) % 108, 2, 2, CORES_FESTA.carnaval[i % 4]); }
     if (p === 'ramos') place.actors.map(a => a.x).concat(place.lx).forEach((x, i) => { const b = Math.round(Math.sin(T / 12 + i) * 2), px = x + 13, y = 78 + b; R(c, px, y - 18, 1, 24, '#6a8a3a'); for (let k = 0; k < 6; k++) { R(c, px - 6 + k, y - 18 + k * 3, 6 - k, 2, '#3f9a4a'); R(c, px + 1, y - 17 + k * 3, 6 - k, 2, '#55b85a'); } });
     if (p === 'ressurreicao') { ampliado(c, 24, 100, 2, drawCristo); [[4, '#ffffff'], [36, '#f8d048']].forEach(([x, k]) => { for (let i = 0; i < 4; i++) disc(c, x + i * 3, 102 - (i & 1) * 3, 2, 2, k); }); }
@@ -127,6 +127,7 @@ function ampliado(c, x, y, k, desenho) { c.save(); c.translate(x, y); c.scale(k,
     if (p === 'presepio') { R(c, 130, 84, 58, 4, '#a87a50'); R(c, 134, 88, 3, 18, '#7a4628'); R(c, 181, 88, 3, 18, '#7a4628'); ampliado(c, 159, 84, 1.6, drawPresepio); }
     if (p === 'amigo') [[170, '#e84a5a', '#ffe04a'], [214, '#4a8ae0', '#ffffff']].forEach(([x, a, b]) => presenteBox(c, x, 106, a, b));
     if (p === 'quermesse') { bandeiras(CORES_FESTA.junina); R(c, 6, 100, 30, 5, '#7a5030'); disc(c, 21, 90 + ((T >> 3) & 1), 9, 12, '#f07820'); disc(c, 21, 93, 5, 8, '#f8d040'); }
+    if (p === 'noel') { drawCasinhaNoel(c, 34, 104, 1.8, place.noel); if (place.presente) { const s = Math.min(1, (T - place.presente) / 24); presenteBox(c, 108 + Math.round(s * 78), 104 - Math.round(Math.sin(s * Math.PI) * 30), temaDoAno()[1][0], '#ffffff', 16); } }
     if (p === 'desfile') { bandeiras(CORES_FESTA.patria); place.actors.forEach(a => { R(c, a.x + 11, 66, 1, 18, '#8a7a6a'); R(c, a.x + 12, 66, 12, 8, '#1f9a4a'); R(c, a.x + 15, 68, 6, 4, '#f8d020'); R(c, a.x + 17, 69, 2, 2, '#2a4ab0'); }); }
     if (p === 'doce') { ampliado(c, 14, 108, 2, vendedorDeBaloes); ampliado(c, 220, 106, 1.8, carrinhoDeAlgodao); }
   };

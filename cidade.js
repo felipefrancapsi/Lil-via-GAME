@@ -274,7 +274,7 @@ const CORES_FESTA = { carnaval: ['#f0508a', '#f8a820', '#3ab070', '#3a8ae0'], ju
 function ovoDePascoa(c, x, y, k) { disc(c, x, y + 1, 3, 4, '#5a4a6a'); disc(c, x, y + 1, 2, 3, k); R(c, x - 2, y, 5, 1, '#ffffff'); R(c, x - 1, y + 3, 3, 1, '#8a6ac0'); }
 function balao(c, x, y, k) { R(c, x, y + 4, 1, 6, '#8a8294'); disc(c, x, y, 3, 4, k); R(c, x - 1, y - 2, 1, 2, '#ffffff'); }
 function enfeiteDoPoste(c, x, y, ef, n) {
-  const k = CORES_FESTA[ef]; if (!k) return; const q = k[n % k.length];
+  const k = CORES_FESTA[ef]; if (!k) return; forma(c, x - 4, y - 24, temaDoAno()[1][n % 3]); const q = k[n % k.length];
   if (temLuz(ef)) { [-5, -1, 3].forEach(a => luzinha(x + a, y - 28)); [-22, -17, -12, -7].forEach((b, i) => luzinha(x + (i & 1 ? 2 : -2), y + b)); }
   if (ef === 'natal') { disc(c, x + 1, y - 16, 5, 5, '#2f7a44'); disc(c, x + 1, y - 16, 2, 2, '#4a5060'); R(c, x - 1, y - 12, 5, 2, '#c8202c'); R(c, x + 3, y - 19, 2, 2, '#f8c840'); }
   else if (ef === 'anonovo') { R(c, x - 2, y - 17, 7, 1, q); R(c, x + 1, y - 20, 1, 7, q); R(c, x - 1, y - 19, 5, 5, q); }
@@ -286,8 +286,8 @@ function enfeiteDoPoste(c, x, y, ef, n) {
 }
 function enfeiteDaPraca(c, x, y, w, ax, ay) {
   const ef = enfeiteAgora(), k = CORES_FESTA[ef]; if (!k) return;
-  if (ef === 'natal') { drawPinheiro(c, ax, ay, 1.2); drawPresepio(c, ax + 30, ay); [[-8, -10], [6, -14], [-3, -22], [2, -30], [-6, -4], [8, -5]].forEach(([a, b]) => luzinha(ax + a, ay + b)); }
-  const n = Math.floor(w / 9); for (let i = 0; i < n; i++) { const px = x + i * 9, py = y + Math.round(Math.sin(i / (n - 1) * Math.PI) * 6), q = k[i % k.length]; R(c, px, py, 9, 1, '#8a7a6a'); if (ef === 'natal' || ef === 'anonovo') { R(c, px + 3, py + 1, 3, 3, q); luzinha(px + 3, py + 1); } else { R(c, px + 1, py + 1, 5, 3, q); R(c, px + 2, py + 4, 3, 1, q); } }
+  if (ef === 'natal') { drawPinheiro(c, ax, ay, 1.2); drawPresepio(c, ax + 30, ay); drawCasinhaNoel(c, x + w - 8, ay, 1, Math.round((x - 800) / 900)); [[-8, -10], [6, -14], [-3, -22], [2, -30], [-6, -4], [8, -5]].forEach(([a, b]) => luzinha(ax + a, ay + b)); }
+  const n = Math.floor(w / 9); for (let i = 0; i < n; i++) { const px = x + i * 9, py = y + Math.round(Math.sin(i / (n - 1) * Math.PI) * 6), q = i % 2 ? temaDoAno()[1][(i >> 1) % 3] : k[(i >> 1) % k.length]; R(c, px, py, 9, 1, '#8a7a6a'); forma(c, px + 4, py + 1, q); if (temLuz(ef)) luzinha(px + 3, py + 2); }
   if (ef === 'junina') { R(c, ax - 8, ay - 3, 16, 3, '#7a5030'); disc(c, ax, ay - 8, 5, 6, '#f07820'); disc(c, ax, ay - 7, 3, 4, '#f8d040'); }   // fogueira
   if (ef === 'pascoa') { [[-8, '#f8b0c8'], [0, '#b8e0f8'], [8, '#f8e890']].forEach(([a, q]) => ovoDePascoa(c, ax + a, ay - 6, q)); drawCristo(c, ax + 26, ay); drawCruz(c, x + w - 12, ay); }
   if (ef === 'criancas') { carrinhoDeAlgodao(c, x - 10, y + 22); vendedorDeBaloes(c, x + w + 2, y + 22); }   // nas duas esquinas
@@ -347,7 +347,7 @@ function drawPaisagem(c) {
   TOWN.vacas.forEach(([tx, ty]) => { const x = tx * 16, y = ty * 16; R(c, x, y, 18, 8, '#fff'); R(c, x + 4, y + 2, 5, 4, '#24242c'); R(c, x + 15, y - 4, 8, 7, '#fff'); R(c, x + 21, y - 2, 3, 3, '#f8b0b8'); [1, 6, 11, 15].forEach(a => R(c, x + a, y + 8, 2, 3, '#24242c')); });
 }
 function townBackground() {
-  const de = (typeof estacao === 'function' ? estacao() : '') + (enfeiteAgora() || '') + (S && ehSabado() ? 'sab' : '');
+  const de = (typeof estacao === 'function' ? estacao() : '') + (enfeiteAgora() ? enfeiteAgora() + anoDaFesta() : '') + (S && ehSabado() ? 'sab' : '');
   if (_townCv && _townDe === de) return _townCv;
   const WW = TOWN.w * 16, HH = TOWN.h * 16, cv = document.createElement('canvas'); cv.width = WW; cv.height = HH;
   const c = cv.getContext('2d', { willReadFrequently: true }), inv = de.startsWith('inverno'), out = de.startsWith('outono');

@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v260';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v261';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -706,7 +706,8 @@ function drawPlace(c) {
     if (!SEM_CHAO.includes(place.bg) && !(an && an.y < -6)) sombra(c, a.x, 108, a.custom ? 9 : 6 * SCP);
     const ay = 108 + (an ? an.y : puloDaChegada(ai) || (Math.sin(T / 14 + a.x) > 0.75 ? -1 : 0));
     drawSized(c, a.x, ay, SCP, (cc) => {
-      if (a.custom === 'magal') drawMagal(cc, 0, 0, T);
+      if (a.custom === 'noel') drawNoel(cc, 0, 0, a);
+      else if (a.custom === 'magal') drawMagal(cc, 0, 0, T);
       else if (a.custom === 'lessi') drawLessi(cc, 0, 0, T);
       else if (a.custom === 'laika') drawLaika(cc, 0, 0, T);
       else if (a.custom === 'luna') drawLuna(cc, 0, 0, T);
