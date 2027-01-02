@@ -66,6 +66,9 @@ function drawJeito(c) {   // segunda página do Status
 
 // ---------- 2. as missões da família ----------
 // procurar: seis esconderijos, com dica de quente e frio
+ICON.urso = mk('.mm....mm./mmmm..mmmm/.mmmmmmmm./.mmpmmpmm./.mmmcpcmm./..mmccmm../.mmmmmmmm./mm.mccm.mm/...mccm.../..mmmmmm../.mmm..mmm.', { m: '#a8703c', p: '#201008', c: '#e0b888' });
+// o ursinho aparece na cena, ao lado dela
+{ const _semUrso = drawPlace; drawPlace = function (c) { _semUrso(c); if (place.urso) big(c, 'urso', place.lx - 36, 84, 2); }; }
 const ONDE = [['moita', 'Na moita'], ['caixa', 'Na caixa'], ['cesto', 'No cesto'], ['vaso', 'No vaso'], ['gaveta', 'Na gaveta'], ['almofada', 'Na almofada']];
 function drawOnde(c, tipo, x, y, mexe, aberto) {
   if (mexe) x += Math.round(Math.sin(T / 2) * 2); disc(c, x, y + 1, 19, 3, 'rgba(0,0,0,.14)'); const u = aberto ? 6 : 0;
@@ -118,13 +121,13 @@ const MISSOES = [
       emCenaCom(['BISA']); await F('BISA', 'Meu caderninho! Achei que nunca mais ia ver. Agora põe o avental, que a gente vai fazer esse bolo juntas.'); await irComodo('bisa_cozinha'); const h = await timing({ theme: 'bolo', title: 'BOLO DE FUBÁ DA BISA', ings: ['flour', 'egg', 'milk', 'sweet'] }); marcar('cozinha');
       await F('BISA', h >= 3 ? 'Cresceu dourado e fofinho! Igual ao de antigamente.' : 'Ficou meio torto, mas o gosto... ah, o gosto é de casa de vó!'); await say('Agora a receita tem duas guardiãs: a Bisa e a Lilívia.'); } }] },
   { id: 'urso', nome: 'O ursinho sumiu', de: 'MAMALECA', oi: 'Cadê o ursinho de dormir? Procurei no berço, na bolsa e até na geladeira! Vamos refazer o passeio de ontem?', passos: [
-    { em: 'parque', dica: 'Procure o ursinho no Parque.', faz: async () => {
+    { em: 'parque', dica: 'Procure pistas do ursinho no Parque.', faz: async () => {
       emCenaCom(['PÉROLA']); await say('A Pérola estava no balanço e apontou para a grama: alguém deixou cair uma fitinha azul!'); await procurar('A FITINHA DO URSO', 'flower', 'A fitinha! Tem cheirinho de doce.'); await say('A fitinha tem açúcar de confeiteiro. Quem é que vive cheia de açúcar?'); } },
     { em: 'thamirez', dica: 'A fitinha cheira a doce. Vá até a Doce Sonho!', faz: async () => {
       emCenaCom(['TITIA THAMIREZ', 'TIO BRUNO']); await F('TITIA THAMIREZ', 'Um ursinho? Achei um caído na calçada! Dei banho nele, e o Bruno levou para secar.'); await F('TIO BRUNO', 'Ele tomou tanto sol que ficou moreninho. Deixei com a Voinha, para costurar o bracinho.'); } },
     { em: 'voinha', dica: 'O ursinho foi para a costura da Voinha.', faz: async () => {
-      emCenaCom(['VOINHA EDNA']); await F('VOINHA EDNA', 'Paciente operado com sucesso! Dois pontinhos e um beijo. Só falta a dona dele dar o abraço de alta.'); const h = await timing({ theme: 'danca', title: 'ABRAÇO DE ALTA', rounds: 3 }); burst('heart', 8, place.lx, 60); sfx('grow');
-      await say(h >= 2 ? 'Um abraço nota dez! O ursinho está curado e mais cheiroso do que nunca.' : 'O abraço saiu meio de lado, mas o ursinho aprovou.'); await say('Naquela noite, os dois dormiram sem soltar.'); } }] },
+      emCenaCom(['VOINHA EDNA']); await F('VOINHA EDNA', 'Paciente operado com sucesso! Dois pontinhos e um beijo. Mas o danadinho saiu para brincar de esconder. Procura ele?'); await procurar('CADÊ O URSINHO?', 'urso', 'Achou o ursinho!'); place.urso = true; await F('VOINHA EDNA', 'Olha ele aí! Só falta a dona dele dar o abraço de alta.'); const h = await timing({ theme: 'danca', title: 'ABRAÇO DE ALTA', rounds: 3 }); burst('heart', 8, place.lx, 60); sfx('grow');
+      await say(h >= 2 ? 'Um abraço nota dez! O ursinho está curado e mais cheiroso do que nunca.' : 'O abraço saiu meio de lado, mas o ursinho aprovou.'); await say('Naquela noite, os dois dormiram sem soltar.'); place.urso = false; } }] },
   { id: 'serenata', nome: 'A serenata secreta', de: 'PAPALECO', oi: 'Psiu! Quero fazer uma surpresa para a Mamaleca, mas preciso de uma ajudante que saiba guardar segredo...', passos: [
     { em: 'parque', dica: 'Escolha as flores da Mamaleca no Parque.', faz: async () => {
       emCenaCom(['PAPALECO']); await F('PAPALECO', 'Primeiro, as flores. Ela é apaixonada por verde e coisas delicadas. O que a gente leva?'); await decidir('Qual buquê?', ['Florzinhas do campo', 'Um cacto bem grande', 'Um galho seco'], ['Ai! O cacto espetou o Papaleco. Melhor outro.', 'Hum, isso aí é a espada do Benício. Tente outro!']); await say('Florzinhas do campo amarradas com uma fita. Lindo!'); } },

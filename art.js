@@ -361,7 +361,7 @@ function drawPerson(c, cx, fy, o) {
   else if (hs === 'curly') { disc(c, cx, hy + 9, 11, 8, haS); }
   // pernas
   if (o.swim || o.skirt) {
-    [-5 - (o.gordo ? 1 : 0), 2].forEach(a => { R(c, cx + a, legTop, o.gordo ? 4 : 3, d.leg, skin); R(c, cx + a + (o.gordo ? 3 : 2), legTop, 1, d.leg, skS); });
+    const pl = o.gordo || ((o.wide || o.cheinha) && !kid) ? 4 : 3; [pl === 4 ? -6 : -5, 2].forEach(a => { R(c, cx + a, legTop, pl, d.leg, skin); R(c, cx + a + pl - 1, legTop, 1, d.leg, skS); });   // corpo cheio, perna mais grossa
     if (o.swim === 'regata') { const s2 = Math.round(d.leg * 0.5); [-6, 1].forEach(a => { R(c, cx + a, legTop, 5, s2, bottom); R(c, cx + a + 4, legTop, 1, s2, boS); }); R(c, cx - 1, legTop, 2, 2, boS); }
   } else {
     const w = kid || o.magro ? 4 : o.gordo ? 8 : o.wide || o.cheinha || o.broad || o.muscle ? 6 : 5, lon = kid && o.short ? 3 : d.leg - (kid ? 1 : 0);

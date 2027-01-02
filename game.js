@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v247';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v248';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -790,7 +790,7 @@ async function casaDoce(d) {
   town.busy = false; town.ty = d.y + 2; town.py = town.ty * 16;
 }
 // ninguém nem nada do lugar anterior aparece na chegada
-function lugarLimpo() { place._ult = null; place.naPorta = FRENTE[place.bg] ? place.bg : null; place.falaChegada = null; place.actors = []; place.mood = null; place.anim = null; place.curativo = false; }
+function lugarLimpo() { place._ult = null; place.naPorta = FRENTE[place.bg] ? place.bg : null; place.falaChegada = null; place.actors = []; place.mood = null; place.anim = null; place.curativo = false; place.urso = false; }
 async function visitInside(id) {
   const keep = { bg: place.bg, actors: place.actors, lx: place.lx };
   S.visited = S.visited || {}; S.visited[id] = 1; marcar('v_' + id);
