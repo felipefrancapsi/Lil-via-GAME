@@ -14,10 +14,17 @@ PLACE_NAMES.nilson = 'Casa do Tio Nilson e da Tia Fran';
 CAR_DEST.nilson = [['PAPALECO', 'Vamos na casa do meu tio, o Tio Nilson!'], ['MAMALECA', 'A Tia Fran e as meninas já estão esperando.']];
 CAR_VOLTA.nilson = [['MAMALECA', 'Dá tchau para a Milena, a Lara e a Bia.'], ['PAPALECO', 'Visita de tio é assim: a gente nunca sai na primeira despedida.']];
 CAR_CHEGADA.nilson = 'Chegamos na casa do Tio Nilson! A Bia veio correndo abrir o portão.';
-CENAS.nilson = (c, t) => {   // a sala, com as borboletas
+CENAS.nilson = c => {   // a sala, com quadros na parede
   R(c, 0, 0, 240, 112, '#eee6f4'); R(c, 0, 76, 240, 36, '#c89a6a'); R(c, 0, 76, 240, 3, '#9a7048'); for (let x = 0; x < 240; x += 26) R(c, x, 79, 1, 33, '#b4865a');
   sinal(c, 92, 12, 56, 40, '#bfe4f8'); R(c, 119, 12, 2, 40, '#24243a'); disc(c, 136, 22, 6, 5, '#ffffff'); disc(c, 104, 46, 12, 6, '#7ac860');
-  [[14, 18, '#c85a8a'], [36, 32, '#8a6ac8'], [204, 16, '#e8903a'], [222, 36, '#c85a8a']].forEach(([x, y, k], i) => { const a = 2 + ((t >> 3) + i) % 2 * 2; disc(c, x - a, y, a, 3, k); disc(c, x + a, y, a, 3, k); R(c, x, y - 3, 1, 7, '#24243a'); });
+  // quadros na parede, parados
+  [[8, 12, 'flor'], [44, 24, 'monte'], [176, 22, 'casa'], [208, 10, 'coracao']].forEach(([x, y, tipo]) => {
+    sinal(c, x, y, 24, 20, '#fff8e8'); R(c, x + 2, y + 2, 20, 16, tipo === 'flor' ? '#f8e0ea' : '#bfe4f8');
+    if (tipo === 'flor') { R(c, x + 11, y + 9, 2, 8, '#4a9a58'); disc(c, x + 12, y + 8, 4, 4, '#e8607a'); disc(c, x + 12, y + 8, 1, 1, '#f8c820'); }
+    else if (tipo === 'monte') { for (let i = 0; i < 8; i++) { R(c, x + 9 - i, y + 8 + i, i * 2 + 2, 1, '#4a9a58'); if (i < 6) R(c, x + 16 - i, y + 12 + i, i * 2, 1, '#6ab868'); } disc(c, x + 18, y + 6, 2, 2, '#f8c820'); }
+    else if (tipo === 'casa') { R(c, x + 2, y + 15, 20, 3, '#6ab868'); R(c, x + 7, y + 9, 10, 7, '#f8e8b0'); for (let i = 0; i < 5; i++) R(c, x + 11 - i * 1.5, y + 4 + i, 3 + i * 3, 1, '#c8503a'); R(c, x + 11, y + 12, 3, 4, '#8a5a38'); }
+    else { disc(c, x + 9, y + 8, 3, 3, '#e0202c'); disc(c, x + 15, y + 8, 3, 3, '#e0202c'); for (let i = 0; i < 7; i++) R(c, x + 6 + i, y + 9 + i, 13 - i * 2, 1, '#e0202c'); }
+  });
   disc(c, 120, 101, 74, 9, '#b8a0d8'); disc(c, 120, 101, 58, 6, '#d8c8ee');
 };
 PLACES.nilson = async function () {
