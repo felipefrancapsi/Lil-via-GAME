@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v231';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v232';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1701,6 +1701,11 @@ async function homeVolta() {
 }
 
 // ---------- tela de título ----------
+// o céu acima da abertura (parte alta do celular): mais estrelas, piscando, e uma cadente de vez em quando
+function estrelasDoAlto(c) {
+  for (let i = 0; i < 70; i++) { const x = Math.floor(acaso(i + 1) * 238), y = -EX + 3 + Math.floor(acaso(i + 400) * (EX + 2)), k = (T + i * 17) % 110; if (k < 88) { const g = i % 7 === 0; R(c, x, y, g ? 2 : 1, g ? 2 : 1, i % 3 ? '#fff8c0' : '#ffd0e8'); if (g && k < 30) { R(c, x - 2, y, 6, 1, '#fff8c0'); R(c, x, y - 2, 1, 6, '#fff8c0'); } } }
+  const p = (T % 420) / 60; if (p < 1) for (let i = 0; i < 14; i++) R(c, Math.round(200 - p * 150 + i * 2), Math.round(-EX + 12 + p * 60 - i), 2, 1, i < 3 ? '#ffffff' : '#8a80b8');
+}
 function drawTitle(c) {
   R(c, 0, 0, W, H, '#0E0C1F');
   for (let y = 0; y < 128; y += 4) R(c, 0, y, W, 4, ['#0E0C1F', '#131027', '#1D1838', '#272048', '#3A3060', '#4a3a72'][Math.min(5, y / 20 | 0)]);
@@ -1848,6 +1853,7 @@ function render() {
   if (mode !== 'title' && mode !== 'nasceu' && !(overlay && overlay.cheia)) { const h = horaAgora(), a = veu = (h >= 21 || h < 5) ? 0.28 : (h >= 18 || h < 7) ? 0.12 : 0; if (a) { const rua = mode === 'mapa' || mode === 'town'; R(c, 0, rua ? -EX : 0, W, rua ? EX + (mode === 'town' ? 160 : 112) : 112, 'rgba(24,20,70,' + a + ')'); } }
   if (porCima) c.drawImage(c.canvas, 0, EX, W, 1, 0, -EX, W, EX);
   else if (EX && !(overlay && overlay.cheia)) { if (mode === 'mapa') { /* o mapa já ocupa a tela toda */ } else if (mode === 'town') { /* a cidade também */ } else if (mode === 'nasceu') R(c, 0, -EX, W, EX, '#bfe6fa'); else if (mode === 'place') { c.drawImage(_fundo, 0, 0, W, 1, 0, -EX, W, EX); if (aoArLivre(place.bg) && place.bg !== 'carro') ceuCheio(c, T); if (CEU_ALTO[place.bg]) CEU_ALTO[place.bg](c, T); if (aoArLivre(place.bg)) drawTempoRua(c, 0, -EX, W, EX); if (veu) R(c, 0, -EX, W, EX, 'rgba(24,20,70,' + veu + ')'); } else c.drawImage(cv, 0, EX, W, 1, 0, -EX, W, EX); if (isNight() && mode !== 'nasceu' && mode !== 'mapa' && mode !== 'town' && !(mode === 'place' && place.bg === 'carro')) for (let yy = 8; yy < EX; yy += 22) for (let xx = ((yy / 22) & 1) * 14 + 6; xx < W; xx += 28) { const on = ((T >> 5) + xx + yy) % 5 ? 0.28 : 0.6; R(c, xx, -yy, 1, 3, 'rgba(255,255,255,' + on + ')'); R(c, xx - 1, -yy + 1, 3, 1, 'rgba(255,255,255,' + on + ')'); } }
+  if (mode === 'title' && !overlay && EX) estrelasDoAlto(c);
   if (mode === 'place' && !overlay) desenhaPlacas(c);
   if (mode === 'home' && !A.nopanel && EX >= 70) { c.save(); c.translate(0, -68); drawPanel(c); c.restore(); }
   if (!semRelogio && mode === 'home') drawConvite(c);
