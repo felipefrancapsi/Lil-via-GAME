@@ -126,7 +126,7 @@ function drawBotaoMapa(c) {
 }
 // até onde o carro vai: um pouco além dos lugares da cidade; passando disso, é a saída para outra cidade
 function limitesDaCidade() { const m = viagem._lim; if (m && m.k === viagem.cidade) return m.r; viagem._lim = { k: viagem.cidade, r: limitesDe(lugaresDaCidade(), Array.from({ length: bairrosDe(viagem.cidade).length + 1 }, (_, p) => p)) };
-  if (viagem.cidade < 0) { const t = TOWN.doors.concat(TOWN.pontos).find(l => l.id === 'dede'); viagem._lim.r[2] = Math.max((TOWN.rio + 8) * 16, t ? t.x * 16 + 72 : 0); }  /* Alfenas acaba logo depois da ponte, com a trilha do Dedê inteira */ return viagem._lim.r; }
+  if (viagem.cidade < 0) { const t = TOWN.doors.concat(TOWN.pontos).find(l => l.id === 'dede'); viagem._lim.r[2] = Math.max((TOWN.rio + 8) * 16, t ? t.x * 16 + 32 : 0); }  /* Alfenas acaba logo depois da ponte, com a trilha do Dedê inteira */ return viagem._lim.r; }
 const limitesDoBairro = (p = viagem.pedaco) => limitesDe(lugaresDoBairro(p), [p]);
 function limitesDe(L, pedacos) {
   const xs = L.map(l => l.x), ys = L.map(l => l.y);
