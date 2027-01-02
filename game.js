@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v236';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v237';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1466,7 +1466,7 @@ async function eAgora(id) {
   if (S.sick || id === 'hospital') return false;
   const area = areaDoLugar(id), fora = area >= 0;   // em outra cidade, o passeio só acaba quando a família quiser
   for (; ;) {
-    const p = passoAtual(), em = p && !p.espera && p.em !== id && p.em !== 'casa' && daParaSeguir(id, p.em) ? p.em : null, passeia = S.min < (fora ? 21 : 18) * 60;
+    const p = passoAtual(), em = p && !p.espera && p.em !== id && p.em !== 'casa' && daParaSeguir(id, p.em) ? p.em : null, passeia = S.min < 21 * 60;
     if (!em && !passeia) { if (fora) await say('Já é noite em ' + NOME_CIDADE[area] + '. Hora de pegar a estrada para casa.', { who: 'MAMALECA' }); return false; }
     const mapa = passeia && ['mapa', fora ? 'Continuar em ' + NOME_CIDADE[area] : 'Ir para outro lugar'];
     const L = [em && ['missao', 'Missão: ' + PLACE_NAMES[em]], fora && mapa, ['casa', 'Voltar para casa' + (p && p.em === 'casa' ? ' (missão)' : '')], !fora && mapa].filter(Boolean);

@@ -352,7 +352,7 @@ async function fazerAcao(p, acao) {
     if (place.cena.roupa === 'vagalume') place.vestida = { bg: place.bg, dia: S.dia, ate: S.min + 90 };   // fica de fantasia o resto da visita
     if (typeof acao[1] === 'function' && !place.anim) comecarAnim(tipoAnim(rot, 'B'), p.who);
   }
-  await fazer(acao, p.who);
+  await noCantinho(acao, p, () => fazer(acao, p.who));   // boneca, desenho, lanche... vão para o cômodo certo
   place.cena = null; if (typeof acao[1] === 'function') place.anim = null;
   }
   await ganhar(PRESENTE_DE[rot]); place.brinde = null;
