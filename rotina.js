@@ -92,10 +92,10 @@ async function injecao() {
 
 // ---------- festas ----------
 async function cena(bg, actors, lx, roteiro) {
-  const antes = mode;
+  const antes = mode, volta = antes === 'place' && { bg: place.bg, actors: place.actors, lx: place.lx, mood: place.mood };
   await fadeTo(1); Object.assign(place, { bg, actors, lx, hideLili: false, pose: 'idle', hop: false, pans: false, reading: false, working: false, mood: 'happy', curativo: false }); mode = 'place'; A = {}; await fadeTo(0);
   await roteiro();
-  passar(60); await fadeTo(1); place.festa = null; place.mood = null; place.hop = false; mode = antes === 'place' ? 'home' : antes; await fadeTo(0);
+  passar(60); await fadeTo(1); place.festa = null; place.mood = null; place.hop = false; if (volta) Object.assign(place, volta); mode = antes; await fadeTo(0);   // numa visita, continua na casa de quem se visita
 }
 const par = (id, x) => Object.assign(actor(id, x), { peer: true });
 // um microtema por mês, revezando: os temas grandes ficam para o aniversário. Cada um: nome, duas cores e o desenho (centro em x, y)

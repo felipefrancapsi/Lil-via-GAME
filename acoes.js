@@ -336,7 +336,7 @@ function socorro() {
   }
   return L;
 }
-const avisoSocorro = L => { L = L.filter(a => !a.extra); return !L.length ? null : L[0][0] === 'Trocar fralda' ? 'Ela fez cocô!' : 'Ela está com fome!'; };
+const avisoSocorro = L => { L = L.filter(a => !a.extra); return !L.length ? null : L[0][0] === 'Trocar fralda' ? (S.poop ? 'Ela fez cocô!' : 'Ela fez xixi!') : 'Ela está com fome!'; };
 // estas já têm cena própria (outro cenário, minijogo ou animação específica)
 const CENA_PROPRIA = /jogar tênis|ver a moto|toboágua|de boia|regar plantas|plantar flor|ver as vacas|ferramentas|mengo|ir pescar|pescar!|cozinhar|fazer doces|usar o chapéu|álbum|ver fotos|provar o bolo|cheirar o bolo|enfeitar bolo|enfeitar o bolo|ir à missa|tocar o sino|conversar|contar do biso|no quintal|regar a horta/i;
 // uma brincadeira com alguém: a cena, o que se ganha e o selo da casa
