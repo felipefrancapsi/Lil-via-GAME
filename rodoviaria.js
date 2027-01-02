@@ -133,7 +133,7 @@ function desenharLixeira(c, s) {
     pessoinha(c, passageiro(3, gy, { cam: '#f8861a', calca: '#f8861a', cab: '#2a1a14', saia: false }), gx, gy); disc(c, gx - 6, gy - 8, 4, 4, '#24243a'); }
 }
 function desenharBicho(c, b) {
-  const m = ((b.x0 + T * Math.abs(b.v)) % (2 * b.larg)), ida = m < b.larg, senta = b.gato && ((T + b.x0 * 3) % 700) < 260, x = Math.round(b.a + (ida ? m : 2 * b.larg - m)), d = ida === b.v > 0 ? 1 : -1, y = b.y, p = (T >> 3) & 1, O = '#24243a';
+  const m = ((b.x0 + T * Math.abs(b.v)) % (2 * b.larg)), ida = m < b.larg, senta = b.gato && ((T + b.x0 * 3) % 700) < 260, x = Math.round(b.a + (ida ? m : 2 * b.larg - m)), d = ida ? 1 : -1, y = b.y, p = (T >> 3) & 1, O = '#24243a';
   disc(c, x, y, 6, 2, 'rgba(0,0,0,.18)');
   if (b.gato) {
     if (senta) { R(c, x - 2, y - 7, 5, 7, b.cor); R(c, x - 2 + d, y - 11, 5, 5, b.cor); R(c, x - 2 + d, y - 13, 1, 2, b.cor); R(c, x + 2 + d, y - 13, 1, 2, b.cor); R(c, x + d * 2, y - 9, 1, 1, O); R(c, x - d * 4, y - 2, 4, 1, b.cor); return; }
