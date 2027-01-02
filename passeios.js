@@ -57,7 +57,12 @@ async function pombos(correr) {
   } finally { overlay = null; place.actors = antes.actors; place.lx = antes.lx; }
   add(correr ? { diversao: 20, carinho: 6, sono: -6 } : { diversao: 12, carinho: 4 });
 }
-const verPombos = () => pombos(false), correrDosPombos = () => pombos(true);
+const verPombos = () => pombos(false);
+const correrDosPombos = async () => {
+  if (ageM() >= 18) return pombos(true);
+  await say('Correr atrás dos pombos é para quando ela crescer, lá pelos 1 ano e meio. Por enquanto, só olhar!', { who: 'PAPALECO' });
+  await pombos(false);
+};
 // ----- ônibus -----
 const MOTORISTA = gente('MOTORISTA', { skin: '#b87c56', hair: '#2a1a16', beard: 'rala', top: '#8ac0e8', bottom: '#2a3a5a', hat: '#2a3a5a' });
 let noOnibus = null;   // { t0, parado, passa }
