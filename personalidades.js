@@ -188,18 +188,19 @@ fazerAcao = async function (p, acao) {
   const j = JEITO[p.who], noLugar = mode === 'place', bg = place.bg;
   if (j && j.antes && noLugar) await say(j.antes[0], { who: p.who });
   await acaoSemJeito(p, acao);
-  if (p.who && p.who !== 'TIA TÊ' && QUEM[p.who] && !/PAPALECO|MAMALECA|TIO FÁBIO/.test(p.who)) S.brincouCom = [p.who, S.dia];
+  if (p.who && p.who !== 'TIA TÊ' && QUEM[p.who] && !/PAPALECO|MAMALECA|TIO FÁBIO/.test(p.who)) { S.brincouCom = [p.who, S.dia]; if (bg !== 'tia_te') S.teViu = (S.teViu || []).filter(w => w !== p.who).concat(p.who).slice(-4); }   // a Tia Tê lembra, e comenta quando se encontrarem
   if (mode !== 'place' || place.bg !== bg) return;
   if (j && j.depois && Math.random() < j.p) await say(sortear('jeito:' + p.who, j.depois), { who: p.who });
   if (p.who === 'TIO FÁBIO' && bg === 'tia_te' && Math.random() < .7) await say(sortear('ciumefa', ['Fábio, devolve! Você já brincou bastante. Agora é a vez da tia!', 'Eu não estou com ciúme. Só contei: foram quatro risadas com ele e três comigo.', 'Pode gostar do Fábio, eu deixo. Mas de mim é mais, né?', 'Terminou com ele? Ótimo. O meu colo estava até esfriando!']), { who: 'TIA TÊ' });
-  else if (p.who && p.who !== 'TIA TÊ' && bg !== 'tia_te' && nasceu(ID_DE[p.who]) && !/PAPALECO|MAMALECA/.test(p.who) && S.teCiume !== S.dia && Math.random() < .2) {
-    S.teCiume = S.dia; sfx('ok'); await say(comNome('Plim! Chegou uma mensagem da Tia Tê: ' + sortear('ciumezap', ['"Fiquei sabendo que a minha Lilívia está com {o}. Divirta-se! Mas guarda o melhor abraço para mim."', '"Vi a foto de vocês. Linda! Só achei que faltou alguém nela. Eu, por exemplo."', '"Pode brincar com {o}, tudo bem. Eu estou ótima. Só olhando a estante... sozinha... com cem histórias."', '"Diz para {o} que eu emprestei você só até as seis!"']), p.who)); save();
-  }
 };
+// o ciúme dela só aparece quando vocês se encontram; até lá o jogo guarda com quem a Lilívia esteve
 async function ciumeDaTe() {
-  const b = S.brincouCom; if (!b || S.dia - b[1] > 2 || !QUEM[b[0]]) return; S.brincouCom = null;
-  await say(comNome(sortear('ciume', ['Hmmm... esse cheirinho é de quem? Você estava com {o}, não estava? Tudo bem. Agora é a minha vez!', 'Soube que você brincou com {o}. Eu não fiquei com ciúme. Fiquei só cinco minutos olhando para a janela.', 'Com {o} você riu, é? Então comigo tem que rir em dobro!', 'Brincou com {o} primeiro? Meu coração deu um nó. Um abraço desata, sabia?', 'Gosto muito de {do}, viu? Mas a tia que te ama mais sou eu. Está no regulamento!']).replace('de {do}', '{do}'), b[0]), { who: 'TIA TÊ' });
-  add({ carinho: 8 });
+  const viu = (S.teViu || []).filter(w => QUEM[w]); if (!viu.length) return;
+  S.teViu = []; S.brincouCom = null;
+  const ultimo = viu[viu.length - 1], outros = viu.slice(0, -1);
+  if (outros.length) await say('Eu lembro de tudo, viu? Você andou com ' + outros.map(w => QUEM[w][1]).join(', ') + ' e ' + QUEM[ultimo][1] + '. Estou só contando!', { who: 'TIA TÊ' });
+  await say(comNome(sortear('ciume', ['Hmmm... esse cheirinho é de quem? Você estava com {o}, não estava? Tudo bem. Agora é a minha vez!', 'Soube que você brincou com {o}. Eu não fiquei com ciúme. Fiquei só cinco minutos olhando para a janela.', 'Com {o} você riu, é? Então comigo tem que rir em dobro!', 'Brincou com {o} primeiro? Meu coração deu um nó. Um abraço desata, sabia?', 'Gosto muito {do}, viu? Mas a tia que te ama mais sou eu. Está no regulamento!']), ultimo), { who: 'TIA TÊ' });
+  add({ carinho: 8 }); save();
 }
 
 // ---------- falas novas de cada um ----------
