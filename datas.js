@@ -57,11 +57,11 @@ function drawDecor(c, id) {
   if (id === 'junina') { bandeirinhas(c, 3); [[88, 30], [178, 18]].forEach(([x, y], i) => { const yy = y + Math.round(Math.sin(T / 24 + i) * 2); for (let j = 0; j < 7; j++) R(c, x - j, yy + j, j * 2 + 1, 1, '#f8c830'); for (let j = 0; j < 7; j++) R(c, x - 6 + j, yy + 7 + j, 13 - j * 2, 1, '#e84a5a'); R(c, x - 1, yy + 13, 3, 3, '#ffb040'); }); R(c, 74, 90, 18, 9, '#d8a058'); R(c, 74, 90, 18, 2, '#f0c888'); for (let i = 0; i < 6; i++) disc(c, 76 + i * 3, 89, 2, 2, '#fffaf0'); }
   if (id === 'pascoa') { R(c, 72, 92, 26, 9, '#c89050'); R(c, 72, 92, 26, 2, '#e8b878'); ovo(c, 78, 89, '#f48ab4', '#fff'); ovo(c, 86, 88, '#7ac0f0', '#f8e05a'); ovo(c, 93, 89, '#b48ae4', '#fff'); for (let i = 0; i < 9; i++) { ovo(c, 12 + i * 27, 9 + (i % 2) * 3, ['#f8b0c8', '#a8d8f8', '#f8e08a'][i % 3], '#fff'); R(c, 12 + i * 27, 0, 1, 5 + (i % 2) * 3, '#c8b8a8'); } }
   if (id === 'carnaval') {   // varal com o nome, serpentinas enroladas nas pontas e confete no chão
-    const cor = ['#f0508a', '#f8a820', '#3ab070', '#3a8ae0', '#a05ad8'], nome = 'CARNAVAL', x0 = 6;
-    const yv = x => Math.round(Math.sin((x - 4) / 232 * Math.PI) * 3);
+    const cor = ['#f0508a', '#f8a820', '#3ab070', '#3a8ae0', '#a05ad8'], nome = 'CARNAVAL', x0 = 120 - nome.length * 8;
+    const yv = x => Math.round(Math.sin((x - 4) / 232 * Math.PI) * 2);
     for (let x = 4; x < 236; x++) R(c, x, yv(x), 1, 1, '#6a5a6a');
-    for (let i = 0; i < nome.length; i++) { const x = x0 + i * 13, y = yv(x + 6); R(c, x, y, 13, 14, '#24243a'); R(c, x + 1, y + 1, 11, 12, cor[i % 5]); Font.draw(c, nome[i], x + 7 - (Font.width(nome[i]) >> 1), y + 3, '#ffffff'); }
-    [116, 232].forEach((x, i) => { for (let j = 0; j < 30; j++) R(c, x + Math.round(Math.sin(j / 3 + T / 30 + i) * 5), yv(x) + j, 3, 2, cor[(i + 1) % 5]); });
+    for (let i = 0; i < nome.length; i++) { const x = x0 + i * 16, y = yv(x + 7); R(c, x, y, 15, 14, '#24243a'); R(c, x + 1, y + 1, 13, 12, cor[i % 5]); Font.draw(c, nome[i], x + 8 - (Font.width(nome[i]) >> 1), y + 3, '#ffffff'); }
+    [14, 34, 206, 226].forEach((x, i) => { for (let j = 0; j < 30; j++) R(c, x + Math.round(Math.sin(j / 3 + T / 30 + i) * 5), yv(x) + j, 3, 2, cor[(i + 1) % 5]); });
     for (let i = 0; i < 26; i++) R(c, (i * 47) % 238, 94 + (i * 31) % 16, 2, 2, cor[i % 5]);
   }
   if (id === 'niver' || id === 'criancas') { bandeirinhas(c, 3); [[84, 44, '#f06a8a'], [92, 38, '#5ab0f0'], [100, 45, '#f8c840']].forEach(([x, y, k], i) => { const yy = y + Math.round(Math.sin(T / 20 + i * 2) * 2); R(c, x, yy + 7, 1, 38, '#b8b0c0'); disc(c, x, yy, 6, 8, k); R(c, x - 3, yy - 4, 2, 3, 'rgba(255,255,255,.6)'); }); }
