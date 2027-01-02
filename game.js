@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v243';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v244';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -644,12 +644,14 @@ function ceuCheio(c, t) {
   [[0, .40, .11], [150, .74, .07]].forEach(([x0, f, v], i) => { for (let j = 0; j < 3; j++) { const x = Math.round(vai(x0 + j * 11, v)), y = Y(f) + (j & 1) * 5, a = ((t >> 4) + j + i) & 1; R(c, x - 3, y - a, 3, 1, '#3a5a80'); R(c, x + 1, y - a, 3, 1, '#3a5a80'); R(c, x, y, 1, 1, '#3a5a80'); } });
   // o clube fica em frente ao aeroporto: ali passa avião, e nada de balão
   if (mode === 'place' && /^clube/.test(place.bg)) return aviaoPassando(c, t, Y(.34));
+  // balão, só no céu das águas de Olímpia
+  if (!(mode === 'place' && place.bg === 'laranjais')) return;
   const bx = Math.round(vai(200, .006)), by = Y(.5) + Math.round(Math.sin(t / 60) * 3);
   disc(c, bx, by, 9, 10, '#e8506a'); R(c, bx - 2, by - 10, 4, 20, '#ffd84a'); R(c, bx - 4, by + 10, 1, 5, '#8a6238'); R(c, bx + 3, by + 10, 1, 5, '#8a6238'); R(c, bx - 4, by + 15, 8, 5, '#a8744a');
 }
 // entra por um lado, cruza o céu e some no outro; um tempinho depois vem outro, voltando
 function aviaoPassando(c, t, y) {
-  const VOO = 620, CICLO = 900, n = Math.floor(t / CICLO), f = (t % CICLO) / VOO; if (f > 1) return;
+  const VOO = 620, CICLO = 700, n = Math.floor(t / CICLO), f = (t % CICLO) / VOO; if (f > 1) return;
   const d = n % 2 ? -1 : 1, x = Math.round(d > 0 ? -40 + f * (W + 80) : W + 40 - f * (W + 80)), yy = Math.round(y - f * 10 + (n % 3) * 7);
   const b = (dx, dy, w, h, cor) => R(c, d > 0 ? x + dx : x - dx - w, yy + dy, w, h, cor);
   for (let i = 0; i < 12; i++) b(-24 - i * 6, 1, 4, 2, 'rgba(255,255,255,' + (.75 * (1 - i / 12)).toFixed(2) + ')');
