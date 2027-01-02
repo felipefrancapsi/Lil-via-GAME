@@ -118,10 +118,13 @@ function fundoDeSaoPaulo(c) {
 
 // ---------- gente, placas e semáforos ----------
 const cruzamentos = () => TOWN.ruas.flatMap(([t, a, b]) => { const l = []; for (let r = a; r <= b; r++) l.push([t * 16 + 16, meioAv(r), t + r]); return l; });
+// só um terço dos cruzamentos tem semáforo, para o passeio não parar toda hora (os outros têm faixa e placa)
+const temSinal = n => n % 3 === 0;
+const comSinal = () => cruzamentos().filter(q => temSinal(q[2]));
 const SETAS = { 'VARGINHA': 'NAVE DO ET >', 'ALFENAS': 'CENTRO', 'PINHEIRINHO': 'PINHEIRINHO', 'PARAGUAÇU': 'MATRIZ >', 'POÇOS DE CALDAS': 'THERMAS >', 'POUSO ALEGRE': 'CATEDRAL >', 'FRANCA': '< CENTRO', 'SÃO PAULO': 'PAULISTA >', 'OLÍMPIA': 'PARQUES >', 'UBERLÂNDIA': '< SABIÁ' };
 function drawPlacasDeRua(c) {
   cruzamentos().forEach(([x, y, n]) => {
-    R(c, x + 17, y - 30, 2, 16, '#4a5060'); R(c, x + 14, y - 44, 8, 16, '#24243a'); R(c, x + 15, y - 43, 6, 14, '#3a3a48');   // o poste do semáforo
+    if (temSinal(n)) { R(c, x + 17, y - 30, 2, 16, '#4a5060'); R(c, x + 14, y - 44, 8, 16, '#24243a'); R(c, x + 15, y - 43, 6, 14, '#3a3a48'); }   // o poste do semáforo
     if (n % 2) { R(c, x - 19, y - 26, 2, 12, '#8a8a94'); disc(c, x - 18, y - 30, 6, 6, '#ffffff'); disc(c, x - 18, y - 30, 5, 5, '#d8303a'); R(c, x - 21, y - 31, 7, 2, '#ffffff'); }
     else { R(c, x - 19, y + 14, 2, 12, '#8a8a94'); disc(c, x - 18, y + 12, 6, 6, '#d8303a'); disc(c, x - 18, y + 12, 4, 4, '#ffffff'); Font.draw(c, '4', x - 21, y + 9, '#24243a'); R(c, x - 16, y + 10, 2, 5, '#24243a'); }
   });
@@ -213,8 +216,8 @@ function drawRuaViva(c, left, top, frente = false) {
   const car = viagem.car, corte = posDoCarro(car.x, car.y, car.s).y + 3;
   const andando = atras => genteDaRua().forEach(g => { const y = Math.round(yDaPessoa(g)); if (g.atras !== atras || (y > corte) !== frente) return; const x = Math.round(xDaPessoa(g)); if (vis(x, y)) pessoinha(c, g, x, y); });
   andando(true); drawTransito(c, left, top, frente, corte); andando(false);
-  if (!frente) cruzamentos().forEach(([x, y, n]) => { if (vis(x, y)) semaforo(c, x, y, n); });
-  else cruzamentos().forEach(([x, y, n]) => { if (vis(x, y)) semaforoDaRua(c, x, y, n); });
+  if (!frente) comSinal().forEach(([x, y, n]) => { if (vis(x, y)) semaforo(c, x, y, n); });
+  else comSinal().forEach(([x, y, n]) => { if (vis(x, y)) semaforoDaRua(c, x, y, n); });
 }
 
 // ---------- o trânsito: carros, ônibus, motos e caminhões, parando no sinal vermelho ----------
@@ -333,7 +336,7 @@ function andarTransito() {
       if (d <= 0 && d > -junto - 40 && andandoOCarro()) vel = Math.max(vel, 1.4);   // logo à frente: aperta um pouco o passo, sem sumir
     }
     // sinal: a avenida para no vermelho (fase 0); a rua só anda nessa hora
-    const parado = q.cruzos.some(([c, n]) => { const d = (c - frente) * q.sentido, fase = faseDoSinal(n); return d >= 22 && d < 24 + vel && (q.vert ? fase !== 0 : fase === 0); });
+    const parado = q.cruzos.some(([c, n]) => { if (!temSinal(n)) return false; const d = (c - frente) * q.sentido, fase = faseDoSinal(n); return d >= 22 && d < 24 + vel && (q.vert ? fase !== 0 : fase === 0); });
     const naFrente = fila.some(o => o !== q && (o.p - q.p) * q.sentido > 0 && (o.p - q.p) * q.sentido < (o.len + q.len) / 2 + 22);
     if (parado || naFrente) return;
     // não entra no cruzamento com alguém atravessado na frente

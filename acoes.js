@@ -266,6 +266,17 @@ function naIdade(a, who = '') {
   const r = IDADE_DA_BRINCADEIRA.find(x => x[1].test(a[0]));
   return !r || ageM() >= r[0];
 }
+// vale para qualquer menu do jogo: a opção que a idade ainda não permite não aparece
+{ const _escolher = choose; choose = async function (items, o = {}) {
+  if (!S) return _escolher(items, o);
+  const vale = items.map((_, i) => i).filter(i => naIdade([typeof items[i] === 'string' ? items[i] : items[i].t]));
+  if (vale.length === items.length || !vale.length) return _escolher(items, o);
+  const nova = i => { const k = vale.indexOf(i); return k < 0 ? undefined : k; }, op = Object.assign({}, o);
+  if (o.start) op.start = nova(o.start) || 0;
+  if (o.tap) op.tap = (x, y) => { const k = o.tap(x, y); return k === undefined ? k : nova(k); };
+  const r = await _escolher(vale.map(i => items[i]), op);
+  return r >= 0 ? vale[r] : r;
+}; }
 // opções da vez: a principal e os minijogos ficam; o resto se alterna a cada mês de vida
 function acoesDaVez(p) {
   p = Object.assign({}, p, { a: p.a.filter(x => naIdade(x, p.who)) });

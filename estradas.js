@@ -187,7 +187,7 @@ function andarPara(car, x, y) {
 function sinalFechado(car, dx, dy) {
   if (!dx && !dy) return false;
   const vert = !dx, dir = Math.sign(vert ? dy : dx), frente = (vert ? car.y : car.x) + dir * 13;
-  const fechou = cruzamentos().some(([x, y, n]) => {
+  const fechou = comSinal().some(([x, y, n]) => {
     if (Math.abs(vert ? car.x - x : car.y - y) > 13) return false;
     const d = ((vert ? y : x) - frente) * dir, fase = faseDoSinal(n);
     return d >= 19 && d < 26 && (vert ? fase !== 0 : fase === 0);
