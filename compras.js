@@ -35,6 +35,7 @@ CIDADE_LOJA.forEach((k, i) => {
 VENDE.baraviao = [['Mandioca cozida', 2, 'Macia e quentinha, olhando o avião pela janela.', 'F']];
 
 async function comprarNaLoja(id) {
+  if (/^sup_/.test(id)) return prateleiraDoSuper(id);
   const estoque = VENDE[id], nome = PLACE_NAMES[id].replace(/ \(.*/, '');
   // sorveteria e gelateria: só o zero (sem açúcar), a partir dos 6 meses
   if (/^(sor|gel)_/.test(id) && ageM() < 6) { await say('Antes dos 6 meses, a Lilívia só olha a vitrine e sente o cheirinho!', { who: 'MAMALECA' }); return; }
