@@ -58,7 +58,12 @@ function falaDe(who) {
   const m = idadeDoAmigo(who);
   if (m !== null && m < 20) return comNome(sortear('bb:' + who, FALAS_BB), who);
   if (m !== null && m >= 132) return comNome(sortear('jv:' + who, FALAS_JOVEM), who);
-  return sortear('f:' + who, FALAS[who] || FALAS.PAPALECO, valeAgora).replace(COND, '');
+  // as próprias e as da fase dela; o que alguém acabou de dizer, outra pessoa não repete logo em seguida
+  const lista = typeof falasDaIdade === 'function' ? falasDaIdade(who) : FALAS[who] || FALAS.PAPALECO;
+  const ditas = S.ditas || (S.ditas = []);
+  let t = sortear('f' + (typeof FASE_DE === 'function' ? FASE_DE(ageM()) : '') + ':' + who, lista, l => valeAgora(l) && !ditas.includes(l.slice(0, 28)));
+  ditas.push(t.slice(0, 28)); if (ditas.length > 80) ditas.shift();
+  return comNome(t.replace(COND, ''), who);
 }
 // retrato de qualquer pessoa, em qualquer tela
 function retrato(c, id, x, y, k, extra) {

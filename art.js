@@ -531,6 +531,7 @@ function drawPerson(c, cx, fy, o) {
   if (o.gestoF) gestoNaPessoa(c, cx, ey, torsoTop, o, skin, boca);
   if (o.chefhat) { R(c, hl - 1, hy - 1, d.hw + 2, 3, '#f0eefa'); R(c, hl, hy + 1, d.hw, 1, '#dcd8ea'); disc(c, hl + 3, hy - 5, 4, 4, '#ffffff'); disc(c, hl + 11, hy - 5, 4, 4, '#ffffff'); disc(c, cx, hy - 7, 5, 4, '#ffffff'); R(c, hl + 1, hy - 5, 12, 4, '#ffffff'); R(c, hl + 4, hy - 5, 1, 4, '#e2e0f0'); R(c, hl + 9, hy - 6, 1, 5, '#e2e0f0'); }
   if (o.shades) { R(c, hl + 1, hy + 1, 5, 2, '#303040'); R(c, hl + 8, hy + 1, 5, 2, '#303040'); R(c, hl + 6, hy + 1, 2, 1, '#303040'); R(c, hl + 2, hy + 1, 2, 1, '#6a6a86'); R(c, hl + 9, hy + 1, 2, 1, '#6a6a86'); }
+  if (o.touca) { R(c, hl + 2, hy - 4, 10, 2, '#ffffff'); R(c, hl + 1, hy - 2, 12, 4, '#ffffff'); R(c, hl + 1, hy + 2, 12, 1, '#c8d4e8'); R(c, cx - 1, hy - 3, 2, 5, '#e0303a'); R(c, cx - 2, hy - 2, 4, 2, '#e0303a'); }
   if (o.hat) { const ht = o.hat; R(c, hl + 3, hy - 2, 8, 1, ht); R(c, hl + 1, hy - 1, 12, 1, ht); R(c, hl, hy, 14, 3, ht); R(c, hl - 1, hy + 3, 16, 1, tom(ht, .7)); R(c, hl + 3, hy - 1, 4, 1, tom(ht, 1.25)); R(c, cx - 2, hy + 1, 4, 1, '#f2f2f6'); }
   if (o.spfc) { // camisa do São Paulo: branca com faixas vermelha e preta no peito e escudo
     linha(4, 3, '#e0202c'); linha(7, 1, '#ffffff'); linha(8, 3, '#101010');

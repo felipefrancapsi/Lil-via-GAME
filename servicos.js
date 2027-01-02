@@ -230,7 +230,7 @@ const _cruz = (c, x, y, k) => { R(c, x + k, y, k, k * 3, '#e0303a'); R(c, x, y +
 CENAS.amb_fora = (c, t) => {
   R(c, 0, 0, 240, 84, '#9ad4f6'); disc(c, 30, 20, 9, 9, '#ffe060'); disc(c, 70, 24, 14, 5, '#ffffff'); disc(c, 82, 26, 11, 4, '#ffffff'); R(c, 0, 62, 240, 22, '#d8c8b0'); R(c, 0, 84, 240, 8, '#c8c8d0'); R(c, 0, 92, 240, 20, '#5a5a68'); for (let x = 6; x < 240; x += 30) R(c, x, 103, 16, 3, '#f8d830');
   R(c, 108, 30, 96, 58, '#fbfbfe'); R(c, 204, 46, 28, 42, '#fbfbfe'); R(c, 204, 44, 20, 2, '#d8d8e4'); R(c, 208, 50, 20, 16, '#8ad0f4'); R(c, 211, 52, 5, 3, '#ffffff'); R(c, 108, 68, 124, 7, '#e0303a'); R(c, 108, 84, 124, 4, '#8a8a98');
-  _cruz(c, 180, 40, 6); Font.draw(c, 'SOCORRO', 162, 56, '#e0303a'); _luzAmb(c, 140, 24, t); _luzAmb(c, 204, 40, t + 8);
+  _cruz(c, 180, 34, 6); Font.draw(c, 'SOCORRO', 162, 58, '#e0303a'); _luzAmb(c, 140, 24, t); _luzAmb(c, 204, 40, t + 8);
   R(c, 116, 36, 30, 46, '#3a4a6a'); R(c, 118, 38, 26, 42, '#d8ecf8'); R(c, 120, 62, 22, 5, '#5ab0e8'); R(c, 122, 67, 3, 10, '#8a8a98'); R(c, 137, 67, 3, 10, '#8a8a98'); R(c, 120, 58, 7, 4, '#ffffff'); R(c, 147, 36, 10, 46, '#e8e8f0'); R(c, 149, 42, 6, 12, '#8ad0f4');
   [128, 212].forEach(x => { disc(c, x, 90, 9, 9, '#24243a'); disc(c, x, 90, 4, 4, '#b8b8c8'); });
   R(c, 232, 70, 3, 5, '#ffe060');
@@ -289,6 +289,8 @@ TOWN.servicos.forEach(([cidade, tipo, x, y]) => {
   };
 });
 // a enfermeira da ambulância de Alfenas trabalha no hospital que já existia
+// enfermeira com roupa de enfermeira: uniforme claro e a touca com a cruz
+Object.values(TURMA).forEach(t => { if (/^ENFERMEIR/.test(t.soc[0].nm)) Object.assign(t.soc[0], { top: '#f6f9ff', bottom: '#dfe8f6', touca: true }); });
 PEOPLE.serv_hosp_alf = TURMA.ALFENAS.soc[0]; ID_DE[TURMA.ALFENAS.soc[0].nm] = 'serv_hosp_alf';
 ACH.push(['heroina', 'Pequena heroína'], ['socorrista', 'Pequena socorrista'], ['transito', 'Craque do trânsito']);
 

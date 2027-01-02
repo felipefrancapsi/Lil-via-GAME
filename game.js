@@ -20,7 +20,7 @@ const MONTH_MS = 86400000 / (parseFloat(QS.get('ritmo')) || 1);   // 1 dia de ve
 const KEY = 'lilivia.v2', KEY_ANTIGA = 'lilivia.v1';   // chave nova: abas com a versão velha não gravam por cima
 const ABA = Math.random().toString(36).slice(2);   // cada aba se identifica ao salvar
 let meuSave = 0;
-const VERSAO = 'v240';   // igual ao cache do sw.js; aparece na tela inicial
+const VERSAO = 'v241';   // igual ao cache do sw.js; aparece na tela inicial
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1219,9 +1219,9 @@ async function brincar(k) {
 }
 async function brincarMenu() {
   const st = curStage();
-  const it = [['Minijogos', 'j'], ['Fases e medalhas', 'fases'], [foraItem(), 'fora'], ...(temBrinquedo() ? [['Meus brinquedos', 'meus']] : []), ...(mesAtual() < 6 ? [['Tummy time', 'tummy']] : []), ...(mesAtual() < 4 ? [['Contraste', 'contraste']] : []), ['Ler livro', 'livro'], ['Dançar', 'danca'], ['Papaleco violão', 'violao'], ['Ouvir música', 'radio'], st >= 1 ? ['Bola', 'bola'] : ['Bola', 'x'], st >= 1 ? ['Blocos', 'blocos'] : ['Blocos', 'x'], st >= 2 ? ['Boneca', 'boneca'] : ['Boneca', 'x'], st >= 1 ? ['Teletubbies', 'tele'] : ['Teletubbies', 'x'], st >= 1 ? ['Minnie e Mickey', 'mm'] : ['Minnie e Mickey', 'x'], ['Bolhas de sabão', 'bolhas']].filter(x => x[1] !== 'x');
-  const i = await choose(it.map(x => x[0]), { cols: 2, rows: 4 });
-  if (i >= 0) await brincar(it[i][1]);
+  const it = [['Em família', 'familia'], ['Minijogos', 'j'], ['Fases e medalhas', 'fases'], [foraItem(), 'fora'], ...(temBrinquedo() ? [['Meus brinquedos', 'meus']] : []), ...(mesAtual() < 6 ? [['Tummy time', 'tummy']] : []), ...(mesAtual() < 4 ? [['Contraste', 'contraste']] : []), ['Ler livro', 'livro'], ['Dançar', 'danca'], ['Papaleco violão', 'violao'], ['Ouvir música', 'radio'], st >= 1 ? ['Bola', 'bola'] : ['Bola', 'x'], st >= 1 ? ['Blocos', 'blocos'] : ['Blocos', 'x'], st >= 2 ? ['Boneca', 'boneca'] : ['Boneca', 'x'], st >= 1 ? ['Teletubbies', 'tele'] : ['Teletubbies', 'x'], st >= 1 ? ['Minnie e Mickey', 'mm'] : ['Minnie e Mickey', 'x'], ['Bolhas de sabão', 'bolhas']].filter(x => x[1] !== 'x');
+  const i = await choose(it.map(x => x[0]), { cols: 2, rows: 5 });
+  if (i >= 0) await (it[i][1] === 'familia' ? emFamilia() : brincar(it[i][1]));
 }
 // ----- violão do Papaleco -----
 function lyric(txt, who = 'PAPALECO') { dlg = { lines: Font.wrap(txt, 216).slice(0, 3), n: 999, total: 0, who }; dlg.total = dlg.lines.join('\n').length; dlg.n = dlg.total; }

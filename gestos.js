@@ -84,6 +84,6 @@ const _maozinhas = (c, cx, y, g) => {
 };
 { const envolver = (fn, altura) => function (c, cx, fy, o) {
   const g = gestoAtivo(); if (!g || (typeof _amigo !== 'undefined' && _amigo)) return fn(c, cx, fy, o);
-  const t = T - g.t0, x = cx + _gingado(g, t), y = fy + _pulo(g, t); fn(c, x, y, o); _maozinhas(c, x, y - altura, g);
+  const t = T - g.t0, x = cx + _gingado(g, t), y = fy + _pulo(g, t), r = fn(c, x, y, o); _maozinhas(c, x, y - altura, g); return r;   // a tela de casa usa o que a função devolve
 };
 drawBaby = envolver(drawBaby, 11); drawCrawler = envolver(drawCrawler, 11); drawGirl = envolver(drawGirl, 18); }
