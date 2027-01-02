@@ -77,7 +77,7 @@ function enfeitarFora(g, livre, s, chao) {
 }
 
 { const _semAcabamento = drawInterior; drawInterior = function (c, bg, t) {
-  if (c !== ctx || bg === 'carro' || (bg === 'canto_fora' && typeof canto !== 'undefined' && canto && canto.tipo === 'estrelas')) return _semAcabamento(c, bg, t);
+  if (c !== ctx || bg === 'carro' || bg === 'amb_fora' || bg === 'amb_dentro' || (bg === 'canto_fora' && typeof canto !== 'undefined' && canto && canto.tipo === 'estrelas')) return _semAcabamento(c, bg, t);
   const subir = _subir; if (subir === c) _subir = _cg;
   _cg.clearRect(0, 0, W, 112); _semAcabamento(_cg, bg, t); _subir = subir;
   try { acabamento(_cg, bg); } catch (e) { console.error(e); }

@@ -866,6 +866,19 @@ Se o dia está cinza, a gente põe batom e resolve.
 84+|E aí, como anda esse coração escorpiano? Conta tudo para a tia!
 n|Abre a janela! Escolhe uma estrela, que hoje ela é sua.`,
 'LELÊ': `Oi, minha paciente preferida! Hoje é visita ou é saudade?
+Guardei um crachá pequenininho. Doutora de plantão!
+Quer apertar o botão da balança comigo? Pisca um numerão verde!
+Desenhei um coração na receita. Remédio: brincadeira.
+O meu café esfriou, mas a saudade continua quentinha.
+Me mostra essa mãozinha. Ih, está precisando de um beijo!
+Ontem o ursinho espirrou. Hoje já pediu bolo.
+Aqui a sala de espera tem livro, bloco e muita risada.
+A lanterna mágica acende e a barriga vira um balão rosa.
+Soninho em dia? Bochecha em dia? Então está tudo ótimo!
+Quando crescer, te empresto o jaleco. Vai arrastar no chão!
+Eu e o Leone apostamos quem faz a melhor careta. Quem ganhou?
+Trouxe um balão de luva. Olha a galinha de cinco dedos!
+Hoje o elevador parou em todos os andares. Passeio completo!
 Coração batendo forte, olhinho brilhando: receita de hoje, brincar!
 Lavei as mãos, aqueci o estetoscópio e preparei o adesivo.
 Vacina é uma picadinha rápida e um escudo que dura muito.
@@ -886,6 +899,19 @@ Quem cuida também precisa de colo. Me empresta um pouquinho do seu?
 60+|Legume no prato e tela só um pouquinho. Combinado de amiga?
 n|Plantão da noite é mais calmo com visita assim.`,
 'LEONE': `Olha a força desse aperto de mão! Já pode operar.
+Soprei a luva e virou um galo. Có-có!
+Vou medir o seu pé: trinta quilos de fofura. Errei a régua?
+O estetoscópio virou telefone. Alô, é da barriga?
+Perdi a minha caneta. Ah, está atrás da orelha!
+Faz um bico de pato comigo? Quá-quá!
+Treinei a noite toda um truque: sumiu o dedão!
+A cadeira gira, gira... e o doutor fica tonto.
+Quem achar o curativo de dinossauro ganha um rugido.
+Hoje almocei correndo. Não faça isso, ouviu?
+A Lelê disse que eu falo muito. Eu discordo por quarenta minutos.
+Toca aqui! Mais forte! Ai, o doutor precisa de um doutor.
+Plantão terminou, mas para brincar eu sempre tenho energia.
+Você sabe guardar segredo? Eu tenho cosquinha no pé.
 Doutor Leone na área! Trouxe o meu melhor curativo de brincadeira.
 Alongar faz bem: braço para cima... ai, a minha coluna!
 A Lelê é boa de consulta e eu sou bom de careta. Dupla perfeita!
@@ -1255,6 +1281,17 @@ const VARIACOES = {
   'Chegamos!': ['Prontinho, chegamos!', 'Freio de mão puxado: chegamos!']
 };
 // quando a mesma ação é repetida, o texto muda. {o} = "o Tio Bruno", {O} = "O Tio Bruno"
+Object.assign(VARIACOES, {
+  'O Leone ensinou: "Lavar as mãos é o superpoder mais importante!" E mostrou como esfregar com espuma.': ['Fizeram bolhas enormes e a Lilívia tentou pegar todas.', 'Esfrega a palma, esfrega os dedinhos... e o Leone cantou desafinado.', 'A torneira fez chuá e ela bateu a mão na água. Molhou o doutor!'],
+  'Tum-tum, tum-tum. A Lilívia ouviu o próprio coração e ficou de boca aberta.': ['O Leone colocou o aparelho nela: tum-tum! Ela procurou de onde vinha.', 'Primeiro o coração do Leone, depois o dela. O dela é mais apressadinho!', 'Ela falou dentro do estetoscópio: "bá!". O Leone quase caiu para trás.'],
+  'A Lilívia colou um curativo no dedo do Leone. Operação um sucesso.': ['Desta vez o curativo foi parar no nariz do Leone. Ficou ótimo.', 'Ela colou três curativos no mesmo braço. Paciente muito bem cuidado!', 'O curativo grudou na mãozinha dela e ninguém conseguia tirar. Que risada!'],
+  'A Lilívia examinou a barba do Leone com muita atenção... e puxou.': ['Ela passou a mão na barba e fez careta: pinica!', 'O Leone escondeu o rosto e apareceu de novo. A barba fez cosquinha.', 'Ela achou um fiapo de algodão na barba e guardou como tesouro.'],
+  '"Braços pra cima!" O Leone puxou o alongamento e a Lilívia caiu sentada.': ['"Toca o pé!" Ela tocou o pé do Leone. Também vale.', 'Um, dois, três... o Leone contou e ela só bateu palmas.', 'O Leone fez um polichinelo e ela gargalhou até soluçar.'],
+  'A Lilívia fez cafuné no ursinho e cobriu com uma mantinha. "Pronto, dodói passou."': ['Ela deu a mamadeira de brinquedo para o ursinho. Alta liberada!', 'O ursinho ganhou um curativo na orelha e um cheirinho.', 'Ninou o ursinho na maca até ele "dormir". Silêncio no consultório!'],
+  'A Lelê colou um adesivo de estrelinha na camiseta da Lilívia.': ['Hoje o adesivo é de foguete. Ela já quer mostrar para todo mundo.', 'A Lelê colou um adesivo na testa e a Lilívia colou outro na Lelê.', 'Adesivo de gatinho! Ela olhou, descolou e colou na mamãe.'],
+  'Encostada na régua... cresceu mais um pouquinho! A Lelê comemorou.': ['Ela ficou na ponta do pé para parecer maior. A Lelê viu tudo!', 'A girafa da parede marcou: mais um dedinho de altura!', 'Na hora de medir, ela resolveu sentar. Vamos de novo!'],
+  'A Lelê deu colo e um beijo que cura tudo.': ['No colo da Lelê, ela brincou com o crachá como se fosse um tesouro.', 'A Lelê girou devagarinho com ela no colo. Parecia um carrossel.', 'Deitou a cabeça no ombro da Lelê e ficou quietinha, só olhando.']
+});
 const DE_NOVO = {
   C: ['Mais um! {O} abraçou de novo, e a Lilívia se derreteu.', 'Carinho não tem limite: {o} fez tudo outra vez, mais devagar.', '{O} caprichou no dengo, e a Lilívia fechou os olhinhos.', 'De novo? Claro! {O} nem esperou pedir.', 'A Lilívia se aninhou e {o} ficou quietinho, só aproveitando.|A Lilívia se aninhou e {o} ficou quietinha, só aproveitando.', 'Um beijinho aqui, outro ali... {O} perdeu a conta.', 'A Lilívia encostou o rostinho e {o} suspirou de amor.', 'Esse carinho já é uma tradição entre a Lilívia e {o}.'],
   B: ['Outra rodada! Dessa vez {o} inventou um jeito novo de brincar.', '{O} fez tudo mais engraçado, e a Lilívia riu até soluçar.', 'De novo! {O} errou de propósito só para ouvir a risada.', 'A Lilívia já sabia o que vinha e riu antes da hora.', '{O} fez suspense... mais suspense... e a risada explodiu!', 'A brincadeira mudou de regra no meio. Ninguém reclamou!', 'Agora foi a Lilívia que comandou, e {o} obedeceu.', 'A gargalhada foi tão alta que o vizinho riu também.'],

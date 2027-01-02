@@ -207,10 +207,48 @@ CENAS.ch_sinal = (c, t) => {
   const x = 209, y = Sinal.verde ? 45 : 29; R(c, x - 1, y - 4, 3, 2, '#ffffff'); R(c, x - 1, y - 2, 3, 4, '#ffffff'); R(c, x - 2, y + 2, 1, 2, '#ffffff'); R(c, x + 2, y + 2, 1, 2, '#ffffff');
 };
 COBERTOS.push('ch_sinal');
+// ver a ambulância de verdade: primeiro por fora, na rua, e depois por dentro
+async function verAmbulancia(quem) {
+  const antes = { bg: place.bg, actors: place.actors, lx: place.lx };
+  const enf = ID_DE[quem], outros = antes.actors.filter(a => a.id !== enf);   // quem mostra a ambulância aparece junto
+  const gente = (xs, xe) => outros.slice(0, xs.length).map((a, i) => Object.assign({}, a, { x: xs[i], _x: undefined })).concat(enf ? [actor(enf, xe)] : []);
+  const ir = async (bg, xs, xe, lx) => { await fadeTo(1); place.bg = bg; place.actors = gente(xs, xe); place.actors._ok = true; place.lx = lx; await fadeTo(0); };
+  await ir('amb_fora', [18, 46], 80, 106);
+  await say('Olha ela aqui de pertinho! Branca, grandona e com luz piscando.', { who: quem });
+  sfx('ui'); [0, .35, .7, 1.05].forEach((s, i) => tone(i % 2 ? 660 : 880, .3, 'square', .025, s));
+  await say('A sirene tocou baixinho: uiii, uooo! Uau!');
+  await say('Quando ela passar na rua, dá tchau para quem está indo ajudar.', { who: quem });
+  await ir('amb_dentro', [22, 52], 212, 98);
+  await say('Aqui dentro é a maca. Tem cinto para ninguém escorregar.', { who: quem });
+  await say('Nas gavetas ficam os curativos. No gancho, o estetoscópio.', { who: quem });
+  await say('Ela pôs a mãozinha na maca e riu. Aprovada!');
+  await fadeTo(1); Object.assign(place, antes); await fadeTo(0);
+  add({ diversao: 20, carinho: 8 }); marcar('brinquedo'); burst('star', 5, 100, 50); sfx('good');
+}
+const _luzAmb = (c, x, y, t) => { const a = (t >> 3) & 1; R(c, x, y, 12, 6, a ? '#ff4040' : '#8a2028'); R(c, x + 12, y, 12, 6, a ? '#28409a' : '#50a0ff'); };
+const _cruz = (c, x, y, k) => { R(c, x + k, y, k, k * 3, '#e0303a'); R(c, x, y + k, k * 3, k, '#e0303a'); };
+CENAS.amb_fora = (c, t) => {
+  R(c, 0, 0, 240, 84, '#9ad4f6'); disc(c, 30, 20, 9, 9, '#ffe060'); disc(c, 70, 24, 14, 5, '#ffffff'); disc(c, 82, 26, 11, 4, '#ffffff'); R(c, 0, 62, 240, 22, '#d8c8b0'); R(c, 0, 84, 240, 8, '#c8c8d0'); R(c, 0, 92, 240, 20, '#5a5a68'); for (let x = 6; x < 240; x += 30) R(c, x, 103, 16, 3, '#f8d830');
+  R(c, 108, 30, 96, 58, '#fbfbfe'); R(c, 204, 46, 28, 42, '#fbfbfe'); R(c, 204, 44, 20, 2, '#d8d8e4'); R(c, 208, 50, 20, 16, '#8ad0f4'); R(c, 211, 52, 5, 3, '#ffffff'); R(c, 108, 68, 124, 7, '#e0303a'); R(c, 108, 84, 124, 4, '#8a8a98');
+  _cruz(c, 180, 40, 6); Font.draw(c, 'SOCORRO', 162, 56, '#e0303a'); _luzAmb(c, 140, 24, t); _luzAmb(c, 204, 40, t + 8);
+  R(c, 116, 36, 30, 46, '#3a4a6a'); R(c, 118, 38, 26, 42, '#d8ecf8'); R(c, 120, 62, 22, 5, '#5ab0e8'); R(c, 122, 67, 3, 10, '#8a8a98'); R(c, 137, 67, 3, 10, '#8a8a98'); R(c, 120, 58, 7, 4, '#ffffff'); R(c, 147, 36, 10, 46, '#e8e8f0'); R(c, 149, 42, 6, 12, '#8ad0f4');
+  [128, 212].forEach(x => { disc(c, x, 90, 9, 9, '#24243a'); disc(c, x, 90, 4, 4, '#b8b8c8'); });
+  R(c, 232, 70, 3, 5, '#ffe060');
+};
+CENAS.amb_dentro = (c, t) => {
+  R(c, 0, 0, 240, 112, '#e8f0f6'); R(c, 0, 0, 240, 10, '#c8d4de'); _luzAmb(c, 108, 2, t); R(c, 0, 78, 240, 34, '#8a98a8'); for (let x = 0; x < 240; x += 24) R(c, x, 78, 1, 34, '#78869a');
+  R(c, 8, 20, 44, 30, '#3a4a6a'); R(c, 11, 23, 38, 24, '#9ad4f6'); R(c, 11, 38, 38, 9, '#6ab868');
+  for (let i = 0; i < 3; i++) { R(c, 62, 18 + i * 14, 40, 12, '#ffffff'); R(c, 76, 23 + i * 14, 12, 3, '#5ab0e8'); } _cruz(c, 112, 16, 6);
+  sinal(c, 140, 18, 40, 28, '#14302a'); for (let x = 0; x < 34; x++) { const k = (x + (t >> 1)) % 17; R(c, 143 + x, 32 - (k === 5 ? 9 : k === 6 ? -5 : k === 7 ? 4 : 0), 1, 2, '#50e880'); }
+  R(c, 198, 16, 2, 20, '#5a5a6a'); disc(c, 199, 40, 5, 5, '#c8c8d8'); disc(c, 199, 40, 2, 2, '#5a5a6a'); R(c, 190, 16, 18, 2, '#5a5a6a'); R(c, 218, 20, 12, 26, '#50a860'); R(c, 221, 16, 6, 4, '#8a8a98');
+  R(c, 118, 72, 90, 12, '#f8f8fc'); R(c, 118, 82, 90, 4, '#e07830'); R(c, 180, 66, 24, 8, '#ffffff'); [138, 160].forEach(x => R(c, x, 72, 5, 12, '#28303a')); R(c, 126, 86, 4, 16, '#9aa0b0'); R(c, 198, 86, 4, 16, '#9aa0b0'); disc(c, 128, 103, 4, 4, '#24243a'); disc(c, 200, 103, 4, 4, '#24243a');
+};
+COBERTOS.push('amb_dentro');
+
 const AMBULANCIA_ACOES = quem => [
   ['Aula de socorros', () => aula(quem, AULAS_SOCORRO, 'socorro', 'socorrista')],
   ['Atender chamado', () => chamadoQueda(quem)],
-  ['Conhecer a ambulância', 'Ela viu a maca, as gavetas e o estetoscópio. A sirene tocou baixinho: uiii!', 'B'],
+  ['Conhecer a ambulância', () => verAmbulancia(quem)],
   ['Ouvir o coração', 'Tum-tum, tum-tum. Ela ouviu o coração da mamãe e depois o do ursinho.', 'S']];
 
 // ---------- cada prédio vira um lugar do mapa ----------
