@@ -59,7 +59,16 @@ pracaDoCentro = function (c, lot) {
   pisoDePraca(c, X, Y, w, 52, q[4], j + 1);   // a praça de brincar
   if (lote.w > 5) [12, w - 12].forEach((a, n) => { if (j % 2) ipe(c, X + a, Y + 30, n ? 'rosa' : 'amarelo'); else arvoreGBA(c, X + a, Y + 30, j * 3 + n); });
   bancoDePraca(c, X + 2, Y + 52); bancoDePraca(c, X + w - 24, Y + 52);
+  // o varal da época, na frente da praça, preso em dois postinhos, e o enfeite ao lado do banco
+  if (X !== x) varalDaFrente(c, X, Y, w);
 };
+function varalDaFrente(c, x, y, w) {
+  if (!enfeiteAgora()) return; [28, w - 30].forEach(a => R(c, x + a, y + 34, 2, 20, '#7a6a5a'));
+  enfeiteDaPraca(c, x + 29, y + 34, w - 58, x + 40, y + 52);
+}
+// o varal das praças principais vai por último, para nenhum piso cobrir
+{ const fundo = townBackground; let feito = null;
+  townBackground = function () { const cv = fundo(); if (cv !== feito) { feito = cv; const c = cv.getContext('2d'); TOWN.pracinhas.forEach(p => varalDaFrente(c, (p.x - 3) * 16, p.y * 16 - 8, 144)); } return cv; }; }
 function pisoDePraca(c, x, y, w, h, [p1, p2], j) {
   R(c, x - 2, y - 2, w + 4, h + 4, '#b8ac90'); R(c, x, y, w, h, p1);
   if (j % 3 === 0) for (let b = 0; b < h; b += 8) for (let a = (b / 8 & 1) * 8; a < w; a += 16) R(c, x + a, y + b, 8, Math.min(8, h - b), p2);

@@ -268,6 +268,30 @@ function drawCampo(c) {
   [[x + 4, 1], [x + w - 5, -1]].forEach(([gx, d]) => { R(c, Math.min(gx, gx + d * 18), y + 14, 19, 1, l); R(c, Math.min(gx, gx + d * 18), y + h - 15, 19, 1, l); R(c, gx + d * 18, y + 14, 1, h - 28, l); const a = d > 0 ? gx - 5 : gx; R(c, a, y + 18, 6, h - 36, 'rgba(255,255,255,.55)'); R(c, a, y + 17, 6, 2, '#ffffff'); R(c, a, y + h - 19, 6, 2, '#ffffff'); });
   disc(c, x + (w >> 1) + 22, y + (h >> 1) + 5, 3, 3, '#24243a'); disc(c, x + (w >> 1) + 22, y + (h >> 1) + 5, 2, 2, '#ffffff');
 }
+// enfeites de época, discretos: um por poste e um cantinho em cada praça
+const enfeiteAgora = () => typeof enfeiteDaCidade === 'function' && S ? enfeiteDaCidade() : null;
+const CORES_FESTA = { carnaval: ['#f0508a', '#f8a820', '#3ab070', '#3a8ae0'], junina: ['#e84a5a', '#f8c830', '#3a8ae0', '#3ab070'], natal: ['#c8202c', '#2f8a4a', '#f8c840'], anonovo: ['#ffffff', '#f8c840'], pascoa: ['#f8b0c8', '#b8e0f8', '#f8e890', '#c8b0f0'], patria: ['#1f9a4a', '#f8d020'], criancas: ['#f0606a', '#5aa8e8', '#f8c830'] };
+function ovoDePascoa(c, x, y, k) { disc(c, x, y + 1, 3, 4, '#5a4a6a'); disc(c, x, y + 1, 2, 3, k); R(c, x - 2, y, 5, 1, '#ffffff'); R(c, x - 1, y + 3, 3, 1, '#8a6ac0'); }
+function balao(c, x, y, k) { R(c, x, y + 4, 1, 6, '#8a8294'); disc(c, x, y, 3, 4, k); R(c, x - 1, y - 2, 1, 2, '#ffffff'); }
+function enfeiteDoPoste(c, x, y, ef, n) {
+  const k = CORES_FESTA[ef]; if (!k) return; const q = k[n % k.length];
+  if (ef === 'natal') { disc(c, x + 1, y - 16, 5, 5, '#2f7a44'); disc(c, x + 1, y - 16, 2, 2, '#4a5060'); R(c, x - 1, y - 12, 5, 2, '#c8202c'); R(c, x + 3, y - 19, 2, 2, '#f8c840'); }
+  else if (ef === 'anonovo') { R(c, x - 2, y - 17, 7, 1, q); R(c, x + 1, y - 20, 1, 7, q); R(c, x - 1, y - 19, 5, 5, q); }
+  else if (ef === 'pascoa') ovoDePascoa(c, x + 1, y - 18, q);
+  else if (ef === 'patria') { R(c, x + 2, y - 22, 11, 8, '#1f9a4a'); R(c, x + 5, y - 20, 5, 4, '#f8d020'); R(c, x + 4, y - 19, 7, 2, '#f8d020'); R(c, x + 6, y - 19, 3, 2, '#2a4ab0'); }
+  else if (ef === 'criancas') [[-4, -20], [3, -24], [7, -18]].forEach(([a, b], i) => balao(c, x + a, y + b, k[i]));
+  else if (ef === 'junina') for (let i = 0; i < 3; i++) { R(c, x - 7 + i * 6, y - 23, 5, 4, k[(n + i) % 4]); R(c, x - 6 + i * 6, y - 19, 3, 1, k[(n + i) % 4]); }
+  else for (let j = 0; j < 12; j += 2) { R(c, x - 5 + ((j >> 1) & 1) * 2, y - 24 + j, 2, 2, k[n % 4]); R(c, x + 5 - ((j >> 1) & 1) * 2, y - 24 + j, 2, 2, k[(n + 2) % 4]); }   // serpentinas
+}
+function enfeiteDaPraca(c, x, y, w, ax, ay) {
+  const ef = enfeiteAgora(), k = CORES_FESTA[ef]; if (!k) return;
+  if (ef === 'natal') drawPinheiro(c, ax, ay, 1.2);
+  const n = Math.floor(w / 9); for (let i = 0; i < n; i++) { const px = x + i * 9, py = y + Math.round(Math.sin(i / (n - 1) * Math.PI) * 6), q = k[i % k.length]; R(c, px, py, 9, 1, '#8a7a6a'); if (ef === 'natal' || ef === 'anonovo') R(c, px + 3, py + 1, 3, 3, q); else { R(c, px + 1, py + 1, 5, 3, q); R(c, px + 2, py + 4, 3, 1, q); } }
+  if (ef === 'junina') { R(c, ax - 8, ay - 3, 16, 3, '#7a5030'); disc(c, ax, ay - 8, 5, 6, '#f07820'); disc(c, ax, ay - 7, 3, 4, '#f8d040'); }   // fogueira
+  if (ef === 'pascoa') [[-8, '#f8b0c8'], [0, '#b8e0f8'], [8, '#f8e890']].forEach(([a, q]) => ovoDePascoa(c, ax + a, ay - 6, q));
+  if (ef === 'criancas') [[-7, -18], [0, -23], [7, -17]].forEach(([a, b], i) => balao(c, ax + a, ay + b, k[i]));
+  if (ef === 'anonovo') [[-7, -14, '#ffffff'], [0, -19, '#f8c840'], [7, -13, '#ffffff']].forEach(([a, b, q]) => balao(c, ax + a, ay + b, q));
+}
 function drawPraca(c) {
   const x = TOWN.praca.x * 16, y = TOWN.praca.y * 16 - 14, w = TOWN.praca.w * 16, h = 62;
   R(c, x - 2, y - 2, w + 4, h + 4, '#b8ac90'); R(c, x, y, w, h, '#e8dcc0'); for (let j = 0; j < h; j += 8) for (let i = (j / 8 & 1) * 8; i < w; i += 16) R(c, x + i, y + j, 8, 8, '#dccdac');
@@ -284,10 +308,7 @@ function drawPraca(c) {
   // árvores grandes e bancos na outra ponta, canteiros no que sobra
   [[16, 24], [36, 40], [14, 54]].forEach(([a, b]) => arvore(x + a, y + b));
   [[24, 55], [50, 55], [110, 55]].forEach(([a, b]) => { R(c, x + a, y + b - 5, 18, 2, '#c8955a'); R(c, x + a, y + b, 18, 3, '#a87a50'); [2, 14].forEach(k => R(c, x + a + k, y + b + 3, 2, 3, '#5a3a2a')); }); [[60, 6], [180, 52], [114, 10]].forEach(([a, b]) => { disc(c, x + a + 6, y + b + 3, 9, 4, '#4a9a5a'); florzinhas(c, x + a, y + b); });
-  const ef = typeof enfeiteDaEpoca === 'function' && S ? enfeiteDaEpoca() : null;
-  if (ef === 'natal') drawPinheiro(c, x + 44, y + 58, 1.2);
-  if (ef === 'anonovo') [[112, '#ffffff'], [121, '#f8c840'], [130, '#ffffff'], [139, '#f8c840']].forEach(([a, k], i) => { const yy = y + 18 + (i % 2) * 6; R(c, x + a, yy + 5, 1, 20, '#8a8294'); disc(c, x + a, yy, 5, 6, '#8a7a4a'); disc(c, x + a, yy, 4, 5, k); });
-  if (ef === 'junina' || ef === 'carnaval') for (let i = 0; i < 16; i++) { const px = x + 70 + i * 8, py = y + 4 + Math.round(Math.sin(i / 15 * Math.PI) * 6), k = ['#e84a5a', '#f8c830', '#3a8ae0', '#3ab070'][i % 4]; R(c, px, py, 8, 1, '#8a7a6a'); R(c, px + 1, py + 1, 5, 4, k); }
+  enfeiteDaPraca(c, x + 70, y + 4, 128, x + 44, y + 58);
   const t = 'PRAÇA DE ALFENAS', tw = Font.width(t) + 4; R(c, x + 104 - (tw >> 1) - 1, y + h + 1, tw + 2, 11, '#24243a'); R(c, x + 104 - (tw >> 1), y + h + 2, tw, 9, '#fffaf0'); Font.draw(c, t, x + 106 - (tw >> 1), y + h + 3, '#303040');
 }
 // a praça no miolo de cada cidade: piso, bancos, canteiros e duas árvores
@@ -296,6 +317,7 @@ function pracaDoCentro(c, lot) {
   R(c, x - 2, y - 2, w + 4, h + 4, '#b8ac90'); R(c, x, y, w, h, '#e8dcc0'); for (let j = 0; j < h; j += 8) for (let i = (j / 8 & 1) * 8; i < w; i += 16) R(c, x + i, y + j, 8, Math.min(8, h - j), '#dccdac');
   [8, w - 30].forEach(a => { R(c, x + a, y + h - 12, 22, 2, '#c8955a'); R(c, x + a, y + h - 8, 22, 3, '#a87a50'); [2, 18].forEach(k => R(c, x + a + k, y + h - 5, 2, 4, '#5a3a2a')); });
   [[20, 10], [w - 20, 10]].forEach(([a, b]) => { arvoreGBA(c, x + a, y + b + 18); florzinhas(c, x + a - 8, y + b + 22); });
+  enfeiteDaPraca(c, x + 34, y + 2, w - 68, x + (w >> 1), y + h - 14);
 }
 function drawPaisagem(c) {
   // cafezal ao sul de Alfenas e na beira da estrada, terra do café
@@ -324,7 +346,7 @@ function drawPaisagem(c) {
   TOWN.vacas.forEach(([tx, ty]) => { const x = tx * 16, y = ty * 16; R(c, x, y, 18, 8, '#fff'); R(c, x + 4, y + 2, 5, 4, '#24242c'); R(c, x + 15, y - 4, 8, 7, '#fff'); R(c, x + 21, y - 2, 3, 3, '#f8b0b8'); [1, 6, 11, 15].forEach(a => R(c, x + a, y + 8, 2, 3, '#24242c')); });
 }
 function townBackground() {
-  const de = (typeof estacao === 'function' ? estacao() : '') + (S && typeof enfeiteDaEpoca === 'function' ? enfeiteDaEpoca() : '') + (S && ehSabado() ? 'sab' : '');
+  const de = (typeof estacao === 'function' ? estacao() : '') + (enfeiteAgora() || '') + (S && ehSabado() ? 'sab' : '');
   if (_townCv && _townDe === de) return _townCv;
   const WW = TOWN.w * 16, HH = TOWN.h * 16, cv = document.createElement('canvas'); cv.width = WW; cv.height = HH;
   const c = cv.getContext('2d', { willReadFrequently: true }), inv = de.startsWith('inverno'), out = de.startsWith('outono');
@@ -347,7 +369,7 @@ function townBackground() {
   TOWN.pracinhas.forEach(p => pracaDoCentro(c, p));
   // caminho da porta até a calçada, postes e lixeirinhas
   TOWN.blds.concat(TOWN.vizinhas.map(v => ({ x: v[0], y: v[1] }))).forEach(b => { if (b.id !== 'lago' && b.id !== 'clube') R(c, b.x * 16 + 17, b.y * 16 + 32, 14, b.x > TOWN.fim ? 20 : 10, '#ecdc9c'); });
-  for (let r = 0; r < TOWN.avenidas.length; r++) for (const [a0, f] of trechos(r)) for (let x = a0 * 16 + 40; x < f * 16; x += 118) { if (cruza(x)) continue; const y = meioAv(r) + 20; R(c, x, y - 26, 2, 26, '#4a5060'); R(c, x - 5, y - 27, 9, 2, '#4a5060'); R(c, x - 6, y - 25, 4, 3, '#ffe890'); }
+  for (let r = 0; r < TOWN.avenidas.length; r++) for (const [a0, f] of trechos(r)) for (let x = a0 * 16 + 40; x < f * 16; x += 118) { if (cruza(x)) continue; const y = meioAv(r) + 20; R(c, x, y - 26, 2, 26, '#4a5060'); R(c, x - 5, y - 27, 9, 2, '#4a5060'); R(c, x - 6, y - 25, 4, 3, '#ffe890'); enfeiteDoPoste(c, x, y, enfeiteAgora(), Math.round(x / 118)); }
   // placa da rua na frente de cada ponto, com o endereço real dele
   { const postas = [], onde = id => { if (id === 'alf_matriz') return [TOWN.praca.x + 10, TOWN.praca.y]; const m = TOWN.marcos.find(q => q[0] === id); if (m) return [m[1] + 1.5, m[2]]; const d = TOWN.blds.find(q => q.id === id); return d ? [d.x + 1.5, d.y] : null; };
     Object.entries(typeof RUA_DE === 'undefined' ? {} : RUA_DE).forEach(([id, nome]) => {

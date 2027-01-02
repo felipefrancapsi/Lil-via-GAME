@@ -31,6 +31,19 @@ const festasDeHoje = () => calHoje().filter(x => x.hoje);
 const festasDaSemana = () => calHoje().filter(x => x.vale);
 // o Carnaval enfeita só nos quatro dias: de sábado a terça
 const ehCarnaval = (d = hojeDela()) => { const n = Math.round((mais(pascoa(d.getFullYear()), -47) - dt(d.getFullYear(), d.getMonth() + 1, d.getDate())) / 864e5); return n >= 0 && n <= 3; };
+// as cidades se enfeitam nas datas em que todo mundo se prepara
+function enfeiteDaCidade(d = hojeDela()) {
+  if (_decorTeste !== undefined) return _decorTeste;
+  const m = d.getMonth() + 1, dia = d.getDate(), ateP = Math.round((pascoa(d.getFullYear()) - dt(d.getFullYear(), m, dia)) / 864e5);
+  if ((m === 12 && dia >= 27) || (m === 1 && dia <= 3)) return 'anonovo';
+  if (m === 12) return 'natal';
+  if (ehCarnaval(d)) return 'carnaval';
+  if (ateP >= 0 && ateP <= 6) return 'pascoa';
+  if (m === 6) return 'junina';
+  if (m === 9 && dia <= 7) return 'patria';
+  if (m === 10 && dia >= 6 && dia <= 12) return 'criancas';
+  return null;
+}
 const enfeiteDaEpoca = () => { if (_decorTeste !== undefined) return _decorTeste; if (ehViradaDoAno()) return 'anonovo'; if (ehCarnaval()) return 'carnaval'; const v = festasDaSemana().filter(x => x.id !== 'carnaval'), n = v.find(x => !/^niver/.test(x.id)); return n ? n.id : v.length ? 'niver' : ehNatal() ? 'natal' : null; };   // os enfeites de Natal ficam o mês todo
 let _decorTeste;
 
