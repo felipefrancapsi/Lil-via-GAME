@@ -29,7 +29,9 @@ let _cal = null, _calDia = '';
 function calHoje() { const k = diaReal(hojeDela()) + JSON.stringify((S && S.niver) || 0); if (k !== _calDia) { _calDia = k; _cal = calendario(); } return _cal; }
 const festasDeHoje = () => calHoje().filter(x => x.hoje);
 const festasDaSemana = () => calHoje().filter(x => x.vale);
-const enfeiteDaEpoca = () => { if (_decorTeste !== undefined) return _decorTeste; if (ehViradaDoAno()) return 'anonovo'; const v = festasDaSemana(), n = v.find(x => !/^niver/.test(x.id)); return n ? n.id : v.length ? 'niver' : ehNatal() ? 'natal' : null; };   // os enfeites de Natal ficam o mês todo
+// o Carnaval enfeita só nos quatro dias: de sábado a terça
+const ehCarnaval = (d = hojeDela()) => { const n = Math.round((mais(pascoa(d.getFullYear()), -47) - dt(d.getFullYear(), d.getMonth() + 1, d.getDate())) / 864e5); return n >= 0 && n <= 3; };
+const enfeiteDaEpoca = () => { if (_decorTeste !== undefined) return _decorTeste; if (ehViradaDoAno()) return 'anonovo'; if (ehCarnaval()) return 'carnaval'; const v = festasDaSemana().filter(x => x.id !== 'carnaval'), n = v.find(x => !/^niver/.test(x.id)); return n ? n.id : v.length ? 'niver' : ehNatal() ? 'natal' : null; };   // os enfeites de Natal ficam o mês todo
 let _decorTeste;
 
 // ---------- enfeites da casa ----------
@@ -41,6 +43,13 @@ function drawPinheiro(c, x, y, k = 1) {
 const presenteBox = (c, x, y, a, b, s = 10) => { R(c, x, y - s, s + 2, s, a); R(c, x + (s >> 1), y - s, 2, s, b); R(c, x, y - (s >> 1) - 1, s + 2, 2, b); R(c, x + (s >> 1) - 2, y - s - 2, 3, 2, b); R(c, x + (s >> 1) + 1, y - s - 2, 3, 2, b); };
 const bandeirinhas = (c, y0) => { for (let i = 0; i < 20; i++) { const x = i * 12 + 2, y = y0 + Math.round(Math.sin(i / 19 * Math.PI * 3) ** 2 * 5), k = ['#e84a5a', '#f8c830', '#3a8ae0', '#3ab070', '#f07ab0'][i % 5]; R(c, x - 2, y - 1, 12, 1, '#f4f0e0'); R(c, x, y, 8, 5, k); R(c, x, y + 5, 3, 2, k); R(c, x + 5, y + 5, 3, 2, k); } };
 const ovo = (c, x, y, a, b) => { disc(c, x, y, 4, 5, a); R(c, x - 3, y - 1, 7, 1, b); R(c, x - 3, y + 2, 7, 1, b); };
+function varalCarnaval(c) {
+    const cor = ['#f0508a', '#f8a820', '#3ab070', '#3a8ae0', '#a05ad8'], nome = 'CARNAVAL', x0 = 120 - nome.length * 8;
+    const yv = x => Math.round(Math.sin((x - 4) / 232 * Math.PI) * 2);
+    for (let x = 4; x < 236; x++) R(c, x, yv(x), 1, 1, '#6a5a6a');
+    for (let i = 0; i < nome.length; i++) { const x = x0 + i * 16, y = yv(x + 7); R(c, x, y, 15, 14, '#24243a'); R(c, x + 1, y + 1, 13, 12, cor[i % 5]); Font.draw(c, nome[i], x + 8 - (Font.width(nome[i]) >> 1), y + 3, '#ffffff'); }
+    [14, 34, 206, 226].forEach((x, i) => { for (let j = 0; j < 30; j++) R(c, x + Math.round(Math.sin(j / 3 + T / 30 + i) * 5), yv(x) + j, 3, 2, cor[(i + 1) % 5]); });
+}
 function drawDecor(c, id) {
   if (!id) return;
   if (id === 'anonovo') {   // sem árvore: balões brancos e dourados, fogos e o ano que está entrando
@@ -56,13 +65,9 @@ function drawDecor(c, id) {
   }
   if (id === 'junina') { bandeirinhas(c, 3); [[88, 30], [178, 18]].forEach(([x, y], i) => { const yy = y + Math.round(Math.sin(T / 24 + i) * 2); for (let j = 0; j < 7; j++) R(c, x - j, yy + j, j * 2 + 1, 1, '#f8c830'); for (let j = 0; j < 7; j++) R(c, x - 6 + j, yy + 7 + j, 13 - j * 2, 1, '#e84a5a'); R(c, x - 1, yy + 13, 3, 3, '#ffb040'); }); R(c, 74, 90, 18, 9, '#d8a058'); R(c, 74, 90, 18, 2, '#f0c888'); for (let i = 0; i < 6; i++) disc(c, 76 + i * 3, 89, 2, 2, '#fffaf0'); }
   if (id === 'pascoa') { R(c, 72, 92, 26, 9, '#c89050'); R(c, 72, 92, 26, 2, '#e8b878'); ovo(c, 78, 89, '#f48ab4', '#fff'); ovo(c, 86, 88, '#7ac0f0', '#f8e05a'); ovo(c, 93, 89, '#b48ae4', '#fff'); for (let i = 0; i < 9; i++) { ovo(c, 12 + i * 27, 9 + (i % 2) * 3, ['#f8b0c8', '#a8d8f8', '#f8e08a'][i % 3], '#fff'); R(c, 12 + i * 27, 0, 1, 5 + (i % 2) * 3, '#c8b8a8'); } }
-  if (id === 'carnaval') {   // varal com o nome, serpentinas enroladas nas pontas e confete no chão
-    const cor = ['#f0508a', '#f8a820', '#3ab070', '#3a8ae0', '#a05ad8'], nome = 'CARNAVAL', x0 = 120 - nome.length * 8;
-    const yv = x => Math.round(Math.sin((x - 4) / 232 * Math.PI) * 2);
-    for (let x = 4; x < 236; x++) R(c, x, yv(x), 1, 1, '#6a5a6a');
-    for (let i = 0; i < nome.length; i++) { const x = x0 + i * 16, y = yv(x + 7); R(c, x, y, 15, 14, '#24243a'); R(c, x + 1, y + 1, 13, 12, cor[i % 5]); Font.draw(c, nome[i], x + 8 - (Font.width(nome[i]) >> 1), y + 3, '#ffffff'); }
-    [14, 34, 206, 226].forEach((x, i) => { for (let j = 0; j < 30; j++) R(c, x + Math.round(Math.sin(j / 3 + T / 30 + i) * 5), yv(x) + j, 3, 2, cor[(i + 1) % 5]); });
-    for (let i = 0; i < 26; i++) R(c, (i * 47) % 238, 94 + (i * 31) % 16, 2, 2, cor[i % 5]);
+  if (id === 'carnaval') {   // varal com o nome, serpentinas nas pontas e confete no chão
+    if (!(mode === 'home' && EX >= 70)) varalCarnaval(c);   // em tela alta ele é desenhado depois, mais perto do quadro
+    for (let i = 0; i < 26; i++) R(c, (i * 47) % 238, 94 + (i * 31) % 16, 2, 2, ['#f0508a', '#f8a820', '#3ab070', '#3a8ae0', '#a05ad8'][i % 5]);
   }
   if (id === 'niver' || id === 'criancas') { bandeirinhas(c, 3); [[84, 44, '#f06a8a'], [92, 38, '#5ab0f0'], [100, 45, '#f8c840']].forEach(([x, y, k], i) => { const yy = y + Math.round(Math.sin(T / 20 + i * 2) * 2); R(c, x, yy + 7, 1, 38, '#b8b0c0'); disc(c, x, yy, 6, 8, k); R(c, x - 3, yy - 4, 2, 3, 'rgba(255,255,255,.6)'); }); }
   if (['maes', 'pais', 'avos', 'advogada', 'psicologo'].includes(id)) for (let i = 0; i < 12; i++) c.drawImage(ICON.heart, 6 + i * 20, 3 + (i % 2) * 4 + Math.round(Math.sin(T / 20 + i)));
